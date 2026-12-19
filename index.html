@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Lern-Spiel">
+<meta name="theme-color" content="#2F6DB3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🎒</text></svg>">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>Mein Lern-Spiel — ganzes Schuljahr</title>
+<!--
+  ============================================================
+  MEIN LERN-SPIEL (offline, Android-tauglich, EINE Datei)
+  ------------------------------------------------------------
+  - Begleitmaterial zum PPAA: Aufgabenblätter + Begleitheft.
+  - Alle Namen anonym: es gibt keinen festen Spielernamen;
+    in den Einstellungen ist ein Name optional.
+  - Deckt das GESAMTE Schuljahr ab: 12 Monats-Module x 3 Fächer
+    (Deutsch / Französisch / Mathematik) = 36 Level.
+  - Vorbereitung fürs nächste Schuljahr / die nächste Klasse:
+      * Einstellungen -> "Klasse" (3 oder 4) verschiebt die
+        Schwierigkeit (Zahlenraum, Wort-Sets, Satzbauten).
+      * Einstellungen -> "Schuljahr" (26/27 oder 27/28) dreht
+        die Wort-Banks weiter und ändert nur die Beschriftung.
+  - SO ERWEITERN: unten bei den BANKS einfach Wörter/Texte
+    anhängen — die Level wählen automatisch neue Stücke heraus.
+  - Spielstand liegt im Browser (localStorage). Buttons
+    "Sichern" / "Wiederherstellen" am Ende der Einstellungen
+    halten einen JSON-Backup bereit (überlebt Cache-Löschung).
+  ============================================================
+-->
+<style>
+:root{
+  --bg:#f4f1ea; --card:#ffffff; --ink:#26313d; --muted:#6b7684;
+  --de:#2F6DB3; --fr:#B3541E; --ma:#2E7D4F; --so:#8E4A9E;
+  --ok:#2E7D4F; --bad:#C0392B; --line:#ddd6c8; --gold:#E8A917;
+  --radius:16px; --shadow:0 2px 8px rgba(38,49,61,.10);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,html{-webkit-text-size-adjust:100%;}
+*{-webkit-tap-highlight-color:transparent;}
+button,.opt,.chip,.signbtn,.wchip,.partchip,.speakbtn,.house,.navbar *{
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{overscroll-behavior:none;}
+body{margin:0;padding:0;overflow-x:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+input,textarea,select{font-size:16px;}
+.segbtns button{min-height:42px;}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  font-size:17px; line-height:1.45;
+}
+#app{max-width:620px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom));}
+header.top{
+  display:flex;align-items:center;gap:10px;padding:10px 4px 6px;
+}
+header.top h1{font-size:1.05rem;margin:0;color:var(--de);flex:1;}
+.starcount{
+  background:#fff;border:2px solid var(--gold);border-radius:999px;
+  padding:4px 12px;font-weight:700;color:#8a6a10;white-space:nowrap;
+}
+.iconbtn{
+  border:none;background:#fff;border-radius:12px;font-size:1.3rem;
+  width:46px;height:46px;box-shadow:var(--shadow);cursor:pointer;
+}
+.screen{display:none;}
+.screen.active{display:block;}
+.card{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:14px;margin-bottom:12px;border:1px solid var(--line);
+}
+.monthhead{
+  display:flex;align-items:center;gap:8px;margin:16px 2px 8px;
+}
+.monthhead .mh-label{font-weight:800;font-size:1.05rem;}
+.monthhead .mh-bar{flex:1;height:8px;background:#e5dfd2;border-radius:99px;overflow:hidden;}
+.monthhead .mh-fill{height:100%;background:var(--gold);border-radius:99px;}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.chip{
+  border:none;border-radius:var(--radius);padding:14px 8px;color:#fff;
+  font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-height:86px;
+}
+.chip.de{background:var(--de);} .chip.fr{background:var(--fr);} .chip.ma{background:var(--ma);}
+.chip.locked{filter:saturate(.25) brightness(1.05);color:#fff;}
+.chip .stars{font-size:.9rem;letter-spacing:1px;}
+.subhead{display:flex;align-items:center;gap:10px;margin:4px 2px 12px;}
+.subtag{border-radius:999px;color:#fff;padding:5px 14px;font-weight:800;font-size:.9rem;}
+.bigword{font-size:2.4rem;font-weight:800;text-align:center;margin:6px 0 2px;letter-spacing:.5px;}
+.instr{color:var(--muted);text-align:center;margin-bottom:10px;}
+.choicegrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0;}
+.opt{
+  border:3px solid var(--line);background:#fff;border-radius:14px;min-width:76px;
+  min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:12px 18px;font-size:1.5rem;font-weight:800;cursor:pointer;color:var(--ink);
+}
+.opt.small{font-size:1.05rem;padding:12px 14px;}
+.opt.picked{border-color:var(--de);}
+.opt.right{border-color:var(--ok);background:#eaf6ef;}
+.opt.wrong{border-color:var(--bad);background:#fbecea;}
+.opt:disabled{cursor:default;}
+.houses{display:flex;gap:12px;justify-content:center;margin:10px 0;}
+.house{
+  flex:1;border-radius:var(--radius);padding:14px;text-align:center;font-weight:800;
+  color:#fff;min-height:96px;display:flex;flex-direction:column;gap:8px;align-items:center;cursor:pointer;
+}
+.house small{font-weight:500;}
+.chipbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px;}
+.wchip{
+  background:#fff;border:3px solid var(--line);border-radius:999px;padding:10px 16px;
+  font-size:1.15rem;font-weight:700;cursor:pointer;color:var(--ink);
+}
+.wchip.sel{border-color:var(--gold);background:#fff8e3;}
+.wchip.done{opacity:.35;pointer-events:none;text-decoration:line-through;}
+.speakbtn,.softbtn{
+  border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;
+  font-size:1rem;font-weight:700;cursor:pointer;color:var(--ink);margin:2px;
+}
+.speakbtn{border-color:var(--fr);}
+.voicechip{display:block;width:max-content;max-width:96%;margin:8px auto;padding:10px 12px;font-size:.85rem;font-weight:600;line-height:1.4;text-align:center;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);opacity:.72;cursor:default;}
+.progressdots{display:flex;gap:6px;justify-content:center;margin:8px 0;}
+.pdot{width:13px;height:13px;border-radius:99px;background:#e0d9c9;}
+.pdot.on{background:var(--gold);} .pdot.now{outline:3px solid var(--de);}
+.feedback{text-align:center;font-weight:800;min-height:26px;margin-top:6px;}
+.feedback.ok{color:var(--ok);} .feedback.bad{color:var(--bad);}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:10px auto;}
+.keypad .okbtn{grid-column:1 / -1;font-weight:800;}
+.keypad button{
+  font-size:1.4rem;font-weight:800;padding:12px;border-radius:12px;border:2px solid var(--line);
+  background:#fff;cursor:pointer;color:var(--ink);min-height:52px;
+}
+.keynumbox{text-align:center;font-size:2.2rem;font-weight:800;letter-spacing:4px;margin-bottom:4px;}
+.pathrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:12px 0;}
+.pnum{
+  min-width:44px;padding:9px 7px;border-radius:10px;background:#fff;border:2px solid var(--line);
+  font-weight:800;font-size:1.15rem;text-align:center;
+}
+.pnum.blank{border-style:dashed;border-color:var(--gold);min-width:56px;color:#9a7b12;}
+.dienes{display:flex;flex-direction:column;gap:4px;padding:8px;background:#fffbe8;border-radius:10px;border:2px solid #e6d9a8;}
+.dienes .bar{height:13px;width:58%;background:#7aa7d9;border-radius:4px;}
+.dienes .units{display:flex;flex-wrap:wrap;gap:4px;}
+.dienes .sq{width:20px;height:20px;background:#e6b23e;border-radius:4px;}
+.storytext{font-size:1.25rem;font-weight:700;text-align:center;margin:8px 0;}
+.signduo{display:flex;gap:18px;justify-content:center;margin:12px 0;}
+.signbtn{
+  width:96px;height:96px;border-radius:99px;font-size:3rem;font-weight:800;color:#fff;
+  border:none;cursor:pointer;box-shadow:var(--shadow);
+}
+.seqparts{display:flex;flex-direction:column;gap:10px;margin:10px 0;}
+.partchip{
+  background:#fff;border:3px solid var(--line);border-radius:12px;padding:12px;
+  font-weight:700;cursor:pointer;font-size:1.05rem;color:var(--ink);text-align:center;
+}
+.partchip.used{opacity:.3;pointer-events:none;}
+.slotrow{display:flex;gap:8px;margin-bottom:4px;}
+.slot{flex:1;border:2px dashed var(--line);border-radius:10px;min-height:46px;display:flex;align-items:center;justify-content:center;padding:4px;font-weight:700;}
+.slot.filled{border-style:solid;background:#f2f8f4;}
+.readbox{background:#fffdf3;border:2px solid #e8d9a0;border-radius:12px;padding:14px;margin:8px 0;font-size:1.15rem;line-height:1.6;}
+.starbtns{display:flex;gap:10px;justify-content:center;margin:10px 0;}
+.starbtn{font-size:1.9rem;background:#fff;border:2px solid var(--gold);border-radius:12px;padding:8px 14px;cursor:pointer;}
+.summary{text-align:center;padding:26px 10px;}
+.summary .bigstars{font-size:3rem;letter-spacing:6px;margin:8px 0;}
+.bigbtn{
+  border:none;border-radius:var(--radius);padding:15px 26px;font-size:1.15rem;font-weight:800;
+  color:#fff;background:var(--de);cursor:pointer;box-shadow:var(--shadow);margin:6px;min-width:200px;
+}
+.bigbtn.green{background:var(--ma);} .bigbtn.gold{background:var(--gold);color:#4d3a05;}
+footer.navbar{
+  position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);
+  display:flex;justify-content:center;gap:6px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));z-index:9;
+}
+footer.navbar button{
+  border:none;background:transparent;font-size:.85rem;font-weight:700;color:var(--muted);
+  padding:8px 14px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:76px;
+}
+footer.navbar button .em{font-size:1.5rem;}
+footer.navbar button.active{color:var(--de);background:#eaf1f9;}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);}
+.segbtns{display:flex;flex-wrap:wrap;gap:6px;}
+.segbtns button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;color:var(--ink);}
+.segbtns button.on{background:var(--de);color:#fff;border-color:var(--de);}
+.hint{color:var(--muted);font-size:.9rem;}
+.trophyshelf{display:flex;flex-wrap:wrap;gap:10px;}
+.badge{
+  width:72px;height:72px;border-radius:99px;background:#fff8e3;border:3px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:var(--shadow);
+}
+.badge.empty{background:#f0ece2;border-color:#d8d0bd;color:#b9b0a0;}
+.yearbar{display:flex;gap:4px;height:14px;margin:6px 2px 14px;}
+.yearbar div{flex:1;background:#e5dfd2;border-radius:4px;}
+.yearbar div.done{background:var(--gold);}
+.yearbar div.now{outline:3px solid var(--de);border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1 id="headtitle">Mein Lern-Spiel</h1>
+    <div class="starcount" id="totalstars">⭐ 0</div>
+    <button class="iconbtn" id="btnsettings" aria-label="Einstellungen">⚙️</button>
+  </header>
+
+  <!-- BILDSCHIRM: HOME (Monats-Module) -->
+  <section class="screen active" id="scr-home">
+    <div class="yearbar" id="yearbar"></div>
+    <p class="hint" style="margin:2px;">Ein Modul pro Monat · je Fach eine Stufe. Sterne sammeln, wenn alles ohne Fehler klappt. 🔒 kommt von selbst frei.</p>
+    <div id="monthlist"></div>
+  </section>
+
+  <!-- BILDSCHIRM: SPIEL -->
+  <section class="screen" id="scr-game">
+    <div class="subhead">
+      <span class="subtag" id="gametagsub">Fach</span>
+      <b id="gametitle" style="font-size:1rem;">Level</b>
+    </div>
+    <div class="progressdots" id="progdots"></div>
+    <div class="card" id="gamecard"></div>
+    <div class="feedback" id="feedback"></div>
+  </section>
+
+  <!-- BILDSCHIRM: ZUSAMMENFASSUNG -->
+  <section class="screen" id="scr-done">
+    <div class="card summary">
+      <h2 id="donetitle">Geschafft!</h2>
+      <div class="bigstars" id="donestars"></div>
+      <p class="hint" id="donehint"></p>
+      <p class="hint" id="starcode" style="font-size:.85rem;line-height:1.4;"></p>
+      <button class="bigbtn green" id="btndoneback">Zurück zur Übersicht</button>
+      <button class="bigbtn" id="btndonenext">Nächstes Level ▶</button>
+    </div>
+  </section>
+
+  <!-- BILDSCHIRM: STERNE (Sammelregal) -->
+  <section class="screen" id="scr-stars">
+    <div class="card">
+      <h2 style="margin-top:0;">Meine Sterne</h2>
+      <p id="starstats" class="hint"></p>
+      <div class="trophyshelf" id="shelf"></div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
+      <h3>Rituale (vom PPAA-Begleitheft)</h3>
+      <p class="hint">● Vorlesen 5 Min. · ● Silbe klopfen beim Frühstück · ● Zahlen unterwegs zählen<br>
+      ● Zauberspruch auf Französisch · ● Freitag:was ist mir heute GELUNGEN? (S1/Stark-Sein)</p>
+    </div>
+  </section>
+
+  <!-- BILDSCHIRM: EINSTELLUNGEN -->
+  <section class="screen" id="scr-settings">
+    <div class="card">
+      <h2 style="margin-top:0;">Einstellungen</h2>
+      <p style="margin:4px 2px 14px;color:var(--muted);font-size:.85rem;line-height:1.45;">💾 Offline-Tipp: die Datei immer über <b>denselben Weg</b> öffnen (Lesezeichen, oder „In Dateien“ → Spiel antippen) — dann bleibt der Fortschritt erhalten. Notfalls unten „Sichern“ / „Wiederherstellen“ verwenden. Vorlesen (🔊) braucht installierte Sprachpakete für Deutsch und Französisch.<br>
+      📱 <b>iPhone:</b> Am saubersten läuft das Spiel in einer echten Browser-App: Datei z. B. in <b>»Documents«</b> (kostenlose App) legen und dort antippen — oder die Seite hosten und in <b>Safari</b> öffnen, dann <i>Teilen → »Zum Home-Bildschirm«</i>: eigenes Icon, eigener Bildschirm, Stars bleiben. Die normale Vorschau der Dateien-App kann JavaScript einschränken. Bei ausgeschaltetem <b>Stummschalter</b> bleibt der Ton stumm. Geht der Fortschritt verloren: immer gleich öffnen und notfalls »Sichern«/»Wiederherstellen«.</p>
+      <div class="setrow"><span>Klasse</span>
+        <div class="segbtns" id="segklasse">
+          <button data-v="3">3. Klasse</button><button data-v="4">4. Klasse</button>
+        </div></div>
+      <div class="setrow"><span>Schuljahr</span>
+        <div class="segbtns" id="segyear">
+          <button data-v="sj1">1. Klasse</button><button data-v="sj2">2. Klasse</button><button data-v="26/27">3. Klasse</button><button data-v="27/28">Klasse 3+</button>
+        </div></div>
+      <p style="margin:2px 2px 10px;color:var(--muted);font-size:.85rem;line-height:1.4;"><b>Klasse 3+</b> = Vorbereitung auf Klasse 4 (frische Wörter, grössere Zahlen, Einmaleins früher). <b>1./2. Klasse</b>: eigene, leichtere Inhalte — gleiche Level, andere Stufe.</p>
+      <div class="setrow"><span>Ton &amp; Vibration</span>
+        <div class="segbtns" id="segsound">
+          <button data-v="an">An</button><button data-v="aus">Aus</button>
+        </div></div>
+      <div class="setrow"><span>Spieler:in (optional)</span>
+        <input id="playername" type="text" maxlength="24" placeholder="kann leer bleiben"
+          style="border:2px solid var(--line);border-radius:10px;padding:8px;font-size:16px;min-width:0;width:220px;max-width:min(220px,58%);box-sizing:border-box;">
+      </div>
+      <p class="hint">„Klasse“ und „Schuljahr“ verschieben die Aufgaben automatisch — so kannst du das Spiel auch im nächsten Schuljahr/der nächsten Klasse weiter nutzen. Wort-Bank erweitern: ganz unten in der Datei bei <b>BANKS</b>.</p>
+      <div class="setrow"><span>Spielstand sichern (Download)</span><button class="softbtn" id="btsexport">⬇ Sichern</button></div>
+      <div class="setrow"><span>Spielstand wiederherstellen</span><input type="file" id="impfile" accept=".json,application/json" style="min-width:0;width:auto;max-width:min(230px,58%);box-sizing:border-box;"></div>
+      <div class="setrow"><span>Zurücksetzen</span><button class="softbtn" id="btnreset">🗑 Alles von vorn</button></div>
+    </div>
+  </section>
+</div>
+
+<footer class="navbar">
+  <button data-scr="scr-home" class="active"><span class="em">🏠</span>Module</button>
+  <button data-scr="scr-stars"><span class="em">⭐</span>Sterne</button>
+  <button data-scr="scr-settings"><span class="em">⚙️</span>Mehr</button>
+</footer>
+
+<script>
+"use strict";
+/* ================================================================
+   1) ZUSTAND (localStorage + Backup)
+   ================================================================ */
+const KEY = "lernspiel_v1";
+let S = load();
+function load(){
+  try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.stars) return Object.assign(defState(), j); }catch(e){}
+  return defState();
+}
+function defState(){ return {stars:{}, settings:{klasse:"3", year:"26/27", sound:"an", name:""}}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ================================================================
+   2) BANKS — hier erweitern (Wörter/Texte einfach anhängen).
+      Reihenfolge = Schwierigkeitsverlauf über das Schuljahr.
+   ================================================================ */
+const BANKS = {
+  // Erstbuchstaben / ähnliche Buchstaben (D1): [Wort, Kandidaten]
+  buchstaben: [
+    [["Ball",["b","d","p"]],["Tanne",["t","k","d"]]],
+    [["Dach",["d","b","t"]],["Pferd",["p","q","b"]]],
+    [["Qualle",["q","p","k"]],["Kanne",["k","q","c"]]],
+    [["Delphin",["d","t","p"]],["Tulpe",["t","p","d"]]],
+    [["Bank",["b","d","p"]],["Post",["p","b","t"]]],
+    [["Dino",["d","t","b"]],["Qualm",["q","k","p"]]],
+    [["Vogel",["v","f","w"]],["Wald",["w","v","f"]]],   // v/w-Falle
+    [["Schaf",["s","sch","z"]],["Ziege",["z","s","ts"]]]// sch/s/z
+  ],
+  // Sortieren kurz/lang (D5B): [wort, "k"urz|"l"ang]
+  kurzlang: [
+    ["Sonne","k"],["Kasse","k"],["Butter","k"],["Puppe","k"],
+    ["Zahn","l"],["Boot","l"],["See","l"],["Tee","l"],
+    ["Renne","k"],["dumm","k"],["Kutte","k"],["Mauer","l"]
+  ],
+  // ou/u Sortierhaus + Referenzwörter (F1)
+  frSons: [
+    ["trou","ou"],["mouton","ou"],["hibou","ou"],["chou","ou"],["genou","ou"],
+    ["rue","u"],["pull","u"],["mur","u"],["tu","u"],["lune","u"]
+  ],
+  // Hör-Paare (F1B): Eltern/Handy sprechen vor, Kind tippt Gehörtes
+  frPaare: [
+    ["roue","rue"],["tout","tu"],["bout","bu"],
+    ["vous","vu"],["loup","lu"]
+  ],
+  // Plural-Falle (D4): Singular + richtige/ falsche Plurale
+  umlaut: [
+    ["Ball",["Bälle","Bäle","Bällee"]],["Buch",["Bücher","Bucher"," Büsche"]],
+    ["Stuhl",["Stühle","Stuhle","Stühlte"]],["Maus",["Mäuse","Mauses","Möuse"]],
+    ["Vogel",["Vögel","Vogeln","Veegel"]],["Haus",["Häuser","Haues","Heuser"]]
+  ],
+  // Gross-/Klein-Korrigieren (D6): Satz + richtige Version
+  groess: [
+    ["der hund bellt laut.",["Der Hund bellt laut.","Der Hund bellte Laut."]],
+    ["ich fahre mit dem rad zum see.",["Ich fahre mit dem Rad zum See.","Ich Fahre mitdem Rad zum See."]],
+    ["katze und hund spielen im garten.",["Katze und Hund spielen im Garten.","Katze Und Hund Spielen Im Garten."]],
+    ["wir gehen in den wald am sonntag.",["Wir gehen in den Wald am Sonntag.","Wir Gehen In Den Wald Am Sonntag."]],
+    ["der vogel singt auf dem baum.",["Der Vogel singt auf dem Baum.","DER VOGEL SINGT AUF DEM BAUM."]]
+  ],
+  // Silben klopfen/schreiben (D3/D8): Wort + Silben
+  silben: [
+    ["Blume",["Blu","me"]],["Sonne",["Son","ne"]],["Butterbrot",["But","ter","brot"]],
+    ["Zahnbürste",["Zahn","bür","ste"]],["Regenwald",["Re","gen","wald"]],
+    ["Telefon",["Te","le","fon"]],["Schmetterling",["Schmet","ter","ling"]],
+    ["Fahrradhelm",["Fahr","rad","helm"]]
+  ],
+  // Verb-Endungen (D8B): [Infinitiv, Pronomen, Lückensatz, Optionen]
+  verben: [
+    ["spielen","ich","spiel___",["spiele","spielst","spielt"]],
+    ["machen","du","mach___",["machst","macht","mache"]],
+    ["sagen","er","sag___",["sagt","sagst","sagen"]],
+    ["tanzen","wir","tanz___",["tanzen","tanzt","tanzest"]],
+    ["rennen","ihr","renn___",["rennt","rennst","rennen"]]
+  ],
+  // Lesetexte (D7): {titel, text, fragen:[{frage, opt:[...], right}]}
+  lesen: [
+    {t:"Der Fuchs und die Trauben",
+     x:"Ein Fuchs ist sehr hungrig. Er sieht saftige Trauben an einem Baum. Er springt und springt — aber es klappt nicht. Dann geht er fort und murmelt: „Sie sind sicher noch zu hart.“",
+     f:[["Warum wollte der Fuchs die Trauben haben?",["Er war hungrig.","Er hatte Durst.","Wegen den Blättern."]]],
+    },
+    {t:"Kleine Maus, grosse Kraft",
+     x:"Eine kleine Maus schiebt ein Körnchen über den Hof. Sie schiebt und schiebt, bis sie müde ist. Dann ruft sie ihre Freundin. Zu zweit geht es viel schneller.",
+     f:[["Wer hilft der Maus?",['Ihre Freundin.','Der Igel.','Niemand.']]]},
+    {t:"Bagger Berta",
+     x:"Berta ist ein gelber Bagger. Sie gräbt Löcher und stapelt Erde. Heute baut sie einen Berg für die Ameisen. Alle Tiere sagen: „Danke, Berta!“",
+     f:[["Was baut Berta?",['Einen Berg für Ameisen.','Ein Haus aus Erde.','Eine Brücke.']]]},
+    {t:"Die Uhr an der Wand",
+     x:"Tick, tak — die Uhr an der Wand macht Geräusche. Eines Tages bleibt sie stehen. Papa lacht: „Kein Problem, wir haben eine Stunde Vorsprung!“ Und Maria kommt den ganzen Tag zu pünktlich zum Bus.",
+     f:[["Was stimmt mit der Uhr?",["Sie zeigt die falsche Zeit.","Sie ist neu.","Sie tickt zu laut."]]]}
+  ],
+  // M5-Geschichten (Plus/Minus): [text, +|−]
+  geschichten: [
+    ["Der Hase hat 7 Karotten. Der Igel bringt ihm <b>4 weitere</b>."],
+    ["Auf dem Ast sassen <b>9 Vögel</b>. <b>3 fliegen weg</b>."],
+    ["Die Maus findet 5 Körner und schleppt <b>noch 3 mehr</b> nach Hause."],
+    ["Im Teich waren 8 Frösche. <b>2 springen weg</b>."],
+    ["Ein Korb hat 10 Äpfel. <b>4 werden gegessen</b>."],
+    ["Der Bär findet 2 Honigwaben. Seine Freundin bringt ihm <b>noch 5 dazu</b>."],
+    ["In der Garage warteten 6 Autos. Es kommen <b>3 weitere</b> dazu — jetzt ist es voll."],
+    ["Linus hat 12 Buntstifte. <b>5 gehen kaputt</b>. Er wirft sie nicht weg, er sammelt sie."]
+  ],
+  // Rechenweg-Sätze (M7): Bausteine werden pro Aufgabe generiert (s. u.)
+};
+
+/* Schuljahr 27/28 = Stufe zwei: gleiche Themen, frische Woerter + groessere Zahlen */
+const BANKX = {
+  buchstaben: [
+    [["Strand",["s","st","sch"]],["Schiff",["sch","s","sh"]]],
+    [["Phase",["p","f","ph"]],["Dschungel",["dsch","d","sch"]]]
+  ],
+  kurzlang: [ ["Fahrrad","l"],["Zitrone","l"],["Schule","l"],["Brücke","k"],
+              ["Blume","l"],["Quark","l"],["Pferch","k"] ],
+  silben: [
+    ["Luftballon",["Luft","bal","lon"]],["Zahnpasta",["Zahn","pas","ta"]],
+    ["Glühbirne",["Glüh","bir","ne"]],["Rennstrecke",["Renn","stre","cke"]],
+    ["Schifffahrt",["Schiff","fahrt"]]
+  ],
+  umlaut: [
+    ["Garten",["Gärten","Garten","Gerten"]],["Nagel",["Nägel","Negel","Nägeln"]],
+    ["Ampel",["Ampeln","Ämpeln","Ampelen"]],["Schaf",["Schafe","Schöpfe","Schäfte"]],
+    ["Salat",["Salate","Sälte","Saläte"]]
+  ],
+  groess: [
+    ["tim fährt mit dem bus zur schule.",["Tim fährt mit dem Bus zur Schule.","Tim Fahrt Mit Dem Bus Zur Schule."]],
+    ["wir kaufen apfel und birnen am markt.",["Wir kaufen Äpfel und Birnen am Markt.","Wir Kaufen ApfeL Und BirNen Am Markt."]],
+    ["lisa und marc spielen fussball im park.",["Lisa und Marc spielen Fussball im Park.","Lisa Und Marc Spielen FussBall Im Park."]]
+  ],
+  verben: [
+    ["sehen","du","sieh___",["siehst","sieht","sehe"]],
+    ["arbeiten","du","arbeit___",["arbeitest","arbeitet","arbeiten"]],
+    ["denken","er","denk___",["denkt","denket","denkst"]],
+    ["bringen","ihr","bring___",["bringt","bringet","gebracht"]]
+  ],
+  frSons: [
+    ["journal","ou"],["foule","ou"],["verrou","ou"],
+    ["jupe","u"],["bureau","u"],["tunnel","u"]
+  ],
+  frPaare: [ ["tu","tout"],["vu","vous"],["bu","bout"],["du","doux"] ],
+  geschichten: [
+    ["Der Postbote hat <b>14 Briefe</b>. Er bringt ihm <b>9 weitere</b> zur Station."],
+    ["Im Schwimmbad waren <b>18 Kinder</b>. <b>7 gehen weg</b> nach Hause."],
+    ["Auf dem Parkplatz standen <b>26 Autos</b>. Es kommen <b>7 weitere</b> dazu."],
+    ["Linus hat <b>23 Murmeln</b>. <b>9 fallen weg</b> und rollen unter den Schrank."]
+  ],
+  lesen: [
+    {t:"Der müde Löwe",
+     x:"Im Zoo liegt ein Löwe den ganzen Vormittag reglos da. Ein Besucher flüstert: „Vielleicht träumt er von einem grossen Jagdausflug.“ Da macht der Löwe langsam die Augen auf — und alle lachen und klatschen.",
+     f:[["Was macht der Löwe den Vormittag?",["Er schläft.","Er isst.","Er rennt."]]]},
+    {t:"Der Markt in Differdange",
+     x:"Am Samstagmarkt riecht es warm: frisches Brot, Käse und zwei Pfirsiche. „Merci, monsieur!“ sagt die Frau und lächelt den Verkäufer an.",
+     f:[["Was kauft die Frau?",["Brot, Käse und Pfirsiche.","Nur Blumen.","Ein Auto."]]]}
+  ]
+};
+
+/* ================================================================
+   3) MONATS-MODULE — das ganze Schuljahr
+      Jeder Monat: ein Level je Fach. Der Inhalt kommt aus Generatoren,
+      die die Banks fortlaufend use-en (Rotation + Schwierigkeitsstufe).
+   ================================================================ */
+const MONTHS = ["Aug","Sep","Okt","Nov","Dez","Jan","Feb","Mär","Apr","Mai","Jun","Jul"];
+const FULL  = ["August","September","Oktober","November","Dezember","Januar","Februar","März","April","Mai","Juni","Juli"];
+
+/* Level-Definitionen je Monat & Fach. type -> Renderer (Abschnitt 5). */
+function levelPlan(m, sub){
+  // m = Monatsindex 0..11, sub = "de"|"fr"|"ma"; stufe wächst mit m
+  const hard4 = S.settings.klasse === "4" && !tierOf();           // nächste Klasse: Schräubchen fester
+  const stufe = Math.min(11, m + (hard4 ? 0 : 0)) ;   // Banks laufen ohnehin zyklisch
+  if(sub === "de"){
+    const Td=tierOf();
+    const rot = Td===1 ? ["buchstaben","silben","buchstaben","silben","lesen","kurzlang",
+                          "buchstaben","silben","kurzlang","groess","lesen","umlaut"]
+                       : ["buchstaben","kurzlang","silben","umlaut","lesen","groess","verbendungen","buchstaben",
+                          "silben","kurzlang","lesen","groess"];
+    return {type:rot[(m+ (hard4?1:0)) % 12], label:"Deutsch"};
+  }
+  if(sub === "fr"){
+    const rot = ["frSons","frPaare","frSons","silbenFr?","frPaare","frSons","lesenFr?","frSons"];
+    if(tierOf()===1) return {type:"frhoer", label:"Französisch"}; // Klasse 1: nur Hoerspiel (TTS), ohne geschriebene Woerter
+    // silbenFr/lesenFr werden wie frSons/frPaare behandelt (gleiche Renderer, andere Bank-Slices)
+    return {type:["frsort","frhoer","frsort","frzauber","frhoer","frsort","frsort","frhoer"][m % 8], label:"Französisch"};
+  }
+  // ma: Zahlenpfad -> Dienes -> Zerlegen -> Plus/Minus -> Zehnerübergang (steigend)
+  const ma = ["m1zahlen","mdienes","mzerlegen","mgeschichten","m1zahlen","mdienes",
+              "muebergang","mgeschichten","mzerlegen","mrechenweg","m1zahlen","mzeitalt?"];
+  return {type:["path","dienes","zerlegen","storysign","path","einmaleins","wizard","storysign","zerlegen","explain","path","einmaleins"][m % 12], label:"Mathematik"}; // m5/m11: Einmaleins (Claude-Kontrolle)
+}
+
+/* ================================================================
+   4) LEVEL BAUEN (Items-Listen aus den Banks)
+   ================================================================ */
+function sliceRotate(arr, m){ // zykrisch verschieben -> neue Stücke pro Monat
+  const out=[]; for(let i=0;i<arr.length;i++) out.push(arr[(i+m)%arr.length]); return out;
+}
+function buildLevel(m, sub){
+  const plan = levelPlan(m, sub);
+  const hard4 = S.settings.klasse === "4" && !tierOf();
+  const lvl = {id:(tierOf()?"sj"+tierOf()+"-":"")+MONTHS[m]+"-"+sub, key:sub, mon:m, sub:plan.label, type:plan.type, items:[], n:5};
+
+  switch(plan.type){
+    /* ---- DE ------------------------------------------------ */
+    case "buchstaben": { // D1-artig: Wort zeigen -> Buchstabe tippen (TTS-Laut vorlesen)
+      const ws = sliceRot("buchstaben", m).flat().slice(0, (hard4||useX())?8:6);
+      lvl.items = ws.map(w=>({wort:w[0], kands:w[1]}));
+      break; }
+    case "kurzlang": { // Sortierhaus kurz/lang
+      const bank = sliceRot("kurzlang", m).slice(0, (hard4||useX())?9:6);
+      lvl.items = bank.map(w=>({wort:w[0], ziel:w[1], lang:"de-DE"}));
+      break; }
+    case "silben": { // Silben in richtige Reihenfolge tippen
+      const bank = sliceRot("silben", m).slice(0, (hard4||useX())?6:4);
+      lvl.items = bank.map(w=>({wort:w[0], teile:w[1]}));
+      break; }
+    case "umlaut": { // Plural wählen
+      const bank = sliceRot("umlaut", m).slice(0, hard4?5:4);
+      lvl.items = bank.map(w=>{ const r=w[1][0]; return {sg:w[0], right:r, opt:shuffle(w[1].slice())}; });
+      break; }
+    case "lesen": { // Lesefluss + Verstehensfrage (Sterne selbst)
+      let t;
+      if(tierOf()){ const alt=bk("lesen"); t=alt.length>1 ? alt[(m<6 ? 2*m : 2*m+1)%alt.length] : alt[0]; } // Same-Monats-Paritaet: Stufen streuen selbst
+      else { const bank=sliceRot("lesen", m); t=bank[0]; }
+      lvl.type2 = null;
+      lvl.items = [{text:t.x, titel:t.t, fragen:t.f}];
+      break; }
+    case "groess": { // Satz korrigieren: richtige Version wählen
+      const bank = sliceRot("groess", m).slice(0, hard4?5:4);
+      lvl.items = bank.map(w=>{ const r=w[1][0]; return {satz:w[0], right:r, opt:shuffle(w[1].slice())}; });
+      break; }
+    case "verbendungen": { // Endung auf die Linie tippen
+      const bank = sliceRot("verben", m).slice(0, (hard4||useX())?6:4);
+      lvl.items = bank.map(v=>{ const r=v[3][0]; return {inf:v[0], pro:v[1], satz:v[2], right:r, opt:shuffle(v[3].slice())}; });
+      break; }
+
+    /* ---- FR ------------------------------------------------ */
+    case "frsort": { // OU-Haus / U-Haus
+      const bank = sliceRot("frSons", m).slice(0, (hard4||useX())?8:6);
+      lvl.items = bank.map(w=>({wort:w[0], ziel:w[1], lang:"fr-FR"}));
+      break; }
+    case "frhoer": { // Hörpaar: TTS spricht -> chip tippen (Fallback ohne Stimme: Buchstaben-Fokus zeigen)
+      const bank = sliceRot("frPaare", m).slice(0, (hard4||useX())?6:4);
+      lvl.items = bank.map(w=>({a:w[0], b:w[1]}));
+      break; }
+    case "frzauber": { // Zauberspruch-Woerter mit Luecke -> o/u-Wahl (Renderer = frsort)
+      const sprueche = [
+        {wort:"mouton", ziel:"ou", show:"mout…n — das Schaf 🐑"},
+        {wort:"hibou",  ziel:"ou", show:"hib…u — die Eule 🦉"},
+        {wort:"chou",   ziel:"ou",  show:"ch…u — der Kohl 🥬"}
+      ];
+      lvl.items = sliceRotate(sprueche, m).slice(0,3);
+      break; }
+
+    /* ---- MA ------------------------------------------------ */
+    case "path": { // Zahlenpfad Lücken (vorwärts/rückwärts, ±1/2/5)
+      lvl.items = maPathItems(m, hard4);
+      break; }
+    case "dienes": { // Dienes lesen (Zahl tippen) + Verwechsler
+      lvl.items = dienesItems(m, hard4);
+      break; }
+    case "zerlegen": { // Zahl in zwei Teile zerlegen (Partner tippen)
+      lvl.items = zerlegItems(m, hard4);
+      break; }
+    case "storysign": { // Plus/Minus-Geschichte + Ergebnis
+      const bank = sliceRot("geschichten", m).slice(0, (hard4||useX())?6:4);
+      lvl.items = bank.map(g=>{ const minus=/weg|gegessen|kaputt|verlore|verlier|fall/i.test(g[0]); return {text:g[0], zeichen:minus?"−":"+"}; });
+      break; }
+    case "wizard": { // Zehnerübergang Schritt-für-Schritt (M6)
+      lvl.items = wizardItems(m, hard4);
+      break; }
+    case "explain": { // Rechenweg in Sätze ordnen (M7)
+      lvl.items = explainItems(m, hard4);
+      break; }
+    case "einmaleins": { // Kleines Einmaleins tippen (Automatisierung) — Claude-Kontrolle 18.12.
+      lvl.items = maMalItems(m, hard4);
+      break; }
+    default:
+      lvl.type="path"; lvl.items = maPathItems(0,false);
+  }
+  return lvl;
+}
+
+/* Stufe-2-Umschalter (Schuljahr 27/28) */
+function useX(){ return !!(S.settings && S.settings.year==="27/28"); }
+function tierOf(){ const y=(S&&S.settings)?String(S.settings.year||""):""; return y==="sj1"?1:(y==="sj2"?2:0); }
+// Eigene Wort-/Zahlenwaelt fuer Schuljahr 1 und 2 (einfachste Inhalte, kurze Listen -> weniger Aufgaben)
+const TBANK = {
+  1:{ // Schuljahr 1 (Klasse 1 / CP): Buchstabenanfaenge, kurze Woerter, Zahlen bis +/-5..10
+    buchstaben:[ [["Ball",["b","d","p"]],["Tanne",["t","k","d"]]],
+                 [["Dach",["d","b","t"]],["Pferd",["p","q","b"]]],
+                 [["Bank",["b","d","p"]],["Post",["p","b","t"]]],
+                 [["Dose",["d","t","p"]],["Topf",["t","p","b"]]],
+                 [["Bett",["b","d","p"]],["Puppe",["p","b","t"]]] ],
+    kurzlang:[ ["Sonne","k"],["Puppe","k"],["Kutte","k"],["Tee","l"],["Boot","l"],["See","l"] ],
+    silben:[ ["Blume",["Blu","me"]],["Sonne",["Son","ne"]],["Katze",["Ka","tze"]] ],
+    umlaut: BANKS.umlaut.slice(0,2),
+    groess: BANKS.groess.slice(0,2),
+    verben: BANKS.verben.slice(0,2),
+    frSons: BANKS.frSons.slice(0,5),
+    frPaare: BANKS.frPaare.slice(0,2),
+    geschichten:[ ["Der Hase hat <b>3</b> Karotten. Der Igel bringt ihm <b>2 weitere</b>."],
+                  ["Auf dem Ast sassen <b>4 Vögel</b>. <b>1 fliegt weg</b>."],
+                  ["Im Teich waren <b>5 Frösche</b>. <b>2 springen weg</b>."],
+                  ["Ein Korb hat <b>4 Äpfel</b>. <b>2 werden gegessen</b>."] ],
+    lesen:[ BANKS.lesen[2], {t:"Die Vögel auf der Wiese",
+       x:"Auf der Wiese sassen <b>3</b> Vögel. <b>1 fliegt weg</b>.",
+       f:[["Wie viele Vögel sind übrig?",["2","1","3"]]]} ]
+  },
+  2:{ // Schuljahr 2 (Klasse 2 / CE1): Mehr Buchstaben, S-Laut-Falle, Silben 2-3, Zahlen bis +/-20
+    buchstaben: BANKS.buchstaben.filter((_,i)=>[0,1,4,7].indexOf(i)>=0),
+    kurzlang: BANKS.kurzlang.slice(0,6),
+    silben: BANKS.silben.slice(0,4),
+    umlaut: BANKS.umlaut.slice(0,3),
+    groess: BANKS.groess.slice(0,3),
+    verben: BANKS.verben.slice(0,4),
+    frSons: BANKS.frSons.slice(0,6),
+    frPaare: BANKS.frPaare.slice(0,3),
+    geschichten: BANKS.geschichten.slice(0,5),
+    lesen:[ BANKS.lesen[1], BANKS.lesen[2] ]  // Kleine Maus / Bagger Berta
+  }
+};
+function bk(name){ const T=tierOf(); if(T&&TBANK[T][name]) return TBANK[T][name];
+  return (useX()&&BANKX[name]) ? BANKS[name].concat(BANKX[name]) : BANKS[name]; }
+function sliceRot(name, m){ return sliceRotate(bk(name), m + (useX()?3:0)); }
+
+/* Generatoren für Mathe */
+function rnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]];} return b; }
+
+function maPathItems(m, hard4){
+  // Schwierigkeit: fruehe Monate +-1/2 kleine Zahlen -> später ±5/±10 bis ~90. X (Schuljahr 27/28) schiebt vor.
+  const X=useX(); const T=tierOf(); const d = Math.min(9, Math.max(-1, m + (hard4?2:0) + (X?2:0) - (T===1?5:(T===2?3:0))));
+  const items=[]; const n = d<3?3 : (d<7?4:(X||hard4)?6:5);
+  for(let k=0;k<n;k++){
+    let start, step;
+    if(d<3){ start=rnd(X?8:2, X?19:9); step=(k%2)?-1:1; }
+    else if(d<7){ start=rnd(8, X?45:25); step=[-1,-2,1][(d+k)%3]; }
+    else { start=(X||hard4)? rnd(30,88) : rnd(20,55);
+           const pool = d>=8 ? [-2,-5,5,3,-10] : [-2,-5,5,3];
+           step=pool[(d*2+k)%pool.length]; if(X && k%3===2) step=-1; }
+    let s2=[]; let c=start; for(let i=0;i<7;i++){ s2.push(c); c+=step; }
+    if(T){ const mn=Math.min(...s2); if(mn<0) s2=s2.map(v=>v-mn); } // Klasse 1/2: Zahlenpfad nicht unter 0
+    // 2-3 Lücken setzen
+    const gaps=[...new Set([rnd(1,5), rnd(2,6)])].filter(g=>g>0&&g<7);
+    items.push({seq:s2, gaps:gaps.slice(0,n>=4?3:2), hinweis:(step>0?"vorwärts +":"rückwärts −")+Math.abs(step)});
+  }
+  return items;
+}
+function dienesItems(m, hard4){
+  const X=useX(); const T=tierOf(); const em=Math.max(0,m-(T===1?6:(T===2?3:0))); const items=[]; let pairs=[[2,3],[1,7]];
+  if(T===1){ pairs=[[1,0],[1,4],[1,7],[2,0]]; }               // Klasse 1: Zahlenraum bis 20
+  else { if(em>=4) pairs.push([4,0]); if(em>=7||(hard4&&em<4)) pairs.push([6,8]); if(em>=9||X) pairs.push([3,5]);
+         if(X) pairs.push([9,9]); }                           // Limit-Fall 99
+  for(const [z,e] of shuffle(pairs).slice(0,T?Math.min(3,pairs.length):(X||hard4)?Math.min(5,pairs.length):pairs.length)) items.push({modi:"lesen", zehner:z, einer:e});
+  const ve = [[23,32],[45,54],[12,21],[90,9],[67,76],[83,38]];   // Verwechsler (M2C) — X: grossere
+  items.push({modi:"verwechsler", a:ve[(m+(X?3:0))%ve.length][0], b:ve[(m+1)%ve.length][1]});
+  if(hard4||m>=6) items.push({modi:"malen", z: X? rnd(35,89) : (hard4? rnd(24,79):26)});
+  return items;
+}
+function zerlegItems(m, hard4){
+  const X=useX();
+  const Tz=tierOf(); const ziel = Tz===1 ? (m<6?[5,6,7]:[8,9,10]) : X ? [16,18,20] : (m<4 ? [6,8,10] : (hard4 ? [13,15,17] : [12,14,16]));
+  const items=[]; let zz=ziel[m%ziel.length];
+  for(let a=1;a<=zz-1;a++){ if(a*2>zz && (m>=6||X)) continue; items.push({ziel:zz, gegeben:a}); }
+  return shuffle(items).slice(0, Tz===1?3:Tz===2?4:(hard4||X)?7:(m>=6?6:5));
+}
+/* Kleines Einmaleins als Auswahl-Typ — Automatisierung Klasse 3; in Klasse 4 frueher staerker */
+function maMalItems(m, hard4){
+  const Tm=tierOf(); const stufe = Math.max(0, m + (hard4?3:0) + (useX()?2:0) - (Tm===1?8:(Tm===2?5:0)));
+  const basis = stufe<4 ? [2,10] : (stufe<8 ? [2,3,5,10] : [2,3,4,5,6,7,8,9]);
+  const items=[], seen=new Set(); let guard=0;
+if(Tm===1){ // Klasse 1: Verdoppeln als Plus (Ergebnis bis 20), jeder Monat andere Paare
+  const its=[], start=m%6;
+  for(let k=0;k<4 && start+k<=8;k++){ const a=2+(start+k)%9, r=a+a;
+    its.push({auf:a+" + "+a+" = ?", right:String(r), opt:shuffle(Array.from(new Set([String(r),String(Math.max(1,r-1)),String(r+1),String(r+2)]))).slice(0,4)}); }
+  return its; }
+  while(items.length<((Tm?4:((hard4||useX())?6:5))) && guard++<80){
+    const a=basis[rnd(0,basis.length-1)], b=rnd(2,10), antwort=a*b, key=Math.min(a,b)+"x"+Math.max(a,b);
+    if(seen.has(key)) continue; seen.add(key);
+    const opts=new Set([antwort]);
+    [antwort+a, Math.abs(antwort-a), antwort+b, Math.max(1,antwort-b)].forEach(v=>{ if(v>0 && v!==antwort) opts.add(v); });
+    while(opts.size<4){ const extra=rnd(Math.max(1,antwort-9),antwort+9); if(extra!==antwort)opts.add(extra); }
+    items.push({auf:Math.min(a,b)+" × "+Math.max(a,b)+" = ?", right:String(antwort), opt:shuffle(Array.from(opts).slice(0,4).map(String))});
+  }
+  return shuffle(items);
+}
+
+function wizardItems(m, hard4){
+  const items=[]; const X=useX();
+  const Tw=tierOf(); let basis = Tw===1 ? [[7,6],[5,8]] : Tw===2 ? [[15,7],[28,5],[36,7]] : (hard4&&m<6) ? [[57,6],[48,9]] : ((X||hard4)? [[57,6],[48,9],[39,7],[65,8]] : (m<6 ? [[15,7],[8,6]] : [[46,7],[28,5]]));
+  if(m>=8&&!X&&!Tw) basis.push([57,6]);
+  for(const [a,b] of shuffle(basis).slice(0,(hard4||X)?3:2)){
+    const zehnerRest = 10-(a%10);           // bis zum vollen Zehner
+    items.push({a:a,b:b, erstschnitt: (b>=zehnerRest)? zehnerRest : b, rest:(b>=zehnerRest? b-zehnerRest : zehnerRest-b), op:"+", zielzehn:a+zehnerRest});
+  }
+  return items;
+}
+function explainItems(m, hard4){
+  // Rechenweg-Sätze (M7-Muster Erstens/Dann/Am Ende) — Plus UND Minus
+  let pool; const X=useX(); const Te=tierOf();
+  if(Te===1)      pool=[[5,9,"+"],[6,7,"+"]];
+  else if(Te===2) pool=[[13,6,"+"],[15,7,"+"],[24,8,"−"]];
+  else if(X)           pool=[[57,8,"+"],[61,9,"−"],[48,7,"+"],[26,9,"+"]];
+  else if(hard4||m>=8) pool=[[37,8,"+"],[42,8,"−"],[51,6,"−"],[26,9,"+"]];
+  else if(m>=4)   pool=[[13,6,"+"],[15,7,"+"],[24,8,"−"]];
+  else            pool=[[5,9,"+"],[6,7,"+"]];
+  const anzahl=Te?2:(hard4||m>=8||X)?3:2;
+  return shuffle(pool).slice(0,anzahl).map(p=>{
+    const [a,b,op]=p; let teile;
+    if(op==="+"){ const ten=10-(a%10), z=a+ten, rest=b-ten;
+      teile=["Erstens: "+a+" + "+ten+" = "+z+".","Dann: "+rest+" kommen noch dazu.","Am Ende ist das Ergebnis "+(a+b)+"."]; }
+    else { const sub=a%10, z2=a-sub, rest=b-sub;
+      teile=["Erstens: "+a+" − "+sub+" = "+z2+".","Dann: "+rest+" werden abgezogen.","Am Ende ist das Ergebnis "+(a-b)+"."]; }
+    return {satz:teile, frage:a+" "+op+" "+b};
+  });
+}
+
+/* ================================================================
+   5) RENDERER (eine Funktion pro Level-Typ) — Harness unten drin
+   ================================================================ */
+const card = ()=>document.getElementById("gamecard");
+const fbEl = ()=>document.getElementById("feedback");
+function show(el){ el.className="ok"; }
+let H = null; // aktueller Harness
+
+function startLevel(lvl, backToHome=true){
+  H = {lvl, i:-1, wrong:0, items:lvl.items.length||1}; // -1: nextItem zaehlt hoch
+  const gt=document.getElementById("gametagsub"); gt.textContent = lvl.sub + " · " + FULL[lvl.mon];
+  gt.style.background = ({de:"#2F6DB3", fr:"#B3541E", ma:"#2E7D4F"})[lvl.key] || "#2F6DB3";
+  document.getElementById("gametitle").textContent = typeName(lvl.type);
+  drawDots();
+  showScreen("scr-game");
+  nextItem();
+}
+function typeName(t){
+  return ({buchstaben:"Buchstaben-Detektive", kurzlang:"Kurz oder lang?", silben:"Silben klopft", umlaut:"Umlaut-Falle (Plural)",
+    lesen:"Flotte-Leser", groess:"Gross & klein korrigieren", verbendungen:"Verb-Endungen",
+    frsort:"OU-Haus / U-Haus", frhoer:"Hör-Spiel (ou/u)", frzauber:"Zauberspruch",
+    path:"Zahlenpfad", dienes:"Zehner & Einer", zerlegen:"Zahl zerlegen", storysign:"Plus oder Minus?",
+    wizard:"Zehnerübergang-Trainer", explain:"Rechenweg ordnen",
+    einmaleins:(tierOf()===1?"Verdoppeln üben":"Kleines Einmaleins")})[t] || t;
+}
+function drawDots(){
+  const el=document.getElementById("progdots"); el.innerHTML="";
+  for(let i=0;i<H.items;i++){ const d=document.createElement("span"); d.className="pdot"+(i<H.i?" on":"")+(i===H.i?" now":""); el.appendChild(d); }
+}
+function nextItem(){
+  H.i++;
+  if(H.i>=H.lvl.items.length){ return finishLevel(); }
+  drawDots(); fbEl().textContent=""; fbEl().className="feedback";
+  card().innerHTML="";
+  const item = H.lvl.items[H.i];
+  (RENDER[H.lvl.type] || RENDER.path)(item);
+}
+function correct(msg){ H.wrong+=0; fbSet(true,msg); setTimeout(nextItem, 750); }
+function wrongOne(){ H.wrong++; fbSet(false,"Nochmal schauen — du schaffst das!"); }
+function fbSet(ok,msg){ const f=fbEl(); f.textContent=(ok?"✓ ":"")+msg; f.className="feedback "+(ok?"ok":"bad"); beep(ok); vibrate(ok?30:[60,40,60]); }
+
+function pickVoice(lang){ // passende Stimme waehlen: exakt > Sprachfamilie > erstbeste
+  try{ const vs=speechSynthesis.getVoices()||[]; if(!vs.length) return null;
+    const l=(lang||"de-DE").toLowerCase(), fam=l.split("-")[0];
+    return vs.find(v=>(v.lang||"").toLowerCase()===l) || vs.find(v=>(v.lang||"").toLowerCase().startsWith(fam+"-")) || null;
+  }catch(e){ return null; }
+}
+try{ speechSynthesis.getVoices();
+  speechSynthesis.addEventListener("voiceschanged", function(){ try{ if(H&&H.lvl&&document.querySelector(".screen.active").id==="scr-game"){ const gc=document.getElementById("gamecard"); gc.innerHTML=""; fbSet(true,""); RENDER[H.lvl.type](H.lvl.items[H.i]); } }catch(e){} });
+}catch(e){}
+function speak(txt, lang){
+  if(S.settings.sound!=="an") return;
+  try{ const u=new SpeechSynthesisUtterance(txt); u.lang=lang||"de-DE"; u.rate=.9;
+    const v=pickVoice(lang); if(v)u.voice=v;   // ohne passende Stimme: Systems-default (Hinweis steht in den Einstellungen)
+    speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){}
+}
+function beep(ok){ if(S.settings.sound!=="an")return; try{
+  const ctx = beep.ctx || (beep.ctx=new (window.AudioContext||window.webkitAudioContext)());
+  if(ctx.state==="suspended"){ try{ ctx.resume(); }catch(e){} }
+  const o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(ctx.destination);
+  o.frequency.value= ok?880:220; g.gain.setValueAtTime(.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+.25);
+  o.start(); o.stop(ctx.currentTime+.26);}catch(e){} }
+function vibrate(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+
+/* --- kleine UI-Bausteine --- */
+function instr(txt){ const d=document.createElement("p"); d.className="instr"; d.innerHTML=txt; card().appendChild(d); return d; }
+function wordBox(w){ const d=document.createElement("div"); d.className="bigword"; d.textContent=w; card().appendChild(d); return d; }
+function voiceMissing(l){ // Stimmenvorrat noch leer (async) -> nicht verbieten, erst nachladen abwarten
+  try{ const vs=speechSynthesis.getVoices()||[]; if(!vs.length) return false;
+    const fam=(l||"de-DE").split("-")[0].toLowerCase();
+    return !vs.some(v=>(v.lang||"").toLowerCase().startsWith(fam)); }catch(e){ return false; } }
+function speakRow(target, lang){
+  if(voiceMissing(lang)){ const s=document.createElement("span"); s.className="voicechip";
+    s.textContent="🔇 Stimme fehlt ("+(lang||"").split("-")[0]+") — Sprachpaket nachladen"; card().appendChild(s); return null; }
+  const b=document.createElement("button"); b.className="speakbtn"; b.textContent="🔊 Vorlesen";
+  b.onclick=()=>{ speak(typeof target==="string"?target:target.wort||"", lang); };
+  card().appendChild(b); return b;
+}
+function choiceRow(opts, onPick){ // opts:[{label,right?}] — falsch: Chip aus, weiterversuchen; fest wird erst bei richtig
+  const wrap=document.createElement("div"); wrap.className="choicegrid";
+  let decided=false;
+  opts.forEach(o=>{ const b=document.createElement("button"); b.className="opt"+(String(o.label).length>4?" small":""); b.innerHTML=o.label;
+    b.onclick=()=>{ if(decided)return;
+      if(o.right){ decided=true; b.classList.add("right"); [...wrap.children].forEach(c=>c.disabled=true); onPick(true); }
+      else { b.classList.add("wrong"); b.disabled=true; onPick(false); } };
+    wrap.appendChild(b); });
+  card().appendChild(wrap); return wrap;
+}
+
+/* ===================== RENDERER ===================== */
+const RENDER = {};
+
+RENDER.buchstaben = (it)=>{
+  instr("Sprich das Wort laut vor und tippe den Buchstaben, damit es <b>ANFÄNGT</b>.");
+  wordBox(it.wort); speakRow(it,"de-DE");
+  choiceRow(shuffle(it.kands).map(k=>({label:k, right: k===it.wort[0].toLowerCase()})), ok=>{ if(ok) correct("Richtig — "+it.wort+" beginnt mit „"+it.wort[0]+"“!"); else wrongOne(); });
+};
+
+RENDER.kurzlang = (it)=>{
+  renderSortierhaus(it, [["k","KURZ","Konsonant wird doppelt<br>z. B. Sonne"],["l","LANG","h oder Doppelvokal<br>z. B. Zahn, Boot"]]);
+};
+RENDER.frsort = (it)=>{
+  instr("In welches Haus gehört das Wort — <b>ou</b> oder <b>u</b>?");
+  renderSortierhaus(it, [["ou","OU-Haus","wie in le loup 🐺"],["u","U-Haus","wie in la rue 🛣"]]);
+};
+/* Gemeinsamer Sortier-Renderer: ein Wort nach dem Other tippen */
+function renderSortierhaus(it, hauser){
+  const wb = wordBox(it.show || it.wort);
+  speakRow(it, it.lang||"fr-FR");
+  const hz=document.createElement("div"); hz.className="houses";
+  hauser.forEach(([v,label,sub])=>{ const d=document.createElement("button"); d.className="house";
+    d.style.background = v==="k"||v==="ou" ? "#C0392B" : "#2F6DB3"; // rot/blau distinktiv
+    if(v==="u") d.style.background="#8E4A9E";
+    d.innerHTML=label+"<small>"+sub+"</small>";
+    d.onclick=()=>{ const ok=(v===it.ziel); if(ok){d.style.outline="4px solid var(--gold)";} 
+      if(ok) correct(v==="k"?"Kurz! Doppelter Konsonant.":"Lang — gut gehört!"); else {wrongOne();} };
+    hz.appendChild(d); });
+  card().appendChild(hz);
+}
+
+RENDER.silben = (it)=>{
+  instr("Tippe die Silben in der <b>richtigen Reihenfolge</b> an. Erst klopfen, dann tippen!");
+  wordBox(it.wort); speakRow(it,"de-DE");
+  const slotz=document.createElement("div"); slotz.className="seqparts"; card().appendChild(slotz);
+  let built=[]; let locked=false;
+  function refresh(){ slotz.innerHTML = built.map((t,i)=>"<span class='partchip used'>"+t+"</span>").join("") || "<span class='hint'>noch nichts getippt</span>"; }
+  const bank=document.createElement("div"); bank.className="chiplebank"; card().appendChild(bank);
+  shuffle(it.teile).forEach(t=>{ const b=document.createElement("button"); b.className="wchip"; b.textContent=t;
+    b.onclick=()=>{ if(locked)return; built.push(t); b.classList.add("done"); refresh();
+      if(built.join("")===it.teile.join("")){ locked=true; correct(it.wort+" — "+it.teile.join("-")+". Super geklopft!"); } };
+    bank.appendChild(b); });
+  const clr=document.createElement("button"); clr.className="softbtn"; clr.textContent="↺ neu anfangen"; clr.style.display="block"; clr.style.margin="8px auto 0";
+  clr.onclick=()=>{ built=[]; locked=false; [...bank.children].forEach(c=>c.classList.remove("done")); refresh(); };
+  slotz.parentNode.appendChild(clr); refresh();
+};
+
+RENDER.umlaut = (it)=>{
+  instr("Welcher Plural passt zum Wort?");
+  wordBox(it.sg); speakRow(it.sg,"de-DE");
+  choiceRow(it.opt.map(o=>({label:o, right:o===it.right})), ok=>ok?correct("Gut — "+it.sg+" → "+it.right+"!"):(wrongOne()));
+};
+
+
+RENDER.groess = (it)=>{
+  instr("Hier ist ein Fehler versteckt. Welcher Satz ist <b>ganz richtig</b>?");
+  const wb=document.createElement("div"); wb.className="readbox"; wb.style.textAlign="center"; wb.innerHTML=it.satz; card().appendChild(wb);
+  choiceRow(it.opt.map(o=>({label:o,right:o===it.right})), ok=>ok?correct("Sauber geschrieben — "+it.right+" ✓"):(wrongOne()));
+};
+
+RENDER.einmaleins = (it)=>{
+  instr("Mal-Aufgabe — tippe das richtige Ergebnis an. Denk laut mit: zum Beispiel <b>3 × 4</b> ist drei-mal-vier …");
+  const wb=document.createElement("div"); wb.className="bigword"; wb.style.fontSize="2rem"; wb.textContent=it.auf; card().appendChild(wb);
+  speakRow(it.auf.replace(/(\d+) × (\d+)/, "$1 mal $2"), "de-DE");
+  choiceRow(it.opt.map(o=>({label:o,right:o===it.right})), ok=>ok?correct("Richtig — "+it.auf.replace(" = ?","")+" = "+it.right+" ✓"):(wrongOne()));
+};
+
+RENDER.verbendungen = (it)=>{
+  instr("Schreib die Endung auf die Linie — tippe sie an.");
+  const wb=document.createElement("div"); wb.className="bigword"; wb.style.fontSize="1.7rem"; wb.textContent=it.satz.replace("___","…"); card().appendChild(wb);
+  speakRow(it.pro+" "+it.inf.replace("___",""),"de-DE");
+  choiceRow(it.opt.map(o=>({label:o,right:o===it.right})), ok=>ok?correct(it.pro+" "+it.satz.replace("___",it.right)+" ✓"):(wrongOne()));
+};
+function verbEndRight(it){ return ({spielen:"spiele",machen:"machst",sagen:"sagt",tanzen:"tanzen",rennen:"rennt"})[it.inf] || it.opt.find(o=>o.startsWith(it.satz.slice(0,3)))||it.opt[0]; }
+
+RENDER.lesen = (it)=>{
+  instr("Lies den Text <b>drei Mal</b> — tippe pro Durchgang einen Stern ⭐ und beantworte dann die Frage.");
+  const tb=document.createElement("div"); tb.className="readbox"; tb.innerHTML="<b>"+it.titel+"</b><br>"+it.text; card().appendChild(tb);
+  speakRow(it.text,"de-DE");
+  const sb=document.createElement("div"); sb.className="starbtns";
+  let done=0; for(let i=1;i<=3;i++){ const b=document.createElement("button"); b.className="starbtn"; b.textContent="⭐";
+    b.onclick=()=>{ if(b.dataset.on)return; b.dataset.on=1; b.style.background="#fff8e3"; done++; fbSet(true,"Lauf "+done+" geschafft."); };
+    sb.appendChild(b); }
+  card().appendChild(sb);
+  const f = it.fragen[0]; // eine Verstehensfrage (Stärke!) — Antwort richtig gemerkt, Optionen gemischt:
+  const qw=document.createElement("div"); qw.className="card"; qw.style.boxShadow="none"; qw.style.borderStyle="dashed";
+  qw.innerHTML="<b>"+f[0]+"</b>"; card().appendChild(qw);
+  const richtig=f[1][0];
+  choiceRow(shuffle(f[1]).map(o=>({label:o, right:o===richtig})), ok=>{ if(ok){ correct("Genau — dein Textverständnis ist eine Stärke!"); } else { wrongOne(); } });
+};
+
+RENDER.frhoer = (it)=>{
+  if(!it._t) it._t = Math.random()<.5 ? it.a : it.b;   // Ziel einmalig festlegen
+  instr("🎧 <b>Hör-Spiel:</b> Tippe auf 🔊 und höre genau — dann tippe an, was du gehört hast.");
+  speakRow({wort: it._t}, "fr-FR");
+  const again=document.createElement("button"); again.className="softbtn"; again.textContent="🔁 Nochmal hören";
+  again.onclick=()=>speak(it._t,"fr-FR"); card().appendChild(again);
+  choiceRow([{label:it.a,right:it.a===it._t},{label:it.b,right:it.b===it._t}], ok=>ok?correct("„"+it._t+"“ — exakt richtig gehört ✓"):(wrongOne()));
+};
+
+RENDER.frzauber = (it)=>{ renderSortierhaus(it, [["ou","OU-Haus","wie loup 🐺"],["u","U-Haus","wie rue 🛣"]]); };
+/* frzauber items haben .wort/.ziel + show -> renderSortierhaus nutzt show ✓ */
+
+RENDER.path = (it)=>{
+  instr("Der Zahlenpfad "+(it.hinweis.includes("rück")?"geht <b>rückwärts</b>":"geht <b>vORWÄRTS</b>")+" — "+it.hinweis+". Tippe die fehlenden Zahlen.");
+  const row=document.createElement("div"); row.className="pathrow"; card().appendChild(row);
+  let gi=0; let curVal=null; let entry=[]; it._adv=false;
+  it.seq.forEach((n,idx)=>{ const d=document.createElement("span"); d.className="pnum"+(it.gaps.includes(idx)?" blank":""); d.textContent = it.gaps.includes(idx)?"?":n; row.appendChild(d); });
+  // Eingabefelder antippen -> Keypad
+  const kb=document.createElement("div"); kb.className="keypad"; card().appendChild(kb);
+  let buf="", neg=false;
+  function preview(){ const f=[...row.children].find((c,i)=>it.gaps.includes(i)&&entry[i]===undefined); if(f){ f.textContent=(neg?"\u2212":"")+(buf||"?"); f.style.borderColor="var(--gold)"; } }
+  ["1","2","3","4","5","6","7","8","9","\u2212","0","\u232b"].forEach(k=>{ const b=document.createElement("button"); b.textContent=k;
+    b.onclick=()=>{ if(k==="\u232b"){ buf=buf.slice(0,-1); if(!buf) neg=false; } else if(k==="\u2212"){ neg=!neg; } else { buf=(buf+k).slice(-3); } preview(); };
+    kb.appendChild(b); });
+  const okb=document.createElement("button"); okb.className="okbtn"; okb.textContent="\u2713";
+  okb.onclick=()=>{ let idx=-1; for(let q=0;q<row.children.length && idx<0;q++){ if(it.gaps.includes(q)&&entry[q]===undefined) idx=q; }
+    if(idx<0||buf==="") return;
+    const val=(neg?-1:1)*parseInt(buf,10); const gs=function(n){ return String(n).replace("-","\u2212"); }; entry[idx]=gs(val); const c=row.children[idx]; c.textContent=gs(val); c.style.borderStyle="solid";
+    if(val===it.seq[idx]){ c.style.borderColor="var(--ok)"; c.style.background="#eaf6ef"; fbSet(true, gs(it.seq[idx])+" \u2713"); }
+    else { H.wrong++; c.style.borderColor="var(--bad)"; c.textContent=gs(it.seq[idx]); fbSet(false,"Die Lücke war "+gs(it.seq[idx])+". — gleich noch einmal!");
+           setTimeout(()=>{ if(entry[idx]!==undefined){ entry[idx]=undefined; c.textContent="?"; c.className="pnum blank"; c.style.cssText=""; } }, 900); }
+    buf=""; neg=false;
+    if(it.gaps.every(g=>entry[g]!==undefined) && !it._adv){ it._adv=true; setTimeout(nextItem, 1300); } };
+  kb.appendChild(okb);
+};
+
+RENDER.dienes = (it)=>{
+  if(it.modi==="lesen"){
+    instr("Wie heisst diese Zahl? Zehner-Stäbe und Quadrate zählen.");
+    const d=document.createElement("div"); d.className="dienes"; card().appendChild(d);
+    for(let i=0;i<it.zehner;i++){ const b=document.createElement("div"); b.className="bar"; d.appendChild(b); }
+    const u=document.createElement("div"); u.className="units"; for(let i=0;i<it.einer;i++){ const s=document.createElement("span"); s.className="sq"; u.appendChild(s);} d.appendChild(u);
+    numEntry( (v)=>{ const want=it.zehner*10+it.einer; if(v===want) correct(want+" ✓ — "+it.zehner+" Zehner und "+it.einer+" Einer!"); else {wrongOne();} } );
+  } else if(it.modi==="verwechsler"){
+    instr("👂 <b>Eltern sagen an</b> (oder tippe 🔊): Kreise die richtige Zahl an — achte auf Zehner und Einer!");
+    speakRow({wort:String(it.a)},"de-DE");
+    choiceRow([{label:String(it.a),right:true},{label:String(it.b)}], ok=>ok?correct("Zahlenverwechsler gemeistert ✓"):(wrongOne()));
+  } else { // malen (Papier-Kasten bleibt im PDF; hier als Zählhilfe)
+    instr("Male die Zahl <b>"+it.z+"</b> — zuerst überlegen: wie viele Zehner, wie viele Einer?");
+    const t=(Math.floor(it.z/10)), e=it.z%10;
+    numEntry(v=>{ if(v===it.z) correct(it.z+" ✓ = "+t+" Zehner + "+e+" Einer!"); else wrongOne(); });
+  }
+};
+
+RENDER.zerlegen = (it)=>{
+  instr("Zahle mit: <b>"+it.gegeben+"</b> sind schon da — wie viel fehlt noch bis <b>"+it.ziel+"</b>?");
+  const dots=document.createElement("div"); dots.className="pathrow"; card().appendChild(dots);
+  for(let i=0;i<it.ziel;i++){ const s=document.createElement("span"); s.className="pdot"+(i<it.gegeben?" on":""); s.style.width="20px";s.style.height="20px"; dots.appendChild(s);} 
+  numEntry(v=>{ const want=it.ziel-it.gegeben; if(v===want) correct(it.gegeben+" + "+want+" = "+it.ziel+" ✓"); else wrongOne(); });
+};
+
+RENDER.storysign = (it)=>{
+  instr("Lies und überlege: <b>Plus oder Minus?</b> Danach tippst du das Ergebnis.");
+  const stx=document.createElement("div"); stx.className="storytext"; stx.innerHTML=it.text; card().appendChild(stx);
+  const spb=document.createElement("button"); spb.className="speakbtn"; spb.textContent="🔊 Vorlesen";
+  spb.onclick=function(){ speak(it.text.replace(/<[^>]+>/g,""),"de-DE"); }; card().appendChild(spb);
+  let phase=1;
+  const a=extractNums(it.text); // [Anfangszahl, Anzahl] aus der Geschichte
+  const duos=document.createElement("div"); duos.className="signduo"; card().appendChild(duos);
+  [["+","#2E7D4F"],["−","#C0392B"]].forEach(([z,col])=>{ const b=document.createElement("button"); b.className="signbtn"; b.style.background=col; b.textContent=z;
+    b.onclick=()=>{ if(phase>1) return;
+      if(z===it.zeichen){ phase=2; fbSet(true, z==="+"?"Richtig — es kommen <b>DAZU</b>!":"Richtig — es gehen <b>WEG</b>!"); [...duos.children].forEach(c=>c.disabled=true); setTimeout(numPhase,450); }
+      else { H.wrong++; b.classList.add("wrong"); fbSet(false,"Überlege nochmal: „weg“ oder „dazu“? Lies es dir vor."); speak(it.text.replace(/<[^>]+>/g,""),"de-DE"); } };
+    duos.appendChild(b); });
+  function numPhase(){ const want = a ? (it.zeichen==="−" ? Math.abs(a[0]-a[1]) : a[0]+a[1]) : null;
+    instr("<b>Und wie viel ist am Ende?</b> Tippe das Ergebnis.");
+    if(want===null) return;
+    numEntry(v=>{ if(v===want) correct(want+" ✓ — super gerechnet!"); else wrongOne(); }); }
+};
+
+RENDER.wizard = (it)=>{
+  instr("Zehnerübergang-Trainer — Schritt für Schritt wie auf dem Blatt M6.");
+  const wb=document.createElement("div"); wb.className="bigword"; wb.textContent=it.a+" + "+it.b; card().appendChild(wb); speakRow(it.a+" plus "+it.b,"de-DE");
+  // Erstens: bis zum vollen Zehner
+  stepWizard(card(), it, 0);
+};
+function stepWizard(root, it, stage){
+  const z = Math.ceil(it.a/10)*10;    // nächster voller Zehner
+  if(stage===0){
+    const ten = z - it.a;             // wie viel muss DAZUKOMMEN?
+    const distr=[ten+1, ten+2].filter(x=>x!==ten);
+    const opts=shuffle([String(ten), ...distr.map(String)]);
+    instr("<b>Erstens:</b> Wie viel muss zu "+it.a+" <b>dazukommen</b>, damit ein voller Zehner ("+z+") entsteht?");
+    choiceRow(opts.map(o=>({label:o, right:o===String(ten)})), ok=>{ if(ok){ correct("Ja — "+ten+" bringen uns auf "+z+"!"); setTimeout(()=>stepWizard(root,it,1),800); } else wrongOne(); });
+  } else {
+    const ten=z-it.a, rest=it.b-ten, want=z+rest;
+    instr("<b>Zweitens:</b> Es sind noch <b>"+rest+"</b> übrig. Rechne "+z+" + "+rest);
+    numEntry(v=>{ if(v===want) correct(want+" ✓ — genau sorechnet der Zehnerübergang!"); else wrongOne(); });
+  }
+}
+
+RENDER.explain = (it)=>{
+  instr("<b>"+it.frage+"</b> — ordne die drei Sätze in der <b>richtigen Reihenfolge</b> an (erst → dann → am Ende).");
+  const slots=document.createElement("div"); card().appendChild(slots);
+  let used=[];
+  function drawSlots(){ slots.innerHTML=""; it.satz.forEach((_,i)=>{ const d=document.createElement("div"); d.className="slot"+(used[i]?" filled":""); d.textContent=used[i]?used[i].slice(0,34)+"…":""; slots.appendChild(d); }); }
+  const bankw=document.createElement("div"); bankw.className="seqparts"; card().appendChild(bankw);
+  drawSlots();
+  shuffle(it.satz).forEach(t=>{ const b=document.createElement("button"); b.className="partchip"; b.textContent=t.length>40?t.slice(0,38)+"…":t;
+    b.onclick=()=>{ used.push(t); b.classList.add("used"); drawSlots(); speak(t,"de-DE");
+      if(used.length===it.satz.length){ const ok = used.join("|")===it.satz.join("|"); 
+        if(ok) correct("Perfekter Rechenweg — so kannst du ihn auch auf Papier erklären ✓"); else { H.wrong++; fbSet(false,"Die Reihenfolge war: Erstens … Dann … Am Ende. Neue Runde!"); setTimeout(function(){ used.length=0; [...bankw.querySelectorAll(".partchip")].forEach(c=>c.classList.remove("used")); drawSlots(); },1500); } } };
+    bankw.appendChild(b); });
+};
+
+/* numEntry: Ziffernblock mit ✓ — gibt Zahl zurück */
+function numEntry(cb){
+  const box=document.createElement("div"); box.className="keynumbox"; box.textContent="_"; card().appendChild(box);
+  let buf="", neg=false;
+  function setBox(){ box.textContent=(neg?"\u2212":"")+(buf||"_"); }
+  const kb=document.createElement("div"); kb.className="keypad"; card().appendChild(kb);
+  function press(k){
+    if(k==="\u232b"){ if(buf) buf=buf.slice(0,-1); else neg=false; setBox(); return; }
+    if(k==="\u2212"){ neg=!neg; setBox(); return; }
+    if(k==="\u2713"){ if(buf!=="") cb((neg?-1:1)*parseInt(buf,10)); buf=""; neg=false; setBox(); return; }
+    buf=(buf+k).slice(-3); setBox();
+  }
+  ["1","2","3","4","5","6","7","8","9","\u2212","0","\u232b"].forEach(k=>{ const b=document.createElement("button"); b.textContent=k; b.onclick=()=>press(k); kb.appendChild(b); });
+  const okb=document.createElement("button"); okb.className="okbtn"; okb.textContent="\u2713"; okb.onclick=()=>press("\u2713"); kb.appendChild(okb);
+}
+
+/* Zahlen aus einer Story ziehen ("hat 7 Karotten ... 4 weitere") */
+function extractNums(txt){ const m=[...txt.matchAll(/(\d+)/g)].map(x=>parseInt(x[1],10)); return m.length>=2?[m[m.length-2],m[m.length-1]]:null; }
+
+/* ================================================================
+   6) HARNESS: Level beenden -> Sterne -> speichern
+   ================================================================ */
+function finishLevel(){
+  const n=H.items; const w=H.wrong;
+  const stars = (w===0 && n>0)?3 : (w<=Math.max(1,Math.ceil(n/4))?2:1);
+  S.stars[H.lvl.id]=Math.max(S.stars[H.lvl.id]||0, stars); save(); refreshHeader();
+  document.getElementById("donetitle").textContent = stars===3?"Perfekt! Drei Sterne! ⭐⭐⭐":stars===2?"Geschafft! Zwei Sterne. ⭐⭐":"Durchgehalten — ein Stern! ⭐";
+  document.getElementById("donestars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  const key=H.lvl.key||"de";
+  const hasNext = H.lvl.mon < 11;   // jedes Fach hat in JEDEM Monat ein Level
+  document.getElementById("donehint").innerHTML = stars===3? "Ohne einen Fehler — trag es bitte in den Wochen-Tracker ein (S2)!" :
+     w>0? "Fehler sind Training. Noch eine Runde?" : "";
+  const scEl=document.getElementById("starcode");
+  if(scEl){ const sums=MONTHS.map((_,mi)=>["de","fr","ma"].reduce((t,s)=>t+(S.stars[MONTHS[mi]+"-"+s]||0),0));
+    const ges=Object.values(S.stars).reduce((a,b)=>a+b,0);
+    scEl.innerHTML="✏️ Tracker-Heft (S2): <b>"+ges+" von 108</b> Sternen · Aug→Jul: "+sums.join("·"); }
+  document.getElementById("btndonenext").style.display = hasNext? "" : "none";
+  document.getElementById("btndonenext").onclick=()=>{ if(hasNext) startLevel(buildLevel(H.lvl.mon+1, key)); };
+  showScreen("scr-done"); beep(true); vibrate([40,30,40,30,80]);
+}
+
+
+/* ================================================================
+   7) HOME / NAV / EINSTELLUNGEN
+   ================================================================ */
+function refreshHeader(){
+  const tot=Object.values(S.stars).reduce((a,b)=>a+b,0);
+  document.getElementById("totalstars").textContent="⭐ "+tot;
+}
+function unlockedCount(sub){ let c=0; for(let m=0;m<12;m++){ const p=levelPlan(m,sub); if(p){c++; if(!S.stars[MONTHS[m]+"-"+sub]) break;} } return c; }
+
+function renderHome(){
+  const host=document.getElementById("monthlist"); host.innerHTML="";
+  const now = new Date(); const cal=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  const curM = MONTHS.indexOf(cal[now.getMonth()]); // Schuljahr beginnt August -> INDEX in MONTHS
+  // Jahresleiste
+  const yb=document.getElementById("yearbar"); yb.innerHTML="";
+  for(let m=0;m<12;m++){ const d=document.createElement("div"); if(m===curM)d.className="now"; 
+    let done=true; ["de","fr","ma"].forEach(s=>{ if(!S.stars[MONTHS[m]+"-"+s]) done=false; }); if(done)d.classList.add("done"); yb.appendChild(d);}
+  // Monate
+  for(let m=0;m<12;m++){
+    const head=document.createElement("div"); head.className="monthhead";
+    let done3=["de","fr","ma"].every(s=>S.stars[MONTHS[m]+"-"+s]);
+    head.innerHTML="<span class='mh-label'>"+(m===curM?"▶ ":"")+FULL[m]+"</span><span class='mh-bar'><span class='mh-fill' style='width:"+(done3?100:(["de","fr","ma"].filter(s=>S.stars[MONTHS[m]+"-"+s]).length/3*100))+"%'></span></span>";
+    host.appendChild(head);
+    const chips=document.createElement("div"); chips.className="chips";
+    ["de","fr","ma"].forEach(sub=>{
+      const p=levelPlan(m,sub); const b=document.createElement("button"); b.className="chip "+sub;
+      const st=S.stars[MONTHS[m]+"-"+sub];
+      // Freischaltung: vorheriges Level desselben Faches muss Sterne haben (oder Monat 0)
+      let locked = m>0 && !S.stars[MONTHS[m-1]+"-"+sub];
+      if(locked){ b.classList.add("locked"); }
+      const stxt = st? "⭐".repeat(st)+"☆".repeat(3-st) : "";
+      b.innerHTML=(sub==="de"?"🇩🇪":sub==="fr"?"🇫🇷":"➕")+"<span>"+p.label+"</span><span class='stars'>"+(locked?"🔒":stxt)+"</span>";
+      b.onclick=()=>{ if(!locked) startLevel(buildLevel(m,sub)); };
+      chips.appendChild(b);
+    });
+    host.appendChild(chips);
+  }
+}
+
+function showScreen(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id===id));
+  document.querySelectorAll("footer.navbar button").forEach(b=>b.classList.toggle("active", b.dataset.scr===id));
+  window.scrollTo(0,0); }
+
+document.getElementById("btnsettings").onclick=()=>{ syncSettings(); showScreen("scr-settings"); };
+document.querySelectorAll("footer.navbar button").forEach(b=>b.onclick=()=>{ if(b.dataset.scr==="scr-home")renderHome(); showScreen(b.dataset.scr); });
+document.getElementById("btndoneback").onclick=()=>{ renderHome(); showScreen("scr-home"); };
+
+function seg(id, key){ const host=document.getElementById(id);
+  [...host.children].forEach(btn=>btn.onclick=()=>{ S.settings[key]=btn.dataset.v; save(); syncSettings(); renderHome(); refreshHeader(); }); }
+seg("segklasse","klasse"); seg("segyear","year"); seg("segsound","sound");
+
+function syncSettings(){
+  const s=S.settings;
+  [["segklasse",s.klasse],["segyear",s.year],["segsound",s.sound]].forEach(([id,v])=>{ [...document.getElementById(id).children].forEach(b=>b.classList.toggle("on", b.dataset.v===v)); });
+  document.getElementById("playername").value=s.name||"";
+  document.getElementById("headtitle").textContent = "Mein Lern-Spiel" + (s.name?" · "+s.name:"");
+
+  const _T=tierOf(); const _kr=document.getElementById("segklasse").closest(".setrow");
+  if(_kr)_kr.style.display=_T?"none":"";
+}
+document.getElementById("playername").addEventListener("change",e=>{ S.settings.name=e.target.value.trim(); save(); syncSettings(); });
+
+/* Sichern / Wiederherstellen / Reset */
+document.getElementById("btsexport").onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="lernspiel-stand.json"; a.click(); };
+document.getElementById("impfile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{ try{ S=Object.assign(defState(), JSON.parse(r.result)); save(); syncSettings(); renderHome(); refreshHeader(); alert("Wiederhergestellt ✓"); }catch(err){ alert("Datei war leider nichts."); } };
+  r.readAsText(f); });
+document.getElementById("btnreset").onclick=()=>{ if(confirm("Wirklich alles von vorn?")){ S=defState(); save(); syncSettings(); renderHome(); refreshHeader(); } };
+
+/* Sterne-Regal */
+function renderStars(){
+  const shelf=document.getElementById("shelf"); shelf.innerHTML="";
+  let tot=0, per={de:0,fr:0,ma:0};
+  Object.entries(S.stars).forEach(([id,v])=>{ tot+=v; const s=id.split("-")[1]; if(per[s]!==undefined)per[s]+=v; });
+  document.getElementById("starstats").innerHTML="Gesamt: <b>"+tot+"</b> ⭐ · Deutsch "+per.de+" · Französisch "+per.fr+" · Mathe "+per.ma+
+    "<br>(3 ⭐ = Level ohne Fehler geschafft.)";
+  for(let i=0;i<12;i++){ const d=document.createElement("div"); d.className="badge"+(tot>=i*6?"":" empty"); d.textContent=tot>=i*6?["🌟","⭐","🏅","🎖"][i%4]:"·"; shelf.appendChild(d);} 
+}
+
+/* ================================================================
+   8) START
+   ================================================================ */
+syncSettings(); refreshHeader(); renderHome(); renderStars();
+const _origShow=showScreen; showScreen=function(id){ if(id==="scr-stars")renderStars(); _origShow(id); };
+</script>
+</body>
+</html>
