@@ -123,6 +123,9 @@ header.top h1{font-size:1.05rem;margin:0;color:var(--de);flex:1;}
 }
 .speakbtn{border-color:var(--fr);}
 .voicechip{display:block;width:max-content;max-width:96%;margin:8px auto;padding:10px 12px;font-size:.85rem;font-weight:600;line-height:1.4;text-align:center;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);opacity:.72;cursor:default;}
+.progtag{margin-left:10px;font-size:.8rem;font-weight:600;color:#5b6472;vertical-align:middle;}
+.midchip{position:fixed;left:50%;top:13%;transform:translateX(-50%) scale(.9);background:#2E7D4F;color:#fff;padding:12px 18px;border-radius:16px;font-weight:700;font-size:1rem;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:60;}
+.midchip.show{opacity:1;transform:translateX(-50%) scale(1);}
 .progressdots{display:flex;gap:6px;justify-content:center;margin:8px 0;}
 .pdot{width:13px;height:13px;border-radius:99px;background:#e0d9c9;}
 .pdot.on{background:var(--gold);} .pdot.now{outline:3px solid var(--de);}
@@ -218,7 +221,7 @@ footer.navbar button.active{color:var(--de);background:#eaf1f9;}
       <span class="subtag" id="gametagsub">Fach</span>
       <b id="gametitle" style="font-size:1rem;">Level</b>
     </div>
-    <div class="progressdots" id="progdots"></div>
+    <div class="progressdots" id="progdots"><span class="progtag" id="progtag"></span></div>
     <div class="card" id="gamecard"></div>
     <div class="feedback" id="feedback"></div>
   </section>
@@ -547,7 +550,7 @@ function buildLevel(m, sub){
       lvl.items = zerlegItems(m, hard4);
       break; }
     case "storysign": { // Plus/Minus-Geschichte + Ergebnis
-      const bank = sliceRot("geschichten", m).slice(0, (hard4||useX())?6:4);
+      const bank = sliceRot("geschichten", m).slice(0, tierOf()===1?5:(hard4||useX())?7:6);
       lvl.items = bank.map(g=>{ const minus=/weg|gegessen|kaputt|verlore|verlier|fall/i.test(g[0]); return {text:g[0], zeichen:minus?"−":"+"}; });
       break; }
     case "wizard": { // Zehnerübergang Schritt-für-Schritt (M6)
@@ -586,7 +589,9 @@ const TBANK = {
     geschichten:[ ["Der Hase hat <b>3</b> Karotten. Der Igel bringt ihm <b>2 weitere</b>."],
                   ["Auf dem Ast sassen <b>4 Vögel</b>. <b>1 fliegt weg</b>."],
                   ["Im Teich waren <b>5 Frösche</b>. <b>2 springen weg</b>."],
-                  ["Ein Korb hat <b>4 Äpfel</b>. <b>2 werden gegessen</b>."] ],
+                  ["Ein Korb hat <b>4 Äpfel</b>. <b>2 werden gegessen</b>."],
+                  ["Auf dem Baum waren <b>6 Vögel</b>. <b>2 fliegen weg</b>."],
+                  ["<b>4 Bienen</b> sitzen auf einer Blume. <b>3 weitere</b> kommen dazu."] ],
     lesen:[ BANKS.lesen[2], {t:"Die Vögel auf der Wiese",
        x:"Auf der Wiese sassen <b>3</b> Vögel. <b>1 fliegt weg</b>.",
        f:[["Wie viele Vögel sind übrig?",["2","1","3"]]]} ]
@@ -600,7 +605,7 @@ const TBANK = {
     verben: BANKS.verben.slice(0,4),
     frSons: BANKS.frSons.slice(0,6),
     frPaare: BANKS.frPaare.slice(0,3),
-    geschichten: BANKS.geschichten.slice(0,5),
+    geschichten: BANKS.geschichten.slice(0,7),
     lesen:[ BANKS.lesen[1], BANKS.lesen[2] ]  // Kleine Maus / Bagger Berta
   }
 };
@@ -614,29 +619,33 @@ function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){const j=Ma
 
 function maPathItems(m, hard4){
   // Schwierigkeit: fruehe Monate +-1/2 kleine Zahlen -> später ±5/±10 bis ~90. X (Schuljahr 27/28) schiebt vor.
-  const X=useX(); const T=tierOf(); const d = Math.min(9, Math.max(-1, m + (hard4?2:0) + (X?2:0) - (T===1?5:(T===2?3:0))));
-  const items=[]; const n = d<3?3 : (d<7?4:(X||hard4)?6:5);
+  const X=useX(); const T=tierOf(); const d = Math.min(9, Math.max(-1, m + (hard4?2:0) + (X?2:0) - (T===1?4:(T===2?2:0))));
+  const items=[]; const n = T ? (d<2?5:(d<6?6:7)) : (d<2?6:(d<6?7:8));
   for(let k=0;k<n;k++){
     let start, step;
-    if(d<3){ start=rnd(X?8:2, X?19:9); step=(k%2)?-1:1; }
-    else if(d<7){ start=rnd(8, X?45:25); step=[-1,-2,1][(d+k)%3]; }
+    if(d<3){ start=rnd(X?8:T===1?4:6, X?19:(T?12:9)); step=(k%2)?-1:1; }
+    else if(d<7){ start=rnd(8+(T||0)*3, X?55:(T?38:25)); step=[-1,-2,1][(d+k)%3]; }
+    else if(!T&&d>=8){ const big=(hard4||X); step=[-25,-50,25,50,100][(d+k)%5];
+      const lo=big?300:120, hi=(big?950:480);
+      start = step>0 ? rnd(lo, Math.max(lo, Math.min(hi, 1000-6*step))) : rnd(lo,hi); }
     else { start=(X||hard4)? rnd(30,88) : rnd(20,55);
            const pool = d>=8 ? [-2,-5,5,3,-10] : [-2,-5,5,3];
            step=pool[(d*2+k)%pool.length]; if(X && k%3===2) step=-1; }
     let s2=[]; let c=start; for(let i=0;i<7;i++){ s2.push(c); c+=step; }
     if(T){ const mn=Math.min(...s2); if(mn<0) s2=s2.map(v=>v-mn); } // Klasse 1/2: Zahlenpfad nicht unter 0
     // 2-3 Lücken setzen
-    const gaps=[...new Set([rnd(1,5), rnd(2,6)])].filter(g=>g>0&&g<7);
-    items.push({seq:s2, gaps:gaps.slice(0,n>=4?3:2), hinweis:(step>0?"vorwärts +":"rückwärts −")+Math.abs(step)});
+    const gaps=[...new Set(n>=5 ? [rnd(0,6),rnd(1,5),rnd(2,6)] : [rnd(1,5), rnd(2,6)])].filter(g=>g>0&&g<7);
+    items.push({seq:s2, schritt:step, gaps:gaps.slice(0,n>=5?3:2), hinweis:(step>0?"+":"\u2212")+Math.abs(step)});
   }
   return items;
 }
 function dienesItems(m, hard4){
-  const X=useX(); const T=tierOf(); const em=Math.max(0,m-(T===1?6:(T===2?3:0))); const items=[]; let pairs=[[2,3],[1,7]];
-  if(T===1){ pairs=[[1,0],[1,4],[1,7],[2,0]]; }               // Klasse 1: Zahlenraum bis 20
-  else { if(em>=4) pairs.push([4,0]); if(em>=7||(hard4&&em<4)) pairs.push([6,8]); if(em>=9||X) pairs.push([3,5]);
+  const X=useX(); const T=tierOf(); const em=Math.max(0,m-(T===1?4:(T===2?2:0))); const items=[]; let pairs=[[2,3],[1,7]];
+  if(T===1){ pairs=[[1,0],[1,4],[1,7],[2,0],[0,9]]; }               // Klasse 1: Zahlenraum bis 20
+  else if(T===2){ pairs=[[2,3],[1,7],[2,0],[1,4]]; }
+  else { pairs.push([4,0]); if(em>=5||(hard4&&em<5)) pairs.push([6,8]); if(em>=7||X) pairs.push([3,5]);
          if(X) pairs.push([9,9]); }                           // Limit-Fall 99
-  for(const [z,e] of shuffle(pairs).slice(0,T?Math.min(3,pairs.length):(X||hard4)?Math.min(5,pairs.length):pairs.length)) items.push({modi:"lesen", zehner:z, einer:e});
+  for(const [z,e] of shuffle(pairs).slice(0,T?Math.min(5,pairs.length):(hard4||useX())?5:(m>=6)?5:4)) items.push({modi:"lesen", zehner:z, einer:e});
   const ve = [[23,32],[45,54],[12,21],[90,9],[67,76],[83,38]];   // Verwechsler (M2C) — X: grossere
   items.push({modi:"verwechsler", a:ve[(m+(X?3:0))%ve.length][0], b:ve[(m+1)%ve.length][1]});
   if(hard4||m>=6) items.push({modi:"malen", z: X? rnd(35,89) : (hard4? rnd(24,79):26)});
@@ -647,19 +656,19 @@ function zerlegItems(m, hard4){
   const Tz=tierOf(); const ziel = Tz===1 ? (m<6?[5,6,7]:[8,9,10]) : X ? [16,18,20] : (m<4 ? [6,8,10] : (hard4 ? [13,15,17] : [12,14,16]));
   const items=[]; let zz=ziel[m%ziel.length];
   for(let a=1;a<=zz-1;a++){ if(a*2>zz && (m>=6||X)) continue; items.push({ziel:zz, gegeben:a}); }
-  return shuffle(items).slice(0, Tz===1?3:Tz===2?4:(hard4||X)?7:(m>=6?6:5));
+  return shuffle(items).slice(0, Tz===1?5:Tz===2?6:(hard4||X)?8:(m>=6?7:6));
 }
 /* Kleines Einmaleins als Auswahl-Typ — Automatisierung Klasse 3; in Klasse 4 frueher staerker */
 function maMalItems(m, hard4){
-  const Tm=tierOf(); const stufe = Math.max(0, m + (hard4?3:0) + (useX()?2:0) - (Tm===1?8:(Tm===2?5:0)));
+  const Tm=tierOf(); const stufe = Math.max(0, m + (hard4?3:0) + (useX()?2:0) - (Tm===1?8:(Tm===2?2:0)));
   const basis = stufe<4 ? [2,10] : (stufe<8 ? [2,3,5,10] : [2,3,4,5,6,7,8,9]);
   const items=[], seen=new Set(); let guard=0;
 if(Tm===1){ // Klasse 1: Verdoppeln als Plus (Ergebnis bis 20), jeder Monat andere Paare
-  const its=[], start=m%6;
-  for(let k=0;k<4 && start+k<=8;k++){ const a=2+(start+k)%9, r=a+a;
+  const its=[], start=m%5;
+  for(let k=0;k<6 && start+k<=9;k++){ const a=2+(start+k)%9, r=a+a;
     its.push({auf:a+" + "+a+" = ?", right:String(r), opt:shuffle(Array.from(new Set([String(r),String(Math.max(1,r-1)),String(r+1),String(r+2)]))).slice(0,4)}); }
   return its; }
-  while(items.length<((Tm?4:((hard4||useX())?6:5))) && guard++<80){
+  while(items.length<((Tm===1?6:Tm===2?7:((hard4||useX())?8:7))) && guard++<80){
     const a=basis[rnd(0,basis.length-1)], b=rnd(2,10), antwort=a*b, key=Math.min(a,b)+"x"+Math.max(a,b);
     if(seen.has(key)) continue; seen.add(key);
     const opts=new Set([antwort]);
@@ -672,9 +681,9 @@ if(Tm===1){ // Klasse 1: Verdoppeln als Plus (Ergebnis bis 20), jeder Monat ande
 
 function wizardItems(m, hard4){
   const items=[]; const X=useX();
-  const Tw=tierOf(); let basis = Tw===1 ? [[7,6],[5,8]] : Tw===2 ? [[15,7],[28,5],[36,7]] : (hard4&&m<6) ? [[57,6],[48,9]] : ((X||hard4)? [[57,6],[48,9],[39,7],[65,8]] : (m<6 ? [[15,7],[8,6]] : [[46,7],[28,5]]));
+  const Tw=tierOf(); let basis = Tw===1 ? [[7,6],[5,8]] : Tw===2 ? [[15,7],[28,5],[36,7],[47,8]] : (hard4&&m<6) ? [[57,6],[48,9]] : ((X||hard4)? [[57,6],[48,9],[39,7],[65,8]] : (m<6 ? [[15,7],[8,6]] : [[46,7],[28,5]]));
   if(m>=8&&!X&&!Tw) basis.push([57,6]);
-  for(const [a,b] of shuffle(basis).slice(0,(hard4||X)?3:2)){
+  for(const [a,b] of shuffle(basis).slice(0,Tw===1?2:(hard4||X||Tw===2)?4:3)){
     const zehnerRest = 10-(a%10);           // bis zum vollen Zehner
     items.push({a:a,b:b, erstschnitt: (b>=zehnerRest)? zehnerRest : b, rest:(b>=zehnerRest? b-zehnerRest : zehnerRest-b), op:"+", zielzehn:a+zehnerRest});
   }
@@ -683,13 +692,13 @@ function wizardItems(m, hard4){
 function explainItems(m, hard4){
   // Rechenweg-Sätze (M7-Muster Erstens/Dann/Am Ende) — Plus UND Minus
   let pool; const X=useX(); const Te=tierOf();
-  if(Te===1)      pool=[[5,9,"+"],[6,7,"+"]];
+  if(Te===1)      pool=[[5,9,"+"],[6,7,"+"],[4,8,"+"]];
   else if(Te===2) pool=[[13,6,"+"],[15,7,"+"],[24,8,"−"]];
   else if(X)           pool=[[57,8,"+"],[61,9,"−"],[48,7,"+"],[26,9,"+"]];
   else if(hard4||m>=8) pool=[[37,8,"+"],[42,8,"−"],[51,6,"−"],[26,9,"+"]];
   else if(m>=4)   pool=[[13,6,"+"],[15,7,"+"],[24,8,"−"]];
   else            pool=[[5,9,"+"],[6,7,"+"]];
-  const anzahl=Te?2:(hard4||m>=8||X)?3:2;
+  const anzahl=Te?3:(hard4||m>=8||X)?4:2;
   return shuffle(pool).slice(0,anzahl).map(p=>{
     const [a,b,op]=p; let teile;
     if(op==="+"){ const ten=10-(a%10), z=a+ten, rest=b-ten;
@@ -728,12 +737,19 @@ function typeName(t){
 function drawDots(){
   const el=document.getElementById("progdots"); el.innerHTML="";
   for(let i=0;i<H.items;i++){ const d=document.createElement("span"); d.className="pdot"+(i<H.i?" on":"")+(i===H.i?" now":""); el.appendChild(d); }
+  let pt=document.getElementById("progtag"); if(!pt){ pt=document.createElement("span"); pt.id="progtag"; pt.className="progtag"; el.parentNode.insertBefore(pt, el.nextSibling); }
+  pt.textContent=(Math.max(1,Math.min(H.items,H.i+1)))+" von "+H.items;
 }
+function midToast(){ let t=document.getElementById("midchip");
+  if(!t){ t=document.createElement("div"); t.id="midchip"; t.className="midchip"; document.body.appendChild(t); }
+  t.textContent="\u2b50 Halbzeit — weiter so!"; t.classList.add("show"); clearTimeout(midToast._h);
+  midToast._h=setTimeout(function(){ t.classList.remove("show"); },1500); }
 function nextItem(){
   H.i++;
   if(H.i>=H.lvl.items.length){ return finishLevel(); }
   drawDots(); fbEl().textContent=""; fbEl().className="feedback";
   card().innerHTML="";
+  if(H.items>=5 && H.i===Math.floor(H.items/2)) midToast();
   const item = H.lvl.items[H.i];
   (RENDER[H.lvl.type] || RENDER.path)(item);
 }
@@ -850,7 +866,7 @@ RENDER.groess = (it)=>{
 };
 
 RENDER.einmaleins = (it)=>{
-  instr("Mal-Aufgabe — tippe das richtige Ergebnis an. Denk laut mit: zum Beispiel <b>3 × 4</b> ist drei-mal-vier …");
+  instr(tierOf()===1 ? "<b>Verdoppeln</b> — sprich die Aufgabe laut mit und tippe das richtige Ergebnis." : "Mal-Aufgabe — tippe das richtige Ergebnis an. Denk laut mit: zum Beispiel <b>3 × 4</b> ist drei-mal-vier …");
   const wb=document.createElement("div"); wb.className="bigword"; wb.style.fontSize="2rem"; wb.textContent=it.auf; card().appendChild(wb);
   speakRow(it.auf.replace(/(\d+) × (\d+)/, "$1 mal $2"), "de-DE");
   choiceRow(it.opt.map(o=>({label:o,right:o===it.right})), ok=>ok?correct("Richtig — "+it.auf.replace(" = ?","")+" = "+it.right+" ✓"):(wrongOne()));
@@ -893,7 +909,7 @@ RENDER.frzauber = (it)=>{ renderSortierhaus(it, [["ou","OU-Haus","wie loup 🐺"
 /* frzauber items haben .wort/.ziel + show -> renderSortierhaus nutzt show ✓ */
 
 RENDER.path = (it)=>{
-  instr("Der Zahlenpfad "+(it.hinweis.includes("rück")?"geht <b>rückwärts</b>":"geht <b>vORWÄRTS</b>")+" — "+it.hinweis+". Tippe die fehlenden Zahlen.");
+  instr("Der Zahlenpfad geht <b>"+(it.schritt>0?"vorwärts":"rückwärts")+"</b>, immer "+(it.schritt>0?"+":"\u2212")+Math.abs(it.schritt)+". Tippe die fehlenden Zahlen ein.");
   const row=document.createElement("div"); row.className="pathrow"; card().appendChild(row);
   let gi=0; let curVal=null; let entry=[]; it._adv=false;
   it.seq.forEach((n,idx)=>{ const d=document.createElement("span"); d.className="pnum"+(it.gaps.includes(idx)?" blank":""); d.textContent = it.gaps.includes(idx)?"?":n; row.appendChild(d); });
@@ -909,7 +925,7 @@ RENDER.path = (it)=>{
     if(idx<0||buf==="") return;
     const val=(neg?-1:1)*parseInt(buf,10); const gs=function(n){ return String(n).replace("-","\u2212"); }; entry[idx]=gs(val); const c=row.children[idx]; c.textContent=gs(val); c.style.borderStyle="solid";
     if(val===it.seq[idx]){ c.style.borderColor="var(--ok)"; c.style.background="#eaf6ef"; fbSet(true, gs(it.seq[idx])+" \u2713"); }
-    else { H.wrong++; c.style.borderColor="var(--bad)"; c.textContent=gs(it.seq[idx]); fbSet(false,"Die Lücke war "+gs(it.seq[idx])+". — gleich noch einmal!");
+    else { H.wrong++; c.style.borderColor="var(--bad)"; c.textContent=gs(it.seq[idx]); fbSet(false,"Die fehlende Zahl ist "+gs(it.seq[idx])+" — probier es nochmal!");
            setTimeout(()=>{ if(entry[idx]!==undefined){ entry[idx]=undefined; c.textContent="?"; c.className="pnum blank"; c.style.cssText=""; } }, 900); }
     buf=""; neg=false;
     if(it.gaps.every(g=>entry[g]!==undefined) && !it._adv){ it._adv=true; setTimeout(nextItem, 1300); } };
