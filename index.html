@@ -86,7 +86,8 @@ h3{margin:14px 0 8px;font-size:1.05rem;}
 .day{position:relative;aspect-ratio:1/1;border:2px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1rem;padding:0;}
 .day small{font-size:.58rem;letter-spacing:-1px;line-height:1;margin-top:2px;}
 .day.empty{visibility:hidden;}
-.day.today{border-color:var(--ma);box-shadow:0 0 0 3px rgba(46,125,79,.25);}
+.day.today{border:2px solid var(--ma);color:var(--ink,#1f2a24);background:#fff;box-shadow:0 0 0 3px rgba(46,125,79,.25);}
+.day.today.done{background:var(--gold2);}
 .day.done{background:var(--gold2);border-color:var(--gold);}
 .day.future{opacity:.7;border-style:dashed;}
 .day .crown{position:absolute;top:-7px;right:-4px;font-size:.8rem;}
@@ -233,6 +234,7 @@ svg text{font-family:inherit;}
 .toast.show{opacity:1;}
 @media (min-width:700px){ .choices.c4w{grid-template-columns:repeat(4,1fr);} body{font-size:18px;} .bigtxt{font-size:2.6rem;} }
 @media (max-width:380px){ .opt{font-size:1.15rem;} .tile{min-width:46px;font-size:1.3rem;} .keypad button{min-height:50px;} }
+.pill.bosspill{border:2px solid #E0A400;background:#fff4d1;color:#7a5a00;font-weight:800;cursor:pointer;font-family:inherit;}
 </style>
 </head>
 <body>
@@ -317,7 +319,7 @@ function newProfile(name, grade, avatar){
   return {id:"p"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36), name:name||"", grade:grade||3, avatar:avatar||"🦊",
     acc:[], wear:"", bg:"", coins:0, tickets:0, album:{}, days:{}, played:[], skill:{}, review:[], cur:null, boss:{}, mini:{},
     created:Date.now(), updated:Date.now(), timeMs:0}; }
-function defState(){ return {v:2, active:null, profiles:{}, settings:{sound:"an", autoread:"an", readAnswers:"an", roundLen:15, voices:{}, rateFr:.85}, sync:{token:"", gist:"", auto:true, last:0}}; }
+function defState(){ return {v:2, active:null, profiles:{}, settings:{sound:"an", autoread:"an", readAnswers:"an", roundLen:15, voices:{}, rateFr:.85, rateDe:.95}, sync:{token:"", gist:"", auto:true, last:0}}; }
 function loadState(){
   let s=null; try{ s=JSON.parse(localStorage.getItem(STORE)); }catch(e){}
   if(s && s.profiles){ const d=defState(); s.settings=Object.assign(d.settings, s.settings||{}); s.sync=Object.assign(d.sync, s.sync||{}); return s; }
@@ -348,8 +350,9 @@ function voiceLabel(v){ const n=v.name||v.voiceURI; const q=/premium/i.test(n)?"
 function voiceKey(v){ return (v.voiceURI||"")+"§"+(v.name||"")+"§"+(v.lang||""); }
 function findVoice(want, vs){ vs=vs||loadVoices(); const [uri,name,lang]=String(want).split("§");
   return vs.find(x=>voiceKey(x)===want) || (name && vs.find(x=>x.name===name && (x.lang||"")===lang)) || (name && vs.find(x=>x.name===name)) || (uri && vs.find(x=>x.voiceURI===uri)) || null; }
-function pickVoice(lang){ const fam=(lang||"de").split("-")[0]; const vs=voicesFor(lang); if(!vs.length) return null;
-  const want=ST.settings.voices&&ST.settings.voices[fam]; if(want){ const v=findVoice(want, vs); if(v) return v; }
+function pickVoice(lang){ const fam=(lang||"de").split("-")[0]; const want=ST.settings.voices&&ST.settings.voices[fam]; if(want){ const v=findVoice(want, loadVoices()); if(v) return v; }
+  if(fam==="lb"){ const v=voicesFor("lb-LU"); return v.length?v[0]:pickVoice("de-DE"); }
+  const vs=voicesFor(lang); if(!vs.length) return null;
   return vs.slice().sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))[0]; }
 function hasVoice(lang){ const all=loadVoices(); if(!all.length) return true; return voicesFor(lang).length>0; }
 try{ loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged",loadVoices); speechSynthesis.onvoiceschanged=loadVoices; }catch(e){}
@@ -360,8 +363,8 @@ function speechText(t){ return strip(t).replace(/\u00d7/g," mal ").replace(/(\d)
 function speakSeq(segs, force){
   if(ST.settings.sound!=="an" && !force) return;
   try{ speechSynthesis.cancel();
-    segs.forEach(([t,lang])=>{ if(!t) return; const tx=(lang&&lang.startsWith("de")?speechText(t):strip(t)).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").trim(); if(!tx) return;
-      const u=new SpeechSynthesisUtterance(tx); u.lang=lang||"de-DE"; const fr=u.lang.startsWith("fr"); u.rate=fr?(+ST.settings.rateFr||.85):.95; const v=pickVoice(u.lang); if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.speak(u); }); }catch(e){} }
+    segs.forEach(([t,lang])=>{ if(!t) return; const tx=(lang&&/^(de|lb)/.test(lang)?speechText(t):strip(t)).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").trim(); if(!tx) return;
+      const u=new SpeechSynthesisUtterance(tx); u.lang=lang||"de-DE"; const fr=u.lang.startsWith("fr"); u.rate=fr?(+ST.settings.rateFr||.85):(+ST.settings.rateDe||.95); const v=pickVoice(u.lang); if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.speak(u); }); }catch(e){} }
 function speak(t, lang, force){ speakSeq([[t, lang||"de-DE"]], force); }
 try{ document.addEventListener("pointerdown", function wu(){ try{ speechSynthesis.resume(); const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){} }, {once:true}); }catch(e){}
 let AC=null;
@@ -1605,18 +1608,18 @@ skill({id:"f_lecture", sub:"fr", name:"Lecture", g:[4,6], gen(R,c){
 function lbPool(g){ return LB_VOC.filter(v=>v.g<=g); }
 skill({id:"l_vokabel", sub:"lb", name:"Wierder (Wörter)", g:[1,6], gen(R,c){
   const pool=lbPool(c.g); const v=R.pick(pool); const others=R.sample(pool.filter(x=>x.de!==v.de),3); const t=R.int(0,c.g===1?1:2);
-  if(t===0) return {kind:"choice", q:"Wat heescht dat? (Was bedeutet das?)", show:`<div class="bigtxt">${v.lb}</div>`, opts:R.shuf([v.de,...others.map(o=>o.de)]), ans:v.de, nosay:true, say:"Was bedeutet das luxemburgische Wort?"};
-  if(t===1) return {kind:"choice", q:"Wéi seet een dat op Lëtzebuergesch?", show:`<div class="emo">${v.e}</div><div class="hint">${v.de}</div>`, opts:R.shuf([v.lb,...others.map(o=>o.lb)]), ans:v.lb, say:"Wie sagt man "+v.de+" auf Luxemburgisch?"};
+  if(t===0) return {kind:"choice", q:"Wat heescht dat? (Was bedeutet das?)", show:`<div class="bigtxt">${v.lb}</div>`, opts:R.shuf([v.de,...others.map(o=>o.de)]), ans:v.de, nosay:true, sayLb:v.lb, say:"Was bedeutet das luxemburgische Wort?"};
+  if(t===1) return {kind:"choice", q:"Wéi seet een dat op Lëtzebuergesch?", show:`<div class="emo">${v.e}</div><div class="hint">${v.de}</div>`, opts:R.shuf([v.lb,...others.map(o=>o.lb)]), ans:v.lb, optLang:"lb-LU", say:"Wie sagt man "+v.de+" auf Luxemburgisch?"};
   return {kind:"match", q:"Verbinde Lëtzebuergesch und Deutsch.", pairs:[v,...others].map(x=>[x.lb,x.de]), say:"Verbinde Luxemburgisch und Deutsch."}; }});
 skill({id:"l_zuelen", sub:"lb", name:"Zuelen (Zahlen)", g:[1,4], gen(R,c){
   const max=c.g===1?10:20; const n=R.int(1,max);
-  if(R.chance(.5)) return {kind:"choice", q:"Wéi eng Zuel ass dat? (Welche Zahl?)", show:`<div class="bigtxt">${LB_NUM[n]}</div>`, opts:R.shuf(uniq([n,n+1>max?n-2:n+1,n-1||3,(n+5)%max||4])).map(String), ans:String(n), cols:4, nosay:true, say:"Welche Zahl ist das?"};
-  return {kind:"choice", q:"Wéi seet een dës Zuel? (Wie sagt man diese Zahl?)", show:`<div class="bigtxt">${n}</div>`, opts:R.shuf(uniq([n,n+1>max?n-2:n+1,n-1||3,(n+5)%max||4]).map(x=>LB_NUM[x])), ans:LB_NUM[n], say:"Wie sagt man "+n+" auf Luxemburgisch?"}; }});
+  if(R.chance(.5)) return {kind:"choice", q:"Wéi eng Zuel ass dat? (Welche Zahl?)", show:`<div class="bigtxt">${LB_NUM[n]}</div>`, opts:R.shuf(uniq([n,n+1>max?n-2:n+1,n-1||3,(n+5)%max||4])).map(String), ans:String(n), cols:4, nosay:true, sayLb:LB_NUM[n], say:"Welche Zahl ist das?"};
+  return {kind:"choice", q:"Wéi seet een dës Zuel? (Wie sagt man diese Zahl?)", show:`<div class="bigtxt">${n}</div>`, opts:R.shuf(uniq([n,n+1>max?n-2:n+1,n-1||3,(n+5)%max||4]).map(x=>LB_NUM[x])), ans:LB_NUM[n], optLang:"lb-LU", say:"Wie sagt man "+n+" auf Luxemburgisch?"}; }});
 skill({id:"l_deeg", sub:"lb", name:"Deeg (Wochentage)", g:[2,6], gen(R,c){
-  if(R.chance(.5)){ const st=R.int(0,3); return {kind:"order", q:"Bréng d'Deeg an déi richteg Reiefolleg. (Ordne die Tage.)", items:LB_DAYS.slice(st,st+4), joiner:" , ", lang:"de-DE", say:"Ordne die Wochentage."}; }
-  const i=R.int(0,6); const de=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"]; return choiceQ(R,"Wat heescht dat op Däitsch?", de[i], R.sample(de.filter((_,j)=>j!==i),3), {show:`<div class="bigtxt">${LB_DAYS[i]}</div>`, nosay:true, say:"Welcher Tag ist das?"}); }});
+  if(R.chance(.5)){ const st=R.int(0,3); return {kind:"order", q:"Bréng d'Deeg an déi richteg Reiefolleg. (Ordne die Tage.)", items:LB_DAYS.slice(st,st+4), joiner:" , ", lang:"lb-LU", say:"Ordne die Wochentage."}; }
+  const i=R.int(0,6); const de=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"]; return choiceQ(R,"Wat heescht dat op Däitsch?", de[i], R.sample(de.filter((_,j)=>j!==i),3), {show:`<div class="bigtxt">${LB_DAYS[i]}</div>`, nosay:true, sayLb:LB_DAYS[i], say:"Welcher Tag ist das?"}); }});
 skill({id:"l_saetz", sub:"lb", name:"Sätz (Sätze)", g:[3,6], gen(R,c){
-  let pool=LB_PHRASES.filter(p=>p[2]<=c.g); if(pool.length<4) pool=LB_PHRASES.slice(0,6); const p=R.pick(pool); return choiceQ(R,"Wat bedeit de Saz? (Was bedeutet der Satz?)", p[1], R.sample(pool.filter(x=>x!==p).map(x=>x[1]),3), {show:`<div class="midtxt">${p[0]}</div>`, nosay:true, say:"Was bedeutet der Satz?"}); }});
+  let pool=LB_PHRASES.filter(p=>p[2]<=c.g); if(pool.length<4) pool=LB_PHRASES.slice(0,6); const p=R.pick(pool); return choiceQ(R,"Wat bedeit de Saz? (Was bedeutet der Satz?)", p[1], R.sample(pool.filter(x=>x!==p).map(x=>x[1]),3), {show:`<div class="midtxt">${p[0]}</div>`, nosay:true, sayLb:p[0], say:"Was bedeutet der Satz?"}); }});
 
 /* ---------------- SACHKUNDE (Tiere & Welt) ---------------- */
 function sortTask(q, groups, R, nPer, colors){ const ks=Object.keys(groups); const items=[]; ks.forEach((k,i)=>R.sample(groups[k],nPer).forEach(t=>items.push({t,b:i})));
@@ -1737,13 +1740,13 @@ function nextTask(){
   const c=RUN.cur; if(c.i>=c.plan.length) return finishRound();
   drawProgress(); const t=genTask(c.plan[c.i], RUN.P.grade); RUN.task=t; renderTask(t); }
 function optSpeakable(o){ const h=String(o); if(/<svg|border-top|background:#|colorDot/.test(h)) return null; let x=strip(h.replace(/<br>/g,", ")); if(x==="<") return "kleiner als"; if(x===">") return "größer als"; if(x==="=") return "gleich"; if(/^\p{Extended_Pictographic}/u.test(x)) return null; return x||null; }
-function optLang(t,o){ if(t.optLang) return t.optLang; if(t.sub==="fr" && !/bedeutet|Wie heißt|Welche Zahl|Welches Tier/.test(strip(t.q)) && /[a-zàâçéèêëîïôûù']{2}/i.test(o)) return "fr-FR"; if(t.sub==="lb" && !/Wat |Wéi eng Zuel|Däitsch/.test(t.q)) return null; return "de-DE"; }
+function optLang(t,o){ if(t.optLang) return t.optLang; if(t.sub==="fr" && !/bedeutet|Wie heißt|Welche Zahl|Welches Tier/.test(strip(t.q)) && /[a-zàâçéèêëîïôûù']{2}/i.test(o)) return "fr-FR"; return "de-DE"; }
 function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o=>[optSpeakable(o), o]).filter(x=>x[0]); if(!list.length) return segs;
   segs.push(["Antworten:","de-DE"]); list.forEach(([x,o])=>{ const l=optLang(t,x); if(l) segs.push([x,l]); }); return segs.length>1?segs:[]; }
 function orderShuffle(t){ const R=makeRng(hashStr(t.items.join("|"))); let sh=R.shuf(t.items.map((x,i)=>({x,i}))); if(sh.every((o,k)=>o.i===k)) sh=sh.reverse(); return sh; }
-function tileLang(t){ return t.lang || (t.sub==="lb"?null:"de-DE"); }
+function tileLang(t){ return t.lang || (t.sub==="lb"?"lb-LU":"de-DE"); }
 function tileSegs(t){ const l=tileLang(t); if(!l) return []; const xs=orderShuffle(t).map(o=>optSpeakable(o.x)).filter(Boolean); if(!xs.length) return []; return [["Kärtchen:","de-DE"], ...xs.map(x=>[x,l])]; }
-function taskSpeech(t, withAnswers){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]);
+function taskSpeech(t, withAnswers){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.sayLb) segs.push([t.sayLb,"lb-LU"]);
   if(t.kind==="tf" && t.show){ const st=strip(t.show); if(st) segs.push([st, t.sub==="fr"?"fr-FR":"de-DE"]); }
   if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]);
   if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="choice" && !t.emo) segs.push(...answerSegs(t));
@@ -1917,9 +1920,13 @@ function showScreen(id){ document.querySelectorAll(".screen").forEach(s=>s.class
 document.querySelectorAll("#navbar button").forEach(b=>b.onclick=()=>{ const s=b.dataset.scr; ({home:renderHome,album:renderAlbum,games:renderGames,shop:renderShop,parents:renderParents})[s](); showScreen(s); });
 function avatarHtml(P, big){ return `<div class="avatar${big?" big":""}">${P.avatar||"🦊"}${P.wear?`<span class="acc">${P.wear}</span>`:""}</div>`; }
 function refreshBadge(){ const P=prof(); const b=$("ticketbadge"); if(P && P.tickets>0){ b.style.display=""; b.textContent=P.tickets; } else b.style.display="none"; }
-function topBar(P){ const st=streakOf(P); const d=el("div","topbar");
-  d.innerHTML=`<button style="border:none;background:none;padding:0" id="btnavatar" aria-label="Profil wechseln">${avatarHtml(P)}</button><div class="topname"><b>${esc(P.name||"Lern-Held")}</b><span>${P.grade}. Klasse · Profil wechseln</span></div><span class="pill fire">🔥 ${st}</span><span class="pill coins">🪙 ${P.coins}</span>`;
-  d.querySelector("#btnavatar").onclick=()=>{ renderStart(true); showScreen("start"); }; d.querySelector(".topname").onclick=d.querySelector("#btnavatar").onclick; return d; }
+/* Freitage mit geschaffter Tagesrunde, deren Boss noch offen ist (z. B. weil stattdessen ein Mini-Spiel gewählt wurde) */
+function openBosses(P){ const lim=addDays(todayStr(),31); return Object.keys(P.days).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k) && k<=lim && isFriday(k) && !P.days[k+":boss"]).sort(); }
+function startBoss(P, ds){ startRound(ds,"boss", !!(P.cur&&P.cur.mode==="boss"&&P.cur.date===ds)); }
+function topBar(P){ const st=streakOf(P); const d=el("div","topbar"); const ob=openBosses(P);
+  d.innerHTML=`<button style="border:none;background:none;padding:0" id="btnavatar" aria-label="Profil wechseln">${avatarHtml(P)}</button><div class="topname"><b>${esc(P.name||"Lern-Held")}</b><span>${P.grade}. Klasse · Profil wechseln</span></div>${ob.length?`<button class="pill bosspill" aria-label="Offene Freitags-Bosse">👑 ${ob.length}</button>`:""}<span class="pill fire">🔥 ${st}</span><span class="pill coins">🪙 ${P.coins}</span>`;
+  d.querySelector("#btnavatar").onclick=()=>{ renderStart(true); showScreen("start"); }; d.querySelector(".topname").onclick=d.querySelector("#btnavatar").onclick;
+  const bp=d.querySelector(".bosspill"); if(bp) bp.onclick=()=>{ toast("👑 Freitags-Boss vom "+niceDate(ob[ob.length-1])); startBoss(P, ob[ob.length-1]); }; return d; }
 
 /* ---- Start: Profil anlegen / auswählen ---- */
 function renderStart(pick){ const scr=$("scr-start"); scr.innerHTML=""; const ps=Object.values(ST.profiles);
@@ -1948,6 +1955,9 @@ function renderHome(){ const P=prof(); if(!P){ renderStart(); showScreen("start"
   const b=el("button","bigbtn", resume?`▶ Weiterspielen (Aufgabe ${P.cur.i+1} von ${P.cur.plan.length})`: td?"🔁 Nochmal spielen (neue Aufgaben)":"▶ Tagesrunde starten"); b.onclick=()=>startRound(today,"day",resume); card.appendChild(b);
   if(fri){ const bossDone=P.days[today+":boss"]; const bb=el("button","bigbtn gold", bossDone?"👑 Boss besiegt – nochmal kämpfen":"👑 Freitags-Boss: Wochenaufgaben-Kampf"); bb.disabled=!td && !bossDone; if(!td && !bossDone) bb.textContent="👑 Freitags-Boss (nach der Tagesrunde)"; bb.onclick=()=>startRound(today,"boss", P.cur&&P.cur.mode==="boss"&&P.cur.date===today); card.appendChild(bb); }
   scr.appendChild(card);
+  const ob=openBosses(P).filter(x=>x!==today);
+  if(ob.length){ const oc=el("div","card"); oc.innerHTML=`<b>👑 Offene Freitags-Bosse</b><p class="hint" style="margin:4px 0 8px">Diese Bosse hast du freigeschaltet, aber noch nicht besiegt. Du kannst sie jederzeit nachholen.</p>`;
+    ob.slice(-4).reverse().forEach(ds=>{ const b=el("button","bigbtn gold","👑 Boss vom "+niceDate(ds)); b.onclick=()=>startBoss(P,ds); oc.appendChild(b); }); scr.appendChild(oc); }
   // Woche + Wiederholung
   const wk=el("div","card"); const mon=addDays(today, -((parseYmd(today).getDay()+6)%7)); let row='<div style="display:flex;justify-content:space-between;gap:4px">';
   for(let i=0;i<7;i++){ const d=addDays(mon,i); const done=P.days[d]; row+=`<div style="text-align:center;flex:1"><div class="hint" style="font-size:.75rem">${WD_SHORT[i]}</div><div style="font-size:1.5rem">${done?"🔥":(d===today?"⭕":(d<today?"·":"○"))}</div></div>`; }
@@ -2067,23 +2077,26 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   const sc=el("div","card"); sc.innerHTML="<h2>⚙️ Einstellungen</h2>";
   const segRow=(label,key,vals)=>{ const r=el("div","setrow",`<span>${label}</span>`); const s=el("div","segbtns"); vals.forEach(([v,l])=>{ const b=el("button",String(ST.settings[key])===String(v)?"on":"",l); b.onclick=()=>{ ST.settings[key]=v; save(); renderParents(); }; s.appendChild(b); }); r.appendChild(s); sc.appendChild(r); };
   segRow("Ton & Vorlesen","sound",[["an","An"],["aus","Aus"]]); segRow("Aufgaben automatisch vorlesen","autoread",[["an","An"],["aus","Aus"]]); segRow("Antworten mit vorlesen","readAnswers",[["an","An"],["aus","Aus"]]); segRow("Aufgaben pro Tagesrunde","roundLen",[[10,"10"],[15,"15"],[20,"20"],[25,"25"]]);
-  sc.appendChild(el("p","hint","Für Luxemburgisch gibt es meist keine Stimme, darum werden diese Wörter nicht vorgelesen."));
-  // Stimmen
+    // Stimmen
   const vc=el("div","card"); const allV=loadVoices(); vc.innerHTML=`<h2>🗣️ Stimmen</h2><p class="hint">Das Spiel nimmt automatisch die beste installierte Stimme (Premium vor Erweitert vor Standard). Hier kannst du selbst wählen und probehören. Gefunden: <b>${allV.length}</b> Stimmen auf diesem Gerät.</p>`;
-  [["de","Deutsch","de-DE","Hallo! Heute lernen wir mit den Tieren im Lern-Zoo."],["fr","Französisch","fr-FR","Bonjour! Le chat mange une souris. Un, deux, trois, quatre-vingt-dix-neuf."]].forEach(([fam,lab,lang,sample])=>{
-    const vs=voicesFor(lang).slice().sort((x,y)=>voiceScore(y,lang)-voiceScore(x,lang)); const r=el("div","setrow",`<span><b>${lab}</b></span>`);
-    const sel=el("select","txtin"); sel.style.maxWidth="100%"; sel.innerHTML=`<option value="">Automatisch (beste Stimme)</option>`+vs.map((v,i)=>`<option value="${i}">${esc(voiceLabel(v))}</option>`).join("");
+  [["de","Deutsch","de-DE","Hallo! Heute lernen wir mit den Tieren im Lern-Zoo.","rateDe"],["fr","Französisch","fr-FR","Bonjour! Le chat mange une souris. Un, deux, trois, quatre-vingt-dix-neuf.","rateFr"],["lb","Luxemburgisch","lb-LU","Moien! Wéi geet et? Ech heeschen Léo.",null]].forEach(([fam,lab,lang,sample,rk])=>{
+    const own=fam==="lb"?[]:voicesFor(lang).slice().sort((x,y)=>voiceScore(y,lang)-voiceScore(x,lang)); const rest=allV.filter(v=>own.indexOf(v)<0).sort((x,y)=>(x.lang+x.name).localeCompare(y.lang+y.name)); const vs=own.concat(rest);
+    const r=el("div","setrow",`<span><b>${lab}</b></span>`);
+    const sel=el("select","txtin"); sel.style.maxWidth="100%";
+    sel.innerHTML=`<option value="">${fam==="lb"?"Automatisch (deutsche Stimme)":"Automatisch (beste Stimme)"}</option>`+(own.length?`<optgroup label="${lab}">`+own.map((v,i)=>`<option value="${i}">${esc(voiceLabel(v))}</option>`).join("")+"</optgroup>":"")+(rest.length?`<optgroup label="${fam==="lb"?"Alle Stimmen":"Andere Sprachen"}">`+rest.map((v,i)=>`<option value="${own.length+i}">${esc(voiceLabel(v))}</option>`).join("")+"</optgroup>":"");
     const want=(ST.settings.voices||{})[fam]; const cur=want?findVoice(want,vs):null; sel.value=cur?String(vs.indexOf(cur)):"";
     const act=el("p","hint");
     const showAct=()=>{ const v=pickVoice(lang); act.innerHTML=v?`Jetzt aktiv: <b>${esc(voiceLabel(v))}</b>`+(want&&!cur?` <br>⚠️ Die gewählte Stimme wurde auf diesem Gerät nicht gefunden.`:""):"⚠️ Keine Stimme aktiv."; };
     sel.onchange=()=>{ ST.settings.voices=ST.settings.voices||{}; const v=vs[+sel.value]; ST.settings.voices[fam]=sel.value===""||!v?"":voiceKey(v); save(); showAct(); speak(sample,lang,true); };
     const tb=el("button","softbtn","▶ Probehören"); tb.onclick=()=>speak(sample,lang,true);
     r.appendChild(sel); r.appendChild(tb); vc.appendChild(r); showAct(); vc.appendChild(act);
-    if(!vs.length) vc.appendChild(el("p","hint",`⚠️ Keine ${lab}-Stimme gefunden. Bitte unten beschriebene Stimme laden, dann den Browser ganz schließen und neu öffnen.`)); });
+    if(rk){ const rr=el("div","setrow",`<span>Tempo ${lab}</span>`); const rs=el("div","segbtns"); const def=fam==="fr"?.85:.95; const curR=+(ST.settings[rk]||def);
+      [[.7,"langsam"],[.85,"mittel"],[.95,"normal"],[1.1,"schnell"]].forEach(([v,l])=>{ const b=el("button",Math.abs(curR-v)<.01?"on":"",l); b.onclick=()=>{ ST.settings[rk]=v; save(); speak(sample,lang,true); rs.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); }; rs.appendChild(b); }); rr.appendChild(rs); vc.appendChild(rr); }
+    if(fam==="lb") vc.appendChild(el("p","hint","Für Luxemburgisch gibt es keine eigene Stimme. Es wird die deutsche Stimme (und ihr Tempo) benutzt, du kannst aber jede andere wählen."));
+    else if(!own.length) vc.appendChild(el("p","hint",`⚠️ Keine ${lab}-Stimme gefunden. Bitte unten beschriebene Stimme laden, dann den Browser ganz schließen und neu öffnen. Du kannst auch eine Stimme aus „Andere Sprachen“ wählen.`)); });
   const rb=el("button","softbtn","🔄 Stimmen neu suchen"); rb.onclick=()=>{ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){} let n=0; const t=setInterval(()=>{ loadVoices(); if(++n>=6){ clearInterval(t); renderParents(); } },250); };
   vc.appendChild(rb);
   const det=el("details"); det.innerHTML=`<summary class="hint">Alle gefundenen Stimmen anzeigen</summary><p class="hint" style="font-size:.8em">${allV.map(v=>esc(v.name)+" · "+esc(v.lang)+(v.localService?"":" · online")+(v.default?" · Standard":"")).join("<br>")||"(keine)"}</p>`; vc.appendChild(det);
-  const rr=el("div","setrow","<span>Tempo Französisch</span>"); const rs=el("div","segbtns"); [[.7,"langsam"],[.85,"mittel"],[1,"normal"]].forEach(([v,l])=>{ const b=el("button",+ST.settings.rateFr===v?"on":"",l); b.onclick=()=>{ ST.settings.rateFr=v; save(); speak("Bonjour, je m'appelle Léo.","fr-FR",true); renderParents(); }; rs.appendChild(b); }); rr.appendChild(rs); vc.appendChild(rr);
   vc.appendChild(el("p","hint",`<b>Bessere Stimmen auf dem iPad laden:</b> Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Französisch (Frankreich) › z. B. „Thomas“ oder „Audrey“ antippen und die Variante <b>Premium</b> oder <b>Erweitert</b> herunterladen. Für Deutsch genauso, z. B. „Anna (Erweitert)“. Danach den Browser <b>ganz schließen</b> (vom unteren Rand nach oben wischen und Safari bzw. Chrome wegwischen), wieder öffnen und hier auswählen. Erscheint die Stimme dann immer noch nicht, das iPad einmal neu starten. Hinweis: Chrome und Safari nutzen auf dem iPad dieselben System-Stimmen. Die Siri-Stimmen geben Apple-Geräte nicht an Webseiten weiter.<br><b>Android:</b> Einstellungen › Bedienungshilfen › Sprachausgabe (Text-in-Sprache) › Google-Sprachausgabe › Sprachdaten installieren › Französisch.`));
   scr.appendChild(vc);
   scr.appendChild(sc);
