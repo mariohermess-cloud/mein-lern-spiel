@@ -752,6 +752,7 @@ function nextItem(){
   if(H.items>=5 && H.i===Math.floor(H.items/2)) midToast();
   const item = H.lvl.items[H.i];
   (RENDER[H.lvl.type] || RENDER.path)(item);
+  const __ix=H.i, __L=H.lvl; setTimeout(function(){ if(H&&H.lvl===__L&&H.i===__ix) autoSpeakItem(); },380);
 }
 function correct(msg){ H.wrong+=0; fbSet(true,msg); setTimeout(nextItem, 750); }
 function wrongOne(){ H.wrong++; fbSet(false,"Nochmal schauen — du schaffst das!"); }
@@ -770,7 +771,7 @@ function speak(txt, lang){
   if(S.settings.sound!=="an") return;
   try{ const u=new SpeechSynthesisUtterance(txt); u.lang=lang||"de-DE"; u.rate=.9;
     const v=pickVoice(lang); if(v)u.voice=v;   // ohne passende Stimme: Systems-default (Hinweis steht in den Einstellungen)
-    speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){}
+    speechSynthesis.cancel(); speechSynthesis.speak(u); window.__lastSpoken={txt:String(txt),lang:u.lang};}catch(e){}
 }
 function beep(ok){ if(S.settings.sound!=="an")return; try{
   const ctx = beep.ctx || (beep.ctx=new (window.AudioContext||window.webkitAudioContext)());
@@ -794,6 +795,17 @@ function speakRow(target, lang){
   b.onclick=()=>{ speak(typeof target==="string"?target:target.wort||"", lang); };
   card().appendChild(b); return b;
 }
+function itemSpeakText(it){ const strip=s=>String(s||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+  let t=it.text||it.satz||it.wort||it.auf||it.sg||it._t;
+  if(!t&&it.pro!=null&&it.inf!=null) t=it.pro+" "+String(it.inf).replace(/_/g,"");
+  if(!t&&H&&H.lvl&&H.lvl.type==="wizard"&&it.a!=null&&it.b!=null) t=it.a+" plus "+it.b;
+  const s2=strip(t); if(!s2) return null;
+  return s2.replace(/\u00d7/g," mal ").replace(/_{2,}/g,""); }
+function autoSpeakItem(){ try{ const it=H&&H.lvl&&H.lvl.items[H.i]; if(!it)return;
+  const t=itemSpeakText(it); if(t) speak(t, it.lang||"de-DE"); }catch(e){} }
+try{ document.addEventListener("pointerdown", function wu(){ try{ speechSynthesis.resume();
+    const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){} }, {once:true}); }catch(e){}
+
 function choiceRow(opts, onPick){ // opts:[{label,right?}] — falsch: Chip aus, weiterversuchen; fest wird erst bei richtig
   const wrap=document.createElement("div"); wrap.className="choicegrid";
   let decided=false;
