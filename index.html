@@ -123,7 +123,9 @@ body.ingame footer.navbar{display:none;}
 .choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px;}
 .choices.c3{grid-template-columns:repeat(3,1fr);} .choices.c4{grid-template-columns:repeat(4,1fr);} .choices.c1{grid-template-columns:1fr;}
 .opt{border:3px solid var(--line);background:#fff;border-radius:16px;min-height:64px;padding:10px;font-size:1.35rem;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 3px 0 var(--line);line-height:1.25;}
-.opt.small{font-size:1.05rem;font-weight:700;}
+.opt{position:relative;}
+.opt .ospk{position:absolute;top:3px;right:4px;font-size:.95rem;line-height:1;padding:4px 5px;border-radius:8px;background:#f2f7fb;opacity:.85;}
+.opt.small{font-size:1.05rem;font-weight:700;padding-right:30px;}
 .opt.emoopt{font-size:2.6rem;}
 .opt:active{transform:translateY(2px);box-shadow:none;}
 .opt.right{border-color:var(--ok);background:#e6f6ec;box-shadow:0 3px 0 var(--ok);}
@@ -315,7 +317,7 @@ function newProfile(name, grade, avatar){
   return {id:"p"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36), name:name||"", grade:grade||3, avatar:avatar||"🦊",
     acc:[], wear:"", bg:"", coins:0, tickets:0, album:{}, days:{}, played:[], skill:{}, review:[], cur:null, boss:{}, mini:{},
     created:Date.now(), updated:Date.now(), timeMs:0}; }
-function defState(){ return {v:2, active:null, profiles:{}, settings:{sound:"an", autoread:"an", roundLen:15, voices:{}, rateFr:.85}, sync:{token:"", gist:"", auto:true, last:0}}; }
+function defState(){ return {v:2, active:null, profiles:{}, settings:{sound:"an", autoread:"an", readAnswers:"an", roundLen:15, voices:{}, rateFr:.85}, sync:{token:"", gist:"", auto:true, last:0}}; }
 function loadState(){
   let s=null; try{ s=JSON.parse(localStorage.getItem(STORE)); }catch(e){}
   if(s && s.profiles){ const d=defState(); s.settings=Object.assign(d.settings, s.settings||{}); s.sync=Object.assign(d.sync, s.sync||{}); return s; }
@@ -342,8 +344,12 @@ function voiceScore(v, lang){ const n=(v.name||"")+" "+(v.voiceURI||""); let s=0
   if(/fr/i.test(lang) && /amélie|amelie|thomas|audrey|aurélie|marie|daniel/i.test(n)) s+=5; if(/de/i.test(lang) && /anna|helena|petra|markus|yannick|martin/i.test(n)) s+=5;
   if(v.localService) s+=2; return s; }
 function voiceLabel(v){ const n=v.name||v.voiceURI; const q=/premium/i.test(n)?" ⭐ Premium":/enhanced|erweitert|verbessert|natural|neural/i.test(n)?" ⭐ Erweitert":""; return n+" ("+v.lang+")"+q; }
+/* gespeicherte Wahl: "voiceURI§name§lang" (ältere Stände nur voiceURI). iPad liefert manchmal doppelte oder wechselnde voiceURIs, darum auch über Name+Sprache suchen */
+function voiceKey(v){ return (v.voiceURI||"")+"§"+(v.name||"")+"§"+(v.lang||""); }
+function findVoice(want, vs){ vs=vs||loadVoices(); const [uri,name,lang]=String(want).split("§");
+  return vs.find(x=>voiceKey(x)===want) || (name && vs.find(x=>x.name===name && (x.lang||"")===lang)) || (name && vs.find(x=>x.name===name)) || (uri && vs.find(x=>x.voiceURI===uri)) || null; }
 function pickVoice(lang){ const fam=(lang||"de").split("-")[0]; const vs=voicesFor(lang); if(!vs.length) return null;
-  const want=ST.settings.voices&&ST.settings.voices[fam]; if(want){ const v=vs.find(x=>x.voiceURI===want); if(v) return v; }
+  const want=ST.settings.voices&&ST.settings.voices[fam]; if(want){ const v=findVoice(want, vs); if(v) return v; }
   return vs.slice().sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))[0]; }
 function hasVoice(lang){ const all=loadVoices(); if(!all.length) return true; return voicesFor(lang).length>0; }
 try{ loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged",loadVoices); speechSynthesis.onvoiceschanged=loadVoices; }catch(e){}
@@ -1730,13 +1736,21 @@ function drawProgress(){ const host=$("prog"); host.innerHTML=""; const c=RUN.cu
 function nextTask(){
   const c=RUN.cur; if(c.i>=c.plan.length) return finishRound();
   drawProgress(); const t=genTask(c.plan[c.i], RUN.P.grade); RUN.task=t; renderTask(t); }
-function taskSpeech(t){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]); return segs; }
+function optSpeakable(o){ const h=String(o); if(/<svg|border-top|background:#|colorDot/.test(h)) return null; let x=strip(h.replace(/<br>/g,", ")); if(x==="<") return "kleiner als"; if(x===">") return "größer als"; if(x==="=") return "gleich"; if(/^\p{Extended_Pictographic}/u.test(x)) return null; return x||null; }
+function optLang(t,o){ if(t.optLang) return t.optLang; if(t.sub==="fr" && !/bedeutet|Wie heißt|Welche Zahl|Welches Tier/.test(strip(t.q)) && /[a-zàâçéèêëîïôûù']{2}/i.test(o)) return "fr-FR"; if(t.sub==="lb" && !/Wat |Wéi eng Zuel|Däitsch/.test(t.q)) return null; return "de-DE"; }
+function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o=>[optSpeakable(o), o]).filter(x=>x[0]); if(!list.length) return segs;
+  segs.push(["Antworten:","de-DE"]); list.forEach(([x,o])=>{ const l=optLang(t,x); if(l) segs.push([x,l]); }); return segs.length>1?segs:[]; }
+function taskSpeech(t, withAnswers){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]);
+  if(t.kind==="tf" && t.show){ const st=strip(t.show); if(st) segs.push([st, t.sub==="fr"?"fr-FR":"de-DE"]); }
+  if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]);
+  if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="choice" && !t.emo) segs.push(...answerSegs(t));
+  return segs; }
 function renderTask(t){
   const card=$("task"); card.innerHTML=""; card.classList.remove("shake");
   const sj=SUBJ[t.sub]; const top=el("div","", `<span class="subtag" style="background:${sj.hex}">${sj.e} ${sj.n}</span>${t.rev?'<span class="reviewtag">🔁 Wiederholung</span>':""}<span class="hint" style="float:right">${RUN.cur.i+1} / ${RUN.cur.plan.length}</span>`);
   top.style.marginBottom="10px"; card.appendChild(top);
   const gl=el("div","guideline"); gl.appendChild(el("div","g", RUN.boss&&RUN.cur.i===0?RUN.boss[0]:RUN.guide));
-  const bub=el("div","bubble"); const sp=el("button","spk","🔊"); sp.setAttribute("aria-label","Vorlesen"); sp.onclick=()=>speakSeq(taskSpeech(t), true);
+  const bub=el("div","bubble"); const sp=el("button","spk","🔊"); sp.setAttribute("aria-label","Vorlesen"); sp.onclick=()=>speakSeq(taskSpeech(t,true), true);
   bub.appendChild(sp); bub.appendChild(el("span","",t.q)); gl.appendChild(bub); card.appendChild(gl);
   const A=makeAttempt(t);
   (RENDER[t.kind]||RENDER.choice)(t, A, card);
@@ -1798,6 +1812,7 @@ RENDER.choice=(t,A,card)=>{
   const long=t.opts.some(o=>strip(o).length>26); const cols=t.cols|| (t.htmlopt?2: long?1: t.emo?(t.opts.length===4?4:3): t.opts.length===3?3:2);
   const grid=el("div","choices c"+cols+(cols===2&&t.emo?" c4w":"")); let bad=0;
   t.opts.forEach(o=>{ const b=el("button","opt"+(t.emo?" emoopt":"")+(strip(o).length>12&&!t.emo?" small":""), o);
+    const sx=optSpeakable(o), sl=sx&&optLang(t,sx); if(sx && sl){ const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(sx,sl,true); }); b.appendChild(k); }
     b.onclick=()=>{ if(A.done) return; if(t.optLang||(t.sub==="fr"&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR",true); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
       else { b.classList.add("wrong"); b.disabled=true; A.bad(()=>{ [...grid.children].forEach(x=>{ x.disabled=true; if(x.innerHTML===b.innerHTML) return; }); const r=[...grid.children].find(x=>x.dataset.v==="1"); if(r) r.classList.add("right"); }); } };
     if(o===t.ans) b.dataset.v="1"; grid.appendChild(b); });
@@ -1873,10 +1888,12 @@ RENDER.match=(t,A,card)=>{ showBlock(t,card);
 RENDER.multi=(t,A,card)=>{
   const rb=el("div","readbox",t.text); const sp=el("button","softbtn","🔊 Text vorlesen"); sp.style.float="right"; sp.onclick=()=>{ if(t.textFr) speak(t.textFr,"fr-FR",true); else speak(strip(t.text),"de-DE",true); }; rb.prepend(sp); card.appendChild(rb);
   const qbox=el("div"); card.appendChild(qbox); let qi=0;
-  const showQ=()=>{ qbox.innerHTML=""; const q=t.qs[qi]; qbox.appendChild(el("div","midtxt",`<span class="hint">Frage ${qi+1} von ${t.qs.length}</span><br>${q.q}`)).style.fontSize="1.15rem"; if(t.qlang && qi>0 && ST.settings.autoread==="an") speak(q.q,t.qlang);
+  const showQ=()=>{ qbox.innerHTML=""; const q=t.qs[qi]; qbox.appendChild(el("div","midtxt",`<span class="hint">Frage ${qi+1} von ${t.qs.length}</span><br>${q.q}`)).style.fontSize="1.15rem";
     const grid=el("div","choices c1"); let wrong=0;
-    q.opts.forEach(o=>{ const b=el("button","opt small",o); b.onclick=()=>{ if(A.done) return; if(o===q.ans){ b.classList.add("right"); SFX.ok(); [...grid.children].forEach(x=>x.disabled=true); qi++; setTimeout(()=>{ if(qi>=t.qs.length) A.good(); else showQ(); },600); }
-      else { b.classList.add("wrong"); b.disabled=true; wrong++; A.bad(); if(wrong>=2){ [...grid.children].forEach(x=>{ x.disabled=true; if(x.textContent===q.ans) x.classList.add("right"); }); qi++; setTimeout(()=>{ if(qi>=t.qs.length){ A.done=false; A.good(); } else showQ(); },1400); } } }; grid.appendChild(b); });
+    const ql=t.qlang||"de-DE"; const qs=el("button","softbtn","🔊 Frage und Antworten"); qs.onclick=()=>speakSeq([[q.q,ql]].concat(q.opts.map(o=>[o,ql])),true); qbox.appendChild(qs);
+    if(ST.settings.readAnswers!=="aus" && ST.settings.autoread==="an" && qi>0) speakSeq([[q.q,ql]].concat(q.opts.map(o=>[o,ql])));
+    q.opts.forEach(o=>{ const b=el("button","opt small",o); const k=el("span","ospk","🔊"); k.addEventListener("click",e=>{ e.stopPropagation(); speak(o,ql,true); }); b.appendChild(k); b.onclick=()=>{ if(A.done) return; if(o===q.ans){ b.classList.add("right"); SFX.ok(); [...grid.children].forEach(x=>x.disabled=true); qi++; setTimeout(()=>{ if(qi>=t.qs.length) A.good(); else showQ(); },600); }
+      else { b.classList.add("wrong"); b.disabled=true; wrong++; A.bad(); if(wrong>=2){ [...grid.children].forEach(x=>{ x.disabled=true; if(x.firstChild.textContent===q.ans) x.classList.add("right"); }); qi++; setTimeout(()=>{ if(qi>=t.qs.length){ A.done=false; A.good(); } else showQ(); },1400); } } }; grid.appendChild(b); });
     qbox.appendChild(grid); };
   showQ(); };
 RENDER.blitz=(t,A,card)=>{
@@ -1884,7 +1901,7 @@ RENDER.blitz=(t,A,card)=>{
   let i=0, okc=0; const total=t.secs*1000, t0=Date.now(); let over=false;
   const tick=setInterval(()=>{ if(!RUN||RUN.task!==t){ clearInterval(tick); return; } const left=Math.max(0,1-(Date.now()-t0)/total); bar.firstChild.style.width=(left*100)+"%"; if(left<=0 && !over){ over=true; clearInterval(tick); end(); } },200);
   const end=()=>{ clearInterval(tick); stage.innerHTML=`<div class="midtxt">⚡ ${okc} von ${t.stmts.length} richtig!</div>`; row.innerHTML=""; setTimeout(()=>{ A.done=false; A.good(); },900); };
-  const show=()=>{ if(i>=t.stmts.length) return end(); stage.innerHTML=`<div class="midtxt">${t.stmts[i][0]}</div>`; };
+  const show=()=>{ if(i>=t.stmts.length) return end(); stage.innerHTML=`<div class="midtxt">${t.stmts[i][0]} <button class="softbtn" style="padding:2px 8px">🔊</button></div>`; const st=t.stmts[i][0]; stage.querySelector("button").onclick=()=>speak(st,"de-DE",true); if(ST.settings.autoread==="an" && i>0) speak(st,"de-DE"); };
   const ans=v=>{ if(over||i>=t.stmts.length) return; if(v===t.stmts[i][1]){ okc++; SFX.ok(); } else { A.miss++; SFX.bad(); stage.innerHTML+=`<div class="hint" style="color:var(--bad)">Das ${t.stmts[i][1]?"stimmt":"stimmt nicht"}.</div>`; } i++; setTimeout(show, 450); };
   const y=el("button","tfbtn yes","✓<small>Stimmt</small>"); y.onclick=()=>ans(true); const n=el("button","tfbtn no","✗<small>Stimmt nicht</small>"); n.onclick=()=>ans(false); row.appendChild(y); row.appendChild(n); show(); };
 /* ================================================================
@@ -2041,19 +2058,25 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   // Einstellungen
   const sc=el("div","card"); sc.innerHTML="<h2>⚙️ Einstellungen</h2>";
   const segRow=(label,key,vals)=>{ const r=el("div","setrow",`<span>${label}</span>`); const s=el("div","segbtns"); vals.forEach(([v,l])=>{ const b=el("button",String(ST.settings[key])===String(v)?"on":"",l); b.onclick=()=>{ ST.settings[key]=v; save(); renderParents(); }; s.appendChild(b); }); r.appendChild(s); sc.appendChild(r); };
-  segRow("Ton & Vorlesen","sound",[["an","An"],["aus","Aus"]]); segRow("Aufgaben automatisch vorlesen","autoread",[["an","An"],["aus","Aus"]]); segRow("Aufgaben pro Tagesrunde","roundLen",[[10,"10"],[15,"15"],[20,"20"],[25,"25"]]);
+  segRow("Ton & Vorlesen","sound",[["an","An"],["aus","Aus"]]); segRow("Aufgaben automatisch vorlesen","autoread",[["an","An"],["aus","Aus"]]); segRow("Antworten mit vorlesen","readAnswers",[["an","An"],["aus","Aus"]]); segRow("Aufgaben pro Tagesrunde","roundLen",[[10,"10"],[15,"15"],[20,"20"],[25,"25"]]);
   sc.appendChild(el("p","hint","Für Luxemburgisch gibt es meist keine Stimme, darum werden diese Wörter nicht vorgelesen."));
   // Stimmen
-  const vc=el("div","card"); vc.innerHTML=`<h2>🗣️ Stimmen</h2><p class="hint">Das Spiel nimmt automatisch die beste installierte Stimme (Premium vor Erweitert vor Standard). Hier kannst du selbst wählen und probehören.</p>`;
+  const vc=el("div","card"); const allV=loadVoices(); vc.innerHTML=`<h2>🗣️ Stimmen</h2><p class="hint">Das Spiel nimmt automatisch die beste installierte Stimme (Premium vor Erweitert vor Standard). Hier kannst du selbst wählen und probehören. Gefunden: <b>${allV.length}</b> Stimmen auf diesem Gerät.</p>`;
   [["de","Deutsch","de-DE","Hallo! Heute lernen wir mit den Tieren im Lern-Zoo."],["fr","Französisch","fr-FR","Bonjour! Le chat mange une souris. Un, deux, trois, quatre-vingt-dix-neuf."]].forEach(([fam,lab,lang,sample])=>{
     const vs=voicesFor(lang).slice().sort((x,y)=>voiceScore(y,lang)-voiceScore(x,lang)); const r=el("div","setrow",`<span><b>${lab}</b></span>`);
-    const sel=el("select","txtin"); sel.style.maxWidth="100%"; sel.innerHTML=`<option value="">Automatisch${vs[0]?" ("+esc(vs[0].name)+")":""}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(voiceLabel(v))}</option>`).join("");
-    sel.value=(ST.settings.voices||{})[fam]||""; sel.onchange=()=>{ ST.settings.voices=ST.settings.voices||{}; ST.settings.voices[fam]=sel.value; save(); speak(sample,lang,true); };
+    const sel=el("select","txtin"); sel.style.maxWidth="100%"; sel.innerHTML=`<option value="">Automatisch (beste Stimme)</option>`+vs.map((v,i)=>`<option value="${i}">${esc(voiceLabel(v))}</option>`).join("");
+    const want=(ST.settings.voices||{})[fam]; const cur=want?findVoice(want,vs):null; sel.value=cur?String(vs.indexOf(cur)):"";
+    const act=el("p","hint");
+    const showAct=()=>{ const v=pickVoice(lang); act.innerHTML=v?`Jetzt aktiv: <b>${esc(voiceLabel(v))}</b>`+(want&&!cur?` <br>⚠️ Die gewählte Stimme wurde auf diesem Gerät nicht gefunden.`:""):"⚠️ Keine Stimme aktiv."; };
+    sel.onchange=()=>{ ST.settings.voices=ST.settings.voices||{}; const v=vs[+sel.value]; ST.settings.voices[fam]=sel.value===""||!v?"":voiceKey(v); save(); showAct(); speak(sample,lang,true); };
     const tb=el("button","softbtn","▶ Probehören"); tb.onclick=()=>speak(sample,lang,true);
-    r.appendChild(sel); r.appendChild(tb); vc.appendChild(r);
-    if(!vs.length) vc.appendChild(el("p","hint",`⚠️ Keine ${lab}-Stimme gefunden. Bitte unten beschriebene Stimme laden und das Spiel neu öffnen.`)); });
+    r.appendChild(sel); r.appendChild(tb); vc.appendChild(r); showAct(); vc.appendChild(act);
+    if(!vs.length) vc.appendChild(el("p","hint",`⚠️ Keine ${lab}-Stimme gefunden. Bitte unten beschriebene Stimme laden, dann den Browser ganz schließen und neu öffnen.`)); });
+  const rb=el("button","softbtn","🔄 Stimmen neu suchen"); rb.onclick=()=>{ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){} let n=0; const t=setInterval(()=>{ loadVoices(); if(++n>=6){ clearInterval(t); renderParents(); } },250); };
+  vc.appendChild(rb);
+  const det=el("details"); det.innerHTML=`<summary class="hint">Alle gefundenen Stimmen anzeigen</summary><p class="hint" style="font-size:.8em">${allV.map(v=>esc(v.name)+" · "+esc(v.lang)+(v.localService?"":" · online")+(v.default?" · Standard":"")).join("<br>")||"(keine)"}</p>`; vc.appendChild(det);
   const rr=el("div","setrow","<span>Tempo Französisch</span>"); const rs=el("div","segbtns"); [[.7,"langsam"],[.85,"mittel"],[1,"normal"]].forEach(([v,l])=>{ const b=el("button",+ST.settings.rateFr===v?"on":"",l); b.onclick=()=>{ ST.settings.rateFr=v; save(); speak("Bonjour, je m'appelle Léo.","fr-FR",true); renderParents(); }; rs.appendChild(b); }); rr.appendChild(rs); vc.appendChild(rr);
-  vc.appendChild(el("p","hint",`<b>Bessere Stimmen auf dem iPad laden:</b> Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Französisch (Frankreich) › z. B. „Thomas“ oder „Audrey“ antippen und die Variante <b>Premium</b> oder <b>Erweitert</b> herunterladen. Für Deutsch genauso, z. B. „Anna (Erweitert)“. Danach das Spiel neu öffnen und hier auswählen. Hinweis: Chrome und Safari nutzen auf dem iPad dieselben System-Stimmen. Die Siri-Stimmen geben Apple-Geräte nicht an Webseiten weiter.<br><b>Android:</b> Einstellungen › Bedienungshilfen › Sprachausgabe (Text-in-Sprache) › Google-Sprachausgabe › Sprachdaten installieren › Französisch.`));
+  vc.appendChild(el("p","hint",`<b>Bessere Stimmen auf dem iPad laden:</b> Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Französisch (Frankreich) › z. B. „Thomas“ oder „Audrey“ antippen und die Variante <b>Premium</b> oder <b>Erweitert</b> herunterladen. Für Deutsch genauso, z. B. „Anna (Erweitert)“. Danach den Browser <b>ganz schließen</b> (vom unteren Rand nach oben wischen und Safari bzw. Chrome wegwischen), wieder öffnen und hier auswählen. Erscheint die Stimme dann immer noch nicht, das iPad einmal neu starten. Hinweis: Chrome und Safari nutzen auf dem iPad dieselben System-Stimmen. Die Siri-Stimmen geben Apple-Geräte nicht an Webseiten weiter.<br><b>Android:</b> Einstellungen › Bedienungshilfen › Sprachausgabe (Text-in-Sprache) › Google-Sprachausgabe › Sprachdaten installieren › Französisch.`));
   scr.appendChild(vc);
   scr.appendChild(sc);
   // Sicherung
