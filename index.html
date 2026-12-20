@@ -719,6 +719,7 @@ let H = null; // aktueller Harness
 
 function startLevel(lvl, backToHome=true){
   H = {lvl, i:-1, wrong:0, items:lvl.items.length||1}; // -1: nextItem zaehlt hoch
+  try{ window.__lastSpokenTxt=null; }catch(e){}
   const gt=document.getElementById("gametagsub"); gt.textContent = lvl.sub + " · " + FULL[lvl.mon];
   gt.style.background = ({de:"#2F6DB3", fr:"#B3541E", ma:"#2E7D4F"})[lvl.key] || "#2F6DB3";
   document.getElementById("gametitle").textContent = typeName(lvl.type);
@@ -795,14 +796,30 @@ function speakRow(target, lang){
   b.onclick=()=>{ speak(typeof target==="string"?target:target.wort||"", lang); };
   card().appendChild(b); return b;
 }
+/* --- Auto-Vorlesen (Kontrolle 08): Item-Text, sonst sichtbarer Instr-Satz; Dedupe je Level+Text --- */
 function itemSpeakText(it){ const strip=s=>String(s||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
-  let t=it.text||it.satz||it.wort||it.auf||it.sg||it._t;
+  let t = Array.isArray(it.satz) ? it.frage            // explain: die geordneten Loesungs-Saetze NIE vorlesen
+        : (it.text||it.satz||it.wort||it.auf||it.sg||it._t||it.frage);
   if(!t&&it.pro!=null&&it.inf!=null) t=it.pro+" "+String(it.inf).replace(/_/g,"");
-  if(!t&&H&&H.lvl&&H.lvl.type==="wizard"&&it.a!=null&&it.b!=null) t=it.a+" plus "+it.b;
-  const s2=strip(t); if(!s2) return null;
-  return s2.replace(/\u00d7/g," mal ").replace(/_{2,}/g,""); }
-function autoSpeakItem(){ try{ const it=H&&H.lvl&&H.lvl.items[H.i]; if(!it)return;
-  const t=itemSpeakText(it); if(t) speak(t, it.lang||"de-DE"); }catch(e){} }
+  return strip(t)||null; }
+function speakTaskText(){ try{
+  if(!(H&&H.lvl)) return;
+  var sg=document.getElementById("scr-game"); if(!sg||!sg.classList.contains("active")) return; // liest nur, waehrend das Spiel sichtbar ist
+  const it=H.lvl.items[H.i]; let t = it?itemSpeakText(it):null;
+  if(!t){ var iqs=document.querySelectorAll("#gamecard .instr"); if(iqs.length) t=iqs[iqs.length-1].textContent||""; } // Rueckfall: NEIGSTER Instr = aktuelle Stufe/Aufgabe
+  t=String(t||"").replace(/<[^>]+>/g," ").trim(); if(!t) return;
+  const lg=(it&&it.lang)||((H.lvl.key==="fr")?"fr-FR":"de-DE");
+  t=t.replace(/\u00d7/g," mal ")
+     .replace(/(\d)\s*[\u2212-]\s*(\d)/g,"$1 minus $2")
+     .replace(/([\u2212])\s*(?=\d)/g,"minus ")
+     .replace(/(\d)\s*\+\s*(\d)/g,"$1 plus $2")
+     .replace(/\+(?=\s*\d)/g," plus ")
+     .replace(/=/g," gleich ").replace(/\?/g,"").replace(/_{2,}/g,"").replace(/\s+/g," ").trim();
+  if(!t) return;
+  const key=(H.lvl.id||"")+"|"+t;                     // gleicher Text im gleichen Level: nur einmal
+  if(window.__lastSpokenTxt===key) return; window.__lastSpokenTxt=key;
+  speak(t,lg); }catch(e){} }
+function autoSpeakItem(){ speakTaskText(); }           // Alias fuer den nextItem-Hook
 try{ document.addEventListener("pointerdown", function wu(){ try{ speechSynthesis.resume();
     const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){} }, {once:true}); }catch(e){}
 
@@ -1001,7 +1018,7 @@ function stepWizard(root, it, stage){
     const distr=[ten+1, ten+2].filter(x=>x!==ten);
     const opts=shuffle([String(ten), ...distr.map(String)]);
     instr("<b>Erstens:</b> Wie viel muss zu "+it.a+" <b>dazukommen</b>, damit ein voller Zehner ("+z+") entsteht?");
-    choiceRow(opts.map(o=>({label:o, right:o===String(ten)})), ok=>{ if(ok){ correct("Ja — "+ten+" bringen uns auf "+z+"!"); setTimeout(()=>stepWizard(root,it,1),800); } else wrongOne(); });
+    choiceRow(opts.map(o=>({label:o, right:o===String(ten)})), ok=>{ if(ok){ correct("Ja — "+ten+" bringen uns auf "+z+"!"); setTimeout(function(){ stepWizard(root,it,1); setTimeout(speakTaskText,350); },800); } else wrongOne(); });
   } else {
     const ten=z-it.a, rest=it.b-ten, want=z+rest;
     instr("<b>Zweitens:</b> Es sind noch <b>"+rest+"</b> übrig. Rechne "+z+" + "+rest);
