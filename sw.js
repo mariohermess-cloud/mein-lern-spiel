@@ -1,7 +1,7 @@
 /* Offline-Modul für den Lern-Zoo.
    Seite: erst aus dem Netz (damit Updates sofort ankommen), ohne Netz aus dem Speicher.
    Symbole und Manifest: aus dem Speicher. */
-const CACHE = "lernzoo-v1";
+const CACHE = "lernzoo-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

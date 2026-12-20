@@ -40,3 +40,9 @@ Abschnitt **FERTIGKEITEN** (`skill({...})`). Version 1 (Monats-Level) wird beim 
 Name und Klasse bleiben, gesammelte Sterne werden zu Münzen.
 
 Lizenz: MIT.
+
+## 3D-Zoo und Danke
+
+Die 3D-Tiere stammen von **Quaternius** (CC0) und **3moji** (3moji.org, CC BY-SA 4.0), einige Bauernhof-Tiere
+in der CC0-Umwandlung aus *Harvest Hollow*. Einzelheiten: [models/CREDITS.md](models/CREDITS.md).
+3D-Technik: [three.js](https://threejs.org) (MIT).
