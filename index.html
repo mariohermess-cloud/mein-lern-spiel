@@ -4649,7 +4649,11 @@ function pickVoice(lang){ const fam=(lang||"de").split("-")[0]; const want=ST.se
   return vs.slice().sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))[0]; }
 function hasVoice(lang){ const all=loadVoices(); if(!all.length) return true; return voicesFor(lang).length>0; }
 try{ loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged",loadVoices); speechSynthesis.onvoiceschanged=loadVoices; }catch(e){}
-function speechText(t){ return strip(t).replace(/\u00d7/g," mal ").replace(/(\d)\s*:\s*(\d)/g,"$1 geteilt durch $2")
+/* Uhrzeiten so vorlesen, wie man sie sagt: 1:55 -> "5 vor zwei", 2:30 -> "halb drei" (nicht "1 geteilt durch 55") */
+function timeSpeak(h,m){ const H=n=>["zwölf","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf"][n%12]; const n=h+1;
+  if(m===0) return (h%12===1?"ein":H(h))+" Uhr"; if(m===15) return "Viertel nach "+H(h); if(m===30) return "halb "+H(n); if(m===45) return "Viertel vor "+H(n);
+  if(m<25) return m+" nach "+H(h); if(m<30) return (30-m)+" vor halb "+H(n); if(m<=35) return (m-30)+" nach halb "+H(n); return (60-m)+" vor "+H(n); }
+function speechText(t){ return strip(t).replace(/\b(\d{1,2}):(\d{2})\b(\s*Uhr)?/g,(x,h,m)=>+h<=24&&+m<60?timeSpeak(+h,+m):x).replace(/\u00d7/g," mal ").replace(/(\d)\s*:\s*(\d)/g,"$1 geteilt durch $2")
   .replace(/(\d)\s*[\u2212-]\s*(\d)/g,"$1 minus $2").replace(/\u2212(?=\d)/g,"minus ").replace(/(\d)\s*\+\s*(\d)/g,"$1 plus $2")
   .replace(/=/g," gleich ").replace(/_{2,}|…|□/g," Lücke ").replace(/\s+/g," ").trim(); }
 /* segs: [[text, lang], ...] werden nacheinander gesprochen */
