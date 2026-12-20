@@ -4649,7 +4649,11 @@ function pickVoice(lang){ const fam=(lang||"de").split("-")[0]; const want=ST.se
   return vs.slice().sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))[0]; }
 function hasVoice(lang){ const all=loadVoices(); if(!all.length) return true; return voicesFor(lang).length>0; }
 try{ loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged",loadVoices); speechSynthesis.onvoiceschanged=loadVoices; }catch(e){}
-function speechText(t){ return strip(t).replace(/\u00d7/g," mal ").replace(/(\d)\s*:\s*(\d)/g,"$1 geteilt durch $2")
+/* Uhrzeiten so vorlesen, wie man sie sagt: 1:55 -> "5 vor zwei", 2:30 -> "halb drei" (nicht "1 geteilt durch 55") */
+function timeSpeak(h,m){ const H=n=>["zwölf","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf"][n%12]; const n=h+1;
+  if(m===0) return (h%12===1?"ein":H(h))+" Uhr"; if(m===15) return "Viertel nach "+H(h); if(m===30) return "halb "+H(n); if(m===45) return "Viertel vor "+H(n);
+  if(m<25) return m+" nach "+H(h); if(m<30) return (30-m)+" vor halb "+H(n); if(m<=35) return (m-30)+" nach halb "+H(n); return (60-m)+" vor "+H(n); }
+function speechText(t){ return strip(t).replace(/\b(\d{1,2}):(\d{2})\b(\s*Uhr)?/g,(x,h,m)=>+h<=24&&+m<60?timeSpeak(+h,+m):x).replace(/\u00d7/g," mal ").replace(/(\d)\s*:\s*(\d)/g,"$1 geteilt durch $2")
   .replace(/(\d)\s*[\u2212-]\s*(\d)/g,"$1 minus $2").replace(/\u2212(?=\d)/g,"minus ").replace(/(\d)\s*\+\s*(\d)/g,"$1 plus $2")
   .replace(/=/g," gleich ").replace(/_{2,}|…|□/g," Lücke ").replace(/\s+/g," ").trim(); }
 /* segs: [[text, lang], ...] werden nacheinander gesprochen */
@@ -6465,6 +6469,43 @@ function sendHA(P, typ, extra){ const url=(ST.settings.haUrl||"").trim(); ensure
     serie:String(streakOf(P)), runden_woche:String(P.wk.rounds), abzeichen:String(Object.keys(P.badges).length), tiere:String(Object.keys(P.album||{}).length), info:haSummary(P).slice(0,250)}, extra||{}));
   try{ return fetch(url,{method:"POST", mode:"no-cors", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:body.toString(), keepalive:true}).then(()=>true).catch(()=>false); }catch(e){ return Promise.resolve(false); } }
 
+/* ---------- Home Assistant: Sterne gegen Münzen tauschen (1 ⭐ = 20 🪙) ----------
+   In HA zählt counter.lern_zoo_tausch_<person> alle je getauschten Sterne. Die App merkt sich in P.haTausch,
+   wie viele davon schon gutgeschrieben sind, und schreibt nur den Unterschied gut. So zählt nichts doppelt,
+   auch nicht mit zwei Geräten, und es gibt nie einen Abzug. */
+const STAR_COINS=20;
+function haApiOk(){ return !!((ST.settings.haBase||"").trim() && (ST.settings.haToken||"").trim()); }
+function haApi(path, method, body){ const base=(ST.settings.haBase||"").trim().replace(/\/+$/,"").replace(/\/api$/,"");
+  return fetch(base+"/api/"+path,{method:method||"GET", headers:{"Authorization":"Bearer "+(ST.settings.haToken||"").trim(),"Content-Type":"application/json"}, body:body?JSON.stringify(body):undefined})
+    .then(async r=>{ if(!r.ok) throw new Error(r.status===401?"Token stimmt nicht (401)":r.status===404?"Zähler fehlt in Home Assistant (404)":"Fehler "+r.status); return r.json(); }); }
+const haNum=s=>{ const n=Math.round(Number(s&&s.state)); return isFinite(n)?n:0; };
+async function haStars(P){ ensureRewards(P); if(!haApiOk()||!P.haName) return null;
+  const [s,t]=await Promise.all([haApi("states/counter.sterne_"+P.haName), haApi("states/counter.lern_zoo_tausch_"+P.haName)]);
+  return {stars:haNum(s), swapped:haNum(t)}; }
+function haCredit(P, info){ if(!info) return 0; if(P.haTausch==null) P.haTausch=0; const d=info.swapped-P.haTausch;
+  if(d<0){ P.haTausch=info.swapped; save(); return 0; }   // Zähler in HA wurde zurückgesetzt: nur neu merken, nie abziehen
+  if(d>0){ P.coins=(P.coins||0)+d*STAR_COINS; P.haTausch=info.swapped; P.st.haStars=(P.st.haStars||0)+d; save(); sendHA(P,"sync"); }
+  return d; }
+let haLast=0;
+async function haCollectAll(force){ if(!haApiOk() || (!force && Date.now()-haLast<30000)) return; haLast=Date.now();
+  const got=[]; for(const P of Object.values(ST.profiles)){ try{ const info=await haStars(P); const d=haCredit(P, info); if(d>0) got.push([P,d]); if(info && P.id===ST.active) P._haStars=info.stars; }catch(e){} }
+  const me=got.find(x=>x[0].id===ST.active);
+  if(me){ confetti(14); SFX.win&&SFX.win(); toast(`⭐ ${me[1]} Stern${me[1]>1?"e":""} aus Home Assistant = +${me[1]*STAR_COINS} 🪙`,3500); }
+  if(got.length && !RUN && $("scr-home").classList.contains("active")) renderHome(); }
+/* Karte auf der Startseite: Sterne aus Home Assistant sehen und selbst tauschen */
+function haStarCard(P, scr){ if(!haApiOk() || !P.haName) return; const c=el("div","card"); c.innerHTML=`<b>⭐ Sterne aus Home Assistant</b><p class="hint" style="margin:4px 0 8px">Für Aufräumen und Helfen bekommst du zu Hause Sterne. Jeder Stern ist hier <b>${STAR_COINS} Münzen</b> wert.</p>`;
+  const st=el("p","","Ich schaue nach …"); c.appendChild(st); const row=el("div",""); row.style.cssText="display:flex;gap:8px;flex-wrap:wrap"; c.appendChild(row); scr.appendChild(c);
+  const swap=async n=>{ row.querySelectorAll("button").forEach(b=>b.disabled=true); st.textContent="Tausche …";
+    try{ await haApi("services/script/lernspiel_sterne_tauschen","POST",{person:P.haName, anzahl:n}); haLast=0; await haCollectAll(true); show(); }
+    catch(e){ st.textContent="Das hat nicht geklappt: "+e.message; } };
+  const show=async()=>{ try{ const info=await haStars(P); if(haCredit(P, info)>0){ haLast=0; return haCollectAll(true); }
+      st.innerHTML=info.stars?`Du hast <b>${info.stars} ⭐</b> in Home Assistant. Das sind ${info.stars*STAR_COINS} 🪙.`:`Gerade keine Sterne. Hilf zu Hause mit, dann gibt es neue! 🧹`; row.innerHTML="";
+      if(info.stars>0){ const b=el("button","bigbtn gold",`1 ⭐ tauschen → +${STAR_COINS} 🪙`); b.onclick=()=>swap(1); row.appendChild(b);
+        if(info.stars>1){ const b2=el("button","bigbtn ghost",`Alle ${info.stars} ⭐ → +${info.stars*STAR_COINS} 🪙`); b2.onclick=()=>swap(Math.min(20,info.stars)); row.appendChild(b2); } } }
+    catch(e){ st.textContent="Home Assistant ist gerade nicht erreichbar."; } };
+  show(); }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") haCollectAll(false); });
+
 /* ---------- Bildschirm „Zoo“: Mein Zoo · Haustier · Abzeichen · Rangliste ---------- */
 let ZOOTAB="zoo";
 function renderZoo(){ const P=ensureRewards(prof()); if(!P) return; const scr=$("scr-zoo"); scr.innerHTML=""; scr.appendChild(topBar(P));
@@ -7059,6 +7100,7 @@ function renderHome(){ const P=ensureRewards(prof()); if(!P){ renderStart(); sho
   if(fri){ const bossDone=P.days[today+":boss"]; const bb=el("button","bigbtn gold", bossDone?"👑 Boss besiegt – nochmal kämpfen":"👑 Freitags-Boss: Wochenaufgaben-Kampf"); bb.disabled=!td && !bossDone; if(!td && !bossDone) bb.textContent="👑 Freitags-Boss (nach der Tagesrunde)"; bb.onclick=()=>startRound(today,"boss", P.cur&&P.cur.mode==="boss"&&P.cur.date===today); card.appendChild(bb); }
   scr.appendChild(card);
   homeRewards(P, scr);
+  haStarCard(P, scr);
   const ob=openBosses(P).filter(x=>x!==today);
   if(ob.length){ const oc=el("div","card"); oc.innerHTML=`<b>👑 Offene Freitags-Bosse</b><p class="hint" style="margin:4px 0 8px">Diese Bosse hast du freigeschaltet, aber noch nicht besiegt. Du kannst sie jederzeit nachholen.</p>`;
     ob.slice(-4).reverse().forEach(ds=>{ const b=el("button","bigbtn gold","👑 Boss vom "+niceDate(ds)); b.onclick=()=>startBoss(P,ds); oc.appendChild(b); }); scr.appendChild(oc); }
@@ -7217,7 +7259,17 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   Object.values(ST.profiles).forEach(q=>{ ensureRewards(q); const r=el("div","setrow",`<span>${q.avatar||""} <b>${esc(q.name||"Lern-Held")}</b></span>`); const sl=el("select","txtin"); sl.style.maxWidth="160px";
     sl.innerHTML=`<option value="">– nicht melden –</option>`+HA_PEOPLE.map(n=>`<option value="${n}">${n[0].toUpperCase()+n.slice(1)}</option>`).join(""); sl.value=q.haName||""; sl.onchange=()=>{ q.haName=sl.value; save(); }; r.appendChild(sl); hc.appendChild(r); });
   const tb2=el("button","softbtn","📡 Jetzt an Home Assistant senden"); tb2.onclick=()=>{ if(!ST.settings.haUrl){ toast("Bitte zuerst die Webhook-Adresse eintragen."); return; } Promise.all(Object.values(ST.profiles).map(q=>sendHA(q,"sync"))).then(()=>toast("Gesendet. In Home Assistant sollten die Werte jetzt stehen.",3000)); };
-  hc.appendChild(tb2); scr.appendChild(hc);
+  hc.appendChild(tb2);
+  hc.appendChild(el("h3","","⭐ Sterne in Münzen tauschen (1 ⭐ = "+STAR_COINS+" 🪙)"));
+  hc.appendChild(el("p","hint",`Damit das Spiel die Sterne aus Home Assistant lesen und tauschen kann, braucht es einmalig drei Dinge:<br>1. In Home Assistant unter <b>Einstellungen › System › Netzwerk › HTTP-Server</b> bei <b>CORS allowed origins</b> diese Adresse eintragen: <code>${esc(location.origin&&location.origin.startsWith("http")?location.origin:"https://mariohermess-cloud.github.io")}</code> (Home Assistant startet danach neu, die Änderung bitte bestätigen).<br>2. Am besten einen eigenen Benutzer <b>„Lernspiel“</b> ohne Admin-Rechte anlegen, als dieser anmelden und unter <b>Profil › Sicherheit › Langlebige Zugriffstoken</b> einen Token erstellen.<br>3. Hier die Adresse von Home Assistant (z. B. <code>https://…ui.nabu.casa</code>) und den Token eintragen. Beides bleibt nur auf diesem Gerät und wird nicht auf GitHub gespeichert.`));
+  const hb=el("input","txtin"); hb.placeholder="https://…ui.nabu.casa"; hb.value=ST.settings.haBase||""; hb.onchange=()=>{ ST.settings.haBase=hb.value.trim(); save(); toast("Gespeichert"); }; hc.appendChild(hb);
+  const ht=el("input","txtin"); ht.type="password"; ht.placeholder="Langlebiger Zugriffstoken"; ht.style.marginTop="6px"; ht.value=ST.settings.haToken||""; ht.onchange=()=>{ ST.settings.haToken=ht.value.trim(); save(); toast("Gespeichert"); }; hc.appendChild(ht);
+  const hs=el("p","hint",""); const tb3=el("button","softbtn","🔌 Verbindung testen"); tb3.style.marginTop="8px";
+  tb3.onclick=async()=>{ ST.settings.haBase=hb.value.trim(); ST.settings.haToken=ht.value.trim(); save(); if(!haApiOk()){ hs.textContent="Bitte Adresse und Token eintragen."; return; } hs.textContent="Teste …";
+    let bad=false; const out=[]; for(const q of Object.values(ST.profiles)){ if(!q.haName) continue; try{ const i=await haStars(q); out.push(`${q.name||q.haName}: ${i.stars} ⭐ (schon getauscht: ${i.swapped})`); }catch(e){ bad=true; out.push(`${q.name||q.haName}: ${e.message==="Failed to fetch"||e.name==="TypeError"?"keine Verbindung (meist fehlt der CORS-Eintrag aus Schritt 1 oder die Adresse stimmt nicht)":e.message}`); } }
+    hs.textContent=out.length?(bad?"⚠️ ":"✓ ")+out.join(" · "):"Verbunden, aber kein Profil ist einer Person zugeordnet."; haCollectAll(true); };
+  tb3.onclick=(f=>()=>f().catch(e=>{ hs.textContent=(e&&e.message==="Failed to fetch")?"Keine Verbindung. Meist fehlt der CORS-Eintrag (Schritt 1) oder die Adresse stimmt nicht.":"Fehler: "+(e&&e.message); }))(tb3.onclick);
+  hc.appendChild(tb3); hc.appendChild(hs); scr.appendChild(hc);
   scr.appendChild(el("div","card",`<h2>ℹ️ Danke an</h2><p class="hint">3D-Tiere: <b>Quaternius</b> (quaternius.com, CC0) und <b>3moji</b> (3moji.org, Lizenz CC BY-SA 4.0), Umwandlung einiger Bauernhof-Tiere aus <i>Harvest Hollow</i> (K. Kralev). 3D-Technik: three.js (MIT). Details stehen in <code>models/CREDITS.md</code>.</p>`));
   scr.appendChild(sc);
   // Sicherung
@@ -7272,10 +7324,108 @@ let syncTimer=null; function scheduleSync(){ if(!ST.sync||!ST.sync.token||!ST.sy
   if(!prof()){ if(Object.keys(ST.profiles).length){ ST.active=Object.keys(ST.profiles)[0]; } }
   if(!prof()){ renderStart(); showScreen("start"); }
   else { renderHome(); showScreen("home"); if(ST.migrated){ delete ST.migrated; save(); toast("Neue Version! Deine Sterne wurden zu Münzen. 🪙", 3500); } }
+  haCollectAll(true);
 })();
 
 /* Offline-Modul: nur auf der echten Webseite (https), nicht beim Öffnen als Datei */
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
+/* ================================================================
+   12b) ZEHN WEITERE MINI-SPIELE (Lernen mit Tieren, Klasse 1–6)
+   ================================================================ */
+GAMES.push(
+ {id:"letters",n:"Buchstaben-Salat",e:"🔤",c:"#B5487A"},{id:"sounds",n:"Tierstimmen-Rätsel",e:"🔊",c:"#3E7CB1"},
+ {id:"shadow",n:"Schatten-Rätsel",e:"🌑",c:"#4B4E6D"},{id:"habitat",n:"Wo lebt das Tier?",e:"🌍",c:"#2E8B57"},
+ {id:"clock",n:"Uhr-Blitz",e:"🕐",c:"#D9822B"},{id:"money",n:"Zoo-Kasse",e:"💶",c:"#6B8E23"},
+ {id:"line",n:"Frosch-Zahlenstrahl",e:"🐸",c:"#3A9A5A"},{id:"friends",n:"Zahlen-Freunde",e:"🤝",c:"#C0392B"},
+ {id:"pattern",n:"Tier-Muster",e:"🧩",c:"#8E44AD"},{id:"french",n:"Tiere auf Französisch",e:"🇫🇷",c:"#2C5AA0"});
+/* gemeinsames Quiz-Gerüst: 10 Runden, Antwort antippen, Punkte zählen */
+function quizMini(id, title, hint, rounds, make, coinsOf){ const {c,info}=miniFrame(title); let score=0, round=0; c.appendChild(el("p","hint",hint)); const area=el("div",""); c.appendChild(area);
+  const next=()=>{ if(round>=rounds){ miniEnd(id,score,(coinsOf||(s=>Math.max(2,Math.ceil(s*0.8))))(score)); return; } round++; const Q=make(round); area.innerHTML="";
+    area.appendChild(el("div","show",Q.show)); if(Q.say) speakSeq(Q.say); const row=el("div","choices "+(Q.cols||"c2")); let done=false;
+    Q.opts.forEach(o=>{ const bt=el("button","opt",o.label); if(o.style) bt.style.cssText+=o.style;
+      bt.onclick=()=>{ if(done) return; done=true; if(o.ok){ score++; SFX.ok(); bt.style.background="#e3f5e9"; bt.style.borderColor="#2E7D4F"; if(Q.okSay) speakSeq(Q.okSay); }
+        else { SFX.bad(); bt.style.background="#fde8e7"; row.querySelectorAll(".opt").forEach((b,i)=>{ if(Q.opts[i].ok){ b.style.background="#e3f5e9"; b.style.borderColor="#2E7D4F"; } }); if(Q.badSay) speakSeq(Q.badSay); }
+        info.textContent="⭐ "+score+" / "+round; setTimeout(next, o.ok?700:(Q.badSay?2200:1300)); }; row.appendChild(bt); });
+    area.appendChild(row); info.textContent="⭐ "+score+" / "+(round-1); };
+  next(); }
+const albumOr=()=>{ const P=prof(); const own=ANIMALS.filter(a=>P.album&&P.album[a.e]); return own.length>=8?own:ANIMALS; };
+const deA=a=>a.n;
+Object.assign(MINI,{
+  /* 1) Buchstaben-Salat: Tiernamen aus gemischten Buchstaben bauen */
+  letters(){ const {c,info}=miniFrame("🔤 Buchstaben-Salat"); const P=prof(); const maxL=P.grade<=1?4:P.grade<=2?5:P.grade<=3?7:12;
+    const pool=ANIMALS.filter(a=>!/[ -]/.test(a.n) && a.n.length<=maxL); let pool2=pool.length>=8?pool:ANIMALS.filter(a=>!/[ -]/.test(a.n)&&a.n.length<=7);
+    const list=RNDG.sample(pool2,6); let i=0, score=0, miss=0; c.appendChild(el("p","hint","Tippe die Buchstaben in der richtigen Reihenfolge an und baue den Tiernamen!")); const area=el("div",""); c.appendChild(area);
+    const next=()=>{ if(i>=list.length){ miniEnd("letters",score,Math.max(2,score+ (miss<3?2:0)),null,`${miss} Fehler`); return; } const a=list[i++], w=a.n.toUpperCase(); let pos=0;
+      area.innerHTML=`<div class="show"><div style="font-size:3.4rem">${a.e}</div><div class="bigtxt" id="lw">${w.split("").map(()=>"_").join(" ")}</div></div>`; speak("Wie schreibt man: "+a.n+"?");
+      const row=el("div","choices c4"); RNDG.shuf(w.split("").map((ch,k)=>({ch,k}))).forEach(o=>{ const b=el("button","opt",o.ch); b.onclick=()=>{ if(b.disabled) return; if(o.ch===w[pos]){ b.disabled=true; b.style.visibility="hidden"; pos++; SFX.pop();
+          $("lw").textContent=(w.slice(0,pos)+"_".repeat(w.length-pos)).split("").join(" "); if(pos===w.length){ score++; SFX.ok(); speak(a.n+"! Super!"); info.textContent="⭐ "+score; setTimeout(next,1100); } }
+        else { miss++; SFX.bad(); b.style.background="#fde8e7"; setTimeout(()=>b.style.background="",350); } }; row.appendChild(b); }); area.appendChild(row); };
+    info.textContent="⭐ 0"; next(); },
+  /* 2) Tierstimmen-Rätsel: Geräusch hören, Tier finden */
+  sounds(){ const pool=ANIMALS.filter(a=>ZINFO[a.e] && !/still|leise|niemand/.test(ZINFO[a.e].sound)); const list=RNDG.sample(pool,10);
+    quizMini("sounds","🔊 Tierstimmen-Rätsel","Hör gut zu: Welches Tier macht dieses Geräusch?",10,r=>{ const a=list[r-1], z=ZINFO[a.e]; const others=RNDG.sample(pool.filter(x=>x!==a && ZINFO[x.e].sound!==z.sound),3);
+      return {show:`<div class="bigtxt">„${esc(z.sound)}“</div><button class="z3b" onclick="speak('${z.sound.replace(/'/g,"")}',null,true)">🔊 Nochmal</button>`, say:[[z.sound,"de-DE"]], cols:"c2",
+        opts:RNDG.shuf([a,...others]).map(x=>({label:`<span style="font-size:2.2rem">${x.e}</span>&nbsp;${esc(x.n)}`, ok:x===a})), okSay:[[`Richtig, das ist ${a.n==="Raupe"?"die Raupe":a.n}!`,"de-DE"]], badSay:[[`Das war ${a.n}. ${a.n}: ${z.sound}`,"de-DE"]]}; }); },
+  /* 3) Schatten-Rätsel: Umriss erkennen */
+  shadow(){ const pool=albumOr(); const list=RNDG.sample(pool,10);
+    quizMini("shadow","🌑 Schatten-Rätsel","Welches Tier versteckt sich hinter dem Schatten?",10,r=>{ const a=list[r-1]; const others=RNDG.sample(ANIMALS.filter(x=>x!==a),3);
+      return {show:`<div style="font-size:7rem;filter:brightness(0);line-height:1.1">${a.e}</div>`, cols:"c2", opts:RNDG.shuf([a,...others]).map(x=>({label:esc(x.n), ok:x===a})), okSay:[[`Richtig! ${a.n}.`,"de-DE"]], badSay:[[`Das war: ${a.n}.`,"de-DE"]]}; }); },
+  /* 4) Wo lebt das Tier? Lebensraum zuordnen */
+  habitat(){ const list=RNDG.sample(ANIMALS.filter(a=>habitatOf(a.e)),10);
+    quizMini("habitat","🌍 Wo lebt das Tier?","In welches Zoo-Gehege gehört das Tier?",10,r=>{ const a=list[r-1], h=HABITATS.find(x=>x.id===habitatOf(a.e)); const others=RNDG.sample(HABITATS.filter(x=>x!==h),2); const z=ZINFO[a.e];
+      return {show:`<div style="font-size:5rem">${a.e}</div><div class="bigtxt">${esc(a.n)}</div>`, say:[[`Wo lebt ${a.n==="Raupe"?"die Raupe":a.n}?`,"de-DE"]], cols:"c1",
+        opts:RNDG.shuf([h,...others]).map(x=>({label:`${x.e} ${esc(x.n)}`, ok:x===h})), okSay:[[z?`Richtig! Es lebt ${z.home}.`:"Richtig!","de-DE"]], badSay:[[`Es gehört zu: ${h.n}.`+(z?` Es lebt ${z.home}.`:""),"de-DE"]]}; }); },
+  /* 5) Uhr-Blitz: Uhrzeit ablesen, je nach Klasse */
+  clock(){ const g=prof().grade; const mk=()=>{ const h=RNDG.int(1,12); const m=g<=1?RNDG.pick([0,30]):g<=2?RNDG.pick([0,15,30,45]):g<=3?RNDG.int(0,11)*5:RNDG.int(0,59); return [h,m]; };
+    const lab=(h,m)=>`${h}:${String(m).padStart(2,"0")} Uhr`;
+    quizMini("clock","🕐 Uhr-Blitz","Wie spät ist es? Tippe die richtige Uhrzeit!",10,()=>{ const [h,m]=mk(); const wr=new Set(); while(wr.size<3){ const t=RNDG.pick([[h%12+1,m],[h,(m+15)%60],[(m/5)%12||12,h*5%60],mk(),[h,(m+30)%60]]); const k=lab(t[0],t[1]); if(k!==lab(h,m)) wr.add(k); }
+      return {show:svgClock(h,m,200), cols:"c2", opts:RNDG.shuf([lab(h,m),...wr]).map(t=>({label:t, ok:t===lab(h,m)})), okSay:[[`Richtig, ${lab(h,m)}.`,"de-DE"]]}; }); },
+  /* 6) Zoo-Kasse: genau bezahlen mit Münzen und Scheinen */
+  money(){ const {c,info}=miniFrame("💶 Zoo-Kasse"); const g=prof().grade; let round=0, score=0;
+    const items=[["🍦","ein Eis"],["🎈","einen Ballon"],["🥨","eine Brezel"],["🧃","einen Saft"],["🦁","ein Plüsch-Löwe"],["🎟️","eine Eintrittskarte"],["🗺️","einen Zoo-Plan"],["🍿","Popcorn"]];
+    const coinsAll=g<=1?[100,200,50,20,10]:g<=2?[500,200,100,50,20,10,5]:[1000,500,200,100,50,20,10,5,2,1];
+    c.appendChild(el("p","hint","Bezahle genau den Preis: Tippe Münzen und Scheine an. Zu viel? Tippe oben auf eine Münze, um sie zurückzunehmen.")); const area=el("div",""); c.appendChild(area);
+    const next=()=>{ if(round>=6){ miniEnd("money",score,Math.max(2,score+1)); return; } round++; const it=RNDG.pick(items);
+      const price=g<=1?RNDG.int(1,10)*50:g<=2?RNDG.int(4,40)*25:g<=3?RNDG.int(30,400)*5:RNDG.int(150,1999); let paid=[];
+      const draw=()=>{ const sum=paid.reduce((s,v)=>s+v,0); area.innerHTML=`<div class="show"><div style="font-size:3rem">${it[0]}</div><div class="bigtxt">${fmtEuro(price)}</div><div class="hint">Bezahlt: <b>${fmtEuro(sum)}</b></div></div>`;
+        const tray=el("div",""); tray.style.minHeight="60px"; tray.innerHTML=paid.length?svgMoney(paid):'<span class="hint">Noch nichts auf dem Tisch.</span>'; tray.onclick=()=>{ if(paid.length){ paid.pop(); SFX.pop(); draw(); } }; area.appendChild(tray);
+        const row=el("div","choices c4"); coinsAll.forEach(v=>{ const b=el("button","opt",svgMoney([v])); b.dataset.v=v; b.style.minHeight="70px"; b.style.padding="4px"; b.onclick=()=>{ paid.push(v); SFX.coin(); draw(); }; row.appendChild(b); }); area.appendChild(row);
+        const ok=el("button","bigbtn green","✅ Bezahlen"); ok.onclick=()=>{ const s=paid.reduce((x,v)=>x+v,0); if(s===price){ score++; SFX.ok(); speak("Genau richtig bezahlt!"); info.textContent="⭐ "+score+" / "+round; setTimeout(next,900); }
+          else { SFX.bad(); speak(s<price?"Das ist noch zu wenig.":"Das ist zu viel. Nimm eine Münze zurück."); toast(s<price?`Es fehlen noch ${fmtEuro(price-s)}.`:`Das ist ${fmtEuro(s-price)} zu viel.`,2500); } }; area.appendChild(ok); };
+      speak(`${it[1]} kostet ${fmtEuro(price).replace(" €"," Euro").replace(",00","")}.`); draw(); };
+    info.textContent="⭐ 0 / 0"; next(); },
+  /* 7) Frosch-Zahlenstrahl: Zahl auf dem Strahl finden */
+  line(){ const {c,info}=miniFrame("🐸 Frosch-Zahlenstrahl"); const g=prof().grade; const max=g<=1?20:g<=2?100:g<=3?1000:g<=4?10000:1000000; let round=0, score=0;
+    c.appendChild(el("p","hint","Wohin muss der Frosch springen? Tippe die Stelle auf dem Zahlenstrahl an!")); const area=el("div",""); c.appendChild(area);
+    const step=max/10; const next=()=>{ if(round>=8){ miniEnd("line",score,Math.max(2,score)); return; } round++; const t=g<=1?RNDG.int(1,19):Math.round(RNDG.int(1,max/ (g<=2?1:step/10) -1)*(g<=2?1:step/10));
+      area.innerHTML=`<div class="show"><div class="bigtxt">🐸 → ${t.toLocaleString("de-DE")}</div></div>`; speak("Spring zur "+t);
+      const W=600, svg=`<svg viewBox="0 0 ${W} 110" style="width:100%;touch-action:none" id="nl"><line x1="20" y1="70" x2="${W-20}" y2="70" stroke="#333" stroke-width="4"/>${Array.from({length:11},(_,k)=>{ const x=20+k*(W-40)/10; return `<line x1="${x}" y1="58" x2="${x}" y2="82" stroke="#333" stroke-width="3"/><text x="${x}" y="104" text-anchor="middle" font-size="${max>=10000?11:15}" font-weight="700">${(k*step).toLocaleString("de-DE")}</text>`; }).join("")}${g<=2?Array.from({length:max<=20?21:101},(_,k)=>{ const x=20+k*(W-40)/(max<=20?20:100); return k%(max<=20?1:5)?"":`<line x1="${x}" y1="64" x2="${x}" y2="76" stroke="#777" stroke-width="1.5"/>`; }).join(""):""}<text id="frog" x="20" y="45" font-size="34" text-anchor="middle">🐸</text></svg>`;
+      const box=el("div","",svg); area.appendChild(box); const s=box.querySelector("svg");
+      s.addEventListener("pointerdown",ev=>{ const r=s.getBoundingClientRect(); const x=(ev.clientX-r.left)/r.width*W; const v=Math.max(0,Math.min(max,(x-20)/(W-40)*max)); const fx=20+t/max*(W-40); s.querySelector("#frog").setAttribute("x",x);
+        const tol=max*(g<=1?.04:.05); const ok=Math.abs(v-t)<=tol; s.insertAdjacentHTML("beforeend",`<circle cx="${fx}" cy="70" r="8" fill="${ok?"#2E7D4F":"#d9534f"}"/><text x="${fx}" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="#2E7D4F">${t.toLocaleString("de-DE")}</text>`);
+        if(ok){ score++; SFX.ok(); } else SFX.bad(); info.textContent="⭐ "+score+" / "+round; setTimeout(next,1200); },{once:true}); };
+    info.textContent="⭐ 0 / 0"; next(); },
+  /* 8) Zahlen-Freunde: zwei Karten, die zusammen die Zielzahl ergeben */
+  friends(){ const {c,info}=miniFrame("🤝 Zahlen-Freunde"); const g=prof().grade; const target=g<=1?10:g<=2?20:g<=3?100:g<=4?1000:1; let found=0, miss=0; const t0=Date.now();
+    const pairs=[]; const used=new Set(); let tries=0; while(pairs.length<6){ tries++; let a; if(target===1){ a=RNDG.pick([0.1,0.2,0.25,0.3,0.4,0.5,0.6,0.7,0.75,0.8,0.9]); } else if(target<=20) a=RNDG.int(1,target-1); else a=g<=3?RNDG.int(1,19)*5:RNDG.int(1,99)*10; const b=+(target-a).toFixed(2); const k=Math.min(a,b); if(used.has(k) && tries<60) continue; used.add(k); pairs.push([a,b]); }
+    const fmt=v=>target===1?String(v).replace(".",","):String(v); c.appendChild(el("p","hint",`Finde immer zwei Zahlen, die zusammen ${fmt(target)} ergeben!`));
+    const g2=el("div","memgrid"); let sel=null; RNDG.shuf(pairs.flat().map((v,i)=>({v,i}))).forEach(o=>{ const b=el("button","mcard open",fmt(o.v)); b.style.fontSize="1.3rem"; b._v=o.v;
+      b.onclick=()=>{ if(b.classList.contains("gone")) return; if(!sel){ sel=b; b.style.background="#fff4c2"; SFX.pop(); return; } if(sel===b){ b.style.background=""; sel=null; return; }
+        if(Math.abs(sel._v+b._v-target)<1e-9){ SFX.ok(); sel.classList.add("gone"); b.classList.add("gone"); sel=null; found++; info.textContent="🤝 "+found+" / 6"; if(found===6){ const ms=Date.now()-t0; setTimeout(()=>miniEnd("friends",Math.max(1,10-miss)+found,Math.max(2,8-miss),null,`${(ms/1000).toFixed(0)} Sekunden, ${miss} Fehler`),400); } }
+        else { miss++; SFX.bad(); const s=sel; s.style.background="#fde8e7"; b.style.background="#fde8e7"; setTimeout(()=>{ s.style.background=""; b.style.background=""; },400); sel=null; } }; g2.appendChild(b); });
+    c.appendChild(g2); info.textContent="🤝 0 / 6"; },
+  /* 9) Tier-Muster: Reihe fortsetzen */
+  pattern(){ const g=prof().grade;
+    quizMini("pattern","🧩 Tier-Muster","Wie geht die Reihe weiter?",10,r=>{ const k=Math.min(4,2+Math.floor((r-1)/4)+(g>=3?1:0)); const em=RNDG.sample(ANIMALS.map(a=>a.e),k); const unit=g<=1||k===2?em:RNDG.pick([em,[em[0],em[0],...em.slice(1)],[...em,em[0]]]);
+      const seq=[]; for(let i=0;i<unit.length*2+RNDG.int(0,unit.length-1);i++) seq.push(unit[i%unit.length]); const ans=unit[seq.length%unit.length]; const others=RNDG.sample(uniq([...em,...RNDG.sample(ANIMALS.map(a=>a.e),3)]).filter(x=>x!==ans),2);
+      return {show:`<div style="font-size:2.3rem;letter-spacing:4px;line-height:1.4">${seq.join(" ")} <span style="display:inline-block;border:3px dashed #999;border-radius:12px;min-width:2.6rem">❓</span></div>`, cols:"c3",
+        opts:RNDG.shuf([ans,...others]).map(x=>({label:`<span style="font-size:2.6rem">${x}</span>`, ok:x===ans}))}; }); },
+  /* 10) Tiere auf Französisch: Wort hören und Tier finden (oder umgekehrt) */
+  french(){ const pool=FR_VOC.filter(v=>v.th==="animaux"); const list=RNDG.sample(pool,Math.min(10,pool.length));
+    quizMini("french","🇫🇷 Tiere auf Französisch","Hör zu und tippe das richtige Tier an! Danach kommt es auch umgekehrt.",list.length,r=>{ const v=list[r-1]; const others=RNDG.sample(pool.filter(x=>x!==v&&x.e!==v.e),3);
+      if(r%2){ return {show:`<div class="bigtxt">${esc(v.fr)}</div><button class="z3b" onclick="speak('${v.fr.replace(/'/g,"\\'")}','fr-FR',true)">🔊 Nochmal</button>`, say:[[v.fr,"fr-FR"]], cols:"c2", opts:RNDG.shuf([v,...others]).map(x=>({label:`<span style="font-size:2.6rem">${x.e}</span>`, ok:x===v})), okSay:[[v.fr,"fr-FR"],[v.de,"de-DE"]], badSay:[[v.fr,"fr-FR"],["heißt "+v.de,"de-DE"]]}; }
+      return {show:`<div style="font-size:5rem">${v.e}</div><div class="hint">${esc(v.de)}</div>`, say:[["Wie heißt das auf Französisch?","de-DE"]], cols:"c2", opts:RNDG.shuf([v,...others]).map(x=>({label:esc(x.fr), ok:x===v})), okSay:[[v.fr,"fr-FR"]], badSay:[["Richtig ist:","de-DE"],[v.fr,"fr-FR"]]}; }); }
+});
 </script>
 </body>
 </html>
