@@ -1,44 +1,42 @@
-# Mein Lern-Spiel
+# Mein Lern-Spiel · Lern-Zoo
 
-Offline-Lernspiel (eine einzige HTML-Datei) für die CFL-PPAA-Kinder — abgeleitet aus dem PPAA-Bericht
-(Dez 2026 – Mär 27), anonymisiert. Gedacht für **1., 2. und 3. Klasse** plus Vorbereitungsklasse 4 („Klasse 3+").
+Offline-Lernspiel (eine einzige HTML-Datei) für Kinder der **1. bis 6. Klasse** im Luxemburger Schulrahmen:
+Mathe, Deutsch, Französisch, Sachkunde und Luxemburgisch.
 
 ## Live (GitHub Pages)
 
 **https://mariohermess-cloud.github.io/mein-lern-spiel/**
 
-## Spielen
+## So funktioniert es
 
-- `index.html` herunterladen und lokal öffnen (funktioniert komplett **offline**, kein Build, kein CDN).
-- Auf dem Handy: in den Einstellungen «Sichern»/«Wiederherstellen», damit der Fortschritt beim Öffnungswechsel bleibt.
-  - Android: Chrome → Datei antippen; oder hosten + Chrome → «Zum Startbildschirm hinzufügen».
-  - iPhone: über die Dateien-App (oder **Documents by Readdle**) öffnen, oder hosten + Safari → «Teilen → Zum Home-Bildschirm».
+- **Jeden Tag eine Tagesrunde** (Standard 15 Aufgaben, ca. 10–15 Minuten) aus allen fünf Fächern.
+  Im Kalender kann man vorarbeiten und verpasste Tage nachholen; jede Wiederholung bringt neue Aufgaben.
+- **Aufgaben werden erzeugt**: rund 90 Fertigkeiten (z. B. Uhrzeit, Geld, Zahlenstrahl, Waage, Diagramme,
+  Brüche, Hör-Diktat, Wortarten sortieren, Lesetexte, Vokabeln, Tierklassen, Planeten …) in 9 Darstellungen
+  (Auswählen, Zahlen tippen, Richtig/Falsch, Buchstaben bauen, Reihenfolge, Sortieren mit Ziehen,
+  Verbinden, Lesetext mit Fragen, Blitzrunde).
+- **Schwierigkeit passt sich an**: Klasse + Zeitpunkt im Schuljahr + wie gut die Fertigkeit zuletzt klappte.
+  Falsch gelöste Aufgaben kommen als Wiederholung zurück.
+- **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Avatar-Shop, 4 Mini-Spiele
+  (je Tagesrunde ein Ticket), Freitags-Boss.
+- **Elternbereich** (mit kleiner Rechenaufgabe geschützt): mehrere Kinder-Profile, Auswertung pro Fach
+  und Fertigkeit, Einstellungen, Sicherung.
 
-## Inhalte
+## Spielstand & Geräte (iPad, Android)
 
-12 Monate × 3 Fächer = **36 Level** (Deutsch, Französisch, Mathe), Sterne-Fortschritt, Vorlesen per Sprachausgabe
-(sofern die Landestimme installiert ist). Im Spiel lassen sich Schulstufe wählen:
+Der Spielstand liegt im Browser (`localStorage`). Damit er auf mehreren Geräten gleich ist:
 
-| Stufe | Inhalt |
-|---|---|
-| 1. Klasse | Anfangsbuchstaben, kurze Wörter, Silben zu 2–3 Teilen, Hör-Spiel Französisch, Zahlen bis ±5/±20, Verdoppeln als Plusaufgaben |
-| 2. Klasse | Volle Silben, Diener mit Verwechslern, Zehnerübergang-Trainer, kleines Einmaleins |
-| 3. Klasse | Volles Programm wie im PPAA (Cycle 3.1) |
-| Klasse 3+ | Vorbereitung auf Klasse 4: frischere Wörter, grössere Zahlen, Einmaleins früher |
+- **GitHub-Sicherung**: Im Elternbereich einen GitHub-Token mit Berechtigung *Gists: Read and write*
+  (klassischer Token: Scope `gist`) eintragen. Das Spiel speichert alle Profile automatisch in einem
+  **geheimen Gist** und führt die Stände der Geräte zusammen. Der Token bleibt nur auf dem Gerät.
+- Alternativ: «Datei sichern» / «Datei laden».
 
-## Technik
+Hinweis: Diese Repo ist öffentlich, darum wird der Spielstand bewusst nicht hier, sondern im privaten Gist gespeichert.
 
-Eine `index.html`, ~60 KB, ohne Abhängigkeiten — Quellencode liegt in dieser Repo; wer die Datei ändert,
-commitet sie hier und die Seite aktualisiert sich beim nächsten Push automatisch.
+## Technik & Erweitern
 
-## Fortschritt & Speicherort
+Eine `index.html` ohne Abhängigkeiten. Wortlisten stehen im Abschnitt **DATEN**, neue Aufgabentypen im
+Abschnitt **FERTIGKEITEN** (`skill({...})`). Version 1 (Monats-Level) wird beim ersten Start übernommen:
+Name und Klasse bleiben, gesammelte Sterne werden zu Münzen.
 
-Der Spielstand liegt im Browser-Speicher (`localStorage`) **pro Öffnungsweg**: lokale Datei und
-Website haben getrennte Stände. «Sichern»/«Wiederherstellen» in den Einstellungen holt sie zusammen —
-so wechselt das Kind gefahrlos zwischen Download und dieser Seite.
-
-## Quelle & Mitmachen
-
-Diese Repo ist die **einzige Quelle** (`index.html`). Eine lokale Kopie heißt `Mein-Lern-Spiel.html`
-und wird bei Änderungen hierher gespiegelt. Lizenz: MIT — Lehrkräfte dürfen sie weitergeben
-und anpassen (Namensnennung reicht).
+Lizenz: MIT.
