@@ -1622,8 +1622,15 @@ skill({id:"l_saetz", sub:"lb", name:"Sätz (Sätze)", g:[3,6], gen(R,c){
   let pool=LB_PHRASES.filter(p=>p[2]<=c.g); if(pool.length<4) pool=LB_PHRASES.slice(0,6); const p=R.pick(pool); return choiceQ(R,"Wat bedeit de Saz? (Was bedeutet der Satz?)", p[1], R.sample(pool.filter(x=>x!==p).map(x=>x[1]),3), {show:`<div class="midtxt">${p[0]}</div>`, nosay:true, sayLb:p[0], say:"Was bedeutet der Satz?"}); }});
 
 /* ---------------- SACHKUNDE (Tiere & Welt) ---------------- */
+/* übliche Farben, damit das Kind die Körbe sofort versteht (Wasser blau, Bauernhof braun …) */
+const BIN_COLORS={Wasser:"#2F7FD0",Ozean:"#1E5FA8",Bauernhof:"#8B5A2B",Wald:"#2E7D4F",Regenwald:"#1F8A4C",Savanne:"#C9A227",Wüste:"#D9A441",
+  Säugetier:"#9C6B3E",Vogel:"#3A9AD9",Fisch:"#2F6DB3",Reptil:"#5E8C31",Amphibie:"#3FA37A",Insekt:"#C25B1E",
+  Pflanzenfresser:"#4CAF50",Fleischfresser:"#C0392B",Allesfresser:"#8E6E3A",
+  Frühling:"#5bbf6a",Sommer:"#E8A917",Herbst:"#C2702E",Winter:"#5B8FCC",
+  Papier:"#2F6DB3",Plastik:"#E8A917",Bio:"#7a4a22",Glas:"#2E7D4F",Rest:"#555b63",Restmüll:"#555b63",
+  fest:"#8B5A2B",flüssig:"#2F7FD0",gasförmig:"#9aa7b8"};
 function sortTask(q, groups, R, nPer, colors){ const ks=Object.keys(groups); const items=[]; ks.forEach((k,i)=>R.sample(groups[k],nPer).forEach(t=>items.push({t,b:i})));
-  return {kind:"sort", q, bins:ks.map((k,i)=>({l:k,c:(colors||["#2E7D4F","#8E4A9E","#2F6DB3","#C25B1E"])[i%4]})), items:R.shuf(items)}; }
+  return {kind:"sort", q, bins:ks.map((k,i)=>({l:k,c:BIN_COLORS[k]||(colors||["#2E7D4F","#8E4A9E","#2F6DB3","#C25B1E"])[i%4]})), items:R.shuf(items)}; }
 function pickGroups(R, obj, n){ const ks=R.sample(Object.keys(obj),n); const o={}; ks.forEach(k=>o[k]=obj[k]); return o; }
 skill({id:"s_lebensraum", sub:"sa", name:"Lebensräume", g:[1,5], gen(R,c){
   const base=c.g<=2?{Bauernhof:HABITAT.Bauernhof,Wald:HABITAT.Wald,Wasser:HABITAT.Wasser}:HABITAT; const groups=pickGroups(R,base,c.g<=2?2:3);
@@ -1746,11 +1753,15 @@ function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o
 function orderShuffle(t){ const R=makeRng(hashStr(t.items.join("|"))); let sh=R.shuf(t.items.map((x,i)=>({x,i}))); if(sh.every((o,k)=>o.i===k)) sh=sh.reverse(); return sh; }
 function tileLang(t){ return t.lang || (t.sub==="lb"?"lb-LU":"de-DE"); }
 function tileSegs(t){ const l=tileLang(t); if(!l) return []; const xs=orderShuffle(t).map(o=>optSpeakable(o.x)).filter(Boolean); if(!xs.length) return []; return [["Kärtchen:","de-DE"], ...xs.map(x=>[x,l])]; }
+function sortItemLang(t,it){ return it.fr||t.lang==="fr-FR"?"fr-FR":(t.lang||(t.sub==="lb"?"lb-LU":"de-DE")); }
+function sortSegs(t){ const segs=[]; const bl=t.bins.map(b=>optSpeakable(b.l)).filter(Boolean); if(bl.length) segs.push(["Körbe: "+bl.join(", ")+".","de-DE"]);
+  const xs=t.items.map(it=>[optSpeakable(it.t),sortItemLang(t,it)]).filter(x=>x[0]); if(xs.length){ segs.push(["Zum Sortieren:","de-DE"]); xs.forEach(x=>segs.push(x)); } return segs; }
 function taskSpeech(t, withAnswers){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.sayLb) segs.push([t.sayLb,"lb-LU"]);
   if(t.kind==="tf" && t.show){ const st=strip(t.show); if(st) segs.push([st, t.sub==="fr"?"fr-FR":"de-DE"]); }
   if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]);
   if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="choice" && !t.emo) segs.push(...answerSegs(t));
   if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="order") segs.push(...tileSegs(t));
+  if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="sort") segs.push(...sortSegs(t));
   return segs; }
 function renderTask(t){
   const card=$("task"); card.innerHTML=""; card.classList.remove("shake");
@@ -1870,11 +1881,11 @@ RENDER.order=(t,A,card)=>{ showBlock(t,card);
   card.appendChild(bank); };
 RENDER.sort=(t,A,card)=>{ showBlock(t,card);
   const bank=el("div","chipbank"); const bins=el("div","bins"); bins.style.gridTemplateColumns=`repeat(${t.bins.length},1fr)`; let sel=null, left=t.items.length;
-  const binEls=t.bins.map((b,i)=>{ const d=el("div","bin",`<div class="bl">${b.l}</div><div class="inbin"></div>`); d.style.background=b.c; d.onclick=()=>{ if(sel) drop(sel,i); }; bins.appendChild(d); return d; });
+  const binEls=t.bins.map((b,i)=>{ const d=el("div","bin",`<div class="bl">${b.l}</div><div class="inbin"></div>`); d.style.background=b.c; d.onclick=()=>{ if(sel) drop(sel,i); else { const sx=optSpeakable(b.l); if(sx) speak(sx,"de-DE",true); } }; bins.appendChild(d); return d; });
   const drop=(chip,bi)=>{ const it=chip._it; if(it.b===bi){ SFX.pop(); binEls[bi].querySelector(".inbin").appendChild(el("span","",it.t)); chip.remove(); left--; sel=null; if(!left) A.good(); }
     else { A.bad(); chip.classList.remove("sel"); sel=null; } };
   t.items.forEach(it=>{ const c=el("button","dchip",it.t); c._it=it;
-    c.onclick=()=>{ if(A.done) return; if(t.lang||it.fr) speak(it.t,"fr-FR",true); bank.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sel=c; c.classList.add("sel"); };
+    c.onclick=()=>{ if(A.done) return; { const sx=optSpeakable(it.t); if(sx) speak(sx,sortItemLang(t,it),true); } bank.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sel=c; c.classList.add("sel"); };
     // Ziehen & Ablegen mit dem Finger
     c.addEventListener("pointerdown",e=>{ if(A.done) return; const sx=e.clientX, sy=e.clientY; let ghost=null, over=-1;
       const mv=ev=>{ if(!ghost && Math.hypot(ev.clientX-sx,ev.clientY-sy)>10){ ghost=c.cloneNode(true); ghost.classList.add("drag"); document.body.appendChild(ghost); }
@@ -2097,7 +2108,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   const rb=el("button","softbtn","🔄 Stimmen neu suchen"); rb.onclick=()=>{ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){} let n=0; const t=setInterval(()=>{ loadVoices(); if(++n>=6){ clearInterval(t); renderParents(); } },250); };
   vc.appendChild(rb);
   const det=el("details"); det.innerHTML=`<summary class="hint">Alle gefundenen Stimmen anzeigen</summary><p class="hint" style="font-size:.8em">${allV.map(v=>esc(v.name)+" · "+esc(v.lang)+(v.localService?"":" · online")+(v.default?" · Standard":"")).join("<br>")||"(keine)"}</p>`; vc.appendChild(det);
-  vc.appendChild(el("p","hint",`<b>Bessere Stimmen auf dem iPad laden:</b> Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Französisch (Frankreich) › z. B. „Thomas“ oder „Audrey“ antippen und die Variante <b>Premium</b> oder <b>Erweitert</b> herunterladen. Für Deutsch genauso, z. B. „Anna (Erweitert)“. Danach den Browser <b>ganz schließen</b> (vom unteren Rand nach oben wischen und Safari bzw. Chrome wegwischen), wieder öffnen und hier auswählen. Erscheint die Stimme dann immer noch nicht, das iPad einmal neu starten. Hinweis: Chrome und Safari nutzen auf dem iPad dieselben System-Stimmen. Die Siri-Stimmen geben Apple-Geräte nicht an Webseiten weiter.<br><b>Android:</b> Einstellungen › Bedienungshilfen › Sprachausgabe (Text-in-Sprache) › Google-Sprachausgabe › Sprachdaten installieren › Französisch.`));
+  vc.appendChild(el("p","hint",`<b>iPad / iPhone:</b> Apple gibt die heruntergeladenen <b>Premium- und Erweitert-Stimmen</b> sowie die Siri-Stimmen nicht an Webseiten weiter, weder in Safari noch in Chrome. Das Spiel kann deshalb nur die normalen Stimmen benutzen, die hier in der Liste stehen. Wichtig: Wenn nach dem Laden einer Premium-Stimme eine Sprache hier fehlt, die Premium-Variante wieder löschen (Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Sprache › Bearbeiten), dann den Browser ganz schließen und neu öffnen. Am besten klingen meist „Anna“ (Deutsch) und „Thomas“ oder „Amélie“ (Französisch) in der Standard-Variante.<br><b>Android:</b> Einstellungen › Bedienungshilfen › Sprachausgabe (Text-in-Sprache) › Google-Sprachausgabe › Sprachdaten installieren › Deutsch und Französisch. Dort dürfen auch die besseren Stimmen geladen werden, Chrome nutzt sie.`));
   scr.appendChild(vc);
   scr.appendChild(sc);
   // Sicherung
