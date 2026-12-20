@@ -315,7 +315,7 @@ function newProfile(name, grade, avatar){
   return {id:"p"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36), name:name||"", grade:grade||3, avatar:avatar||"🦊",
     acc:[], wear:"", bg:"", coins:0, tickets:0, album:{}, days:{}, played:[], skill:{}, review:[], cur:null, boss:{}, mini:{},
     created:Date.now(), updated:Date.now(), timeMs:0}; }
-function defState(){ return {v:2, active:null, profiles:{}, settings:{sound:"an", autoread:"an", roundLen:15}, sync:{token:"", gist:"", auto:true, last:0}}; }
+function defState(){ return {v:2, active:null, profiles:{}, settings:{sound:"an", autoread:"an", roundLen:15, voices:{}, rateFr:.85}, sync:{token:"", gist:"", auto:true, last:0}}; }
 function loadState(){
   let s=null; try{ s=JSON.parse(localStorage.getItem(STORE)); }catch(e){}
   if(s && s.profiles){ const d=defState(); s.settings=Object.assign(d.settings, s.settings||{}); s.sync=Object.assign(d.sync, s.sync||{}); return s; }
@@ -332,12 +332,21 @@ function prof(){ return ST.active && ST.profiles[ST.active] || null; }
 /* ================================================================
    3) TON & VORLESEN
    ================================================================ */
-function pickVoice(lang){ try{ const vs=speechSynthesis.getVoices()||[]; if(!vs.length) return null;
-  const l=(lang||"de-DE").toLowerCase(), fam=l.split("-")[0];
-  return vs.find(v=>(v.lang||"").toLowerCase().replace("_","-")===l) || vs.find(v=>(v.lang||"").toLowerCase().startsWith(fam)) || null; }catch(e){ return null; } }
-function hasVoice(lang){ try{ const vs=speechSynthesis.getVoices()||[]; if(!vs.length) return true; // noch nicht geladen: optimistisch
-  const fam=(lang||"de").split("-")[0].toLowerCase(); return vs.some(v=>(v.lang||"").toLowerCase().startsWith(fam)); }catch(e){ return false; } }
-try{ speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged",()=>{}); }catch(e){}
+/* Stimmen: beste verfügbare Stimme je Sprache (Premium > Erweitert > Standard), oder die im Elternbereich gewählte */
+let VOICES=[];
+function loadVoices(){ try{ const v=speechSynthesis.getVoices()||[]; if(v.length) VOICES=v; }catch(e){} return VOICES; }
+function voicesFor(lang){ const fam=(lang||"de").split("-")[0].toLowerCase(); return loadVoices().filter(v=>(v.lang||"").toLowerCase().replace("_","-").startsWith(fam)); }
+function voiceScore(v, lang){ const n=(v.name||"")+" "+(v.voiceURI||""); let s=0;
+  if(/premium/i.test(n)) s+=40; if(/enhanced|erweitert|verbessert|améliorée|natural|neural|online/i.test(n)) s+=25; if(/compact|eloquence|grandma|grandpa|rocko|shelley|sandy|flo|reed|eddy/i.test(n)) s-=30;
+  if(/^google/i.test(v.name||"")) s+=10; if((v.lang||"").toLowerCase().replace("_","-")===(lang||"").toLowerCase()) s+=8;
+  if(/fr/i.test(lang) && /amélie|amelie|thomas|audrey|aurélie|marie|daniel/i.test(n)) s+=5; if(/de/i.test(lang) && /anna|helena|petra|markus|yannick|martin/i.test(n)) s+=5;
+  if(v.localService) s+=2; return s; }
+function voiceLabel(v){ const n=v.name||v.voiceURI; const q=/premium/i.test(n)?" ⭐ Premium":/enhanced|erweitert|verbessert|natural|neural/i.test(n)?" ⭐ Erweitert":""; return n+" ("+v.lang+")"+q; }
+function pickVoice(lang){ const fam=(lang||"de").split("-")[0]; const vs=voicesFor(lang); if(!vs.length) return null;
+  const want=ST.settings.voices&&ST.settings.voices[fam]; if(want){ const v=vs.find(x=>x.voiceURI===want); if(v) return v; }
+  return vs.slice().sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))[0]; }
+function hasVoice(lang){ const all=loadVoices(); if(!all.length) return true; return voicesFor(lang).length>0; }
+try{ loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged",loadVoices); speechSynthesis.onvoiceschanged=loadVoices; }catch(e){}
 function speechText(t){ return strip(t).replace(/\u00d7/g," mal ").replace(/(\d)\s*:\s*(\d)/g,"$1 geteilt durch $2")
   .replace(/(\d)\s*[\u2212-]\s*(\d)/g,"$1 minus $2").replace(/\u2212(?=\d)/g,"minus ").replace(/(\d)\s*\+\s*(\d)/g,"$1 plus $2")
   .replace(/=/g," gleich ").replace(/_{2,}|…|□/g," Lücke ").replace(/\s+/g," ").trim(); }
@@ -345,8 +354,8 @@ function speechText(t){ return strip(t).replace(/\u00d7/g," mal ").replace(/(\d)
 function speakSeq(segs, force){
   if(ST.settings.sound!=="an" && !force) return;
   try{ speechSynthesis.cancel();
-    segs.forEach(([t,lang])=>{ if(!t) return; const tx=lang&&lang.startsWith("de")?speechText(t):strip(t); if(!tx) return;
-      const u=new SpeechSynthesisUtterance(tx); u.lang=lang||"de-DE"; u.rate=lang&&lang.startsWith("de")?.95:.85; const v=pickVoice(u.lang); if(v) u.voice=v; speechSynthesis.speak(u); }); }catch(e){} }
+    segs.forEach(([t,lang])=>{ if(!t) return; const tx=(lang&&lang.startsWith("de")?speechText(t):strip(t)).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").trim(); if(!tx) return;
+      const u=new SpeechSynthesisUtterance(tx); u.lang=lang||"de-DE"; const fr=u.lang.startsWith("fr"); u.rate=fr?(+ST.settings.rateFr||.85):.95; const v=pickVoice(u.lang); if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.speak(u); }); }catch(e){} }
 function speak(t, lang, force){ speakSeq([[t, lang||"de-DE"]], force); }
 try{ document.addEventListener("pointerdown", function wu(){ try{ speechSynthesis.resume(); const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){} }, {once:true}); }catch(e){}
 let AC=null;
@@ -1525,18 +1534,18 @@ skill({id:"f_hoer", sub:"fr", name:"Hören und zeigen", g:[1,6], gen(R,c){
   return {kind:"choice", q:"Hör gut zu! Welches Bild passt? 🔊", opts:R.shuf([v.e,...others.map(o=>o.e)]), ans:v.e, emo:true, sayFr:v.fr, nosay:true, showFallback:v.fr, expl:v.fr+" = "+v.de}; }});
 skill({id:"f_vokabel", sub:"fr", name:"Wörter lernen", g:[2,6], gen(R,c){
   const pool=frPool(c.g); const v=R.pick(pool); const others=R.sample(pool.filter(x=>x!==v),3); const t=R.int(0,2);
-  if(t===0) return {kind:"choice", q:"Wie heißt das auf Französisch?", show:`<div class="emo">${v.e}</div><div class="hint">${v.de}</div>`, opts:R.shuf([v.fr,...others.map(o=>o.fr)]), ans:v.fr, sayDe:"Wie heißt "+v.de+" auf Französisch?"};
+  if(t===0) return {kind:"choice", q:"Wie heißt das auf Französisch?", show:`<div class="emo">${v.e}</div><div class="hint">${v.de}</div>`, opts:R.shuf([v.fr,...others.map(o=>o.fr)]), ans:v.fr, say:"Wie heißt "+v.de+" auf Französisch?"};
   if(t===1) return {kind:"choice", q:"Was bedeutet das Wort?", show:`<div class="bigtxt">${v.fr}</div>`, opts:R.shuf([v.de,...others.map(o=>o.de)]), ans:v.de, sayFr:v.fr};
   return {kind:"match", q:"Verbinde das französische Wort mit dem Bild.", pairs:[v,...others].map(x=>[x.fr,x.e]), say:"Verbinde die Wörter mit den Bildern."}; }});
 skill({id:"f_farben", sub:"fr", name:"Les couleurs", g:[1,4], gen(R,c){
   const col=R.pick(FR_COLORS); const others=R.sample(FR_COLORS.filter(x=>x!==col),3);
   if(c.g===1||R.chance(.4)) return {kind:"choice", q:"Hör zu: Welche Farbe ist das? 🔊", opts:R.shuf([col,...others]).map(x=>colorDot(x[2]).replace("86px","60px").replace("86px","60px")), ans:colorDot(col[2]).replace("86px","60px").replace("86px","60px"), sayFr:col[0], nosay:true, htmlopt:true, showFallback:col[0], expl:col[0]+" = "+col[1]};
-  return {kind:"choice", q:"Comment s'appelle cette couleur? (Wie heißt die Farbe?)", show:colorDot(col[2]), opts:R.shuf([col,...others]).map(x=>x[0]), ans:col[0]}; }});
+  return {kind:"choice", q:"Comment s'appelle cette couleur? (Wie heißt die Farbe?)", say:"Wie heißt die Farbe auf Französisch?", show:colorDot(col[2]), opts:R.shuf([col,...others]).map(x=>x[0]), ans:col[0]}; }});
 skill({id:"f_zahlen", sub:"fr", name:"Les nombres", g:[1,6], gen(R,c){
   const max=[10,20,69,100,999,999][c.g-1]; const n=R.int(c.g>=5?70:0,max);
   if(c.g<=2 || R.chance(.4)){ const opts=uniq([n,n+1,n===0?2:n-1,n+10>max?n-2:n+10].filter(x=>x>=0)).slice(0,4); return {kind:"choice", q:"Hör zu: Welche Zahl hörst du? 🔊", opts:R.shuf(opts).map(String), ans:String(n), sayFr:frNum(n), nosay:true, showFallback:frNum(n), cols:4, expl:n+" = "+frNum(n)}; }
   if(R.chance(.5)) return {kind:"choice", q:"Welche Zahl ist das?", show:`<div class="midtxt">${frNum(n)}</div>`, opts:R.shuf(uniq([n,n+1,n+10>max?n-10:n+10,n===0?3:n-1])).map(String), ans:String(n), cols:4, sayFr:frNum(n)};
-  return {kind:"choice", q:"Wie schreibt man die Zahl auf Französisch?", show:`<div class="bigtxt">${n}</div>`, opts:R.shuf(uniq([frNum(n),frNum(n+1),frNum(Math.max(0,n-10)),frNum(n+20>max?Math.max(0,n-20):n+20)])), ans:frNum(n), cols:1}; }});
+  return {kind:"choice", q:"Wie schreibt man die Zahl auf Französisch?", show:`<div class="bigtxt">${n}</div>`, opts:R.shuf(uniq([frNum(n),frNum(n+1),frNum(Math.max(0,n-10)),frNum(n+20>max?Math.max(0,n-20):n+20)])), ans:frNum(n), cols:1, optLang:"fr-FR"}; }});
 skill({id:"f_artikel", sub:"fr", name:"le, la, l', les", g:[3,5], gen(R,c){
   const v=R.pick(frPool(c.g).filter(x=>frArt(x.fr))); const art=frArt(v.fr);
   if(R.chance(.4) && (art==="le"||art==="la")){ const ind=art==="le"?"un":"une"; return {kind:"choice", q:"un oder une?", show:`<div class="emo">${v.e}</div><div class="bigtxt">… ${frNoun(v.fr)}</div>`, opts:["un","une"], ans:ind, cols:2, sayFr:v.fr}; }
@@ -1547,10 +1556,10 @@ skill({id:"f_sons", sub:"fr", name:"Laute hören (ou/u, on/an)", g:[3,4], gen(R,
 skill({id:"f_verben", sub:"fr", name:"Verben konjugieren", g:[3,6], gen(R,c){
   const pool=c.g===3?FR_VERBS.slice(0,2):c.g===4?FR_VERBS.slice(0,13):FR_VERBS; const v=R.pick(pool); const pi=R.int(1,6); const right=v[pi];
   const pron=FR_PRON[pi-1]; const jv=pron==="je" && /^[aeéiouh]/.test(right)?"j'":pron+" ";
-  return choiceQ(R,`Conjugue: <b>${v[0]}</b>`, right, R.sample(uniq(v.slice(1,7)).filter(x=>x!==right),3), {show:`<div class="bigtxt">${jv}<span style="color:#E8A917">___</span></div>`, sayFr:v[0]}); }});
+  return choiceQ(R,`Conjugue: <b>${v[0]}</b>`, right, R.sample(uniq(v.slice(1,7)).filter(x=>x!==right),3), {show:`<div class="bigtxt">${jv}<span style="color:#E8A917">___</span></div>`, say:"Konjugiere das Verb", sayFr:v[0]+". "+(jv.trim()==="j'"?"je":jv.trim())}); }});
 skill({id:"f_negation", sub:"fr", name:"La négation", g:[4,6], gen(R,c){
   const S=[["Je mange une pomme.","Je ne mange pas de pomme.",["Je mange pas une pomme.","Je ne pas mange une pomme."]],["Il est content.","Il n'est pas content.",["Il est ne pas content.","Il pas est content."]],["Nous jouons au foot.","Nous ne jouons pas au foot.",["Nous jouons ne pas au foot.","Nous pas jouons au foot."]],["Tu aimes les chats.","Tu n'aimes pas les chats.",["Tu aimes pas ne les chats.","Tu ne pas aimes les chats."]],["Elle danse.","Elle ne danse pas.",["Elle danse ne pas.","Elle pas danse."]],["J'ai un chien.","Je n'ai pas de chien.",["J'ai pas un chien.","Je ne pas ai un chien."]]];
-  const s=R.pick(S); return choiceQ(R,"Mets la phrase à la forme négative. (Verneine den Satz.)", s[1], s[2], {show:`<div class="midtxt">${s[0]}</div>`}); }});
+  const s=R.pick(S); return choiceQ(R,"Mets la phrase à la forme négative. (Verneine den Satz.)", s[1], s[2], {show:`<div class="midtxt">${s[0]}</div>`, say:"Verneine den Satz.", sayFr:s[0]}); }});
 skill({id:"f_adjektiv", sub:"fr", name:"Adjektive angleichen", g:[4,6], gen(R,c){
   const A=[["petit","petite"],["grand","grande"],["noir","noire"],["vert","verte"],["joli","jolie"],["content","contente"]];
   const N=[["le chat","m"],["la vache","f"],["le cheval","m"],["la souris","f"],["le lapin","m"],["la tortue","f"]];
@@ -1563,28 +1572,28 @@ skill({id:"f_passe", sub:"fr", name:"Passé composé", g:[5,6], gen(R,c){
   const v=R.pick(FR_VERBS.filter(x=>x[0]!=="être")); const pi=R.int(1,6); const pron=FR_PRON[pi-1]; const aux=v[8]==="être"?FR_VERBS[0]:FR_VERBS[1];
   let part=v[7]; if(v[8]==="être" && pi>=4) part+="s"; const auxF=aux[pi]; const jv=(pron==="je" && /^[aeéiou]/.test(auxF))?"j'":pron+" ";
   const right=jv+auxF+" "+part; const wrongAux=(v[8]==="être"?FR_VERBS[1]:FR_VERBS[0])[pi];
-  return choiceQ(R,`Mets au passé composé: <b>${v[0]}</b>`, right, [ (pron==="je"&&/^[aeéiou]/.test(wrongAux)?"j'":pron+" ")+wrongAux+" "+v[7], jv+auxF+" "+v[0], jv+v[pi]], {show:`<div class="midtxt">${pron} … (${v[0]})</div>`}); }});
+  return choiceQ(R,`Mets au passé composé: <b>${v[0]}</b>`, right, [ (pron==="je"&&/^[aeéiou]/.test(wrongAux)?"j'":pron+" ")+wrongAux+" "+v[7], jv+auxF+" "+v[0], jv+v[pi]], {show:`<div class="midtxt">${pron} … (${v[0]})</div>`, say:"Setze ins Passé composé:", sayFr:v[0]}); }});
 skill({id:"f_imparfait", sub:"fr", name:"Imparfait", g:[6,6], gen(R,c){
   const keys=Object.keys(FR_IMPARFAIT); const k=R.pick(keys); const pi=R.int(0,5); const right=FR_IMPARFAIT[k]+FR_IMP_END[pi]; const pron=FR_PRON[pi];
   const wr=uniq([FR_IMPARFAIT[k]+FR_IMP_END[(pi+1)%6], FR_IMPARFAIT[k]+FR_IMP_END[(pi+3)%6], (FR_VERBS.find(v=>v[0]===k)||[])[pi+1]||k]).filter(x=>x!==right);
-  return choiceQ(R,`Imparfait von <b>${k}</b>:`, right, wr, {show:`<div class="bigtxt">${pron==="je"&&/^[aeéiou]/.test(right)?"j'":pron+" "}___</div>`}); }});
+  return choiceQ(R,`Imparfait von <b>${k}</b>:`, right, wr, {show:`<div class="bigtxt">${pron==="je"&&/^[aeéiou]/.test(right)?"j'":pron+" "}___</div>`, say:"Bilde das Imparfait von", sayFr:k}); }});
 skill({id:"f_futur", sub:"fr", name:"Futur proche", g:[5,6], gen(R,c){
   const v=R.pick(FR_VERBS.slice(2)); const pi=R.int(1,6); const aller=FR_VERBS[2][pi]; const pron=FR_PRON[pi-1];
-  return choiceQ(R,`Futur proche (aller + Infinitiv) von <b>${v[0]}</b>:`, `${pron} ${aller} ${v[0]}`, [`${pron} ${aller} ${v[pi]}`,`${pron} ${FR_VERBS[1][pi]} ${v[0]}`,`${pron} ${v[pi]}`], {show:`<div class="midtxt">Demain, …</div>`}); }});
+  return choiceQ(R,`Futur proche (aller + Infinitiv) von <b>${v[0]}</b>:`, `${pron} ${aller} ${v[0]}`, [`${pron} ${aller} ${v[pi]}`,`${pron} ${FR_VERBS[1][pi]} ${v[0]}`,`${pron} ${v[pi]}`], {show:`<div class="midtxt">Demain, …</div>`, say:"Bilde das Futur proche von", sayFr:v[0]}); }});
 skill({id:"f_fragen", sub:"fr", name:"Fragewörter", g:[4,6], gen(R,c){
   const Q=[["Où","wo"],["Quand","wann"],["Qui","wer"],["Combien","wie viel"],["Pourquoi","warum"],["Comment","wie"],["Que","was"]];
-  const q=R.pick(Q); return choiceQ(R,`Was bedeutet <b>${q[0]}</b>?`, q[1], R.sample(Q.filter(x=>x!==q).map(x=>x[1]),3), {sayFr:q[0]}); }});
+  const q=R.pick(Q); return choiceQ(R,`Was bedeutet <b>${q[0]}</b>?`, q[1], R.sample(Q.filter(x=>x!==q).map(x=>x[1]),3), {say:"Was bedeutet das Fragewort", sayFr:q[0]}); }});
 skill({id:"f_tage", sub:"fr", name:"Tage und Monate", g:[3,5], gen(R,c){
   if(R.chance(.5)){ const st=R.int(0,3); return {kind:"order", q:"Ordne die Wochentage.", items:FR_DAYS.slice(st,st+4), joiner:" , ", lang:"fr-FR"}; }
-  const m=R.int(0,10); return choiceQ(R,`Welcher Monat kommt nach <b>${FR_MONTHS[m]}</b>?`, FR_MONTHS[m+1], R.sample(FR_MONTHS.filter((_,i)=>i!==m+1&&i!==m),3), {sayFr:FR_MONTHS[m]}); }});
+  const m=R.int(0,10); return choiceQ(R,`Welcher Monat kommt nach <b>${FR_MONTHS[m]}</b>?`, FR_MONTHS[m+1], R.sample(FR_MONTHS.filter((_,i)=>i!==m+1&&i!==m),3), {say:"Welcher Monat kommt nach", sayFr:FR_MONTHS[m]}); }});
 skill({id:"f_diktat", sub:"fr", name:"Dictée", g:[4,6], gen(R,c){
   const v=R.pick(frPool(c.g).filter(x=>!x.fr.includes(" ")||/^(le|la|les) /.test(x.fr))); const w=frNoun(v.fr).replace(/^l'/,"");
   if(w.includes(" ")) return SKI.f_vokabel.gen(R,c);
-  return {kind:"letters", q:"Écoute et écris le mot. (Hör zu und schreibe.) 🔊", word:w, hint:v.e, sayWord:w, lang:"fr-FR", nosay:true}; }});
+  return {kind:"letters", q:"Écoute et écris le mot. (Hör zu und schreibe.) 🔊", word:w, hint:v.e, sayWord:w, lang:"fr-FR", say:"Hör zu und schreibe das Wort."}; }});
 skill({id:"f_phrase", sub:"fr", name:"Sätze bauen", g:[3,6], gen(R,c){
-  const s=R.pick(FR_PHRASES.filter(x=>x[0]<=c.g && x[0]>=c.g-1))[1]; return {kind:"order", q:"Remets les mots dans l'ordre. (Bilde den Satz.)", items:s.split(" "), joiner:" ", lang:"fr-FR", sayFr:s, nosay:true}; }});
+  const s=R.pick(FR_PHRASES.filter(x=>x[0]<=c.g && x[0]>=c.g-1))[1]; return {kind:"order", q:"Remets les mots dans l'ordre. (Bilde den Satz.)", items:s.split(" "), joiner:" ", lang:"fr-FR", say:"Bilde den Satz. Tippe ein Wort an, um es zu hören."}; }});
 skill({id:"f_lecture", sub:"fr", name:"Lecture", g:[4,6], gen(R,c){
-  const T=R.pick(FR_TEXTS.filter(t=>t.g<=c.g)); return {kind:"multi", q:"Lis le texte et réponds. (Lies und antworte.)", text:`<h4>${T.t}</h4>${T.x}`, qs:T.q.map(z=>({q:z[0], opts:R.shuf(z.slice(1)), ans:z[1]})), sayFr:T.x, nosay:true}; }});
+  const T=R.pick(FR_TEXTS.filter(t=>t.g<=c.g)); return {kind:"multi", q:"Lis le texte et réponds. (Lies und antworte.)", text:`<h4>${T.t}</h4>${T.x}`, qs:T.q.map(z=>({q:z[0], opts:R.shuf(z.slice(1)), ans:z[1]})), textFr:T.x, qlang:"fr-FR", say:"Lies den Text und beantworte die Fragen."}; }});
 
 /* ---------------- LUXEMBURGISCH ---------------- */
 function lbPool(g){ return LB_VOC.filter(v=>v.g<=g); }
@@ -1721,7 +1730,7 @@ function drawProgress(){ const host=$("prog"); host.innerHTML=""; const c=RUN.cu
 function nextTask(){
   const c=RUN.cur; if(c.i>=c.plan.length) return finishRound();
   drawProgress(); const t=genTask(c.plan[c.i], RUN.P.grade); RUN.task=t; renderTask(t); }
-function taskSpeech(t){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]); return segs; }
+function taskSpeech(t){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]); return segs; }
 function renderTask(t){
   const card=$("task"); card.innerHTML=""; card.classList.remove("shake");
   const sj=SUBJ[t.sub]; const top=el("div","", `<span class="subtag" style="background:${sj.hex}">${sj.e} ${sj.n}</span>${t.rev?'<span class="reviewtag">🔁 Wiederholung</span>':""}<span class="hint" style="float:right">${RUN.cur.i+1} / ${RUN.cur.plan.length}</span>`);
@@ -1789,7 +1798,7 @@ RENDER.choice=(t,A,card)=>{
   const long=t.opts.some(o=>strip(o).length>26); const cols=t.cols|| (t.htmlopt?2: long?1: t.emo?(t.opts.length===4?4:3): t.opts.length===3?3:2);
   const grid=el("div","choices c"+cols+(cols===2&&t.emo?" c4w":"")); let bad=0;
   t.opts.forEach(o=>{ const b=el("button","opt"+(t.emo?" emoopt":"")+(strip(o).length>12&&!t.emo?" small":""), o);
-    b.onclick=()=>{ if(A.done) return; if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
+    b.onclick=()=>{ if(A.done) return; if(t.optLang||(t.sub==="fr"&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR",true); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
       else { b.classList.add("wrong"); b.disabled=true; A.bad(()=>{ [...grid.children].forEach(x=>{ x.disabled=true; if(x.innerHTML===b.innerHTML) return; }); const r=[...grid.children].find(x=>x.dataset.v==="1"); if(r) r.classList.add("right"); }); } };
     if(o===t.ans) b.dataset.v="1"; grid.appendChild(b); });
   card.appendChild(grid); };
@@ -1862,9 +1871,9 @@ RENDER.match=(t,A,card)=>{ showBlock(t,card);
   Rt.forEach(o=>{ const b=el("button","mitem",o.x); b._i=o.i; if(isEmo(o.x)) b.style.fontSize="2rem"; b.onclick=()=>{ if(A.done) return; cr.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sr=b; b.classList.add("sel"); tryMatch(); }; cr.appendChild(b); });
   card.appendChild(wrap); };
 RENDER.multi=(t,A,card)=>{
-  const rb=el("div","readbox",t.text); const sp=el("button","softbtn","🔊 Text vorlesen"); sp.style.float="right"; sp.onclick=()=>{ if(t.sayFr) speak(t.sayFr,"fr-FR",true); else speak(strip(t.text),"de-DE",true); }; rb.prepend(sp); card.appendChild(rb);
+  const rb=el("div","readbox",t.text); const sp=el("button","softbtn","🔊 Text vorlesen"); sp.style.float="right"; sp.onclick=()=>{ if(t.textFr) speak(t.textFr,"fr-FR",true); else speak(strip(t.text),"de-DE",true); }; rb.prepend(sp); card.appendChild(rb);
   const qbox=el("div"); card.appendChild(qbox); let qi=0;
-  const showQ=()=>{ qbox.innerHTML=""; const q=t.qs[qi]; qbox.appendChild(el("div","midtxt",`<span class="hint">Frage ${qi+1} von ${t.qs.length}</span><br>${q.q}`)).style.fontSize="1.15rem";
+  const showQ=()=>{ qbox.innerHTML=""; const q=t.qs[qi]; qbox.appendChild(el("div","midtxt",`<span class="hint">Frage ${qi+1} von ${t.qs.length}</span><br>${q.q}`)).style.fontSize="1.15rem"; if(t.qlang && qi>0 && ST.settings.autoread==="an") speak(q.q,t.qlang);
     const grid=el("div","choices c1"); let wrong=0;
     q.opts.forEach(o=>{ const b=el("button","opt small",o); b.onclick=()=>{ if(A.done) return; if(o===q.ans){ b.classList.add("right"); SFX.ok(); [...grid.children].forEach(x=>x.disabled=true); qi++; setTimeout(()=>{ if(qi>=t.qs.length) A.good(); else showQ(); },600); }
       else { b.classList.add("wrong"); b.disabled=true; wrong++; A.bad(); if(wrong>=2){ [...grid.children].forEach(x=>{ x.disabled=true; if(x.textContent===q.ans) x.classList.add("right"); }); qi++; setTimeout(()=>{ if(qi>=t.qs.length){ A.done=false; A.good(); } else showQ(); },1400); } } }; grid.appendChild(b); });
@@ -2004,6 +2013,7 @@ const MINI={
    13) ELTERNBEREICH: Profile, Auswertung, Einstellungen, Sicherung
    ================================================================ */
 let PARENT_OK=false;
+try{ speechSynthesis.addEventListener("voiceschanged",()=>{ const n=VOICES.length; loadVoices(); if(PARENT_OK && $("scr-parents").classList.contains("active") && VOICES.length!==n) renderParents(); }); }catch(e){}
 function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=prof();
   if(!PARENT_OK){ const a=RNDG.int(12,49), b=RNDG.int(12,49); const c=el("div","card"); c.innerHTML=`<h2>👪 Elternbereich</h2><p>Bitte löse die Aufgabe, um den Elternbereich zu öffnen:</p><div class="bigtxt" style="text-align:center">${a} + ${b} = ?</div>`;
     const inp=el("input","txtin"); inp.type="number"; inp.inputMode="numeric"; inp.style.fontSize="1.4rem"; inp.style.textAlign="center"; c.appendChild(inp);
@@ -2032,7 +2042,19 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   const sc=el("div","card"); sc.innerHTML="<h2>⚙️ Einstellungen</h2>";
   const segRow=(label,key,vals)=>{ const r=el("div","setrow",`<span>${label}</span>`); const s=el("div","segbtns"); vals.forEach(([v,l])=>{ const b=el("button",String(ST.settings[key])===String(v)?"on":"",l); b.onclick=()=>{ ST.settings[key]=v; save(); renderParents(); }; s.appendChild(b); }); r.appendChild(s); sc.appendChild(r); };
   segRow("Ton & Vorlesen","sound",[["an","An"],["aus","Aus"]]); segRow("Aufgaben automatisch vorlesen","autoread",[["an","An"],["aus","Aus"]]); segRow("Aufgaben pro Tagesrunde","roundLen",[[10,"10"],[15,"15"],[20,"20"],[25,"25"]]);
-  sc.appendChild(el("p","hint","Vorlesen braucht die deutschen und französischen Stimmen des Geräts (iPad: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen; Android: Einstellungen › Text-in-Sprache). Für Luxemburgisch gibt es meist keine Stimme, darum werden diese Wörter nicht vorgelesen. Die luxemburgischen Wörter bitte kurz prüfen und Fehler melden."));
+  sc.appendChild(el("p","hint","Für Luxemburgisch gibt es meist keine Stimme, darum werden diese Wörter nicht vorgelesen."));
+  // Stimmen
+  const vc=el("div","card"); vc.innerHTML=`<h2>🗣️ Stimmen</h2><p class="hint">Das Spiel nimmt automatisch die beste installierte Stimme (Premium vor Erweitert vor Standard). Hier kannst du selbst wählen und probehören.</p>`;
+  [["de","Deutsch","de-DE","Hallo! Heute lernen wir mit den Tieren im Lern-Zoo."],["fr","Französisch","fr-FR","Bonjour! Le chat mange une souris. Un, deux, trois, quatre-vingt-dix-neuf."]].forEach(([fam,lab,lang,sample])=>{
+    const vs=voicesFor(lang).slice().sort((x,y)=>voiceScore(y,lang)-voiceScore(x,lang)); const r=el("div","setrow",`<span><b>${lab}</b></span>`);
+    const sel=el("select","txtin"); sel.style.maxWidth="100%"; sel.innerHTML=`<option value="">Automatisch${vs[0]?" ("+esc(vs[0].name)+")":""}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(voiceLabel(v))}</option>`).join("");
+    sel.value=(ST.settings.voices||{})[fam]||""; sel.onchange=()=>{ ST.settings.voices=ST.settings.voices||{}; ST.settings.voices[fam]=sel.value; save(); speak(sample,lang,true); };
+    const tb=el("button","softbtn","▶ Probehören"); tb.onclick=()=>speak(sample,lang,true);
+    r.appendChild(sel); r.appendChild(tb); vc.appendChild(r);
+    if(!vs.length) vc.appendChild(el("p","hint",`⚠️ Keine ${lab}-Stimme gefunden. Bitte unten beschriebene Stimme laden und das Spiel neu öffnen.`)); });
+  const rr=el("div","setrow","<span>Tempo Französisch</span>"); const rs=el("div","segbtns"); [[.7,"langsam"],[.85,"mittel"],[1,"normal"]].forEach(([v,l])=>{ const b=el("button",+ST.settings.rateFr===v?"on":"",l); b.onclick=()=>{ ST.settings.rateFr=v; save(); speak("Bonjour, je m'appelle Léo.","fr-FR",true); renderParents(); }; rs.appendChild(b); }); rr.appendChild(rs); vc.appendChild(rr);
+  vc.appendChild(el("p","hint",`<b>Bessere Stimmen auf dem iPad laden:</b> Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Französisch (Frankreich) › z. B. „Thomas“ oder „Audrey“ antippen und die Variante <b>Premium</b> oder <b>Erweitert</b> herunterladen. Für Deutsch genauso, z. B. „Anna (Erweitert)“. Danach das Spiel neu öffnen und hier auswählen. Hinweis: Chrome und Safari nutzen auf dem iPad dieselben System-Stimmen. Die Siri-Stimmen geben Apple-Geräte nicht an Webseiten weiter.<br><b>Android:</b> Einstellungen › Bedienungshilfen › Sprachausgabe (Text-in-Sprache) › Google-Sprachausgabe › Sprachdaten installieren › Französisch.`));
+  scr.appendChild(vc);
   scr.appendChild(sc);
   // Sicherung
   const bc=el("div","card"); bc.innerHTML=`<h2>☁️ Spielstand sichern</h2>
