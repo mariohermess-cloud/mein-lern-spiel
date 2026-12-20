@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🦊</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Mein Lern-Spiel · Lern-Zoo</title>
 <!--
   ============================================================
@@ -6968,6 +6970,9 @@ let syncTimer=null; function scheduleSync(){ if(!ST.sync||!ST.sync.token||!ST.sy
   if(!prof()){ renderStart(); showScreen("start"); }
   else { renderHome(); showScreen("home"); if(ST.migrated){ delete ST.migrated; save(); toast("Neue Version! Deine Sterne wurden zu Münzen. 🪙", 3500); } }
 })();
+
+/* Offline-Modul: nur auf der echten Webseite (https), nicht beim Öffnen als Datei */
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
 </script>
 </body>
 </html>
