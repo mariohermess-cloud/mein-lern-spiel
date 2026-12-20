@@ -1613,7 +1613,7 @@ skill({id:"l_zuelen", sub:"lb", name:"Zuelen (Zahlen)", g:[1,4], gen(R,c){
   if(R.chance(.5)) return {kind:"choice", q:"Wéi eng Zuel ass dat? (Welche Zahl?)", show:`<div class="bigtxt">${LB_NUM[n]}</div>`, opts:R.shuf(uniq([n,n+1>max?n-2:n+1,n-1||3,(n+5)%max||4])).map(String), ans:String(n), cols:4, nosay:true, say:"Welche Zahl ist das?"};
   return {kind:"choice", q:"Wéi seet een dës Zuel? (Wie sagt man diese Zahl?)", show:`<div class="bigtxt">${n}</div>`, opts:R.shuf(uniq([n,n+1>max?n-2:n+1,n-1||3,(n+5)%max||4]).map(x=>LB_NUM[x])), ans:LB_NUM[n], say:"Wie sagt man "+n+" auf Luxemburgisch?"}; }});
 skill({id:"l_deeg", sub:"lb", name:"Deeg (Wochentage)", g:[2,6], gen(R,c){
-  if(R.chance(.5)){ const st=R.int(0,3); return {kind:"order", q:"Bréng d'Deeg an déi richteg Reiefolleg. (Ordne die Tage.)", items:LB_DAYS.slice(st,st+4), joiner:" , ", say:"Ordne die Wochentage."}; }
+  if(R.chance(.5)){ const st=R.int(0,3); return {kind:"order", q:"Bréng d'Deeg an déi richteg Reiefolleg. (Ordne die Tage.)", items:LB_DAYS.slice(st,st+4), joiner:" , ", lang:"de-DE", say:"Ordne die Wochentage."}; }
   const i=R.int(0,6); const de=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"]; return choiceQ(R,"Wat heescht dat op Däitsch?", de[i], R.sample(de.filter((_,j)=>j!==i),3), {show:`<div class="bigtxt">${LB_DAYS[i]}</div>`, nosay:true, say:"Welcher Tag ist das?"}); }});
 skill({id:"l_saetz", sub:"lb", name:"Sätz (Sätze)", g:[3,6], gen(R,c){
   let pool=LB_PHRASES.filter(p=>p[2]<=c.g); if(pool.length<4) pool=LB_PHRASES.slice(0,6); const p=R.pick(pool); return choiceQ(R,"Wat bedeit de Saz? (Was bedeutet der Satz?)", p[1], R.sample(pool.filter(x=>x!==p).map(x=>x[1]),3), {show:`<div class="midtxt">${p[0]}</div>`, nosay:true, say:"Was bedeutet der Satz?"}); }});
@@ -1740,10 +1740,14 @@ function optSpeakable(o){ const h=String(o); if(/<svg|border-top|background:#|co
 function optLang(t,o){ if(t.optLang) return t.optLang; if(t.sub==="fr" && !/bedeutet|Wie heißt|Welche Zahl|Welches Tier/.test(strip(t.q)) && /[a-zàâçéèêëîïôûù']{2}/i.test(o)) return "fr-FR"; if(t.sub==="lb" && !/Wat |Wéi eng Zuel|Däitsch/.test(t.q)) return null; return "de-DE"; }
 function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o=>[optSpeakable(o), o]).filter(x=>x[0]); if(!list.length) return segs;
   segs.push(["Antworten:","de-DE"]); list.forEach(([x,o])=>{ const l=optLang(t,x); if(l) segs.push([x,l]); }); return segs.length>1?segs:[]; }
+function orderShuffle(t){ const R=makeRng(hashStr(t.items.join("|"))); let sh=R.shuf(t.items.map((x,i)=>({x,i}))); if(sh.every((o,k)=>o.i===k)) sh=sh.reverse(); return sh; }
+function tileLang(t){ return t.lang || (t.sub==="lb"?null:"de-DE"); }
+function tileSegs(t){ const l=tileLang(t); if(!l) return []; const xs=orderShuffle(t).map(o=>optSpeakable(o.x)).filter(Boolean); if(!xs.length) return []; return [["Kärtchen:","de-DE"], ...xs.map(x=>[x,l])]; }
 function taskSpeech(t, withAnswers){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]);
   if(t.kind==="tf" && t.show){ const st=strip(t.show); if(st) segs.push([st, t.sub==="fr"?"fr-FR":"de-DE"]); }
   if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]);
   if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="choice" && !t.emo) segs.push(...answerSegs(t));
+  if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="order") segs.push(...tileSegs(t));
   return segs; }
 function renderTask(t){
   const card=$("task"); card.innerHTML=""; card.classList.remove("shake");
@@ -1850,11 +1854,11 @@ RENDER.letters=(t,A,card)=>{
   tilesTxt.forEach((ch,ti)=>{ const b=el("button","tile",ch); b.onclick=()=>{ if(A.done) return; const k=filled.indexOf(null); if(k<0) return; SFX.pop(); filled[k]=ti; b.classList.add("used"); draw(); if(filled.indexOf(null)<0) check(); }; tiles.appendChild(b); });
   card.appendChild(slots); card.appendChild(tiles); };
 RENDER.order=(t,A,card)=>{ showBlock(t,card);
-  const R=makeRng(hashStr(t.items.join("|"))); let sh=R.shuf(t.items.map((x,i)=>({x,i}))); if(sh.every((o,k)=>o.i===k)) sh=sh.reverse();
+  const sh=orderShuffle(t); const tl=tileLang(t);
   const out=el("div","orderout"); if(t.vertical) out.style.flexDirection="column"; card.appendChild(out);
   const bank=el("div","tiles"); if(t.vertical){ bank.style.flexDirection="column"; } let next=0, miss=0;
   sh.forEach(o=>{ const b=el("button","tile word",o.x); if(t.vertical){ b.style.width="100%"; b.style.height="auto"; b.style.padding="10px"; b.style.fontSize="1rem"; }
-    b.onclick=()=>{ if(A.done) return; if(t.lang) speak(o.x,t.lang,true);
+    b.onclick=()=>{ if(A.done) return; if(tl){ const sx=optSpeakable(o.x); if(sx) speak(sx,tl,true); }
       if(o.x===t.items[next]){ SFX.pop(); const c=el("span","tile word",o.x); if(t.vertical){ c.style.width="100%"; c.style.height="auto"; c.style.padding="8px"; c.style.fontSize="1rem"; } out.appendChild(c); b.classList.add("used"); b.style.display="none"; next++;
         bank.querySelectorAll(".hintglow").forEach(x=>x.classList.remove("hintglow"));
         if(next>=t.items.length){ A.good(); } }
@@ -1990,20 +1994,24 @@ function renderShop(){ const P=prof(); if(!P) return; const scr=$("scr-shop"); s
 const GAMES=[{id:"memory",n:"Tier-Memory",e:"🧠",c:"#2F6DB3"},{id:"whack",n:"Futter-Jagd",e:"🥕",c:"#C25B1E"},{id:"numbers",n:"Zahlen-Sprint",e:"🔢",c:"#2E7D4F"},{id:"bubbles",n:"Blasen-Rechnen",e:"🫧",c:"#8E4A9E"}];
 function renderGames(){ const P=prof(); if(!P) return; refreshBadge(); const scr=$("scr-games"); scr.innerHTML=""; scr.appendChild(topBar(P));
   const c=el("div","card"); c.innerHTML=`<h2>🎮 Mini-Spiele</h2><p>Du hast <b>🎟️ ${P.tickets||0}</b> Spiel-Ticket(s). Jede geschaffte Tagesrunde schenkt dir ein Ticket.</p>`;
-  const g=el("div","gamegrid"); GAMES.forEach(G=>{ const b=el("button","gamecard",`<span class="em">${G.e}</span>${G.n}${P.mini&&P.mini[G.id]?`<br><small>Rekord: ${P.mini[G.id]}</small>`:""}`); b.style.background=G.c; b.disabled=!(P.tickets>0); if(!(P.tickets>0)) b.style.opacity=.5;
+  const g=el("div","gamegrid"); GAMES.forEach(G=>{ const b=el("button","gamecard",`<span class="em">${G.e}</span>${G.n}${miniRec(P,G.id)?`<br><small>Rekord: ${miniRec(P,G.id)}</small>`:""}`); b.style.background=G.c; b.disabled=!(P.tickets>0); if(!(P.tickets>0)) b.style.opacity=.5;
     b.onclick=()=>{ if(!(P.tickets>0)){ toast("Schaffe zuerst eine Tagesrunde!"); return; } P.tickets--; save(); refreshBadge(); MINI[G.id](); }; g.appendChild(b); });
   c.appendChild(g); scr.appendChild(c); }
-function miniEnd(id, score, coins, better){ const P=prof(); P.mini=P.mini||{}; const best=P.mini[id]; const isBest=best==null || (better==="low"?score<best:score>best); if(isBest) P.mini[id]=score; P.coins+=coins; save(); SFX.win(); confetti(15);
-  const scr=$("scr-mini"); const box=el("div","card summary",`<h2>${isBest?"Neuer Rekord! 🏆":"Gut gespielt! 🎉"}</h2><p class="midtxt">${typeof score==="number"&&better==="low"?(score/1000).toFixed(1)+" Sekunden":score+" Punkte"}</p><p>🪙 +${coins} Münzen</p>`);
+/* Zeit-Spiele speichern Millisekunden; alte Memory-Rekorde waren Zugzahlen und werden verworfen */
+const TIMED={memory:1, numbers:1};
+function miniRec(P,id){ const r=P.mini&&P.mini[id]; if(r==null) return ""; if(TIMED[id]) return r<1000?"":(r/1000).toFixed(1)+" s"; return r+" Punkte"; }
+function miniEnd(id, score, coins, better, extra){ const P=prof(); P.mini=P.mini||{}; let best=P.mini[id]; if(TIMED[id] && best!=null && best<1000) best=null; const isBest=best==null || (better==="low"?score<best:score>best); if(isBest) P.mini[id]=score; P.coins+=coins; save(); SFX.win(); confetti(15);
+  const scr=$("scr-mini"); const box=el("div","card summary",`<h2>${isBest?"Neuer Rekord! 🏆":"Gut gespielt! 🎉"}</h2><p class="midtxt">${typeof score==="number"&&better==="low"?(score/1000).toFixed(1)+" Sekunden":score+" Punkte"}</p>${extra?`<p>${extra}</p>`:""}<p>🪙 +${coins} Münzen</p>`);
   const b=el("button","bigbtn green","Zurück"); b.onclick=()=>{ document.body.classList.remove("ingame"); renderGames(); showScreen("games"); }; box.appendChild(b); scr.innerHTML=""; scr.appendChild(box); }
 function miniFrame(title){ document.body.classList.add("ingame"); const scr=$("scr-mini"); scr.innerHTML=""; const top=el("div","gametop"); const q=el("button","quit","✕"); q.onclick=()=>{ clearInterval(miniFrame.t); clearTimeout(miniFrame.t2); document.body.classList.remove("ingame"); renderGames(); showScreen("games"); };
   top.appendChild(q); top.appendChild(el("b","",title)); const info=el("span","pill coins",""); info.style.marginLeft="auto"; top.appendChild(info); scr.appendChild(top); const c=el("div","card"); scr.appendChild(c); showScreen("mini"); return {c, info}; }
 const MINI={
   memory(){ const {c,info}=miniFrame("🧠 Tier-Memory"); const em=RNDG.sample(ANIMALS.map(a=>a.e),8); const cards=RNDG.shuf(em.concat(em)); let open=[], found=0, moves=0; const t0=Date.now();
     const g=el("div","memgrid"); cards.forEach(e=>{ const b=el("button","mcard","?"); b._e=e; b.onclick=()=>{ if(b.classList.contains("open")||open.length>=2) return; b.classList.add("open"); b.textContent=e; open.push(b); SFX.pop();
-      if(open.length===2){ moves++; info.textContent="Züge: "+moves; const [x,y]=open; if(x._e===y._e){ found++; open=[]; SFX.ok(); if(found===8) setTimeout(()=>miniEnd("memory",moves,Math.max(3,12-Math.floor(moves/4)),"low"),600); }
+      if(open.length===2){ moves++; const [x,y]=open; if(x._e===y._e){ found++; open=[]; SFX.ok(); if(found===8){ const ms=Date.now()-t0; clearInterval(miniFrame.t); setTimeout(()=>miniEnd("memory",ms,Math.max(3,12-Math.floor(moves/4)),"low",moves+" Züge"),600); } }
         else setTimeout(()=>{ x.classList.remove("open"); y.classList.remove("open"); x.textContent="?"; y.textContent="?"; open=[]; },800); } }; g.appendChild(b); });
-    c.appendChild(el("p","hint","Finde die Tier-Paare! Weniger Züge = besser.")); c.appendChild(g); info.textContent="Züge: 0"; },
+    c.appendChild(el("p","hint","Finde die Tier-Paare so schnell wie möglich!")); c.appendChild(g);
+    const tick=()=>{ info.textContent="⏱️ "+((Date.now()-t0)/1000).toFixed(0)+" s · Züge: "+moves; }; tick(); miniFrame.t=setInterval(tick,250); },
   whack(){ const {c,info}=miniFrame("🥕 Futter-Jagd"); let score=0, left=25; c.appendChild(el("p","hint","Tippe schnell die hungrigen Tiere an, um sie zu füttern! 25 Sekunden."));
     const g=el("div","whack"); const holes=[]; for(let i=0;i<9;i++){ const h=el("button","hole",""); h.onclick=()=>{ if(h._on){ h._on=false; h.textContent="😋"; score++; SFX.coin(); info.textContent="🥕 "+score; setTimeout(()=>{ if(!h._on) h.textContent=""; },300); } }; holes.push(h); g.appendChild(h); }
     c.appendChild(g); info.textContent="🥕 0";
