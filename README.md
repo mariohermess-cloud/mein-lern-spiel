@@ -43,6 +43,10 @@ Lizenz: MIT.
 
 ## 3D-Zoo und Danke
 
-Die 3D-Tiere stammen von **Quaternius** (CC0) und **3moji** (3moji.org, CC BY-SA 4.0), einige Bauernhof-Tiere
+Die 3D-Tiere stammen von **Quaternius** (CC0), **3moji** (3moji.org, CC BY-SA 4.0) und **PolyWorld** von Henry Luo
+(MIT, einzelne Teile CC BY 4.0), **Mint** (CC0) und **vinish.dev** (CC BY 4.0), einige Bauernhof-Tiere
 in der CC0-Umwandlung aus *Harvest Hollow*. Einzelheiten: [models/CREDITS.md](models/CREDITS.md).
 3D-Technik: [three.js](https://threejs.org) (MIT).
+
+Die **Tierfotos** auf den Tierkarten stammen von Flickr (über Open Images V7), alle unter CC BY 2.0.
+Namen und Links: [photos/CREDITS.md](photos/CREDITS.md).

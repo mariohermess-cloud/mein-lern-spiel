@@ -216,6 +216,7 @@ svg text{font-family:inherit;}
 .albumgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;}
 .acard{aspect-ratio:3/4;border-radius:14px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2.4rem;padding:4px;}
 .acard small{font-size:.66rem;font-weight:700;text-align:center;line-height:1.1;margin-top:4px;}
+.zfacts{margin:8px 0;padding-left:20px;line-height:1.4;} .zfacts li{margin:3px 0;}
 .acard.locked{background:#ece6d8;color:#b8ae9c;font-size:1.6rem;}
 .acard.gold{border-color:var(--gold);background:var(--gold2);}
 .shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;}
@@ -287,13 +288,17 @@ svg text{font-family:inherit;}
 .z3b.on{background:var(--ma);color:#fff;}
 .z3bar{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:8px;}
 .z3hint{position:absolute;bottom:calc(70px + env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);font-size:.9rem;pointer-events:none;}
-.z3panel{position:absolute;left:10px;right:10px;bottom:calc(110px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-radius:16px;padding:10px;max-height:45vh;overflow:auto;}
+.z3panel{position:absolute;left:10px;right:10px;bottom:calc(110px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-radius:16px;padding:10px;max-height:52vh;overflow:auto;}
 .z3shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px;}
 .z3item{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;font:inherit;font-size:.78rem;font-weight:700;display:flex;flex-direction:column;align-items:center;color:var(--ink);}
 .z3card .z3head{display:flex;align-items:center;gap:10px;} .z3big{font-size:2.2rem;} .z3close{margin-left:auto;}
 .z3fact{margin:8px 0;font-weight:700;line-height:1.35;} .z3fact .z3b{padding:4px 8px;font-size:.85rem;margin-left:4px;}
 .z3info{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 10px;font-size:.88rem;margin:6px 0;}
 .z3acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;} .z3acts .rewbtn.done{opacity:.6;} .z3q{font-weight:800;margin-top:8px;}
+.zphoto{margin:0 0 8px 12px;float:right;width:min(38%,300px);} .zphoto img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:#e9e4d8;}
+.zphoto figcaption{font-size:.62rem;color:var(--muted);line-height:1.25;margin-top:2px;} .zphoto.wide{float:none;width:100%;margin:0 0 8px 0;} .z3card::after{content:"";display:block;clear:both;}
+.z3card.hasphoto .z3info{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}
+@media (max-width:560px){ .zphoto{float:none;width:100%;margin:0 0 8px 0;} .zphoto img{aspect-ratio:16/9;} }
 .z3bonus{background:#fff4c2;border-radius:10px;padding:6px 8px;font-weight:800;margin:6px 0;}
 .z3item.ok{border-color:#2E7D4F;background:#e3f5e9;} .z3item.bad{border-color:#d9534f;background:#fde8e7;opacity:.7;}
 .z3item span{font-size:1.5rem;} .z3item small{color:var(--muted);font-weight:600;}
@@ -5486,7 +5491,7 @@ const ZINFO_RAW=`🐕|Fleisch, Trockenfutter und auch etwas Gemüse|fleisch,gemu
 🐅|Fleisch: Hirsche, Wildschweine|fleisch|in Wäldern in Asien|Tigerjunges|Brüllen und ein freundliches Prusten|bis 3 m lang|15 bis 20 Jahre|teich|Tiger sind die größten Katzen der Welt.;Tiger schwimmen gern und gut.;Tiger leben und jagen allein.;Auch die Haut unter dem Fell ist gestreift.
 🐆|Fleisch: Antilopen, Affen, Vögel|fleisch|in Afrika und Asien, oft auf Bäumen|Junges|Ein raues Husten und Fauchen|etwa 70 cm hoch|12 bis 17 Jahre|klettern|Leoparden sind sehr gute Kletterer.;Die Flecken heißen Rosetten.;Leoparden jagen meistens in der Nacht.;Ein schwarzer Leopard heißt Panther.
 🦓|Gras|gras,heu|in der Savanne in Afrika|Fohlen|Bellendes Wiehern|etwa 1,40 m hoch|20 bis 25 Jahre|schatten|Die Streifen verwirren Feinde und lästige Fliegen.;Zebras leben in großen Herden.;Ein Zebra-Fohlen lernt das Muster seiner Mutter kennen.;Zebras schlafen im Stehen.
-🦒|Blätter von hohen Bäumen, vor allem Akazien|blaetter|in der Savanne in Afrika|Kalb|Brummen und Summen, ganz leise|bis 5,50 m hoch|20 bis 25 Jahre|schatten|Die Giraffe ist das größte Tier an Land.;Der lange Hals hat nur 7 Wirbel, so viele wie unserer.;Giraffen schlafen nur ganz kurz.;Ein Giraffenbaby ist bei der Geburt schon fast 2 m groß.
+🦒|Blätter von hohen Bäumen, vor allem Akazien|blaetter|in der Savanne in Afrika|Kalb|Brummen und Summen, ganz leise|bis 5,50 m hoch|20 bis 25 Jahre|schatten|Die Giraffe ist das höchste Tier an Land.;Der lange Hals hat nur 7 Wirbel, so viele wie unserer.;Giraffen schlafen nur ganz kurz.;Ein Giraffenbaby ist bei der Geburt schon fast 2 m groß.
 🐘|Gras, Blätter, Äste, Früchte|gras,blaetter,obst,heu|in Afrika und Asien|Kalb|Töröö! (trompeten)|bis 4 m hoch, bis 6000 kg schwer|60 bis 70 Jahre|schlamm|Mit dem Rüssel riechen, trinken, greifen und duschen Elefanten.;Ein Elefant frisst am Tag bis zu 150 kg Futter.;Elefanten haben ein sehr gutes Gedächtnis.;Mit großen Ohren kühlen sich Elefanten.
 🦏|Gras, Blätter und Zweige|gras,blaetter|in Afrika und Asien|Kalb|Schnauben und Quieken|bis 1,80 m hoch|35 bis 50 Jahre|schlamm|Nashörner sehen schlecht, aber riechen und hören gut.;Ein Schlammbad schützt vor Sonnenbrand.;Vögel sitzen auf dem Nashorn und picken Insekten weg.;Es gibt nur noch wenige Nashörner, sie werden geschützt.
 🦛|Gras|gras|in Flüssen und Seen in Afrika|Kalb|Grunzen und lautes Brüllen|bis 1,60 m hoch|40 bis 50 Jahre|teich|Tagsüber bleiben Nilpferde im Wasser, nachts fressen sie Gras.;Nilpferde schwitzen eine rote Flüssigkeit, die wie Sonnencreme wirkt.;Nilpferdbabys werden unter Wasser geboren.;Nilpferde können sehr schnell rennen.
@@ -5543,6 +5548,96 @@ const ZINFO_RAW=`🐕|Fleisch, Trockenfutter und auch etwas Gemüse|fleisch,gemu
 🦤|Früchte und Samen|obst,nuesse|früher auf der Insel Mauritius|Küken|niemand weiß es genau|etwa 1 m groß|unbekannt|nest|Der Dodo konnte nicht fliegen.;Der Dodo ist vor über 300 Jahren ausgestorben.;Er hatte keine Feinde, bis Menschen kamen.;Der Dodo erinnert uns daran, Tiere zu schützen.
 🦕|Pflanzen, Blätter von hohen Bäumen|blaetter,pflanzen|vor Millionen Jahren, überall auf der Erde|Dinosaurier-Baby, aus einem Ei|niemand weiß es genau|bis 30 m lang|vielleicht 70 bis 100 Jahre|wasser|Dinosaurier schlüpften aus Eiern.;Langhals-Dinos waren Pflanzenfresser.;Wir kennen Dinosaurier durch Knochen, die Fossilien.;Vögel sind die heutigen Verwandten der Dinosaurier.
 🐉|Drachen fressen in Geschichten alles Mögliche|fleisch,obst|in Märchen und Sagen|Drachenküken, aus einem Ei|Fauchen und Brüllen|so groß, wie du ihn dir vorstellst|in Geschichten tausende Jahre|sand|Den echten Komodowaran nennt man auch Komodo-Drache.;Drachen kommen in vielen Ländern in Geschichten vor.;In China bringt der Drache Glück.;Der Komodowaran ist die größte Echse der Welt.`;
+/* Echte Fotos (Ordner photos/, Flickr über Open Images, CC BY 2.0, alle Namen in photos/CREDITS.md)
+   Format: Emoji|Datei|Fotografin oder Fotograf|Hinweis zum Foto */
+const PHOTOS={}; `🐕|hund|Colin Bowern
+🐈|katze|Shelley Ginger
+🐇|hase|Randen Pederson|Das Foto zeigt ein Wildkaninchen, einen nahen Verwandten des Hasen.
+🐄|kuh|Tim Sheerman-Chase
+🐖|schwein|Marilyn Peddle
+🐑|schaf|xlibber
+🐐|ziege|Neil Piddock
+🐎|pferd|lovelychristy02
+🐔|huhn|nickodoherty
+🦆|ente|Paul Albertella
+🦉|eule|Corinne Cavallo
+🦊|fuchs|Joni-Pekka Luomala
+🦔|igel|Stefan Malmesjö
+🐿️|eichhoernchen|adrian8_8
+🦌|hirsch|Janssem  Cardoso
+🐗|wildschwein|Allie_Caulfield
+🦫|biber|Ralph Arvesen
+🦦|otter|Gidzy
+🐸|frosch|Charles de Mille-Isles
+🐢|schildkroete|OakleyOriginals|Das Foto zeigt eine Landschildkröte.
+🐍|schlange|Ozzy Delaney
+🦎|eidechse|&#x27;villian|Das Foto zeigt einen Anolis aus Amerika.
+🐊|krokodil|David Beyer|Das Foto zeigt einen Alligator, einen nahen Verwandten des Krokodils.
+🦁|loewe|John5199
+🐅|tiger|myth
+🐆|leopard|James Harris
+🦓|zebra|Rob Enslin
+🦒|giraffe|Bryce Edwards
+🐘|elefant|Brenda
+🦏|nashorn|Tony Hisgett|Das Foto zeigt ein Panzernashorn aus Asien.
+🦛|nilpferd|Xiaojun Deng
+🐪|kamel|Pablo Nicolás Taibi Cicare
+🦙|lama|Dave Lonsdale
+🦘|kaenguru|Ron Knight
+🐨|koala|Karen Hull
+🐼|panda|Sherpas 428
+🐒|affe|Ben Tullis|Das Foto zeigt eine Grüne Meerkatze aus Afrika.
+🦍|gorilla|chadh
+🦧|orangutan|Hanumann
+🦥|faultier|Alberto Otero García
+🐻|baer|Marshmallow
+🐻‍❄️|eisbaer|Josh Grenier
+🐧|pinguin|Alex Slaven|Das Foto zeigt einen Eselspinguin.
+🦭|robbe|Kev Chapman|Das Foto zeigt ein Robbenbaby.
+🐋|wal|Isaac Kohane|Das Foto zeigt die Schwanzflosse eines Buckelwals, die Fluke.
+🐬|delfin|Ryosuke Sekido
+🦈|hai|Steve Garner
+🐙|oktopus|Katja Schulz
+🦑|tintenfisch|Maia Valenzuela
+🪼|qualle|Erik Charlton
+🦀|krebs|Vince Smith|Das Foto zeigt eine Rote Klippenkrabbe.
+🐠|clownfisch|ankakay
+🦞|hummer|José Antonio Gil Martínez
+🐌|schnecke|Randy Robertson
+🐛|raupe|animantis
+🦋|schmetterling|picfile
+🐝|biene|Jean
+🐞|marienkaefer|Hamed Saber
+🐜|ameise|Steve Jurvetson
+🦗|grille|Sam Fraser-Smith
+🕷️|spinne|Pixel Addict
+🦂|skorpion|Col Ford and Natasha de Vere
+🦅|adler|USFWSmidwest|Das Foto zeigt einen Weißkopfseeadler.
+🦜|papagei|fabrice|Das Foto zeigt einen Ara.
+🦚|pfau|Randi Hogsden
+🦩|flamingo|uncorrectedproofs
+🦢|schwan|gniliep
+🕊️|taube|Jade Craven
+🐦‍⬛|rabe|John Fowler
+🐓|hahn|Jeff
+🦃|truthahn|Kurman Communications, Inc.
+🦇|fledermaus|Alan Wat
+🐁|maus|U.S. Department of Agriculture|Das Foto zeigt eine Hirschmaus aus Nordamerika.
+🐹|hamster|Sara Spildener
+🦝|waschbaer|yel02
+🦨|stinktier|Frank Boston
+🦡|dachs|Christopher Allen
+🐺|wolf|Matt Zimmerman
+🦬|bison|dominik18s
+🐃|wasserbueffel|Rae Allen|Das Foto zeigt einen Büffel im hohen Gras.`.split("\n").forEach(l=>{ const [e,f,by,note]=l.split("|"); PHOTOS[e]={f,by,note}; });
+function photoHtml(e, cls){ const p=PHOTOS[e]; if(!p) return ""; return `<figure class="zphoto ${cls||""}"><img src="photos/${p.f}.webp" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"><figcaption>📷 ${esc(p.by)} · CC BY 2.0${p.note?`<br>${esc(p.note)}`:""}</figcaption></figure>`; }
+/* Tierklassen: Merkmale in einfacher Sprache */
+const ZCLASS={"Säugetier":["🍼","Säugetiere haben Fell oder Haare. Die Babys trinken Milch bei der Mutter."],"Vogel":["🪶","Vögel haben Federn, einen Schnabel und legen Eier."],"Reptil":["🦎","Reptilien haben trockene Schuppen. Sie brauchen Wärme von außen, zum Beispiel von der Sonne."],
+ "Amphibie":["💧","Amphibien haben eine feuchte Haut. Die Jungen leben zuerst im Wasser, später auch an Land."],"Fisch":["🐟","Fische leben im Wasser, atmen mit Kiemen und haben Flossen."],"Insekt":["🐞","Insekten haben sechs Beine und einen Körper aus drei Teilen."],
+ "Spinnentier":["🕸️","Spinnentiere haben acht Beine und keine Fühler."],"Krebstier":["🦐","Krebstiere haben einen harten Panzer und meistens zehn Beine."],"Weichtier":["🐚","Weichtiere haben einen weichen Körper ohne Knochen. Manche tragen ein Haus oder eine Schale."],"Nesseltier":["🪼","Nesseltiere haben einen weichen Körper mit Nesselzellen an den Fangarmen."]};
+const ZCLS={}; Object.entries({"Säugetier": "🐕🐈🐇🐄🐖🐑🐐🐎🦊🦔🐿️🦌🐗🦫🦦🦁🐅🐆🦓🦒🐘🦏🦛🐪🦙🦘🐨🐼🐒🦍🦧🦥🐻🐻‍❄️🦭🐋🐬🦇🐁🐹🦝🦨🦡🐺🦬🐃", "Vogel": "🐔🦆🦉🐧🦅🦜🦚🦩🦢🕊️🐦‍⬛🐓🦃🦤", "Reptil": "🐢🐍🦎🐊🦕", "Amphibie": "🐸", "Fisch": "🦈🐠🐡", "Insekt": "🐛🦋🐝🐞🐜🦗", "Spinnentier": "🕷️🦂", "Krebstier": "🦀🦞", "Weichtier": "🐙🦑🐌", "Nesseltier": "🪼"}).forEach(([k,v])=>Array.from(new Intl.Segmenter("de",{granularity:"grapheme"}).segment(v)).forEach(x=>ZCLS[x.segment]=k));
+const PLANT_FOOD=["gras","heu","karotte","obst","gemuese","koerner","nuesse","bambus","blaetter","eukalyptus","nektar","pflanzen"];
+function dietOf(e){ const z=ZINFO[e]; if(!z||["🦕","🐉","🦤"].includes(e)) return null; const pl=z.food.some(k=>PLANT_FOOD.includes(k)), me=z.food.some(k=>!PLANT_FOOD.includes(k)); return pl&&me?["🍽️","Allesfresser"]:pl?["🌿","Pflanzenfresser"]:["🍖","Fleischfresser"]; }
 const ZINFO={}; ZINFO_RAW.split("\n").forEach(l=>{ const [e,eat,food,home,baby,sound,size,age,care,facts]=l.split("|"); ZINFO[e]={eat,food:food.split(","),home,baby,sound,size,age,care,facts:facts.split(";")}; });
 /* ================================================================
    7) FERTIGKEITEN (Aufgaben-Generatoren)
@@ -6853,94 +6948,108 @@ const M3={"🐕":["dog",0.8],
  "🐐":["goat",1.0],
  "🐎":["horse",1.7],
  "🐔":["chicken",0.55],
- "🐓":["rooster",0.65],
- "🦃":["turkey",0.8],
+ "🐓":["rooster",0.6,0],
+ "🦃":["turkey",0.8,0],
  "🐁":["mouse",0.35],
  "🐹":["hamster",0.55,["#e8a860", "#fff3e0", 0, 0]],
- "🦙":["llama",1.7],
+ "🦙":["llama",1.7,0,"walk"],
  "🦉":["owl",0.6],
- "🦊":["fox",0.7,["#f07a28", "#ffffff", "#f07a28", 0]],
- "🦔":["hedgehog",0.45],
- "🐿️":["chipmunk",0.45],
- "🦌":["deer",1.6],
- "🐗":["boar",0.8,["#6b3a2a", "#8a5240", 0, 0]],
- "🦡":["badger",0.5],
- "🦝":["raccoon",0.6,["#8a8a90", "#d0d0d4", "#555560", 0]],
- "🦨":["skunk",0.55],
- "🐺":["wolf",1.0],
- "🐻":["bear",1.4,["#7a4228", "#c08a5a", 0, 0]],
+ "🦊":["fox",0.6,0],
+ "🦔":["hedgehog",0.35,0],
+ "🐿️":["chipmunk",0.4,0],
+ "🦌":["deer",1.7,0,"walk"],
+ "🐗":["boar",0.8,0,"walk"],
+ "🦡":["badger",0.5,0,"walk"],
+ "🦝":["raccoon",0.5,0,"walk"],
+ "🦨":["skunk",0.5,0,"walk"],
+ "🐺":["wolf",1.0,0,"walk"],
+ "🐻":["bear",1.4,0,"walk"],
  "🦇":["bat",0.065],
- "🦆":["duck",0.55],
+ "🦆":["duck",0.5,0],
  "🦢":["swan",0.8],
- "🐸":["frog",0.45],
- "🐢":["turtle",0.45],
- "🦫":["beaver",0.6],
- "🦦":["otter",0.5],
- "🐊":["crocodile",0.45],
- "🦛":["hippo",1.2],
+ "🐸":["frog",0.9,0],
+ "🐢":["turtle",1.1,0],
+ "🦫":["beaver",0.55,0],
+ "🦦":["otter",0.45,0,"walk"],
+ "🐊":["crocodile",0.6,0],
+ "🦛":["hippo",1.2,0],
  "🐃":["buffalo",1.5],
- "🐌":["snail",0.55],
- "🐛":["caterpillar",0.55],
- "🦋":["butterfly",0.36],
- "🐝":["bee",0.55],
- "🐞":["ladybug",0.45],
- "🐜":["ant",0.45],
- "🦗":["cricket",0.3],
- "🕷️":["spider",0.5],
- "🦂":["scorpion",0.45],
- "🦁":["lion",1.3,["#e8b040", "#f6d480", "#e8b040", 0]],
- "🐆":["leopard",1.0],
+ "🐌":["snail",1.0,0],
+ "🐛":["caterpillar",1.1,0],
+ "🦋":["butterfly",1.1,0],
+ "🐝":["bee",0.9,0],
+ "🐞":["ladybug",0.9,0],
+ "🐜":["ant",1.0,0],
+ "🦗":["cricket",1.1,0],
+ "🕷️":["spider",1.2,0],
+ "🦂":["scorpion",1.1,0],
+ "🦁":["lion",1.3,0],
+ "🐆":["leopard",1.0,0,"walk"],
  "🦓":["zebra",1.6],
- "🦒":["giraffe",3.2],
- "🐘":["elephant",2.6],
- "🦏":["rhino",1.7],
- "🦬":["bison",1.8],
- "🐪":["camel",2.2],
- "🐅":["tiger",1.1],
- "🐒":["monkey",0.8],
- "🦍":["gorilla",1.6],
- "🦧":["orangutan",1.3],
- "🦥":["sloth",0.9],
- "🐍":["snake",0.6],
- "🦎":["lizard",0.2],
- "🐼":["panda",1.1,["#f4f4f4", "#222222", 0, "#222222"]],
+ "🦒":["giraffe",3.2,0],
+ "🐘":["elephant",2.6,0],
+ "🦏":["rhino",1.7,0],
+ "🦬":["bison",1.8,0,"walk"],
+ "🐪":["camel",2.2,0],
+ "🐅":["tiger",1.1,0,"walk"],
+ "🐒":["monkey",0.8,0],
+ "🦍":["gorilla",1.6,0,"walk"],
+ "🦧":["orangutan",1.3,0],
+ "🦥":["sloth",0.9,0],
+ "🐍":["snake",1.7,0],
+ "🦎":["lizard",1.2,0],
+ "🐼":["panda",1.1,0],
  "🦅":["eagle",1.1],
  "🦜":["parrot",0.6],
- "🦚":["peacock",1.0],
+ "🦚":["peacock",1.1,0],
  "🦩":["flamingo",1.3],
  "🕊️":["dove",0.45],
- "🐦‍⬛":["blackbird",0.45],
+ "🐦‍⬛":["blackbird",0.5,0],
  "🦤":["dodo",0.8],
- "🦘":["kangaroo",1.5],
- "🐨":["koala",0.7,["#9a9aa4", "#e0e0e4", 0, 0]],
- "🐻‍❄️":["polarbear",1.5,["#f4f4f8", "#e4e4ea", 0, 0]],
- "🐧":["penguin",0.7],
- "🦭":["seal",0.7],
- "🐋":["whale",1.4],
- "🐬":["dolphin",0.7],
- "🦈":["shark",0.8],
- "🐙":["octopus",0.8],
- "🦑":["squid",0.9],
+ "🦘":["kangaroo",1.5,0],
+ "🐨":["koala",0.7,0],
+ "🐻‍❄️":["polarbear",1.5,0,"walk"],
+ "🐧":["penguin",0.7,0],
+ "🦭":["seal",1.7,0,"fluke"],
+ "🐋":["whale",4.2,0,"fluke"],
+ "🐬":["dolphin",2.0,0,"fluke"],
+ "🦈":["shark",2.6,0,"fish"],
+ "🐙":["octopus",1.3,0],
+ "🦑":["squid",1.2,0],
  "🦀":["crab",0.6],
  "🐠":["clownfish",0.5],
  "🐡":["blowfish",0.5],
- "🦞":["lobster",0.35],
+ "🦞":["lobster",0.9,0],
  "🦕":["sauropod",1.5],
  "🦖":["trex",2.2],
  "🐉":["dragon",1.6]};
 /* Echte 3D-Modelle (Ordner models/): Quaternius (CC0) und 3moji (CC BY-SA 4.0, 3moji.org).
-   Eintrag: [Datei, Höhe in Metern, (nur Kopf-Modelle:) [Körper, Bauch, Schwanz, Beine]] */
+   PolyWorld (MIT, teils CC BY 4.0): fotorealistische Insekten, Reptilien und Meerestiere. Alle Quellen: models/CREDITS.md
+   Eintrag: [Datei, Größe in Metern, (nur Kopf-Modelle:) [Körper, Bauch, Schwanz, Beine] oder 0, (ohne eigene Animation:) Biegung]
+   Biegung: "fish" = Schwanz schlägt seitlich, "fluke" = Schwanz schlägt auf und ab, "walk" = vier Beine laufen */
 const MODEL3={ cache:{}, loader:null };
 function modelLoad(id){ const T=window.THREE; if(MODEL3.cache[id]) return MODEL3.cache[id];
   if(!MODEL3.loader){ MODEL3.loader=new T.GLTFLoader(); MODEL3.loader.setMeshoptDecoder(T.MeshoptDecoder); }
   const p=new Promise((res,rej)=>{ const to=setTimeout(()=>rej(new Error("timeout")),20000); MODEL3.loader.load("models/"+id+".glb",g=>{ clearTimeout(to);
-      g.scene.traverse(m=>{ if(m.isMesh){ m.material=[].concat(m.material).map(o=>{ const n=new T.MeshLambertMaterial({color:o.color, map:o.map||null, vertexColors:!!o.vertexColors, side:o.side, transparent:o.transparent, opacity:o.opacity, alphaTest:o.alphaTest});
-          if(n.map) n.map.colorSpace=T.SRGBColorSpace; return n; }); if(m.material.length===1) m.material=m.material[0]; m.frustumCulled=false; } });
+      g.scene.traverse(m=>{ if(m.isMesh){ m.material=[].concat(m.material).map(o=>{ const low=!Z3||Z3.low, par={color:o.color, map:o.map||null, vertexColors:!!o.vertexColors, side:o.side, transparent:o.transparent, opacity:o.opacity, alphaTest:o.alphaTest};
+          if(!low){ par.normalMap=o.normalMap||null; par.roughness=Math.max(.45,o.roughness==null?.8:o.roughness); par.metalness=0; }
+          const n=low?new T.MeshLambertMaterial(par):new T.MeshStandardMaterial(par);
+          if(n.normalMap&&o.normalScale) n.normalScale.copy(o.normalScale); if(n.map) n.map.colorSpace=T.SRGBColorSpace; return n; }); if(m.material.length===1) m.material=m.material[0]; m.frustumCulled=false; } });
       g.skinned=false; g.scene.traverse(m=>{ if(m.isSkinnedMesh) g.skinned=true; }); res(g); },undefined,e=>{ clearTimeout(to); rej(e); }); });
   MODEL3.cache[id]=p; p.catch(()=>{ delete MODEL3.cache[id]; }); return p; }
+/* Modelle ohne Skelett bewegen: Die Grafikkarte biegt Schwanz oder Beine (kostet fast nichts). */
+function bendModel(g, kind){ if(g.bend) return g.bend; const T=window.THREE, U=g.bend={uT:{value:0}, uA:{value:0}, uH:{value:1}}; g.scene.updateMatrixWorld(true);
+  const bx=new T.Box3().setFromObject(g.scene); U.uH.value=bx.max.y-bx.min.y;
+  const code={fish:"float f=clamp(.5-q.z,0.,1.); q.x+=sin(uT*1.3+q.z*5.)*(.012+.085*f*f);", fluke:"float f=clamp(.5-q.z,0.,1.); q.y+=sin(uT+q.z*4.)*(.01+.085*f*f);",
+    walk:"float f=1.-smoothstep(.0,.52*uH,q.y); float w=uT+(q.x*q.z>0.?0.:3.1416); q.z+=sin(w)*f*uA*.13*uH; q.y+=max(0.,cos(w))*f*uA*.05*uH;"}[kind];
+  g.scene.traverse(m=>{ if(!m.isMesh) return; const N={value:m.matrixWorld.clone()}, I={value:m.matrixWorld.clone().invert()};
+    const fix=o=>{ const c=o.clone(); c.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,U,{uN:N,uI:I}); sh.vertexShader="uniform float uT,uA,uH; uniform mat4 uN,uI;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n{ vec3 q=(uN*vec4(transformed,1.)).xyz; "+code+" transformed=(uI*vec4(q,1.)).xyz; }"); }; c.customProgramCacheKey=()=>"bend-"+kind; return c; };
+    m.material=Array.isArray(m.material)?m.material.map(fix):fix(m.material); });
+  return U; }
 const FLY3=e=>{ const s=a3Of(e); return !!(s.fly||s.t==="bat"); };
 function shadowBlob(r){ const T=window.THREE; const m=new T.Mesh(g3("circ",[1]), G3.mat.shadow||(G3.mat.shadow=new T.MeshBasicMaterial({color:"#000000",transparent:true,opacity:.18,depthWrite:false}))); m.rotation.x=-Math.PI/2; m.scale.setScalar(r); m.position.y=.02; return m; }
 function buildModelAnimal(e, g){ const T=window.THREE, def=M3[e], h=def[1], sp=a3Of(e), root=new T.Group(), body=new T.Group(); root.add(body);
+  const bend=def[3]?bendModel(g,def[3]):null;
   const inst=g.skinned?T.skelClone(g.scene):g.scene.clone(true); const P={legs:[],wings:[],segs:[],tail:null,head:null,body,shadow:null,model:inst};
   const box=new T.Box3().setFromObject(g.scene); const foot=Math.max(box.max.x-box.min.x, box.max.z-box.min.z);
   if(def[2]){ /* nur Kopf vorhanden: niedlicher Plüsch-Körper dazu */ const [cb,cl,ct,cg]=def[2]; const s=h;
@@ -6953,17 +7062,19 @@ function buildModelAnimal(e, g){ const T=window.THREE, def=M3[e], h=def[1], sp=a
   const under=(HAB3[Z3&&Z3.hid]||{}).under; const swim=under && !["🦀","🦞"].includes(e);
   if(FLY3(e)) root.userData.floatY=1.4+Math.random()*1.2; else if(swim) root.userData.floatY=.8+Math.random()*2;
   if(swim) P.swim=1;
-  return {root, P, sp, mixer, acts, h, fly:FLY3(e), swim}; }
+  if(Z3&&!Z3.low&&!under) inst.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } });
+  return {root, P, sp, mixer, acts, h, fly:FLY3(e), swim, bend}; }
 function playAct(A, name, fade){ if(!A.mixer) return false; const a=A.acts[name]; if(!a) return false; if(A.cur===a) return true;
   a.reset(); a.setLoop(name==="jump"?window.THREE.LoopOnce:2201, name==="jump"?1:Infinity); a.clampWhenFinished=name==="jump"; a.enabled=true; a.setEffectiveWeight(1); a.play();
   if(A.cur) A.cur.crossFadeTo(a, fade||.25, false); A.cur=a; return true; }
 function tickModel(A, dt, t, moving){ const r=A.root, P=A.P, body=P.body, ph=A.phase, h=A.h;
   if(A.mixer){ const want=A.hopT>0&&A.acts.jump?"jump":A.swim&&A.acts.swim?"swim":moving&&A.acts.walk?"walk":A.state==="eat"&&A.acts.eat?"eat":A.acts.idle?"idle":(A.acts.swim?"swim":Object.keys(A.acts)[0]);
     playAct(A,want); A.mixer.update(dt*(Z3.low?1:1)); }
-  const animated=!!(A.mixer&&(A.acts.walk||A.acts.swim));
+  const animated=!!(A.bend||(A.mixer&&(A.acts.walk||A.acts.swim)));
+  if(A.bend){ const U=A.bend; U.uT.value+=dt*(A.swim?(moving?5:2.4):8/Math.max(.6,Math.sqrt(h))); U.uA.value+=((moving?1:0)-U.uA.value)*Math.min(1,dt*5); }
   /* Bewegung für Modelle ohne eigene Lauf-Animation: watscheln, wippen, hüpfen */
   let bob=0; body.rotation.set(0,0,0); body.scale.set(1,1,1);
-  if(A.fly){ bob=Math.sin(t*2+A.phase)*.25; body.rotation.z=Math.sin(t*1.3+A.phase)*.15; const fl=1+Math.sin(t*(A.sp.t==="bug"?28:14))*.12; P.model.scale.x=(P.model.userData.sx||(P.model.userData.sx=P.model.scale.x))*fl; }
+  if(A.fly){ bob=Math.sin(t*2+A.phase)*.25; body.rotation.z=Math.sin(t*1.3+A.phase)*.15; const fl=animated?1:1+Math.sin(t*(A.sp.t==="bug"?28:14))*.12; P.model.scale.x=(P.model.userData.sx||(P.model.userData.sx=P.model.scale.x))*fl; }
   else if(A.swim){ bob=Math.sin(t*1.5+A.phase)*.18; if(!animated){ body.rotation.y=Math.sin(t*3+A.phase)*.12; body.scale.y=1+Math.sin(t*2.4+A.phase)*.05; } }
   else if(!animated && moving){ const hop=["🐇","🐸","🦘","🦗","🐹"].includes(A.a.e); if(hop) bob=Math.abs(Math.sin(ph*.55))*.45*Math.max(.5,h); else { body.rotation.z=Math.sin(ph)*.09; bob=Math.abs(Math.sin(ph))*.05*Math.max(.4,h); } }
   else if(!animated && A.state==="eat"){ body.rotation.x=.18+Math.sin(t*5)*.05; }
@@ -7201,10 +7312,15 @@ function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id==
    <div class="z3hint" id="z3hint">Tippe ein Tier an! Mit einem Finger drehen, mit zwei Fingern zoomen.</div><div class="z3panel" id="z3panel" style="display:none"></div>`;
   const cv=ov.querySelector("canvas"); const ren=new T.WebGLRenderer({canvas:cv, antialias:!low, powerPreference:low?"low-power":"default"});
   const pr=Math.min(window.devicePixelRatio||1, low?1:1.75); ren.setPixelRatio(pr); ren.outputColorSpace=T.SRGBColorSpace; Z3.ren=ren;
-  const sc=new T.Scene(); sc.background=new T.Color(L.sky); sc.fog=new T.Fog(L.under?"#2f7fd0":L.sky, L.under?8:18, L.under?26:40); Z3.sc=sc;
-  sc.add(new T.HemisphereLight("#ffffff", L.under?"#335577":"#6a8a50", L.under?1.1:1.25)); const dl=new T.DirectionalLight("#ffffff", L.under?.7:1.1); dl.position.set(5,10,4); sc.add(dl);
+  if(!low){ ren.toneMapping=7; ren.toneMappingExposure=1.12; if(!L.under) ren.shadowMap.enabled=true; }
+  const sc=new T.Scene(); sc.background=skyTex(L); sc.fog=new T.Fog(L.under?"#2f7fd0":L.sky, L.under?8:18, L.under?26:40); Z3.sc=sc;
+  sc.add(new T.HemisphereLight("#ffffff", L.under?"#335577":"#6a8a50", L.under?1.1:1.25)); const dl=new T.DirectionalLight("#ffffff", L.under?.7:1.1); dl.position.set(6,11,5); sc.add(dl); Z3.sun=dl;
+  if(!low){ dl.color.set(L.under?"#cfeaff":"#fff3dc"); dl.intensity=L.under?1.3:2.4;
+    if(!L.under){ dl.castShadow=true; const c=dl.shadow.camera; c.left=c.bottom=-10; c.right=c.top=10; c.near=1; c.far=30; dl.shadow.mapSize.set(1024,1024); dl.shadow.bias=-.0006; dl.shadow.normalBias=.03; dl.shadow.radius=3; } }
   const cam=new T.PerspectiveCamera(50,1,.1,80); Z3.cam=cam; Z3.orb={az:.6, el:.75, r:13};
-  const ground=mesh("circ",[9],L.g,0,0,0); ground.rotation.x=-Math.PI/2; sc.add(ground); Z3.ground=ground;
+  const ground=new T.Mesh(new T.CircleGeometry(9,40), new T.MeshLambertMaterial({map:groundTex(L,hid,5)})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; sc.add(ground); Z3.ground=ground;
+  const far=new T.Mesh(new T.CircleGeometry(60,32), new T.MeshLambertMaterial({map:groundTex(L,hid,30)})); far.rotation.x=-Math.PI/2; far.position.y=-.04; sc.add(far);
+  if(!low&&!L.under&&!["polar"].includes(hid)) sc.add(grassTufts(L,hid));
   const rim=mesh("tor",[9,.25],L.under?"#c8b888":"#8a6a4a",0,0,0); rim.rotation.x=Math.PI/2; sc.add(rim);
   if(L.under) for(let i=0;i<(low?10:22);i++){ const b=mesh("sph",[.06+Math.random()*.08],"#cfe8ff",(Math.random()-.5)*14,Math.random()*5,(Math.random()-.5)*14); b.userData.bub=1; sc.add(b); (Z3.bubbles=Z3.bubbles||[]).push(b); }
   S.d.forEach(d=>addDecor(d)); const owned=ANIMALS.filter(a=>P.album[a.e] && habitatOf(a.e)===hid);
@@ -7221,9 +7337,25 @@ function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id==
   $("z3look").onclick=()=>setMode("look"); $("z3edit").onclick=()=>setMode("edit"); $("z3shop").onclick=()=>shopPanel();
   let last=performance.now(); const minDt=low?1000/30:0;
   const loop=now=>{ if(!Z3||!Z3.alive) return; Z3.raf=requestAnimationFrame(loop); if(document.hidden) return; const dt=now-last; if(dt<minDt-2) return; last=now; tick(Math.min(dt,100)/1000, now/1000);
-    ren.render(sc,cam); Z3.frames++; if(!Z3.low && Z3.frames>30 && Z3.frames<200 && dt>45){ if(++Z3.slowFrames>40){ Z3.low=true; ren.setPixelRatio(1); res(); } } };
+    ren.render(sc,cam); Z3.frames++; if(!Z3.low && Z3.frames>30 && Z3.frames<200 && dt>45){ if(++Z3.slowFrames>40){ Z3.low=true; if(Z3.sun) Z3.sun.castShadow=false; ren.setPixelRatio(1); res(); } } };
   Z3.raf=requestAnimationFrame(loop); }
-function addDecor(d){ const T=window.THREE, g=buildDecor(d[0]); g.position.set(d[1],0,d[2]); g.rotation.y=d[3]||0; g.userData.decor=d; Z3.sc.add(g); Z3.decor.push(g); return g; }
+/* Himmel mit Farbverlauf und Boden mit gemalter Gras-, Sand- oder Schnee-Struktur (ohne Bilddateien) */
+function shade(hex,f){ const n=parseInt(hex.slice(1),16), c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)))); return `rgb(${c.join()})`; }
+function skyTex(L){ const T=window.THREE, c=document.createElement("canvas"); c.width=4; c.height=256; const x=c.getContext("2d"), g=x.createLinearGradient(0,0,0,256);
+  g.addColorStop(0,shade(L.under?"#3f9be0":L.sky,L.under?.25:-.08)); g.addColorStop(.55,L.sky); g.addColorStop(1,shade(L.sky,L.under?-.35:.2)); x.fillStyle=g; x.fillRect(0,0,4,256); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; return t; }
+const DRY3=["savanne","australien","meer","polar"];
+function groundTex(L, hid, rep){ const T=window.THREE, S=Z3&&Z3.low?256:512, c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d"), dry=DRY3.includes(hid); x.fillStyle=L.g; x.fillRect(0,0,S,S);
+  const wrap=(px,py,r,f)=>{ for(const ox of [-S,0,S]) for(const oy of [-S,0,S]) if(px+ox>-r&&px+ox<S+r&&py+oy>-r&&py+oy<S+r) f(px+ox,py+oy); };
+  for(let i=0;i<26;i++){ const r=S*(.08+Math.random()*.14), col=shade(L.g,(Math.random()-.55)*.35); wrap(Math.random()*S,Math.random()*S,r,(a,b)=>{ const g=x.createRadialGradient(a,b,0,a,b,r); g.addColorStop(0,col); g.addColorStop(1,"rgba(0,0,0,0)"); x.globalAlpha=hid==="polar"?.1:.35; x.fillStyle=g; x.fillRect(a-r,b-r,2*r,2*r); }); }
+  for(let i=0;i<S*(dry?6:14);i++){ const px=Math.random()*S, py=Math.random()*S; x.globalAlpha=.25+Math.random()*.4; const col=shade(L.g,(Math.random()-.55)*(hid==="polar"?.12:.6));
+    if(dry){ x.fillStyle=col; const r=Math.random()*S/256*1.1+.4; x.fillRect(px,py,r,r); } else { x.strokeStyle=col; x.lineWidth=S/512*1.4; x.beginPath(); x.moveTo(px,py); x.lineTo(px+(Math.random()-.5)*S/60,py-S/70-Math.random()*S/50); x.stroke(); } }
+  const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(rep,rep); t.anisotropy=4; return t; }
+function grassTufts(L, hid){ const T=window.THREE, dry=DRY3.includes(hid), c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d");
+  for(let i=0;i<16;i++){ const a=8+Math.random()*48, h=26+Math.random()*34, b=a+(Math.random()-.5)*26; x.fillStyle=shade(L.g,(Math.random()-.6)*.55); x.beginPath(); x.moveTo(a-2.4,64); x.quadraticCurveTo(a,64-h*.6,b,64-h); x.quadraticCurveTo(a+2,64-h*.5,a+2.4,64); x.fill(); }
+  const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; const N=dry?90:420, m=new T.InstancedMesh(new T.PlaneGeometry(.34,.3), new T.MeshLambertMaterial({map:t, alphaTest:.4, side:2}), N*2), o=new T.Object3D();
+  for(let i=0;i<N;i++){ const a=Math.random()*6.283, r=i%3?Math.sqrt(Math.random())*8.6:9.4+Math.random()*7, s=.55+Math.random()*.8, q=Math.random()*3.14; for(let k=0;k<2;k++){ o.position.set(Math.cos(a)*r,.13*s,Math.sin(a)*r); o.scale.setScalar(s); o.rotation.y=q+k*1.57; o.updateMatrix(); m.setMatrixAt(i*2+k,o.matrix); } }
+  m.receiveShadow=true; return m; }
+function addDecor(d){ const T=window.THREE, g=buildDecor(d[0]); g.position.set(d[1],0,d[2]); g.rotation.y=d[3]||0; g.userData.decor=d; if(!Z3.low) g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); Z3.sc.add(g); Z3.decor.push(g); return g; }
 function addAnimal(a,pos,built){ const b=built||buildAnimal(a.e); const r=b.root; r.position.set(pos[0], r.userData.floatY||0, pos[1]); r.rotation.y=pos[2]||0; Z3.sc.add(r);
   const st={a, ...b, model:!!built, state:"idle", timer:1+Math.random()*3, target:null, phase:Math.random()*6, hopT:0, speed:(b.sp.slow?.25:b.sp.t==="snail"||b.sp.t==="turtle"?.35:b.sp.t==="bug"&&!b.sp.fly?.6:1.1)*(b.sp.s>1.5?1.1:1)};
   if(built) st.speed=["🐌","🐢","🦥"].includes(a.e)?.25:built.fly?1.4:Math.min(1.3,.45+built.h*.45);
@@ -7297,17 +7429,18 @@ function zooTapAnimal(A){ const P=Z3.P, a=A.a, z=ZINFO[a.e]||{}; A.hopT=.6; SFX.
   P.zf=P.zf||{}; const fs=zFacts(a); const i=(P.zf[a.e]||0)%fs.length; const fact=fs[i]; P.zf[a.e]=(P.zf[a.e]||0)+1;
   P.zexp=P.zexp||{}; let bonus=""; if(!P.zexp[a.e] && P.zf[a.e]>=fs.length){ P.zexp[a.e]=1; earn(P,EXPERT_COINS); bonus=`<div class="z3bonus">🎓 Super! Du kennst jetzt alle Fakten über ${a.n === "Raupe"?"die Raupe":esc(a.n)}. +${EXPERT_COINS} 🪙</div>`; SFX.win&&SFX.win(); }
   save(); animalCard(A, fact, bonus); speak(`${a.n}. ${fact}`+(bonus?` Super! Du bist jetzt Experte für dieses Tier.`:"")); }
+function zExtra(e){ const k=ZCLS[e], d=dietOf(e); return (k?`<div>${ZCLASS[k][0]} <b>Tierklasse:</b> ${k}. <span class="hint">${ZCLASS[k][1]}</span></div>`:"")+(d?`<div>${d[0]} <b>Ernährung:</b> ${d[1]}</div>`:""); }
 function animalCard(A, fact, bonus){ const P=Z3.P, a=A.a, z=ZINFO[a.e], C=careDay(P), pn=$("z3panel"); pn.style.display=""; const fs=zFacts(a), known=Math.min(fs.length,(P.zf||{})[a.e]||0);
   const cr=z?CARES[z.care]:null; const done=x=>x?" ✓":"";
-  pn.innerHTML=`<div class="z3card"><div class="z3head"><span class="z3big">${a.e}</span><div><b>${esc(a.n)}</b><div class="hint">${"💖".repeat((C.fed[a.e]?1:0)+(C.cared[a.e]?1:0))||"🤍"} · Fakten ${known}/${fs.length}${P.zexp&&P.zexp[a.e]?" · 🎓 Experte":""}</div></div><button class="z3b z3close" id="z3cx">✕</button></div>
+  pn.innerHTML=`<div class="z3card${PHOTOS[a.e]?" hasphoto":""}">${photoHtml(a.e)}<div class="z3head"><span class="z3big">${a.e}</span><div><b>${esc(a.n)}</b><div class="hint">${"💖".repeat((C.fed[a.e]?1:0)+(C.cared[a.e]?1:0))||"🤍"} · Fakten ${known}/${fs.length}${P.zexp&&P.zexp[a.e]?" · 🎓 Experte":""}</div></div><button class="z3b z3close" id="z3cx">✕</button></div>
    <div class="z3fact">💡 ${esc(fact)} <button class="z3b" id="z3say">🔊</button> <button class="z3b" id="z3next">Noch ein Fakt ➜</button></div>${bonus||""}
-   ${z?`<div class="z3info"><div>🍽️ <b>Frisst:</b> ${esc(z.eat)}</div><div>🏠 <b>Lebt:</b> ${esc(z.home)}</div><div>🍼 <b>Baby:</b> ${esc(z.baby)}</div><div>🔊 <b>Macht:</b> ${esc(z.sound)}</div><div>📏 <b>Größe:</b> ${esc(z.size)}</div><div>⏳ <b>Wird:</b> ${esc(z.age)} alt</div></div>
+   ${z?`<div class="z3info"><div>🍽️ <b>Frisst:</b> ${esc(z.eat)}</div><div>🏠 <b>Lebt:</b> ${esc(z.home)}</div><div>🍼 <b>Baby:</b> ${esc(z.baby)}</div><div>🔊 <b>Macht:</b> ${esc(z.sound)}</div><div>📏 <b>Größe:</b> ${esc(z.size)}</div><div>⏳ <b>Wird:</b> ${esc(z.age)} alt</div>${zExtra(a.e)}</div>
    <div class="z3acts"><button class="rewbtn${C.fed[a.e]?" done":""}" id="z3feedb">🍽️ Füttern${done(C.fed[a.e])}${C.fed[a.e]?"":` <small>+${CARE_COINS} 🪙</small>`}</button><button class="rewbtn${C.cared[a.e]?" done":""}" id="z3careb">${cr[0]} ${esc(cr[1])}${done(C.cared[a.e])}${C.cared[a.e]?"":` <small>+${CARE_COINS} 🪙</small>`}</button><button class="rewbtn" id="z3readb">📖 Steckbrief vorlesen</button></div><div id="z3do"></div>`:""}</div>`;
   $("z3cx").onclick=()=>{ pn.style.display="none"; Z3.selA=null; };
   $("z3say").onclick=()=>speak(`${a.n}. ${fact}`,null,true);
   $("z3next").onclick=()=>zooTapAnimal(A);
   if(!z) return;
-  $("z3readb").onclick=()=>speak(`${a.n}. Frisst: ${z.eat}. Lebt: ${z.home}. Das Baby heißt: ${z.baby}. So klingt es: ${z.sound}. Größe: ${z.size}. Es wird ${z.age} alt.`,null,true);
+  $("z3readb").onclick=()=>speak(`${a.n}. Frisst: ${z.eat}. Lebt: ${z.home}. Das Baby heißt: ${z.baby}. So klingt es: ${z.sound}. Größe: ${z.size}. Es wird ${z.age} alt.`+(ZCLS[a.e]?` Tierklasse: ${ZCLS[a.e]}. ${ZCLASS[ZCLS[a.e]][1]}`:""),null,true);
   $("z3feedb").onclick=()=>feedPanel(A);
   $("z3careb").onclick=()=>careAnimal(A); }
 const FOOD_MEAT=["fleisch","fisch","plankton"];
@@ -7401,9 +7534,14 @@ function renderHome(){ const P=ensureRewards(prof()); if(!P){ renderStart(); sho
 function renderAlbum(){ const P=prof(); if(!P) return; const scr=$("scr-album"); scr.innerHTML=""; scr.appendChild(topBar(P));
   const have=ANIMALS.filter(a=>P.album[a.e]).length; const c=el("div","card"); c.innerHTML=`<h2>📒 Mein Tier-Album</h2><p class="hint">${have} von ${ANIMALS.length} Tieren gesammelt. Für jede neue Tagesrunde gibt es ein Tier, für den Freitags-Boss ein goldenes. Tippe ein Tier an!</p>`;
   const g=el("div","albumgrid"); ANIMALS.forEach((a,i)=>{ const own=P.album[a.e]; const d=el("button","acard"+(own?"":" locked")+(P.gold&&P.gold[a.e]?" gold":""), own?`${a.e}<small>${a.n}</small>`:`?<small>Nr. ${i+1}</small>`);
-    d.onclick=()=>{ if(own){ toast(a.n+": "+a.f, 4500); speak(a.n+". "+a.f); } else toast("Dieses Tier hast du noch nicht. Spiel weiter!"); }; g.appendChild(d); });
+    d.onclick=()=>{ if(own){ albumCard(a); } else toast("Dieses Tier hast du noch nicht. Spiel weiter!"); }; g.appendChild(d); });
   c.appendChild(g); scr.appendChild(c); }
 
+function albumCard(a){ const z=ZINFO[a.e], ov=el("div","overlay"), c=el("div","card"); const facts=z?[a.f,...z.facts]:[a.f];
+  c.innerHTML=`${photoHtml(a.e,"wide")}<h2>${a.e} ${esc(a.n)}</h2>`+(z?`<div class="z3info"><div>🍽️ <b>Frisst:</b> ${esc(z.eat)}</div><div>🏠 <b>Lebt:</b> ${esc(z.home)}</div><div>🍼 <b>Baby:</b> ${esc(z.baby)}</div><div>🔊 <b>Macht:</b> ${esc(z.sound)}</div><div>📏 <b>Größe:</b> ${esc(z.size)}</div><div>⏳ <b>Wird:</b> ${esc(z.age)} alt</div>${zExtra(a.e)}</div>`:"")+`<ul class="zfacts">${facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`;
+  const sp=el("button","softbtn","🔊 Vorlesen"); sp.onclick=()=>speak(`${a.n}. ${facts.join(" ")}`,null,true); c.appendChild(sp);
+  const x=el("button","softbtn","Schließen"); x.onclick=()=>{ ov.remove(); try{ speechSynthesis.cancel(); }catch(e){} }; c.appendChild(x); c.style.maxHeight="88vh"; c.style.overflow="auto";
+  ov.appendChild(c); ov.onclick=e=>{ if(e.target===ov) x.onclick(); }; document.body.appendChild(ov); speak(a.n+". "+a.f); }
 /* ---- Shop / Avatar ---- */
 const SHOP=[["🎩","Zylinder",30],["🧢","Kappe",25],["👑","Krone",120],["🕶️","Sonnenbrille",40],["🎀","Schleife",25],["🎓","Doktorhut",80],["🌸","Blume",20],["⭐","Stern",50],["🎧","Kopfhörer",60],["🪖","Helm",45],["🌈","Regenbogen",90],["🦋","Schmetterling",35],["🍀","Kleeblatt",30],["🎉","Party",40],["🧙","Zauberhut",100],["🌟","Glitzerstern",150]];
 function renderShop(){ const P=prof(); if(!P) return; const scr=$("scr-shop"); scr.innerHTML=""; scr.appendChild(topBar(P));
@@ -7711,6 +7849,30 @@ Object.assign(MINI,{
     quizMini("french","🇫🇷 Tiere auf Französisch","Hör zu und tippe das richtige Tier an! Danach kommt es auch umgekehrt.",list.length,r=>{ const v=list[r-1]; const others=RNDG.sample(pool.filter(x=>x!==v&&x.e!==v.e),3);
       if(r%2){ return {show:`<div class="bigtxt">${esc(v.fr)}</div><button class="z3b" onclick="speak('${v.fr.replace(/'/g,"\\'")}','fr-FR',true)">🔊 Nochmal</button>`, say:[[v.fr,"fr-FR"]], cols:"c2", opts:RNDG.shuf([v,...others]).map(x=>({label:`<span style="font-size:2.6rem">${x.e}</span>`, ok:x===v})), okSay:[[v.fr,"fr-FR"],[v.de,"de-DE"]], badSay:[[v.fr,"fr-FR"],["heißt "+v.de,"de-DE"]]}; }
       return {show:`<div style="font-size:5rem">${v.e}</div><div class="hint">${esc(v.de)}</div>`, say:[["Wie heißt das auf Französisch?","de-DE"]], cols:"c2", opts:RNDG.shuf([v,...others]).map(x=>({label:esc(x.fr), ok:x===v})), okSay:[[v.fr,"fr-FR"]], badSay:[["Richtig ist:","de-DE"],[v.fr,"fr-FR"]]}; }); }
+});
+/* ================================================================
+   12c) TIERWISSEN-SPIELE: echte Fotos erkennen, Tierklassen, Steckbrief-Quiz
+   ================================================================ */
+GAMES.push({id:"photo",n:"Foto-Safari",e:"📷",c:"#2F7F86"},{id:"klasse",n:"Tier-Familien",e:"🧬",c:"#7A5A9E"},{id:"expert",n:"Tier-Experte",e:"🎓",c:"#A9722B"});
+Object.assign(MINI,{
+  /* Echtes Foto ansehen: Welches Tier ist das? */
+  photo(){ const pool=ANIMALS.filter(a=>PHOTOS[a.e]); const list=RNDG.sample(pool,10);
+    quizMini("photo","📷 Foto-Safari","Schau genau hin: Welches Tier ist auf dem Foto?",10,r=>{ const a=list[r-1]; const same=pool.filter(x=>x!==a && ZCLS[x.e]===ZCLS[a.e]); const others=RNDG.sample(same.length>=3?same:pool.filter(x=>x!==a),3);
+      return {show:`<img src="photos/${PHOTOS[a.e].f}.webp" alt="" style="width:min(100%,420px);aspect-ratio:4/3;object-fit:cover;border-radius:14px"><div class="hint" style="font-size:.65rem">📷 ${esc(PHOTOS[a.e].by)} · CC BY 2.0</div>`, cols:"c2",
+        opts:RNDG.shuf([a,...others]).map(x=>({label:esc(x.n), ok:x===a})), okSay:[[`Richtig! ${a.n}. ${a.f}`,"de-DE"]], badSay:[[`Das war: ${a.n}.`,"de-DE"]]}; }); },
+  /* Tierklasse bestimmen: Säugetier, Vogel, Reptil … */
+  klasse(){ const g=prof().grade; const ks=Object.keys(ZCLASS).filter(k=>g>=3 || ["Säugetier","Vogel","Fisch","Insekt","Reptil"].includes(k)); const list=RNDG.sample(ANIMALS.filter(a=>ks.includes(ZCLS[a.e]) && a.e!=="🦕"),10);
+    quizMini("klasse","🧬 Tier-Familien","Zu welcher Tierklasse gehört das Tier?",10,r=>{ const a=list[r-1], k=ZCLS[a.e]; const others=RNDG.sample(ks.filter(x=>x!==k),g<=2?2:3);
+      return {show:`<div style="font-size:5rem">${a.e}</div><div class="bigtxt">${esc(a.n)}</div>`, say:[[`${a.n}: Welche Tierklasse?`,"de-DE"]], cols:"c2",
+        opts:RNDG.shuf([k,...others]).map(x=>({label:`${ZCLASS[x][0]} ${x}`, ok:x===k})), okSay:[[`Richtig! ${ZCLASS[k][1]}`,"de-DE"]], badSay:[[`${a.n} ist ein ${k}. ${ZCLASS[k][1]}`.replace("ein Amphibie","eine Amphibie"),"de-DE"]]}; }); },
+  /* Steckbrief-Quiz: Baby-Name, Futter-Typ, Zuhause */
+  expert(){ const pool=ANIMALS.filter(a=>ZINFO[a.e] && !["🦕","🐉","🦤"].includes(a.e)); const list=RNDG.sample(pool,10); const babies=uniq(pool.map(a=>ZINFO[a.e].baby).filter(b=>b.length<16));
+    quizMini("expert","🎓 Tier-Experte","Was weißt du schon über die Tiere? Im Zoo und im Album findest du alle Antworten.",10,r=>{ const a=list[r-1], z=ZINFO[a.e], d=dietOf(a.e); const kind=(z.baby.length<16?[0,1,2]:[1,2])[r%(z.baby.length<16?3:2)]; let q, ok, wrong, why;
+      if(kind===0){ q=`Wie heißt das Baby?`; ok=z.baby; wrong=RNDG.sample(babies.filter(b=>b!==ok),3); why=`Das Baby heißt ${ok}.`; }
+      else if(kind===1){ q=`Was für ein Esser ist das Tier?`; ok=d[1]; wrong=["Pflanzenfresser","Fleischfresser","Allesfresser"].filter(x=>x!==ok); why=`${a.n} frisst: ${z.eat}. Darum: ${ok}.`; }
+      else { q=`Wo lebt das Tier?`; ok=z.home; wrong=RNDG.sample(uniq(pool.filter(x=>habitatOf(x.e)!==habitatOf(a.e)).map(x=>ZINFO[x.e].home)).filter(h=>h!==ok),2); why=`${a.n} lebt ${ok}.`; }
+      return {show:`<div style="font-size:4.4rem">${a.e}</div><div class="bigtxt">${esc(a.n)}: ${q}</div>`, say:[[`${a.n}: ${q}`,"de-DE"]], cols:kind===2?"c1":"c2",
+        opts:RNDG.shuf([ok,...wrong]).map(x=>({label:esc(x), ok:x===ok})), okSay:[[`Richtig! ${why}`,"de-DE"]], badSay:[[why,"de-DE"]]}; }); }
 });
 </script>
 </body>
