@@ -4666,14 +4666,68 @@ function timeSpeak(h,m){ const H=n=>["zwölf","eins","zwei","drei","vier","fünf
 function speechText(t){ return strip(t).replace(/\b(\d{1,2}):(\d{2})\b(\s*Uhr)?/g,(x,h,m)=>+h<=24&&+m<60?timeSpeak(+h,+m):x).replace(/\u00d7/g," mal ").replace(/(\d)\s*:\s*(\d)/g,"$1 geteilt durch $2")
   .replace(/(\d)\s*[\u2212-]\s*(\d)/g,"$1 minus $2").replace(/\u2212(?=\d)/g,"minus ").replace(/(\d)\s*\+\s*(\d)/g,"$1 plus $2")
   .replace(/=/g," gleich ").replace(/_{2,}|…|□/g," Lücke ").replace(/\s+/g," ").trim(); }
-/* segs: [[text, lang], ...] werden nacheinander gesprochen */
+/* segs: [[text, lang], ...] werden nacheinander gesprochen.
+   Mit Home-Assistant-Stimme (Nabu-Casa-Cloud) wenn eingerichtet, sonst oder bei Problemen mit der Gerätestimme. */
+function prepSegs(segs){ const out=[]; (segs||[]).forEach(([t,lang])=>{ if(!t) return; const tx=(lang&&/^(de|lb)/.test(lang)?speechText(t):strip(t)).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").trim(); if(tx) out.push([tx, lang||"de-DE"]); }); return out; }
 function speakSeq(segs, force){
   if(ST.settings.sound!=="an" && !force) return;
-  try{ speechSynthesis.cancel();
-    segs.forEach(([t,lang])=>{ if(!t) return; const tx=(lang&&/^(de|lb)/.test(lang)?speechText(t):strip(t)).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").trim(); if(!tx) return;
-      const u=new SpeechSynthesisUtterance(tx); u.lang=lang||"de-DE"; const fr=u.lang.startsWith("fr"); u.rate=fr?(+ST.settings.rateFr||.85):(+ST.settings.rateDe||.95); const v=pickVoice(u.lang); if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.speak(u); }); }catch(e){} }
+  const list=prepSegs(segs); stopSpeech(); if(!list.length) return;
+  if(havOn()) havPlay(list, HAV.gen); else deviceSpeak(list); }
+function deviceSpeak(list){ try{ speechSynthesis.cancel();
+    list.forEach(([tx,lang])=>{ const u=new SpeechSynthesisUtterance(tx); u.lang=lang||"de-DE"; const fr=u.lang.startsWith("fr"); u.rate=fr?(+ST.settings.rateFr||.85):(+ST.settings.rateDe||.95); const v=pickVoice(u.lang); if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.speak(u); }); }catch(e){} }
 function speak(t, lang, force){ speakSeq([[t, lang||"de-DE"]], force); }
-try{ document.addEventListener("pointerdown", function wu(){ try{ speechSynthesis.resume(); const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){} }, {once:true}); }catch(e){}
+function stopSpeech(){ HAV.gen++; try{ if(HAV.audio){ HAV.audio.onended=HAV.audio.onerror=null; HAV.audio.pause(); } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
+
+/* ---- Schöne Stimme über Home Assistant ----
+   Die App fragt /api/tts_get_url (mit dem Token aus dem Elternbereich), lädt die MP3 und spielt sie ab.
+   Gehörte Sätze bleiben im Gerätespeicher (Cache "lz-tts-v1"), die nächsten Aufgaben werden vorgeladen. */
+const HAV_ENGINE="tts.home_assistant_cloud", HAV_CACHE="lz-tts-v1", HAV_MAXN=2500;
+const HAV_VOICES={
+  de:[["LouisaNeural","Louisa"],["KatjaNeural","Katja"],["AmalaNeural","Amala"],["ElkeNeural","Elke"],["GiselaNeural","Gisela"],["KlarissaNeural","Klarissa"],["MajaNeural","Maja"],["TanjaNeural","Tanja"],["ConradNeural","Conrad"],["ConradNeural||cheerful","Conrad (fröhlich)"],["BerndNeural","Bernd"],["ChristophNeural","Christoph"],["KasperNeural","Kasper"],["KillianNeural","Killian"],["KlausNeural","Klaus"],["RalfNeural","Ralf"]],
+  fr:[["DeniseNeural","Denise"],["DeniseNeural||cheerful","Denise (fröhlich)"],["BrigitteNeural","Brigitte"],["CelesteNeural","Celeste"],["CoralieNeural","Coralie"],["EloiseNeural","Eloise (Kind)"],["JacquelineNeural","Jacqueline"],["JosephineNeural","Josephine"],["YvetteNeural","Yvette"],["HenriNeural","Henri"],["HenriNeural||cheerful","Henri (fröhlich)"],["AlainNeural","Alain"],["ClaudeNeural","Claude"],["JeromeNeural","Jerome"],["MauriceNeural","Maurice"],["YvesNeural","Yves"]] };
+const HAV={gen:0, audio:null, mem:new Map(), downUntil:0, lastMs:0, lastErr:""};
+function havOn(){ return ST.settings.haVoice!=="aus" && haApiOk() && navigator.onLine!==false && Date.now()>HAV.downUntil; }
+function havLang(lang){ return /^fr/i.test(lang||"")?"fr-FR":"de-DE"; }   /* Luxemburgisch mit deutscher Stimme */
+function havVoice(lang){ const fr=havLang(lang)==="fr-FR"; return (fr?ST.settings.haVoiceFr:ST.settings.haVoiceDe) || (fr?"DeniseNeural":"LouisaNeural"); }
+function havRate(lang){ const fr=havLang(lang)==="fr-FR"; const r=fr?(+ST.settings.rateFr||.85):(+ST.settings.rateDe||.95); return Math.max(.6, Math.min(1.25, r/.95)); }
+function havBase(){ return (ST.settings.haBase||"").trim().replace(/\/+$/,"").replace(/\/api$/,""); }
+function havKey(tx, lang){ return location.origin+"/__lz-tts/"+encodeURIComponent(havLang(lang)+"|"+havVoice(lang)+"|"+tx); }
+function havFetch(tx, lang){ const key=havKey(tx, lang); if(HAV.mem.has(key)) return HAV.mem.get(key);
+  const p=(async()=>{ let c=null;
+    try{ c=await caches.open(HAV_CACHE); const hit=await c.match(key); if(hit) return URL.createObjectURL(await hit.blob()); }catch(e){ c=null; }
+    const t0=performance.now();
+    const j=await haApi("tts_get_url","POST",{engine_id:HAV_ENGINE, message:tx, language:havLang(lang), options:{voice:havVoice(lang)}});
+    const path=j && (j.path || (j.url && new URL(j.url).pathname)); if(!path) throw new Error("Keine Tondatei");
+    const r=await fetch(havBase()+path); if(!r.ok) throw new Error("Ton "+r.status); const b=await r.blob(); if(!b.size) throw new Error("Leere Tondatei");
+    HAV.lastMs=Math.round(performance.now()-t0);
+    if(c){ try{ await c.put(key, new Response(b,{headers:{"Content-Type":b.type||"audio/mpeg"}})); havTrim(c); }catch(e){} }
+    return URL.createObjectURL(b); })();
+  HAV.mem.set(key, p);
+  p.catch(e=>{ HAV.mem.delete(key); HAV.lastErr=(e&&e.message)||"Fehler"; HAV.downUntil=Date.now()+60000; });   /* 1 Minute Gerätestimme, dann neu versuchen */
+  return p; }
+let HAV_TRIM=0;
+function havTrim(c){ if(++HAV_TRIM%50) return; c.keys().then(ks=>{ if(ks.length>HAV_MAXN) ks.slice(0, ks.length-HAV_MAXN+200).forEach(k=>c.delete(k)); }).catch(()=>{}); }
+function havAudio(){ if(!HAV.audio){ HAV.audio=new Audio(); HAV.audio.preload="auto"; try{ HAV.audio.preservesPitch=true; HAV.audio.webkitPreservesPitch=true; }catch(e){} } return HAV.audio; }
+/* kurzer stiller Ton, damit iPad/Android das Abspielen später auch ohne Tippen erlauben */
+function havSilent(){ const n=800, b=new ArrayBuffer(44+n*2), v=new DataView(b); const w=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); };
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,16000,true); v.setUint32(28,32000,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"})); }
+function havUnlock(){ try{ const a=havAudio(); if(a.src && !a.paused) return; a.src=havSilent(); const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){} }
+function havPlay(list, gen){
+  const jobs=list.map(([tx,lang])=>havFetch(tx,lang)); jobs.forEach(j=>j.catch(()=>{}));
+  const wait=(p,ms)=>Promise.race([p, new Promise((_,rj)=>setTimeout(()=>rj(new Error("zu langsam")),ms))]);
+  let i=0;
+  const fallback=()=>{ if(gen===HAV.gen) deviceSpeak(list.slice(i)); };
+  const next=async()=>{ if(gen!==HAV.gen || i>=list.length) return; let url;
+    try{ url=await wait(jobs[i], i===0?3000:5000); }catch(e){ return fallback(); }
+    if(gen!==HAV.gen) return;
+    const a=havAudio(); a.onended=()=>{ if(gen!==HAV.gen) return; i++; next(); }; a.onerror=()=>{ a.onerror=null; fallback(); };
+    a.src=url; const r=havRate(list[i][1]); a.defaultPlaybackRate=r; a.playbackRate=r;
+    const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{ if(gen===HAV.gen && a.paused) fallback(); }); };
+  next(); }
+/* Texte schon im Hintergrund holen (z. B. die nächsten Aufgaben) */
+function havPrefetch(segs){ if(!havOn() || ST.settings.sound!=="an") return; prepSegs(segs).forEach(([tx,lang])=>havFetch(tx,lang).catch(()=>{})); }
+try{ document.addEventListener("pointerdown", function wu(){ try{ speechSynthesis.resume(); const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }catch(e){} havUnlock(); }, {once:true}); }catch(e){}
 let AC=null;
 function tone(freqs, dur){ if(ST.settings.sound!=="an") return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume();
   freqs.forEach((f,i)=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type="triangle"; o.connect(g); g.connect(AC.destination); const t0=AC.currentTime+i*(dur||.09);
@@ -6345,11 +6399,14 @@ function drawProgress(){ const host=$("prog"); host.innerHTML=""; const c=RUN.cu
   if(RUN.boss){ const pts=c.res.reduce((a,r)=>a+taskPoints(r),0); $("bosshpfill").style.width=Math.max(0,100-pts/c.plan.length*100)+"%"; } }
 function drawSoundBtn(){ const b=$("btnsound"); if(!b) return; const on=ST.settings.sound==="an"; b.textContent=on?"🔊":"🔇"; b.classList.toggle("off",!on); b.setAttribute("aria-label",on?"Ton ausschalten":"Ton einschalten"); }
 $("btnsound").onclick=()=>{ ST.settings.sound=ST.settings.sound==="an"?"aus":"an"; save(); drawSoundBtn();
-  if(ST.settings.sound!=="an"){ try{ speechSynthesis.cancel(); }catch(e){} toast("🔇 Ton aus. Mit 🔊 an der Frage kannst du sie trotzdem anhören."); }
+  if(ST.settings.sound!=="an"){ stopSpeech(); toast("🔇 Ton aus. Mit 🔊 an der Frage kannst du sie trotzdem anhören."); }
   else { toast("🔊 Ton an"); if(RUN && RUN.task && !(RUN.A&&RUN.A.done)) speakSeq(taskSpeech(RUN.task)); } };
 function nextTask(){
   const c=RUN.cur; if(c.i>=c.plan.length) return finishRound();
-  drawProgress(); const t=genTask(c.plan[c.i], RUN.P.grade); RUN.task=t; renderTask(t); }
+  drawProgress(); const t=genTask(c.plan[c.i], RUN.P.grade); RUN.task=t; renderTask(t); havPrefetchNext(); }
+/* schöne Stimme: aktuelle und die nächsten 2 Aufgaben schon im Hintergrund holen (genTask ist über den Seed fest) */
+function havPrefetchNext(){ if(!havOn() || ST.settings.autoread!=="an") return; const c=RUN&&RUN.cur; if(!c) return; havPrefetch(taskSpeech(RUN.task));
+  setTimeout(()=>{ if(!RUN||RUN.cur!==c) return; for(let k=1;k<=2;k++){ const it=c.plan[c.i+k]; if(!it) break; try{ havPrefetch(taskSpeech(genTask(it, RUN.P.grade))); }catch(e){} } }, 1200); }
 function optSpeakable(o){ const h=String(o); if(/<svg|border-top|background:#|colorDot/.test(h)) return null; let x=strip(h.replace(/<br>/g,", ")); if(x==="<") return "kleiner als"; if(x===">") return "größer als"; if(x==="=") return "gleich"; if(/^\p{Extended_Pictographic}/u.test(x)) return null; return x||null; }
 function optLang(t,o){ if(t.optLang) return t.optLang; if(t.sub==="fr" && !/bedeutet|Wie heißt|Welche Zahl|Welches Tier/.test(strip(t.q)) && /[a-zàâçéèêëîïôûù']{2}/i.test(o)) return "fr-FR"; return "de-DE"; }
 function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o=>[optSpeakable(o), o]).filter(x=>x[0]); if(!list.length) return segs;
@@ -6408,7 +6465,7 @@ function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; cons
   else if(!ok){ if(idx>=0){ P.review[idx].tries=(P.review[idx].tries||0)+1; if(P.review[idx].tries>=3) P.review.splice(idx,1); } else { P.review.push({s:it.s, seed:it.seed, lv:it.lv, tries:0}); if(P.review.length>30) P.review.shift(); } }
   drawProgress(); save(); }
 function flyCoin(n){ SFX.coin(); const b=$("gcoins").getBoundingClientRect(); const f=el("div","coinfly","🪙".repeat(n)); f.style.left=(b.left)+"px"; f.style.top=(b.top+30)+"px"; document.body.appendChild(f); setTimeout(()=>f.remove(),1000); $("gcoins").textContent="🪙 "+RUN.P.coins; }
-$("btnquit").onclick=()=>{ if(!RUN) return; RUN.cur.ms+=Date.now()-RUN.tStart; save(); speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel(); RUN=null; document.body.classList.remove("ingame"); renderHome(); showScreen("home"); toast("Pausiert – du kannst später weitermachen."); };
+$("btnquit").onclick=()=>{ if(!RUN) return; RUN.cur.ms+=Date.now()-RUN.tStart; save(); stopSpeech(); RUN=null; document.body.classList.remove("ingame"); renderHome(); showScreen("home"); toast("Pausiert – du kannst später weitermachen."); };
 function streakOf(P){ const set=new Set(P.played||[]); let d=todayStr(), n=0; if(!set.has(d)) d=addDays(d,-1); while(set.has(d)){ n++; d=addDays(d,-1); } return n; }
 function finishRound(){
   const P=ensureRewards(RUN.P), c=RUN.cur; const n=c.plan.length, ok=c.res.filter(r=>r&&r.ok).length; const pts=c.res.reduce((a,r)=>a+taskPoints(r),0); const frac=pts/n;
@@ -7441,6 +7498,19 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   segRow("Ton & Vorlesen","sound",[["an","An"],["aus","Aus"]]); segRow("Aufgaben automatisch vorlesen","autoread",[["an","An"],["aus","Aus"]]); segRow("Antworten mit vorlesen","readAnswers",[["an","An"],["aus","Aus"]]); segRow("3D-Zoo Qualität","q3d",[["auto","Automatisch"],["spar","Sparsam"],["schoen","Schön"]]); segRow("3D-Tiere","m3d",[["modell","Echte Modelle"],["einfach","Einfache Formen"]]); segRow("Aufgaben pro Tagesrunde","roundLen",[[10,"10"],[15,"15"],[20,"20"],[25,"25"]]);
     // Stimmen
   const vc=el("div","card"); const allV=loadVoices(); vc.innerHTML=`<h2>🗣️ Stimmen</h2><p class="hint">Das Spiel nimmt automatisch die beste installierte Stimme (Premium vor Erweitert vor Standard). Hier kannst du selbst wählen und probehören. Gefunden: <b>${allV.length}</b> Stimmen auf diesem Gerät.</p>`;
+  { // Schöne Stimme über Home Assistant
+    const hv=el("div",""); hv.style.cssText="border:2px solid #cfe8d6;border-radius:14px;padding:10px 12px;margin:8px 0 14px;background:#f6fbf7";
+    hv.innerHTML=`<h3 style="margin:2px 0 4px">✨ Schöne Stimme über Home Assistant</h3><p class="hint">Liest mit den natürlichen Stimmen aus deinem Nabu-Casa-Abo vor (Deutsch, Französisch, Luxemburgisch mit deutscher Stimme). Dafür nutzt das Spiel Adresse und Token aus dem Abschnitt <b>🏠 Home Assistant</b> weiter unten. Schon gehörte Sätze bleiben auf dem Gerät, die nächsten Aufgaben werden vorgeladen. Ohne Internet, ohne Token oder wenn Home Assistant zu lange braucht, liest die Gerätestimme.</p>`;
+    const st=el("p","hint",""); const showSt=()=>{ st.innerHTML=ST.settings.haVoice==="aus"?"Aus: es liest die Gerätestimme.":!haApiOk()?"⚠️ Noch nicht aktiv: unten bei 🏠 Home Assistant Adresse und Token eintragen.":Date.now()<HAV.downUntil?"⚠️ Home Assistant war gerade nicht erreichbar ("+esc(HAV.lastErr)+"). Die Gerätestimme springt ein, in 1 Minute versucht es das Spiel wieder.":"✓ Aktiv"+(HAV.lastMs?" · letzter neuer Satz in "+(HAV.lastMs/1000).toFixed(1).replace(".",",")+" s":""); };
+    const r0=el("div","setrow","<span>Schöne Stimme benutzen</span>"); const s0=el("div","segbtns"); [["an","An"],["aus","Aus"]].forEach(([v,l])=>{ const b=el("button",(ST.settings.haVoice||"an")===v?"on":"",l); b.onclick=()=>{ ST.settings.haVoice=v; save(); HAV.downUntil=0; s0.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); showSt(); }; s0.appendChild(b); }); r0.appendChild(s0); hv.appendChild(r0);
+    [["de","Deutsch","de-DE","haVoiceDe","Hallo! Heute lernen wir mit den Tieren im Lern-Zoo. Wie viel ist 7 plus 5?"],["fr","Französisch","fr-FR","haVoiceFr","Bonjour! Le chat mange une souris. Un, deux, trois, quatre-vingt-dix-neuf."]].forEach(([fam,lab,lang,key,sample])=>{
+      const r=el("div","setrow",`<span><b>${lab}</b></span>`); const sel=el("select","txtin"); sel.style.maxWidth="100%";
+      sel.innerHTML=HAV_VOICES[fam].map(([id,n])=>`<option value="${id}">${esc(n)}</option>`).join(""); sel.value=havVoice(lang);
+      const test=()=>{ if(!havOn()){ HAV.downUntil=0; } if(!havOn()){ showSt(); speak(sample,lang,true); return; } st.textContent="Hole Probe von Home Assistant …"; HAV.lastMs=0; speak(sample,lang,true);
+        havFetch(prepSegs([[sample,lang]])[0][0],lang).then(()=>showSt(),e=>{ st.innerHTML="⚠️ "+(e&&e.message==="Failed to fetch"?"Keine Verbindung. Meist fehlt der CORS-Eintrag (siehe 🏠 Home Assistant, Schritt 1) oder die Adresse stimmt nicht.":"Fehler: "+esc(e&&e.message))+" Es liest die Gerätestimme."; }); };
+      sel.onchange=()=>{ ST.settings[key]=sel.value; save(); test(); };
+      const tb=el("button","softbtn","▶ Probehören"); tb.onclick=test; r.appendChild(sel); r.appendChild(tb); hv.appendChild(r); });
+    hv.appendChild(st); showSt(); vc.appendChild(hv); }
   [["de","Deutsch","de-DE","Hallo! Heute lernen wir mit den Tieren im Lern-Zoo.","rateDe"],["fr","Französisch","fr-FR","Bonjour! Le chat mange une souris. Un, deux, trois, quatre-vingt-dix-neuf.","rateFr"],["lb","Luxemburgisch","lb-LU","Moien! Wéi geet et? Ech heeschen Léo.",null]].forEach(([fam,lab,lang,sample,rk])=>{
     const own=fam==="lb"?[]:voicesFor(lang).slice().sort((x,y)=>voiceScore(y,lang)-voiceScore(x,lang)); const rest=allV.filter(v=>own.indexOf(v)<0).sort((x,y)=>(x.lang+x.name).localeCompare(y.lang+y.name)); const vs=own.concat(rest);
     const r=el("div","setrow",`<span><b>${lab}</b></span>`);
