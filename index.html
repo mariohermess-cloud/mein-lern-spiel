@@ -108,7 +108,12 @@ body.ingame footer.navbar{display:none;}
 .quit{border:none;background:#fff;border-radius:12px;width:44px;height:44px;font-size:1.2rem;box-shadow:var(--shadow);flex:none;}
 .progress{flex:1;display:flex;gap:3px;height:14px;}
 .progress span{flex:1;border-radius:6px;background:#e4ddcd;}
-.progress span.ok{background:var(--ok);} .progress span.bad{background:#f0a24a;} .progress span.now{outline:3px solid var(--ink);outline-offset:1px;}
+.progress span.ok{background:var(--ok);} .progress span.m1{background:#F2C230;} .progress span.m2{background:#EE8A2E;} .progress span.m3,.progress span.bad{background:var(--bad);}
+.quit.sound.off{background:#fde3e1;}
+.feedback.m1{color:#A97C00;} .feedback.m2{color:#D2691E;} .feedback.m3{color:var(--bad);}
+.pips{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle;} .pips i{width:12px;height:12px;border-radius:50%;background:#e4ddcd;display:inline-block;} .pips i.m1{background:#F2C230;} .pips i.m2{background:#EE8A2E;} .pips i.m3{background:var(--bad);}
+.taskcard.tm1{box-shadow:0 0 0 4px #F2C230,var(--shadow);} .taskcard.tm2{box-shadow:0 0 0 4px #EE8A2E,var(--shadow);} .taskcard.tm3{box-shadow:0 0 0 4px var(--bad),var(--shadow);}
+.opt.wrong.w1{border-color:#F2C230;background:#fff6d6;} .opt.wrong.w2{border-color:#EE8A2E;background:#fde9d6;} .progress span.now{outline:3px solid var(--ink);outline-offset:1px;}
 .subtag{display:inline-block;border-radius:999px;color:#fff;padding:4px 12px;font-weight:800;font-size:.85rem;}
 .taskcard{min-height:340px;position:relative;}
 .taskcard.shake{animation:shake .35s;}
@@ -185,6 +190,10 @@ body.ingame footer.navbar{display:none;}
 .feedback{text-align:center;font-weight:800;min-height:30px;margin-top:10px;font-size:1.1rem;}
 .feedback.ok{color:var(--ok);} .feedback.bad{color:var(--bad);}
 .solution{background:#eef6ff;border:2px solid #c6dbf2;border-radius:14px;padding:10px 12px;margin-top:10px;text-align:center;font-weight:700;}
+.solhead{display:flex;align-items:center;justify-content:space-between;font-size:1.1rem;color:#1E5FA8;margin-bottom:4px;} .solhead .softbtn{padding:2px 10px;margin:0;}
+.solsteps{text-align:left;margin:4px 0 6px;padding-left:1.6em;font-size:1.08rem;line-height:1.45;} .solsteps li{margin:3px 0;} .solsteps b{color:var(--ok);font-size:1.15em;}
+.solans{margin:6px 0;font-size:1.15rem;} .solans .hint{display:block;font-size:.85rem;} .solans svg{max-width:120px;height:auto;}
+.solexpl{margin:6px 0;font-weight:600;} .soltip{margin-top:6px;font-weight:600;font-size:.95rem;color:#5b4a14;background:#fff7dc;border-radius:10px;padding:6px 8px;text-align:left;}
 .coinfly{position:fixed;font-size:1.8rem;z-index:80;pointer-events:none;animation:fly .9s ease-out forwards;}
 @keyframes fly{to{transform:translateY(-120px) scale(1.4);opacity:0;}}
 .reviewtag{display:inline-block;background:#fff1d6;color:#8a5a00;border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:800;margin-left:6px;}
@@ -298,6 +307,7 @@ svg text{font-family:inherit;}
     <div class="gametop">
       <button class="quit" id="btnquit" aria-label="Pause">✕</button>
       <div class="progress" id="prog"></div>
+      <button class="quit sound" id="btnsound" aria-label="Ton ausschalten">🔊</button>
       <span class="pill coins" id="gcoins">🪙 0</span>
     </div>
     <div id="bossbar" style="display:none;align-items:center;gap:8px;margin:0 0 8px;"><span style="font-size:1.6rem" id="bossemo">🦝</span><div class="bosshp"><div id="bosshpfill" style="width:100%"></div></div></div>
@@ -5502,11 +5512,11 @@ function numQ(R, o){
   const forms=o.forms||["num","num","choice","choice","tf"];
   let form=R.pick(forms); if(form==="tf" && !o.stmt) form="choice";
   const f=o.fmt||fmtNum;
-  if(form==="num") return {kind:"num", q:o.q, show:o.show, ans:o.ans, unit:o.unit||"", say:o.say, neg:o.allowNeg, dec:!Number.isInteger(o.ans)||o.dec, expl:o.expl};
-  if(form==="choice"){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg); return {kind:"choice", q:o.q, show:o.show, opts:ds.map(v=>f(v)+(o.unit?" "+o.unit:"")), ans:f(o.ans)+(o.unit?" "+o.unit:""), say:o.say, expl:o.expl}; }
+  if(form==="num") return {kind:"num", q:o.q, show:o.show, ans:o.ans, unit:o.unit||"", say:o.say, neg:o.allowNeg, dec:!Number.isInteger(o.ans)||o.dec, expl:o.expl, src:o.show, nans:o.ans, calc:o.calc};
+  if(form==="choice"){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg); return {kind:"choice", q:o.q, show:o.show, opts:ds.map(v=>f(v)+(o.unit?" "+o.unit:"")), ans:f(o.ans)+(o.unit?" "+o.unit:""), say:o.say, expl:o.expl, src:o.show, nans:o.ans, calc:o.calc}; }
   const truth=R.chance(.5); let shown=o.ans;
   if(!truth){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg).filter(v=>v!==o.ans); shown=ds[0]; }
-  return {kind:"tf", q:"Stimmt das?", show:(o.show?o.show+"<br>":"")+'<div class="midtxt">'+o.stmt(f(shown)+(o.unit?" "+o.unit:""))+'</div>', ans:shown===o.ans, say:o.say, expl:o.expl||("Richtig ist: "+f(o.ans)+(o.unit?" "+o.unit:""))}; }
+  return {kind:"tf", q:"Stimmt das?", show:(o.show?o.show+"<br>":"")+'<div class="midtxt">'+o.stmt(f(shown)+(o.unit?" "+o.unit:""))+'</div>', ans:shown===o.ans, say:o.say, expl:o.expl||("Richtig ist: "+f(o.ans)+(o.unit?" "+o.unit:"")), src:o.show, nans:o.ans, calc:o.calc}; }
 function choiceQ(R, q, right, wrongs, extra){ const opts=R.shuf(uniq([right,...wrongs]).slice(0,4)); return Object.assign({kind:"choice", q, opts, ans:right}, extra||{}); }
 function frac(n,d){ return `<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-weight:800;"><span>${n}</span><span style="border-top:3px solid currentColor;padding:0 4px;">${d}</span></span>`; }
 const OPS={"+":(a,b)=>a+b,"−":(a,b)=>a-b,"×":(a,b)=>a*b,":":(a,b)=>a/b};
@@ -5547,7 +5557,7 @@ skill({id:"m_compare", sub:"ma", name:"Größer, kleiner, gleich", g:[1,4], gen(
   return {kind:"choice", q:"Welches Zeichen passt? &lt; heißt kleiner, &gt; heißt größer.", show:`<div class="bigtxt">${lt} &nbsp;□&nbsp; ${rt}</div>`, opts:["&lt;","=","&gt;"], ans:s==="<"?"&lt;":s===">"?"&gt;":"=", cols:3, say:"Welches Zeichen passt zwischen "+lt+" und "+rt+"?"}; }});
 skill({id:"m_neighbors", sub:"ma", name:"Nachbarzahlen", g:[1,3], gen(R,c){
   if(c.g===1||R.chance(.4)){ const max=[20,100,1000][c.g-1]; const n=R.int(1,max-1), before=R.chance(.5);
-    return numQ(R,{q:before?"Welche Zahl kommt direkt <b>vor</b> "+n+"?":"Welche Zahl kommt direkt <b>nach</b> "+n+"?", show:`<div class="bigtxt">${before?"? , "+n:n+" , ?"}</div>`, ans:before?n-1:n+1, forms:["num","choice"]}); }
+    return numQ(R,{q:before?"Welche Zahl kommt direkt <b>vor</b> "+n+"?":"Welche Zahl kommt direkt <b>nach</b> "+n+"?", show:`<div class="bigtxt">${before?"? , "+n:n+" , ?"}</div>`, ans:before?n-1:n+1, forms:["num","choice"], expl:before?`Die Zahl davor ist 1 kleiner: ${n} − 1 = ${n-1}`:`Die Zahl danach ist 1 größer: ${n} + 1 = ${n+1}`}); }
   const step=c.g===2?10:100, n=R.int(1,c.g===2?98:998); if(n%step===0) return numQ(R,{q:"Welche Zahl kommt nach "+n+"?", ans:n+1, show:`<div class="bigtxt">${n}</div>`});
   const lo=Math.floor(n/step)*step; return choiceQ(R,`Zwischen welchen ${step===10?"Zehnerzahlen":"Hunderterzahlen"} liegt ${n}?`, lo+" und "+(lo+step), [(lo-step)+" und "+lo, (lo+step)+" und "+(lo+2*step), (lo+step/2)+" und "+(lo+step)].filter(s=>!s.startsWith("-")), {show:`<div class="bigtxt">${n}</div>`}); }});
 skill({id:"m_numberline", sub:"ma", name:"Zahlenstrahl", g:[1,6], gen(R,c){
@@ -5567,7 +5577,7 @@ skill({id:"m_sequence", sub:"ma", name:"Zahlenfolgen", g:[1,5], gen(R,c){
   let s=[], x=start; for(let i=0;i<6;i++){ s.push(x); x=mul?x*mul:x+step; }
   if(c.g<=4){ const mn=Math.min(...s); if(mn<0) s=s.map(v=>v-mn); }
   const gap=R.int(c.lv>=2?1:3,5); const shown=s.map((v,i)=>i===gap?"<b style='color:#E8A917'>?</b>":fmtNum(v)).join(" , ");
-  return numQ(R,{q:"Welche Zahl fehlt in der Reihe?", show:`<div class="midtxt">${shown}</div>`, ans:s[gap], spread:Math.abs(step)||1, allowNeg:c.g>=5, forms:["num","choice"]}); }});
+  return numQ(R,{q:"Welche Zahl fehlt in der Reihe?", show:`<div class="midtxt">${shown}</div>`, ans:s[gap], spread:Math.abs(step)||1, allowNeg:c.g>=5, forms:["num","choice"], expl:mul?`Jede Zahl wird mit ${mul} malgenommen: ${s.map(fmtNum).join(", ")}`:`Von Zahl zu Zahl ${s[1]-s[0]>=0?"immer + "+(s[1]-s[0]):"immer − "+(s[0]-s[1])}: ${s.map(fmtNum).join(", ")}`}); }});
 skill({id:"m_pattern", sub:"ma", name:"Muster fortsetzen", g:[1,2], gen(R,c){
   const em=R.sample(ANIMOJI,3); const pats=[[0,1],[0,0,1],[0,1,2],[0,1,1],[0,0,1,1]]; const p=R.pick(c.lv<1?pats.slice(0,2):pats);
   const len=R.int(6,8); const seq=[]; for(let i=0;i<len;i++) seq.push(em[p[i%p.length]]); const nxt=em[p[len%p.length]];
@@ -5575,7 +5585,7 @@ skill({id:"m_pattern", sub:"ma", name:"Muster fortsetzen", g:[1,2], gen(R,c){
 skill({id:"m_decompose", sub:"ma", name:"Zahlen zerlegen", g:[1,2], gen(R,c){
   const n=c.g===1?R.int(c.lv<1?5:7,10+(c.lv>=2?10:0)):R.pick([20,50,100,100]); const a=c.g===1?R.int(0,n):(n===100?R.int(1,9)*10+(c.lv>=1?R.int(0,9):0):R.int(1,n-1));
   const house=`<div style="display:inline-block;text-align:center;"><div style="width:0;height:0;border-left:80px solid transparent;border-right:80px solid transparent;border-bottom:56px solid #D2453A;margin:auto;position:relative;"></div><div style="background:#fff;border:3px solid #26313d;width:160px;margin:auto;"><div style="font-size:1.8rem;font-weight:800;border-bottom:3px solid #26313d;background:#fff4d1">${n}</div><div style="display:flex;font-size:1.8rem;font-weight:800;"><span style="flex:1;border-right:3px solid #26313d">${a}</span><span style="flex:1;color:#E8A917">?</span></div></div></div>`;
-  return numQ(R,{q:`Zahlenhaus: ${n} ist ${a} und wie viel?`, show:house, ans:n-a, forms:["num","choice"], spread:c.g===1?1:10}); }});
+  return numQ(R,{q:`Zahlenhaus: ${n} ist ${a} und wie viel?`, show:house, ans:n-a, forms:["num","choice"], spread:c.g===1?1:10, expl:`Rechne: ${n} − ${a} = ${n-a}. Probe: ${a} + ${n-a} = ${n} ✓`}); }});
 skill({id:"m_double", sub:"ma", name:"Verdoppeln und Halbieren", g:[1,3], gen(R,c){
   const max=[10,50,500][c.g-1]; const dbl=R.chance(.5);
   if(dbl){ const n=c.g===3?R.int(1,max/10)*5:R.int(1,max); return numQ(R,{q:"Verdopple die Zahl.", show:`<div class="bigtxt">${n} + ${n} = ?</div>`, ans:2*n, spread:c.g===1?1:2, stmt:v=>`Das Doppelte von ${n} ist ${v}.`}); }
@@ -5592,15 +5602,15 @@ skill({id:"m_shapes", sub:"ma", name:"Formen und Körper", g:[1,4], gen(R,c){
   return choiceQ(R,"Wie heißt diese Form?", k, R.sample(flat.filter(x=>x!==k),3), {show:svgShape(k,col)}); }});
 skill({id:"m_money", sub:"ma", name:"Rechnen mit Geld", g:[1,4], gen(R,c){
   if(c.g===1){ let t=0, coins=[]; const n=R.int(2,c.lv>=2?5:3); for(let i=0;i<n;i++){ const v=R.pick(c.lv<1?[100,200]:[100,200,500,1000]); if(t+v>2000) break; coins.push(v); t+=v; }
-    coins.sort((a,b)=>b-a); return numQ(R,{q:"Wie viel Geld ist das?", show:svgMoney(coins), ans:t/100, unit:"€", forms:["num","choice"]}); }
+    coins.sort((a,b)=>b-a); return numQ(R,{q:"Wie viel Geld ist das?", show:svgMoney(coins), ans:t/100, unit:"€", expl:`Zähle von groß nach klein: ${coins.map(fmtEuro).join(" + ")} = ${fmtEuro(t)}`, forms:["num","choice"]}); }
   if(c.g===2){ if(R.chance(.5)){ let t=0, coins=[]; for(let i=0;i<R.int(3,5);i++){ const v=R.pick([500,1000,2000,5000,100,200]); if(t+v>10000) break; coins.push(v); t+=v; } coins.sort((a,b)=>b-a);
-      return numQ(R,{q:"Wie viel Geld ist das?", show:svgMoney(coins), ans:t/100, unit:"€", spread:5, forms:["num","choice"]}); }
+      return numQ(R,{q:"Wie viel Geld ist das?", show:svgMoney(coins), ans:t/100, unit:"€", expl:`Zähle von groß nach klein: ${coins.map(fmtEuro).join(" + ")} = ${fmtEuro(t)}`, spread:5, forms:["num","choice"]}); }
     let t=0, coins=[]; for(let i=0;i<R.int(3,5);i++){ const v=R.pick([50,20,10,5,2,1]); if(t+v>99) break; coins.push(v); t+=v; } coins.sort((a,b)=>b-a);
-    return numQ(R,{q:"Wie viel Cent sind das?", show:svgMoney(coins), ans:t, unit:"ct", spread:5, forms:["num","choice"]}); }
+    return numQ(R,{q:"Wie viel Cent sind das?", show:svgMoney(coins), ans:t, unit:"ct", expl:`Zähle von groß nach klein: ${coins.join(" ct + ")} ct = ${t} ct`, spread:5, forms:["num","choice"]}); }
   if(c.g===3){ let t=0, coins=[]; for(let i=0;i<R.int(4,6);i++){ const v=R.pick([1000,500,200,100,50,20,10,5]); if(t+v>3000) break; coins.push(v); t+=v; } coins.sort((a,b)=>b-a);
-    return {kind:"choice", q:"Wie viel Geld ist das?", show:svgMoney(coins), opts:R.shuf(uniq([t,t+10,t-50,t+100].filter(v=>v>0))).map(fmtEuro), ans:fmtEuro(t)}; }
+    return {kind:"choice", q:"Wie viel Geld ist das?", show:svgMoney(coins), opts:R.shuf(uniq([t,t+10,t-50,t+100].filter(v=>v>0))).map(fmtEuro), ans:fmtEuro(t), expl:`Zähle von groß nach klein: ${coins.map(fmtEuro).join(" + ")} = ${fmtEuro(t)}`}; }
   const price=R.int(105,1895), pay=price<500?500:price<1000?1000:2000, back=pay-price; const item=R.pick(["Das Hasenfutter","Der Kratzbaum","Das Vogelhaus","Die Hundeleine","Das Aquarium-Netz"]);
-  return numQ(R,{q:`Du bezahlst mit ${fmtEuro(pay)}. ${item} kostet ${fmtEuro(price)}. Wie viel Rückgeld bekommst du?`, show:svgMoney([pay]), ans:back/100, unit:"€", dec:true, spread:.1, extra:[back/100+1,back/100-1], forms:["num","choice"], fmt:v=>fmtEuro(Math.round(v*100)).replace(" €","")}); }});
+  return numQ(R,{q:`Du bezahlst mit ${fmtEuro(pay)}. ${item} kostet ${fmtEuro(price)}. Wie viel Rückgeld bekommst du?`, show:svgMoney([pay]), ans:back/100, unit:"€", dec:true, spread:.1, extra:[back/100+1,back/100-1], forms:["num","choice"], fmt:v=>fmtEuro(Math.round(v*100)).replace(" €",""), expl:`Rückgeld = bezahlt − Preis: ${fmtEuro(pay)} − ${fmtEuro(price)} = ${fmtEuro(back)}. Oder ergänze von ${fmtEuro(price)} bis ${fmtEuro(pay)}.`}); }});
 function clockWords(h,m){ const H=n=>["zwölf","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf"][n%12];
   if(m===0) return H(h)+" Uhr"; if(m===30) return "halb "+H(h+1); if(m===15) return "Viertel nach "+H(h); if(m===45) return "Viertel vor "+H(h+1); return null; }
 function hm(h,m){ return h+":"+String(m).padStart(2,"0"); }
@@ -5608,19 +5618,19 @@ skill({id:"m_clock", sub:"ma", name:"Uhrzeit", g:[1,5], gen(R,c){
   const h=R.int(1,12); let m=0;
   if(c.g===1) m=c.lv>=2&&R.chance(.5)?30:0; else if(c.g===2) m=R.pick([0,30,15,45]); else if(c.g===3) m=R.int(0,11)*5; else m=R.int(0,59);
   if(c.g>=4 && R.chance(.5)){ const sh=R.int(7,18), sm=R.int(0,11)*5, dur=R.pick([15,25,35,45,50,70,85,95,120]); const end=sh*60+sm+dur;
-    if(R.chance(.5)) return numQ(R,{q:`Ein Film beginnt um ${hm(sh,sm)} Uhr und endet um ${hm(Math.floor(end/60),end%60)} Uhr. Wie viele Minuten dauert er?`, ans:dur, unit:"min", spread:5, forms:["num","choice"]});
-    return choiceQ(R,`Das Training beginnt um ${hm(sh,sm)} Uhr und dauert ${dur} Minuten. Wann ist es zu Ende?`, hm(Math.floor(end/60),end%60)+" Uhr", [hm(Math.floor((end+10)/60),(end+10)%60)+" Uhr", hm(Math.floor((end-5)/60),(end-5)%60)+" Uhr", hm(Math.floor((end+60)/60),(end+60)%60)+" Uhr"]); }
+    if(R.chance(.5)) return numQ(R,{q:`Ein Film beginnt um ${hm(sh,sm)} Uhr und endet um ${hm(Math.floor(end/60),end%60)} Uhr. Wie viele Minuten dauert er?`, ans:dur, unit:"min", spread:5, forms:["num","choice"], expl:`Zähle von ${hm(sh,sm)} Uhr weiter bis ${hm(Math.floor(end/60),end%60)} Uhr: ${Math.floor(dur/60)?Math.floor(dur/60)+" h "+(dur%60)+" min = ":""}${dur} Minuten`});
+    return choiceQ(R,`Das Training beginnt um ${hm(sh,sm)} Uhr und dauert ${dur} Minuten. Wann ist es zu Ende?`, hm(Math.floor(end/60),end%60)+" Uhr", [hm(Math.floor((end+10)/60),(end+10)%60)+" Uhr", hm(Math.floor((end-5)/60),(end-5)%60)+" Uhr", hm(Math.floor((end+60)/60),(end+60)%60)+" Uhr"], {expl:`${hm(sh,sm)} Uhr + ${dur} Minuten: Zähle die Minuten weiter, nach 60 Minuten beginnt eine neue Stunde → ${hm(Math.floor(end/60),end%60)} Uhr`}); }
   const right=hm(h,m); const wr=uniq([hm(h%12+1,m), hm(h,(m+30)%60), hm((h+10)%12+1,m), hm(Math.round(m/5)%12||12, (h*5)%60)]).filter(x=>x!==right);
   if(c.g>=2 && R.chance(.35)){ // umgekehrt: Uhr auswählen
-    const others=R.sample(wr,3).map(s=>s.split(":").map(Number)); return {kind:"choice", q:`Welche Uhr zeigt <b>${right} Uhr</b>${clockWords(h,m)?" ("+clockWords(h,m)+")":""}?`, opts:R.shuf([svgClock(h,m,110),...others.map(([a,b])=>svgClock(a,b,110))]), ans:svgClock(h,m,110), cols:2, htmlopt:true}; }
+    const others=R.sample(wr,3).map(s=>s.split(":").map(Number)); return {kind:"choice", q:`Welche Uhr zeigt <b>${right} Uhr</b>${clockWords(h,m)?" ("+clockWords(h,m)+")":""}?`, opts:R.shuf([svgClock(h,m,110),...others.map(([a,b])=>svgClock(a,b,110))]), ans:svgClock(h,m,110), cols:2, htmlopt:true, expl:`Bei ${right} Uhr steht der kurze Zeiger ${m<10?"bei der "+h:"zwischen der "+h+" und der "+(h%12+1)}, der lange Zeiger zeigt auf ${m} Minuten${m%5===0?" (die "+(m/5||12)+")":""}.`}; }
   const words=clockWords(h,m); const lab=t=>t+" Uhr";
-  return {kind:"choice", q:"Wie spät ist es?", show:svgClock(h,m), opts:R.shuf([right,...R.sample(wr,3)]).map(t=>{ const [a,b]=t.split(":").map(Number); const w=clockWords(a,b); return lab(t)+(c.g<=2&&w?"<br><small>"+w+"</small>":""); }), ans:lab(right)+(c.g<=2&&words?"<br><small>"+words+"</small>":"")}; }});
+  return {kind:"choice", q:"Wie spät ist es?", show:svgClock(h,m), opts:R.shuf([right,...R.sample(wr,3)]).map(t=>{ const [a,b]=t.split(":").map(Number); const w=clockWords(a,b); return lab(t)+(c.g<=2&&w?"<br><small>"+w+"</small>":""); }), ans:lab(right)+(c.g<=2&&words?"<br><small>"+words+"</small>":""), expl:`Der kurze Zeiger zeigt die Stunde: ${m<10?"er steht bei der "+h:"er steht zwischen der "+h+" und der "+(h%12+1)+", also ist es noch "+h+" Uhr und ein bisschen"}. Der lange Zeiger zeigt die Minuten: ${m===0?"er steht oben auf der 12, also 0 Minuten":"er zeigt auf "+m+" Minuten"}${m%5===0&&m?" (bei der "+(m/5)+", denn 5 × "+(m/5)+" = "+m+")":""}.`}; }});
 skill({id:"m_tables", sub:"ma", name:"Einmaleins", g:[2,4], gen(R,c){
   const rows=c.g===2?[[2,5,10],[2,5,10,3,4],[2,3,4,5,6,10],[2,3,4,5,6,7,8,9,10]][c.lv]:[2,3,4,5,6,7,8,9,10];
   let a=R.pick(rows), b=R.int(c.g>=3?2:1,10); if(c.g===4&&R.chance(.4)){ if(R.chance(.5)) a*=10; else b*=10; }
   const mode=R.pick(c.g===2&&c.lv<1?["mul","mul","grp"]:["mul","mul","div","miss","grp"]);
   if(mode==="grp" && a<=6 && b<=6){ const e=R.pick(FRUITS); const g=Array.from({length:b},()=>`<span style="display:inline-block;border:2px dashed #c9b98a;border-radius:12px;padding:2px 6px;margin:3px;font-size:1.6rem">${e.repeat(a)}</span>`).join("");
-    return choiceQ(R,"Welche Malaufgabe passt zum Bild?", `${b} × ${a}`, [`${a} + ${b}`,`${b} × ${a+1}`,`${b+1} × ${a}`], {show:g}); }
+    return choiceQ(R,"Welche Malaufgabe passt zum Bild?", `${b} × ${a}`, [`${a} + ${b}`,`${b} × ${a+1}`,`${b+1} × ${a}`], {show:g, expl:`Du siehst ${b} Gruppen mit je ${a} Stück: ${b} × ${a} = ${a*b}`}); }
   if(mode==="div") return numQ(R,{q:"Rechne aus.", show:`<div class="bigtxt">${a*b} : ${a} = ?</div>`, ans:b, stmt:v=>`${a*b} : ${a} = ${v}`, spread:1});
   if(mode==="miss") return numQ(R,{q:"Welche Zahl fehlt?", show:`<div class="bigtxt">${a} × □ = ${a*b}</div>`, ans:b, forms:["num","choice"], spread:1});
   return numQ(R,{q:"Rechne aus.", show:`<div class="bigtxt">${a} × ${b} = ?</div>`, ans:a*b, spread:a, extra:[a*(b+1),(a+1)*b], stmt:v=>`${a} × ${b} = ${v}`}); }});
@@ -5636,7 +5646,7 @@ skill({id:"m_written", sub:"ma", name:"Schriftlich rechnen", g:[3,5], gen(R,c){
   const r=OPS[op](a,b); return numQ(R,{q:"Rechne schriftlich.", show:htmlColumn(a,b,op), ans:r, spread:op==="×"?b:10, extra:[r+100,r-100], forms:["num","num","choice"]}); }});
 skill({id:"m_dienes", sub:"ma", name:"Hunderter, Zehner, Einer", g:[2,3], gen(R,c){
   const h=c.g===3?R.int(1,4):0, z=R.int(c.g===2?1:0,9), e=R.int(0,9); const n=h*100+z*10+e;
-  return numQ(R,{q:"Welche Zahl ist das? (Platte = 100, Stange = 10, Würfel = 1)", show:htmlDienes(h,z,e), ans:n, spread:10, forms:["num","choice"]}); }});
+  return numQ(R,{q:"Welche Zahl ist das? (Platte = 100, Stange = 10, Würfel = 1)", show:htmlDienes(h,z,e), ans:n, spread:10, forms:["num","choice"], expl:`${h?h+" Hunderter = "+h*100+", ":""}${z} Zehner = ${z*10}, ${e} Einer = ${e} → zusammen ${n}`}); }});
 skill({id:"m_place", sub:"ma", name:"Stellenwerte", g:[2,6], gen(R,c){
   if(c.g===2){ const n=R.int(11,99); return R.chance(.5)?numQ(R,{q:`Wie viele <b>Zehner</b> hat die Zahl ${n}?`, show:`<div class="bigtxt">${n}</div>`, ans:Math.floor(n/10), forms:["num","choice"]}):numQ(R,{q:`Wie viele <b>Einer</b> hat die Zahl ${n}?`, show:`<div class="bigtxt">${n}</div>`, ans:n%10, forms:["num","choice"]}); }
   if(c.g<=4){ const digits=c.g===3?3:R.pick([4,5,6]); const names=["Einer","Zehner","Hunderter","Tausender","Zehntausender","Hunderttausender"]; let n=R.int(Math.pow(10,digits-1),Math.pow(10,digits)-1);
@@ -5666,30 +5676,30 @@ skill({id:"m_units", sub:"ma", name:"Größen umrechnen", g:[2,6], gen(R,c){
   const v=R.int(2,9); return numQ(R,{q:"Rechne um.", show:`<div class="bigtxt">${v} ${big} = ? ${small}</div>`, ans:v*f, unit:small, spread:f, stmt:x=>`${v} ${big} = ${x}`}); }});
 /* Sachaufgaben mit Tieren */
 const STORIES = [
- [1,R=>{ const a=R.int(2,7), b=R.int(1,9-a); const t=R.pick(["Kühe","Schafe","Hühner","Enten"]); return [`Auf der Wiese sind ${a} ${t}. Es kommen ${b} ${t} dazu. Wie viele ${t} sind jetzt auf der Wiese?`, a+b]; }],
- [1,R=>{ const a=R.int(5,10), b=R.int(1,a-1); const t=R.pick(["Vögel","Spatzen","Tauben"]); return [`Auf dem Dach sitzen ${a} ${t}. ${b} fliegen weg. Wie viele ${t} sitzen noch auf dem Dach?`, a-b]; }],
- [1,R=>{ const a=R.int(2,5); return [`Ein Hund hat 4 Beine. Wie viele Beine haben ${a} Hunde zusammen? Tipp: rechne ${Array(a).fill(4).join(" + ")}.`, 4*a]; }],
- [2,R=>{ const a=R.int(12,45), b=R.int(5,30); return [`Im Tierheim leben ${a} Katzen und ${b} Hunde. Wie viele Tiere sind es zusammen?`, a+b]; }],
- [2,R=>{ const a=R.int(3,9), b=R.int(2,5); return [`Ein Hase frisst jeden Tag ${b} Möhren. Wie viele Möhren frisst er in ${a} Tagen?`, a*b]; }],
- [2,R=>{ const a=R.int(40,90), b=R.int(11,35); return [`Ein Imker hat ${a} Gläser Honig. Er verkauft ${b} Gläser. Wie viele Gläser hat er noch?`, a-b]; }],
- [2,R=>{ const n=R.int(2,8)*R.pick([2,5]), k=R.pick([2,5]); return [`${n*k} Fische werden gerecht auf ${k} Pinguine verteilt. Wie viele Fische bekommt jeder Pinguin?`, n]; }],
- [3,R=>{ const a=R.int(12,25), d=7; return [`Ein Elefant trinkt am Tag etwa ${a*10} Liter Wasser. Wie viele Liter sind das in einer Woche?`, a*10*d]; }],
- [3,R=>{ const p=R.int(3,9), k=R.int(4,9); return [`Im Zoo kostet eine Kinderkarte ${p} €. Eine Klasse mit ${k*3} Kindern geht in den Zoo. Wie viel Euro kostet das?`, p*k*3]; }],
- [3,R=>{ const t=R.int(220,560), b=R.int(110,190); return [`Ein Storch fliegt am ersten Tag ${t} km und am zweiten Tag ${b} km. Wie weit fliegt er insgesamt?`, t+b]; }],
- [3,R=>{ const e=R.int(3,9)*6; return [`Eine Henne legt ${e} Eier. Die Eier werden in Schachteln zu je 6 Stück verpackt. Wie viele Schachteln braucht man?`, e/6]; }],
- [4,R=>{ const w=R.int(12,40), d=R.int(5,9); return [`Ein Panda frisst täglich ${w} kg Bambus. Wie viele Kilogramm frisst er in ${d} Tagen?`, w*d]; }],
- [4,R=>{ const tot=R.int(4,9)*25*4; return [`Ein Tierpark hatte am Samstag ${fmtNum(tot)} Besucher. Ein Viertel davon waren Kinder. Wie viele Kinder waren es?`, tot/4]; }],
- [4,R=>{ const a=R.int(1200,4800), b=R.int(300,a-200); return [`Eine Gepardin läuft ${fmtNum(a)} m, ihr Junges ${fmtNum(b)} m weniger. Wie viele Meter läuft das Junge?`, a-b]; }],
- [4,R=>{ const g=R.int(3,8), p=R.int(12,28); return [`Ein Sack Hühnerfutter kostet ${p} €. Wie viel kosten ${g} Säcke?`, g*p]; }],
- [5,R=>{ const tot=R.int(4,20)*20; return [`In einem Wald leben ${tot} Rehe. 25 % davon sind Kitze. Wie viele Kitze sind es?`, tot/4]; }],
- [5,R=>{ const a=R.int(2,6), b=R.int(3,9); return [`Ein Aquarium ist ${a*10} cm lang, ${b*5} cm breit und 30 cm hoch. Wie viele cm³ Wasser passen hinein?`, a*10*b*5*30]; }],
- [5,R=>{ const x=R.int(3,9); return [`Drei Biber wiegen zusammen ${x*3*5} kg. Alle sind gleich schwer. Wie viel wiegt ein Biber?`, x*5]; }],
- [6,R=>{ const p=R.int(2,9), n=R.int(3,6), m=R.int(7,12); return [`${n} Säcke Vogelfutter kosten ${fmtNum(round(p*n*1.5,2))} €. Wie viel Euro kosten ${m} Säcke? (Dreisatz)`, round(p*1.5*m,2)]; }],
- [6,R=>{ const base=R.int(2,9)*100, pr=R.pick([10,15,20,30,40]); return [`Ein Kratzbaum kostet ${base} €. Im Angebot gibt es ${pr} % Rabatt. Wie viel Euro spart man?`, base*pr/100]; }],
- [6,R=>{ const s=R.int(30,80), t=R.int(2,5); return [`Ein Rentier läuft ${t} Stunden lang mit ${s} km/h. Wie viele Kilometer legt es zurück?`, s*t]; }]];
+ [1,R=>{ const a=R.int(2,7), b=R.int(1,9-a); const t=R.pick(["Kühe","Schafe","Hühner","Enten"]); return [`Auf der Wiese sind ${a} ${t}. Es kommen ${b} ${t} dazu. Wie viele ${t} sind jetzt auf der Wiese?`, a+b, `${a} + ${b} = ${a+b}`]; }],
+ [1,R=>{ const a=R.int(5,10), b=R.int(1,a-1); const t=R.pick(["Vögel","Spatzen","Tauben"]); return [`Auf dem Dach sitzen ${a} ${t}. ${b} fliegen weg. Wie viele ${t} sitzen noch auf dem Dach?`, a-b, `${a} − ${b} = ${a-b}`]; }],
+ [1,R=>{ const a=R.int(2,5); return [`Ein Hund hat 4 Beine. Wie viele Beine haben ${a} Hunde zusammen? Tipp: rechne ${Array(a).fill(4).join(" + ")}.`, 4*a, `${a} × 4 = ${4*a}`]; }],
+ [2,R=>{ const a=R.int(12,45), b=R.int(5,30); return [`Im Tierheim leben ${a} Katzen und ${b} Hunde. Wie viele Tiere sind es zusammen?`, a+b, `${a} + ${b} = ${a+b}`]; }],
+ [2,R=>{ const a=R.int(3,9), b=R.int(2,5); return [`Ein Hase frisst jeden Tag ${b} Möhren. Wie viele Möhren frisst er in ${a} Tagen?`, a*b, `${a} × ${b} = ${a*b}`]; }],
+ [2,R=>{ const a=R.int(40,90), b=R.int(11,35); return [`Ein Imker hat ${a} Gläser Honig. Er verkauft ${b} Gläser. Wie viele Gläser hat er noch?`, a-b, `${a} − ${b} = ${a-b}`]; }],
+ [2,R=>{ const n=R.int(2,8)*R.pick([2,5]), k=R.pick([2,5]); return [`${n*k} Fische werden gerecht auf ${k} Pinguine verteilt. Wie viele Fische bekommt jeder Pinguin?`, n, `${n*k} : ${k} = ${n}`]; }],
+ [3,R=>{ const a=R.int(12,25), d=7; return [`Ein Elefant trinkt am Tag etwa ${a*10} Liter Wasser. Wie viele Liter sind das in einer Woche?`, a*10*d, `${a*10} × 7 = ${fmtNum(a*70)}`]; }],
+ [3,R=>{ const p=R.int(3,9), k=R.int(4,9); return [`Im Zoo kostet eine Kinderkarte ${p} €. Eine Klasse mit ${k*3} Kindern geht in den Zoo. Wie viel Euro kostet das?`, p*k*3, `${k*3} × ${p} = ${p*k*3}`]; }],
+ [3,R=>{ const t=R.int(220,560), b=R.int(110,190); return [`Ein Storch fliegt am ersten Tag ${t} km und am zweiten Tag ${b} km. Wie weit fliegt er insgesamt?`, t+b, `${t} + ${b} = ${t+b}`]; }],
+ [3,R=>{ const e=R.int(3,9)*6; return [`Eine Henne legt ${e} Eier. Die Eier werden in Schachteln zu je 6 Stück verpackt. Wie viele Schachteln braucht man?`, e/6, `${e} : 6 = ${e/6}`]; }],
+ [4,R=>{ const w=R.int(12,40), d=R.int(5,9); return [`Ein Panda frisst täglich ${w} kg Bambus. Wie viele Kilogramm frisst er in ${d} Tagen?`, w*d, `${w} × ${d} = ${w*d}`]; }],
+ [4,R=>{ const tot=R.int(4,9)*25*4; return [`Ein Tierpark hatte am Samstag ${fmtNum(tot)} Besucher. Ein Viertel davon waren Kinder. Wie viele Kinder waren es?`, tot/4, `${fmtNum(tot)} : 4 = ${fmtNum(tot/4)}`]; }],
+ [4,R=>{ const a=R.int(1200,4800), b=R.int(300,a-200); return [`Eine Gepardin läuft ${fmtNum(a)} m, ihr Junges ${fmtNum(b)} m weniger. Wie viele Meter läuft das Junge?`, a-b, `${fmtNum(a)} − ${fmtNum(b)} = ${fmtNum(a-b)}`]; }],
+ [4,R=>{ const g=R.int(3,8), p=R.int(12,28); return [`Ein Sack Hühnerfutter kostet ${p} €. Wie viel kosten ${g} Säcke?`, g*p, `${g} × ${p} = ${g*p}`]; }],
+ [5,R=>{ const tot=R.int(4,20)*20; return [`In einem Wald leben ${tot} Rehe. 25 % davon sind Kitze. Wie viele Kitze sind es?`, tot/4, `25 % sind ein Viertel: ${tot} : 4 = ${tot/4}`]; }],
+ [5,R=>{ const a=R.int(2,6), b=R.int(3,9); return [`Ein Aquarium ist ${a*10} cm lang, ${b*5} cm breit und 30 cm hoch. Wie viele cm³ Wasser passen hinein?`, a*10*b*5*30, `Länge × Breite × Höhe: ${a*10} × ${b*5} × 30 = ${fmtNum(a*10*b*5*30)}`]; }],
+ [5,R=>{ const x=R.int(3,9); return [`Drei Biber wiegen zusammen ${x*3*5} kg. Alle sind gleich schwer. Wie viel wiegt ein Biber?`, x*5, `${x*15} : 3 = ${x*5}`]; }],
+ [6,R=>{ const p=R.int(2,9), n=R.int(3,6), m=R.int(7,12); return [`${n} Säcke Vogelfutter kosten ${fmtNum(round(p*n*1.5,2))} €. Wie viel Euro kosten ${m} Säcke? (Dreisatz)`, round(p*1.5*m,2), `1 Sack: ${fmtNum(round(p*n*1.5,2))} : ${n} = ${fmtNum(round(p*1.5,2))} €. ${m} Säcke: ${m} × ${fmtNum(round(p*1.5,2))} = ${fmtNum(round(p*1.5*m,2))}`]; }],
+ [6,R=>{ const base=R.int(2,9)*100, pr=R.pick([10,15,20,30,40]); return [`Ein Kratzbaum kostet ${base} €. Im Angebot gibt es ${pr} % Rabatt. Wie viel Euro spart man?`, base*pr/100, `1 % von ${base} = ${fmtNum(base/100)} €, ${pr} % = ${pr} × ${fmtNum(base/100)} = ${fmtNum(base*pr/100)}`]; }],
+ [6,R=>{ const s=R.int(30,80), t=R.int(2,5); return [`Ein Rentier läuft ${t} Stunden lang mit ${s} km/h. Wie viele Kilometer legt es zurück?`, s*t, `${s} × ${t} = ${s*t}`]; }]];
 skill({id:"m_story", sub:"ma", name:"Sachaufgaben", g:[1,6], gen(R,c){
-  const pool=STORIES.filter(s=>s[0]===c.g || s[0]===c.g-1 || (c.lv>=3 && s[0]===c.g+1)); const [txt,ans]=R.pick(pool)[1](R);
-  return numQ(R,{q:"Lies genau und rechne.", show:`<div class="readbox">${txt}</div>`, ans, spread:c.g<=2?1:10, forms:["num","num","choice"], say:txt}); }});
+  const pool=STORIES.filter(s=>s[0]===c.g || s[0]===c.g-1 || (c.lv>=3 && s[0]===c.g+1)); const [txt,ans,calc]=R.pick(pool)[1](R);
+  return numQ(R,{q:"Lies genau und rechne.", show:`<div class="readbox">${txt}</div>`, ans, calc, spread:c.g<=2?1:10, forms:["num","num","choice"], say:txt}); }});
 skill({id:"m_orderops", sub:"ma", name:"Punkt vor Strich, Klammern", g:[4,6], gen(R,c){
   const a=R.int(2,12), b=R.int(2,9), d=R.int(2,9); const t=R.int(0,3); let ex, v;
   if(t===0){ ex=`${a} + ${b} × ${d}`; v=a+b*d; } else if(t===1){ ex=`(${a} + ${b}) × ${d}`; v=(a+b)*d; } else if(t===2){ const k=R.int(1,Math.floor((a*d+b)/b)); ex=`${a*d+b} − ${b} × ${k}`; v=a*d+b-b*k; } else { ex=`${b*d} : ${d} + ${a}`; v=b+a; }
@@ -5704,17 +5714,17 @@ skill({id:"m_fracops", sub:"ma", name:"Rechnen mit Brüchen", g:[5,6], gen(R,c){
   const t=R.pick(c.g===5?["kuerzen","erweitern","vergleich","plus"]:["plus2","mal","vergleich","gemischt","kuerzen"]);
   const H=(a,b)=>frac(a,b), S=(a,b)=>a+"/"+b;
   if(t==="kuerzen"){ const b=R.int(2,7), a=R.int(1,b-1); if(gcd(a,b)>1) return this.gen(R,c); const k=R.int(2,6); const opts=uniq([S(a,b),S(a*k/1,b),S(a,b*k),S(a+1,b+1)]).filter(x=>x!==S(a*k,b*k)).slice(0,4);
-    return {kind:"choice", q:"Kürze so weit wie möglich.", show:`<div class="bigtxt">${H(a*k,b*k)} = ?</div>`, opts:R.shuf(opts).map(x=>H(...x.split("/"))), ans:H(a,b)}; }
-  if(t==="erweitern"){ const b=R.int(2,9), a=R.int(1,b-1), k=R.int(2,5); return numQ(R,{q:`Erweitere: Welche Zahl fehlt im Zähler?`, show:`<div class="bigtxt">${H(a,b)} = ${H("?",b*k)}</div>`, ans:a*k, spread:1, forms:["num","choice"]}); }
+    return {kind:"choice", q:"Kürze so weit wie möglich.", show:`<div class="bigtxt">${H(a*k,b*k)} = ?</div>`, opts:R.shuf(opts).map(x=>H(...x.split("/"))), ans:H(a,b), expl:`Teile Zähler und Nenner durch ${k}: ${a*k} : ${k} = ${a}, ${b*k} : ${k} = ${b} → ${a}/${b}`}; }
+  if(t==="erweitern"){ const b=R.int(2,9), a=R.int(1,b-1), k=R.int(2,5); return numQ(R,{q:`Erweitere: Welche Zahl fehlt im Zähler?`, show:`<div class="bigtxt">${H(a,b)} = ${H("?",b*k)}</div>`, ans:a*k, spread:1, forms:["num","choice"], expl:`Der Nenner wurde mal ${k} genommen (${b} × ${k} = ${b*k}). Darum auch der Zähler: ${a} × ${k} = ${a*k}`}); }
   if(t==="vergleich"){ const b1=R.int(2,9), a1=R.int(1,b1-1), b2=R.int(2,9), a2=R.int(1,b2-1); const v=a1/b1-a2/b2; const s=Math.abs(v)<1e-9?"=":v<0?"&lt;":"&gt;";
-    return {kind:"choice", q:"Welches Zeichen passt?", show:`<div class="bigtxt">${H(a1,b1)} &nbsp;□&nbsp; ${H(a2,b2)}</div>`, opts:["&lt;","=","&gt;"], ans:s, cols:3}; }
+    return {kind:"choice", q:"Welches Zeichen passt?", show:`<div class="bigtxt">${H(a1,b1)} &nbsp;□&nbsp; ${H(a2,b2)}</div>`, opts:["&lt;","=","&gt;"], ans:s, cols:3, expl:`Mach die Nenner gleich (${lcm(b1,b2)}): ${a1}/${b1} = ${a1*lcm(b1,b2)/b1}/${lcm(b1,b2)} und ${a2}/${b2} = ${a2*lcm(b1,b2)/b2}/${lcm(b1,b2)}. Jetzt die Zähler vergleichen.`}; }
   if(t==="plus"){ const b=R.int(3,12), a1=R.int(1,b-2), a2=R.int(1,b-a1-1); const g=gcd(a1+a2,b);
-    return {kind:"choice", q:"Addiere (gleicher Nenner).", show:`<div class="bigtxt">${H(a1,b)} + ${H(a2,b)} = ?</div>`, opts:R.shuf(uniq([S(a1+a2,b),S(a1+a2,2*b),S(a1*a2,b),S(a1+a2+1,b)])).map(x=>H(...x.split("/"))), ans:H(a1+a2,b), expl:g>1?"Gekürzt: "+(a1+a2)/g+"/"+b/g:null}; }
+    return {kind:"choice", q:"Addiere (gleicher Nenner).", show:`<div class="bigtxt">${H(a1,b)} + ${H(a2,b)} = ?</div>`, opts:R.shuf(uniq([S(a1+a2,b),S(a1+a2,2*b),S(a1*a2,b),S(a1+a2+1,b)])).map(x=>H(...x.split("/"))), ans:H(a1+a2,b), expl:`Der Nenner bleibt ${b}, die Zähler werden addiert: ${a1} + ${a2} = ${a1+a2} → ${a1+a2}/${b}`+(g>1?` (gekürzt: ${(a1+a2)/g}/${b/g})`:"")}; }
   if(t==="plus2"){ const b1=R.pick([2,3,4,5]), b2=R.pick([2,3,4,6].filter(x=>x!==b1)); const a1=1, a2=1; const L=lcm(b1,b2); let n=a1*L/b1+a2*L/b2, d=L; const g=gcd(n,d); n/=g; d/=g;
-    return {kind:"choice", q:"Addiere. Tipp: zuerst gleichnamig machen.", show:`<div class="bigtxt">${H(a1,b1)} + ${H(a2,b2)} = ?</div>`, opts:R.shuf(uniq([S(n,d),S(2,b1+b2),S(n+1,d),S(1,d)])).map(x=>H(...x.split("/"))), ans:H(n,d)}; }
+    return {kind:"choice", q:"Addiere. Tipp: zuerst gleichnamig machen.", show:`<div class="bigtxt">${H(a1,b1)} + ${H(a2,b2)} = ?</div>`, opts:R.shuf(uniq([S(n,d),S(2,b1+b2),S(n+1,d),S(1,d)])).map(x=>H(...x.split("/"))), ans:H(n,d), expl:`Gemeinsamer Nenner ${L}: 1/${b1} = ${L/b1}/${L}, 1/${b2} = ${L/b2}/${L}. Zusammen ${L/b1+L/b2}/${L}`+(gcd(L/b1+L/b2,L)>1?` = ${n}/${d} (gekürzt)`:"")}; }
   if(t==="mal"){ const a=R.int(1,4), b=R.int(a+1,6), c2=R.int(1,4), d=R.int(c2+1,7); let n=a*c2, m=b*d; const g=gcd(n,m); n/=g; m/=g;
-    return {kind:"choice", q:"Multipliziere und kürze.", show:`<div class="bigtxt">${H(a,b)} · ${H(c2,d)} = ?</div>`, opts:R.shuf(uniq([S(n,m),S(a+c2,b+d),S(a*d,b*c2),S(n,m+1)])).map(x=>H(...x.split("/"))), ans:H(n,m)}; }
-  const d=R.int(2,5), w=R.int(1,3), a=R.int(1,d-1); return choiceQ(R,"Schreibe als gemischte Zahl.", `${w} ${S(a,d)}`, [`${w+1} ${S(a,d)}`,`${a} ${S(w,d)}`,`${w} ${S(d-a,d)}`], {show:`<div class="bigtxt">${H(w*d+a,d)}</div>`}); }});
+    return {kind:"choice", q:"Multipliziere und kürze.", show:`<div class="bigtxt">${H(a,b)} · ${H(c2,d)} = ?</div>`, opts:R.shuf(uniq([S(n,m),S(a+c2,b+d),S(a*d,b*c2),S(n,m+1)])).map(x=>H(...x.split("/"))), ans:H(n,m), expl:`Zähler mal Zähler: ${a} × ${c2} = ${a*c2}. Nenner mal Nenner: ${b} × ${d} = ${b*d}. → ${a*c2}/${b*d}`+(g>1?` = ${n}/${m} (gekürzt)`:"")}; }
+  const d=R.int(2,5), w=R.int(1,3), a=R.int(1,d-1); return choiceQ(R,"Schreibe als gemischte Zahl.", `${w} ${S(a,d)}`, [`${w+1} ${S(a,d)}`,`${a} ${S(w,d)}`,`${w} ${S(d-a,d)}`], {show:`<div class="bigtxt">${H(w*d+a,d)}</div>`, expl:`${w*d+a} : ${d} = ${w} Rest ${a} → ${w} Ganze und ${a}/${d}`}); }});
 skill({id:"m_decimal", sub:"ma", name:"Dezimalzahlen", g:[5,6], gen(R,c){
   const t=R.pick(c.g===5?["plus","minus","mal10","vergleich"]:["mal","plus","bruch","mal10"]);
   const a=round(R.int(11,999)/100,2), b=round(R.int(11,499)/100,2);
@@ -5725,10 +5735,10 @@ skill({id:"m_decimal", sub:"ma", name:"Dezimalzahlen", g:[5,6], gen(R,c){
     return {kind:"choice", q:"Welches Zeichen passt?", show:`<div class="bigtxt">${fmtNum(x)} □ ${fmtNum(y)}</div>`, opts:["&lt;","=","&gt;"], ans:s, cols:3}; }
   if(t==="mal"){ const x=round(R.int(2,9)/10,1), y=R.int(2,12); return numQ(R,{q:"Rechne aus.", show:`<div class="bigtxt">${fmtNum(x)} · ${y} = ?</div>`, ans:round(x*y,2), spread:x, forms:["num","choice"], dec:true}); }
   const fr=R.pick([[1,2,.5],[1,4,.25],[3,4,.75],[1,5,.2],[2,5,.4],[1,10,.1],[3,10,.3],[1,8,.125]]);
-  return numQ(R,{q:"Schreibe als Dezimalzahl.", show:`<div class="bigtxt">${frac(fr[0],fr[1])} = ?</div>`, ans:fr[2], spread:.1, forms:["choice","num"], dec:true}); }});
+  return numQ(R,{q:"Schreibe als Dezimalzahl.", show:`<div class="bigtxt">${frac(fr[0],fr[1])} = ?</div>`, ans:fr[2], spread:.1, forms:["choice","num"], dec:true, expl:`Ein Bruch ist eine Geteilt-Aufgabe: ${fr[0]} : ${fr[1]} = ${fmtNum(fr[2])}`}); }});
 skill({id:"m_negative", sub:"ma", name:"Negative Zahlen", g:[5,6], gen(R,c){
   if(c.g===5||R.chance(.4)){ const t=R.int(-8,6), d=R.int(2,9), warm=R.chance(.5); const city=R.pick(["Clervaux","Esch","Vianden","Luxemburg-Stadt","Wiltz"]);
-    return numQ(R,{q:`In ${city} ist es morgens ${fmtNum(t)} °C. Bis mittags wird es ${d} Grad ${warm?"wärmer":"kälter"}. Wie warm ist es dann?`, show:`<div class="emo">🌡️</div>`, ans:warm?t+d:t-d, unit:"°C", allowNeg:true, spread:2, forms:["num","choice"]}); }
+    return numQ(R,{q:`In ${city} ist es morgens ${fmtNum(t)} °C. Bis mittags wird es ${d} Grad ${warm?"wärmer":"kälter"}. Wie warm ist es dann?`, show:`<div class="emo">🌡️</div>`, ans:warm?t+d:t-d, unit:"°C", allowNeg:true, spread:2, forms:["num","choice"], expl:`Auf dem Thermometer ${d} Striche nach ${warm?"oben":"unten"}: ${fmtNum(t)} ${warm?"+":"−"} ${d} = ${fmtNum(warm?t+d:t-d)} °C`}); }
   const a=R.int(-12,12), b=R.int(-9,9); const op=R.pick(["+","−","·"]); const v=op==="+"?a+b:op==="−"?a-b:a*b; const bb=b<0?`(${fmtNum(b)})`:b;
   return numQ(R,{q:"Rechne aus.", show:`<div class="bigtxt">${fmtNum(a)} ${op} ${bb} = ?</div>`, ans:v, allowNeg:true, spread:2, extra:[-v], forms:["num","choice"]}); }});
 skill({id:"m_divis", sub:"ma", name:"Teilbarkeit und Primzahlen", g:[5,6], gen(R,c){
@@ -5747,12 +5757,12 @@ skill({id:"m_percent", sub:"ma", name:"Prozent", g:[5,6], gen(R,c){
   return numQ(R,{q:`${part} von ${whole} Schülern haben ein Haustier. Wie viel Prozent sind das?`, show:`<div class="emo">🐹</div>`, ans:p, unit:"%", spread:5, forms:["num","choice"]}); }});
 skill({id:"m_area", sub:"ma", name:"Umfang, Fläche, Volumen", g:[3,6], gen(R,c){
   const w=R.int(2,12), h=R.int(2,9);
-  if(c.g===3) return numQ(R,{q:"Wie groß ist der <b>Umfang</b> des Rechtecks?", show:svgRect(w,h,"cm"), ans:2*(w+h), unit:"cm", spread:2, extra:[w*h], forms:["num","choice"]});
-  if(c.g===4) return R.chance(.5)?numQ(R,{q:"Wie groß ist die <b>Fläche</b> des Rechtecks?", show:svgRect(w,h,"m"), ans:w*h, unit:"m²", spread:w, extra:[2*(w+h)], forms:["num","choice"]}):numQ(R,{q:"Wie groß ist der <b>Umfang</b>?", show:svgRect(w,h,"m"), ans:2*(w+h), unit:"m", spread:2, extra:[w*h], forms:["num","choice"]});
-  if(c.g===5){ if(R.chance(.5)){ const d=R.int(2,8); return numQ(R,{q:`Ein Quader ist ${w} cm lang, ${h} cm breit und ${d} cm hoch. Wie groß ist sein Volumen?`, show:`<div class="emo">📦</div>`, ans:w*h*d, unit:"cm³", spread:w*h, forms:["num","choice"]}); }
-    return numQ(R,{q:"Fläche des Rechtecks in cm²?", show:svgRect(w*2,h*3,"cm"), ans:w*2*h*3, unit:"cm²", spread:w, forms:["num","choice"]}); }
-  const g2=R.int(2,12)*2, hh=R.int(2,10); if(R.chance(.5)) return numQ(R,{q:`Ein Dreieck hat die Grundseite ${g2} cm und die Höhe ${hh} cm. Wie groß ist seine Fläche? (g · h : 2)`, show:`<div style="font-size:3rem">🔺</div>`, ans:g2*hh/2, unit:"cm²", spread:hh, extra:[g2*hh], forms:["num","choice"]});
-  return numQ(R,{q:`Ein Parallelogramm hat die Grundseite ${w} cm und die Höhe ${h} cm. Wie groß ist die Fläche?`, show:`<svg width="200" viewBox="0 0 200 90"><polygon points="40,10 190,10 160,80 10,80" fill="#cfe3f5" stroke="#26313d" stroke-width="3"/></svg>`, ans:w*h, unit:"cm²", spread:w, forms:["num","choice"]}); }});
+  if(c.g===3) return numQ(R,{q:"Wie groß ist der <b>Umfang</b> des Rechtecks?", show:svgRect(w,h,"cm"), ans:2*(w+h), unit:"cm", spread:2, extra:[w*h], forms:["num","choice"], expl:`Umfang = alle 4 Seiten: ${w} + ${h} + ${w} + ${h} = ${2*(w+h)} cm`});
+  if(c.g===4) return R.chance(.5)?numQ(R,{q:"Wie groß ist die <b>Fläche</b> des Rechtecks?", show:svgRect(w,h,"m"), ans:w*h, unit:"m²", spread:w, extra:[2*(w+h)], forms:["num","choice"], expl:`Fläche = Länge × Breite: ${w} × ${h} = ${w*h} m²`}):numQ(R,{q:"Wie groß ist der <b>Umfang</b>?", show:svgRect(w,h,"m"), ans:2*(w+h), unit:"m", spread:2, extra:[w*h], forms:["num","choice"], expl:`Umfang = alle 4 Seiten: ${w} + ${h} + ${w} + ${h} = ${2*(w+h)} m`});
+  if(c.g===5){ if(R.chance(.5)){ const d=R.int(2,8); return numQ(R,{q:`Ein Quader ist ${w} cm lang, ${h} cm breit und ${d} cm hoch. Wie groß ist sein Volumen?`, show:`<div class="emo">📦</div>`, ans:w*h*d, unit:"cm³", spread:w*h, forms:["num","choice"], expl:`Volumen = Länge × Breite × Höhe: ${w} × ${h} = ${w*h}, ${w*h} × ${d} = ${w*h*d} cm³`}); }
+    return numQ(R,{q:"Fläche des Rechtecks in cm²?", show:svgRect(w*2,h*3,"cm"), ans:w*2*h*3, unit:"cm²", spread:w, forms:["num","choice"], expl:`Fläche = Länge × Breite: ${w*2} × ${h*3} = ${w*2*h*3} cm²`}); }
+  const g2=R.int(2,12)*2, hh=R.int(2,10); if(R.chance(.5)) return numQ(R,{q:`Ein Dreieck hat die Grundseite ${g2} cm und die Höhe ${hh} cm. Wie groß ist seine Fläche? (g · h : 2)`, show:`<div style="font-size:3rem">🔺</div>`, ans:g2*hh/2, unit:"cm²", spread:hh, extra:[g2*hh], forms:["num","choice"], expl:`g × h : 2 = ${g2} × ${hh} : 2 = ${g2*hh} : 2 = ${g2*hh/2} cm²`});
+  return numQ(R,{q:`Ein Parallelogramm hat die Grundseite ${w} cm und die Höhe ${h} cm. Wie groß ist die Fläche?`, show:`<svg width="200" viewBox="0 0 200 90"><polygon points="40,10 190,10 160,80 10,80" fill="#cfe3f5" stroke="#26313d" stroke-width="3"/></svg>`, ans:w*h, unit:"cm²", spread:w, forms:["num","choice"], expl:`Fläche = Grundseite × Höhe: ${w} × ${h} = ${w*h} cm²`}); }});
 skill({id:"m_angle", sub:"ma", name:"Winkel", g:[5,6], gen(R,c){
   const deg=R.pick([30,45,60,90,120,135,150,180,210,270].filter(d=>c.g===6||d<=180));
   const typ=deg<90?"spitzer Winkel":deg===90?"rechter Winkel":deg<180?"stumpfer Winkel":deg===180?"gestreckter Winkel":"überstumpfer Winkel";
@@ -5780,14 +5790,14 @@ skill({id:"m_coord", sub:"ma", name:"Koordinaten", g:[5,6], gen(R,c){
 skill({id:"m_balance", sub:"ma", name:"Waage", g:[1,4], gen(R,c){
   const max=[10,20,100,1000][c.g-1]; const n=c.g===1?2:3; const left=Array.from({length:n},()=>R.int(1,Math.floor(max/n))); const sum=left.reduce((a,b)=>a+b,0);
   const known=R.int(0,sum-1); const miss=sum-known; const right=known>0?[String(known),"?"]:["?"];
-  return numQ(R,{q:"Die Waage ist im Gleichgewicht. Wie viel wiegt das Paket mit dem Fragezeichen?", show:svgBalance(left.map(String),right), ans:miss, spread:c.g<=2?1:10, forms:["num","choice"], say:"Die Waage ist im Gleichgewicht. Welche Zahl gehört auf das Fragezeichen?"}); }});
+  return numQ(R,{q:"Die Waage ist im Gleichgewicht. Wie viel wiegt das Paket mit dem Fragezeichen?", show:svgBalance(left.map(String),right), ans:miss, spread:c.g<=2?1:10, forms:["num","choice"], say:"Die Waage ist im Gleichgewicht. Welche Zahl gehört auf das Fragezeichen?", expl:`Links: ${left.join(" + ")} = ${sum}. Rechts muss auch ${sum} sein${known?`: ${sum} − ${known} = ${miss}`:""}.`}); }});
 skill({id:"m_data", sub:"ma", name:"Diagramme lesen", g:[2,6], gen(R,c){
   const an=R.sample([["Hasen","🐰"],["Katzen","🐱"],["Hunde","🐶"],["Vögel","🐦"],["Fische","🐠"],["Hamster","🐹"]],4); const mx=c.g<=3?10:20;
   const data=an.map(a=>[a[0],R.int(1,mx),a[1]]); const show=svgBars(data)+`<div class="hint">Haustiere in der Klasse</div>`;
   const t=R.int(0,3); const [A,B]=R.sample(data,2);
   if(t===0) return numQ(R,{q:`Wie viele ${A[0]} gibt es?`, show, ans:A[1], forms:["num","choice"]});
-  if(t===1 && A[1]!==B[1]){ const [hi,lo]=A[1]>B[1]?[A,B]:[B,A]; return numQ(R,{q:`Wie viele ${hi[0]} gibt es mehr als ${lo[0]}?`, show, ans:hi[1]-lo[1], forms:["num","choice"]}); }
-  if(t===2) return numQ(R,{q:"Wie viele Tiere sind es insgesamt?", show, ans:data.reduce((a,d)=>a+d[1],0), spread:2, forms:["num","choice"]});
+  if(t===1 && A[1]!==B[1]){ const [hi,lo]=A[1]>B[1]?[A,B]:[B,A]; return numQ(R,{q:`Wie viele ${hi[0]} gibt es mehr als ${lo[0]}?`, show, ans:hi[1]-lo[1], forms:["num","choice"], expl:`${hi[0]}: ${hi[1]}, ${lo[0]}: ${lo[1]} → ${hi[1]} − ${lo[1]} = ${hi[1]-lo[1]}`}); }
+  if(t===2) return numQ(R,{q:"Wie viele Tiere sind es insgesamt?", show, ans:data.reduce((a,d)=>a+d[1],0), spread:2, forms:["num","choice"], expl:`Alle Balken zusammen: ${data.map(d=>d[1]).join(" + ")} = ${data.reduce((a,d)=>a+d[1],0)}`});
   const mxv=Math.max(...data.map(d=>d[1])); const top=data.filter(d=>d[1]===mxv); if(top.length>1) return numQ(R,{q:`Wie viele ${A[0]} gibt es?`, show, ans:A[1], forms:["num","choice"]});
   return {kind:"choice", q:"Welches Tier kommt am häufigsten vor?", show, opts:R.shuf(data.map(d=>d[2])), ans:top[0][2], emo:true, cols:4}; }});
 skill({id:"m_evenodd", sub:"ma", name:"Gerade und ungerade", g:[2,3], gen(R,c){
@@ -5804,8 +5814,8 @@ skill({id:"m_rechenweg", sub:"ma", name:"Rechenweg ordnen", g:[2,3], gen(R,c){
   const a=c.g===2?R.int(15,78):R.int(150,780), b=R.int(3,9); const ten=10-(a%10)||10; if(ten>=b) return SKI.m_addsub.gen(R,c);
   return {kind:"order", q:`Bringe den Rechenweg für <b>${a} + ${b}</b> in die richtige Reihenfolge.`, items:[`Zuerst bis zum Zehner: ${a} + ${ten} = ${a+ten}`,`Dann den Rest: ${b} − ${ten} = ${b-ten}`,`Zum Schluss: ${a+ten} + ${b-ten} = ${a+b}`], vertical:true}; }});
 skill({id:"m_combi", sub:"ma", name:"Kombinieren", g:[4,6], gen(R,c){
-  const t=R.int(0,1); if(t===0){ const a=R.int(2,5), b=R.int(2,4); return numQ(R,{q:`Im Eiscafé gibt es ${a} Sorten Eis und ${b} Sorten Streusel. Jede Kugel bekommt genau eine Sorte Streusel. Wie viele verschiedene Kombinationen gibt es?`, show:`<div class="emo">🍦</div>`, ans:a*b, forms:["num","choice"], extra:[a+b]}); }
-  const n=R.int(3,4); return numQ(R,{q:`Wie viele Möglichkeiten gibt es, ${n} Tiere (${["🐶","🐱","🐰","🐻"].slice(0,n).join(" ")}) nebeneinander aufzustellen?`, show:`<div class="emo">${["🐶","🐱","🐰","🐻"].slice(0,n).join("")}</div>`, ans:n===3?6:24, forms:["choice"], spread:n}); }});
+  const t=R.int(0,1); if(t===0){ const a=R.int(2,5), b=R.int(2,4); return numQ(R,{q:`Im Eiscafé gibt es ${a} Sorten Eis und ${b} Sorten Streusel. Jede Kugel bekommt genau eine Sorte Streusel. Wie viele verschiedene Kombinationen gibt es?`, show:`<div class="emo">🍦</div>`, ans:a*b, forms:["num","choice"], extra:[a+b], expl:`Jede der ${a} Eissorten kann jede der ${b} Streusel-Sorten bekommen: ${a} × ${b} = ${a*b}`}); }
+  const n=R.int(3,4); return numQ(R,{q:`Wie viele Möglichkeiten gibt es, ${n} Tiere (${["🐶","🐱","🐰","🐻"].slice(0,n).join(" ")}) nebeneinander aufzustellen?`, show:`<div class="emo">${["🐶","🐱","🐰","🐻"].slice(0,n).join("")}</div>`, ans:n===3?6:24, forms:["choice"], spread:n, expl:n===3?"Für den 1. Platz 3 Tiere, für den 2. Platz noch 2, für den 3. Platz noch 1: 3 × 2 × 1 = 6":"4 × 3 × 2 × 1 = 24"}); }});
 /* ---------------- DEUTSCH ---------------- */
 const ALPHA="abcdefghijklmnopqrstuvwxyz";
 function nounsWithSyl(maxSyl){ return NOUNS.filter(n=>n.sy.length<=maxSyl); }
@@ -6127,6 +6137,194 @@ function validTask(t){ if(!t||!t.kind) return false;
 /* ================================================================
    9) RUNDE SPIELEN
    ================================================================ */
+/* ---------- LÖSUNGSWEG: kindgerechter Rechen- bzw. Lösungsweg nach einem Fehler ---------- */
+const PLACE=["Einer","Zehner","Hunderter","Tausender","Zehntausender","Hunderttausender","Millionen"];
+const RX_N="[−-]?\\d[\\d.]*(?:,\\d+)?";
+function pnum(s){ s=String(s).replace(/[()\s]/g,"").replace(/−/g,"-").replace(/\.(?=\d{3}(?:\D|$))/g,""); return parseFloat(s.replace(",",".")); }
+function F(n){ return fmtNum(round(n,6)); }
+function digitsOf(n){ return String(Math.abs(Math.round(n))).split("").reverse().map(Number); }
+function placeParts(n){ const d=digitsOf(n), out=[]; for(let i=d.length-1;i>=0;i--) if(d[i]) out.push(d[i]*Math.pow(10,i)); return out; }
+function decPlaces(n){ const s=String(round(n,6)); return s.includes(".")?s.split(".")[1].length:0; }
+function countList(a,b,dir){ const xs=[]; for(let i=1;i<=b;i++) xs.push(a+dir*i); return xs.join(", "); }
+function colAdd(a,b){ const da=digitsOf(a), db=digitsOf(b), n=Math.max(da.length,db.length); let carry=0; const st=["Schreibe die Zahlen genau untereinander: Einer unter Einer, Zehner unter Zehner."];
+  for(let i=0;i<n;i++){ const x=da[i]||0, y=db[i]||0, s=x+y+carry; let l=`${PLACE[i]}: ${x} + ${y}${carry?" + 1 (gemerkt)":""} = ${s}`; if(s>=10 && i<n-1) l+=` → schreibe ${s%10}, merke 1`; st.push(l); carry=s>=10?1:0; }
+  st.push(`Ergebnis: <b>${F(a+b)}</b>`); return st; }
+function colSub(a,b){ const da=digitsOf(a), db=digitsOf(b); let borrow=0; const st=["Schreibe die Zahlen genau untereinander: Einer unter Einer, Zehner unter Zehner."];
+  for(let i=0;i<da.length;i++){ const x=da[i], y=db[i]||0; if(i>=db.length && !borrow) continue; const top=x-borrow; let l=`${PLACE[i]}: ${x}${borrow?" − 1 (geborgt)":""} − ${y}`;
+    if(top<y){ l+=` geht nicht → 1 ${PLACE[i+1]||""} borgen: ${x+10}${borrow?" − 1":""} − ${y} = ${top+10-y}`; borrow=1; } else { l+=` = ${top-y}`; borrow=0; } st.push(l); }
+  st.push(`Ergebnis: <b>${F(a-b)}</b>`, `Probe: ${F(a-b)} + ${F(b)} = ${F(a)} ✓`); return st; }
+function stepsAdd(a,b){ const r=a+b;
+  if(!Number.isInteger(a)||!Number.isInteger(b)){ const k=Math.max(decPlaces(a),decPlaces(b)), f=Math.pow(10,k); return ["Schreibe Komma unter Komma.", `Rechne wie ohne Komma: ${F(a*f)} + ${F(b*f)} = ${F(r*f)}`, `Komma wieder setzen: ${F(a)} + ${F(b)} = <b>${F(r)}</b>`]; }
+  if(a<0||b<0) return [`Denk an den Zahlenstrahl: Plus geht nach rechts${b<0?", plus eine Minuszahl geht nach links":""}.`, `${F(a)} + ${b<0?"("+F(b)+")":F(b)} = <b>${F(r)}</b>`];
+  if(a>=1000||b>=1000) return colAdd(a,b);
+  if(r<=20 && a<10 && b<10 && b>a) return [`Tauschaufgabe: ${b} + ${a} ist leichter, starte bei der größeren Zahl.`, ...stepsAdd(b,a)];
+  if(b<10 && a<100){ const e=a%10;
+    if(e+b>10){ const x=10-e; return [`Zerlege die ${b} in ${x} und ${b-x}.`, `Erst bis zum Zehner: ${a} + ${x} = ${a+x}`, `Dann den Rest: ${a+x} + ${b-x} = <b>${r}</b>`]; }
+    if(b<=5) return [`Starte bei ${a} und zähle ${b} weiter: ${countList(a,b,1)}`, `${a} + ${b} = <b>${r}</b>`];
+    return [`Rechne zuerst die Einer: ${e} + ${b} = ${e+b}`, `Die Zehner bleiben: ${a} + ${b} = <b>${r}</b>`]; }
+  const parts=placeParts(b); if(parts.length<=1 && b%10===0 && a%10===0 && a<1000) return [`Rechne mit Zehnern: ${a/10} Z + ${b/10} Z = ${r/10} Z`, `${a} + ${b} = <b>${r}</b>`];
+  const st=[`Zerlege die ${b} in ${parts.join(" + ")}.`]; let s=a; parts.forEach((p,i)=>{ const n=s+p; st.push(`${s} + ${p} = ${i===parts.length-1?"<b>"+n+"</b>":n}`); s=n; });
+  if(parts.length===1) st.shift(); return st; }
+function stepsSub(a,b){ const r=a-b;
+  if(!Number.isInteger(a)||!Number.isInteger(b)){ const k=Math.max(decPlaces(a),decPlaces(b)), f=Math.pow(10,k); return ["Schreibe Komma unter Komma.", `Rechne wie ohne Komma: ${F(a*f)} − ${F(b*f)} = ${F(r*f)}`, `Komma wieder setzen: ${F(a)} − ${F(b)} = <b>${F(r)}</b>`]; }
+  if(a<0||b<0||r<0) return [`Denk an den Zahlenstrahl: Minus geht nach links${b<0?", minus eine Minuszahl ist wie plus":""}.`, `${F(a)} − ${b<0?"("+F(b)+")":F(b)} = <b>${F(r)}</b>`];
+  if(a>=1000||b>=1000) return colSub(a,b);
+  const probe=`Probe: ${r} + ${b} = ${a} ✓`;
+  if(b<10 && a<100){ const e=a%10;
+    if(e>0 && b>e){ return [`Zerlege die ${b} in ${e} und ${b-e}.`, `Erst zurück zum Zehner: ${a} − ${e} = ${a-e}`, `Dann den Rest: ${a-e} − ${b-e} = <b>${r}</b>`, probe]; }
+    if(b<=5) return [`Starte bei ${a} und zähle ${b} zurück: ${countList(a,b,-1)}`, `${a} − ${b} = <b>${r}</b>`, probe];
+    if(a<10) return [`${a} − ${b} = <b>${r}</b>, denn ${b} + ${r} = ${a}.`];
+    return [`Rechne zuerst die Einer: ${e} − ${b} = ${e-b}`, `Die Zehner bleiben: ${a} − ${b} = <b>${r}</b>`, probe]; }
+  const parts=placeParts(b); const st=parts.length>1?[`Zerlege die ${b} in ${parts.join(" + ")} und ziehe nacheinander ab.`]:[]; let s=a;
+  parts.forEach((p,i)=>{ const n=s-p; st.push(`${s} − ${p} = ${i===parts.length-1?"<b>"+n+"</b>":n}`); s=n; }); st.push(probe); return st; }
+function stepsMul(a,b){ const r=a*b;
+  if(!Number.isInteger(a)||!Number.isInteger(b)){ const tens=[10,100,1000]; if(tens.includes(b)||tens.includes(a)){ const k=tens.includes(b)?b:a, x=k===b?a:b, z=String(k).length-1; return [`Mal ${F(k)}: Das Komma rutscht ${z} Stelle${z>1?"n":""} nach rechts.`, `${F(x)} × ${F(k)} = <b>${F(r)}</b>`]; }
+    const k=decPlaces(a)+decPlaces(b), A=Math.round(a*Math.pow(10,decPlaces(a))), B=Math.round(b*Math.pow(10,decPlaces(b))); return [`Rechne erst ohne Komma: ${A} × ${B} = ${A*B}`, `Das Ergebnis bekommt ${k} Stelle${k>1?"n":""} nach dem Komma (so viele wie beide Zahlen zusammen): <b>${F(r)}</b>`]; }
+  if(a<0||b<0) return [`Rechne erst ohne Minus: ${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(r)}`, (a<0)!==(b<0)?"Plus mal Minus gibt Minus.":"Minus mal Minus gibt Plus.", `Ergebnis: <b>${F(r)}</b>`];
+  const [x,y]=a>=b?[a,b]:[b,a];
+  if(y===0) return ["Alles mal 0 ist 0.", `${a} × ${b} = <b>0</b>`];
+  if(x<=10){ if(y<=5) return [`${a} × ${b} heißt: ${y}-mal die ${x}.`, `${Array(y).fill(x).join(" + ")} = <b>${r}</b>`];
+    if(x===9||y===9){ const o=x===9?y:x; return ["Trick mit der 10:", `10 × ${o} = ${10*o}`, `9 × ${o} ist einmal ${o} weniger: ${10*o} − ${o} = <b>${r}</b>`]; }
+    return ["Zerlege in leichte Aufgaben (Kernaufgabe mit 5):", `5 × ${x} = ${5*x}`, `${y-5} × ${x} = ${(y-5)*x}`, `Zusammen: ${5*x} + ${(y-5)*x} = <b>${r}</b>`]; }
+  const zx=(String(x).match(/0+$/)||[""])[0].length, zy=(String(y).match(/0+$/)||[""])[0].length;
+  if(zx+zy>0 && x/Math.pow(10,zx)<=10 && y/Math.pow(10,zy)<=10){ const xs=x/Math.pow(10,zx), ys=y/Math.pow(10,zy); return [`Rechne erst ohne Nullen: ${xs} × ${ys} = ${xs*ys}`, `Hänge ${zx+zy} Null${zx+zy>1?"en":""} an: <b>${r}</b>`]; }
+  const [big,small]=y<=10?[x,y]:[x,y]; const parts=placeParts(small<=10?big:small), other=small<=10?small:big;
+  const st=[`Zerlege die ${small<=10?big:small} in ${parts.join(" + ")}.`]; parts.forEach(p=>st.push(small<=10?`${F(p)} × ${other} = ${F(p*other)}`:`${F(other)} × ${p} = ${F(p*other)}`)); st.push(`Zusammen: ${parts.map(p=>F(p*other)).join(" + ")} = <b>${F(r)}</b>`); return st; }
+function stepsDiv(a,b,withRest){ if(!b) return null; const r=a/b;
+  if(!Number.isInteger(a)||!Number.isInteger(b)||!Number.isInteger(r)&&!withRest){ const tens=[10,100,1000]; if(tens.includes(b)){ const z=String(b).length-1; return [`Geteilt durch ${F(b)}: Das Komma rutscht ${z} Stelle${z>1?"n":""} nach links.`, `${F(a)} : ${F(b)} = <b>${F(r)}</b>`]; } return [`${F(a)} : ${F(b)} = <b>${F(r)}</b>`]; }
+  if(a<0||b<0) return [`Rechne erst ohne Minus: ${Math.abs(a)} : ${Math.abs(b)} = ${Math.abs(r)}`, (a<0)!==(b<0)?"Plus geteilt durch Minus gibt Minus.":"Minus geteilt durch Minus gibt Plus.", `Ergebnis: <b>${F(r)}</b>`];
+  const q=Math.floor(a/b), rest=a-q*b;
+  if(q<=10) { const st=[`Denk ans Einmaleins: Welche Zahl mal ${b} passt? ${q} × ${b} = ${q*b}`]; if(rest) st.push(`Es bleibt übrig: ${a} − ${q*b} = ${rest}`, `Also: ${a} : ${b} = ${q} Rest <b>${rest}</b>`); else st.push(`Also: ${a} : ${b} = <b>${q}</b>`); return st; }
+  const parts=placeParts(q), chunks=parts.map(p=>p*b);
+  if(parts.length===1 && !rest){ const z=String(q).length-1, d=q/Math.pow(10,z); return [`Denk an die kleine Aufgabe: ${F(a/Math.pow(10,z))} : ${b} = ${d}`, `Mit ${z} Null${z>1?"en":""} mehr: ${F(a)} : ${b} = <b>${F(q)}</b>`, `Probe: ${F(q)} × ${b} = ${F(a)} ✓`]; }
+  const st=[`Zerlege die ${F(a)} in Zahlen, die gut durch ${b} gehen: ${chunks.map(F).join(" + ")}${rest?" + "+rest:""}`]; parts.forEach((p,i)=>st.push(`${F(chunks[i])} : ${b} = ${F(p)}`));
+  st.push(`Zusammen: ${parts.map(F).join(" + ")} = <b>${F(q)}</b>${rest?" Rest "+rest:""}`, `Probe: ${F(q)} × ${b}${rest?" + "+rest:""} = ${F(a)} ✓`); return st; }
+function calcSteps(a,op,b){ return op==="+"?stepsAdd(a,b):op==="−"||op==="-"?stepsSub(a,b):op==="×"?stepsMul(a,b):op===":"?stepsDiv(a,b):null; }
+function exprSteps(src){ let m; const N=RX_N, O="([+−×:])";
+  if((m=src.match(new RegExp(`^\\(?(${N})\\)? ${O} \\(?(${N})\\)? = \\?`)))) return calcSteps(pnum(m[1]),m[2],pnum(m[3]));
+  if((m=src.match(new RegExp(`^(${N}) : (${N}) = (${N}) R \\?`)))) return stepsDiv(pnum(m[1]),pnum(m[2]),true);
+  if((m=src.match(new RegExp(`^(${N}) ${O} □ = (${N})`)))){ const a=pnum(m[1]), op=m[2], r=pnum(m[3]); const inv={"+":["−",r,a],"−":["−",a,r],"×":[":",r,a],":":[":",a,r]}[op]; const x=OPS[inv[0]](inv[1],inv[2]);
+    return [`Rechne rückwärts mit der Umkehraufgabe: ${F(inv[1])} ${inv[0]} ${F(inv[2])} = <b>${F(x)}</b>`, `Probe: ${F(a)} ${op} ${F(x)} = ${F(r)} ✓`]; }
+  if((m=src.match(new RegExp(`^□ ${O} (${N}) = (${N})`)))){ const op=m[1], b=pnum(m[2]), r=pnum(m[3]); const inv={"+":["−",r,b],"−":["+",r,b],"×":[":",r,b],":":["×",r,b]}[op]; const x=OPS[inv[0]](inv[1],inv[2]);
+    return [`Rechne rückwärts mit der Umkehraufgabe: ${F(inv[1])} ${inv[0]} ${F(inv[2])} = <b>${F(x)}</b>`, `Probe: ${F(x)} ${op} ${F(b)} = ${F(r)} ✓`]; }
+  if((m=src.match(new RegExp(`^(\\( ?)?(${N}) ${O} (${N})( ?\\))? ${O} (${N}) = \\?`)))){ const lp=!!m[1], a=pnum(m[2]), o1=m[3], b=pnum(m[4]), o2=m[6], c=pnum(m[7]); const pt=o=>o==="×"||o===":";
+    if(!lp && pt(o2) && !pt(o1)){ const p=OPS[o2](b,c); return [`Punkt vor Strich: zuerst ${F(b)} ${o2} ${F(c)} = ${F(p)}`, `Dann: ${F(a)} ${o1} ${F(p)} = <b>${F(OPS[o1](a,p))}</b>`]; }
+    const s=OPS[o1](a,b); return [lp?`Klammer zuerst: ${F(a)} ${o1} ${F(b)} = ${F(s)}`:pt(o1)&&!pt(o2)?`Punkt vor Strich: zuerst ${F(a)} ${o1} ${F(b)} = ${F(s)}`:`Von links nach rechts: ${F(a)} ${o1} ${F(b)} = ${F(s)}`, `Dann: ${F(s)} ${o2} ${F(c)} = <b>${F(OPS[o2](s,c))}</b>`]; }
+  if((m=src.match(new RegExp(`^Die Hälfte von (${N}) = \\?`)))){ const n=pnum(m[1]), h=n/2, parts=placeParts(n);
+    if(n>=20 && parts.every(p=>p%2===0)) return [`Halbiere jeden Teil: ${parts.map(p=>`die Hälfte von ${p} ist ${p/2}`).join(", ")}.`, `Zusammen: ${parts.map(p=>p/2).join(" + ")} = <b>${F(h)}</b>`, `Probe: ${F(h)} + ${F(h)} = ${F(n)} ✓`];
+    return [`Halbieren heißt: in 2 gleich große Teile teilen. ${F(n)} : 2 = <b>${F(h)}</b>`, `Probe: ${F(h)} + ${F(h)} = ${F(n)} ✓`]; }
+  if((m=src.match(new RegExp(`^(.+?) □ (${N})$`)))){ const left=m[1], R2=pnum(m[2]); let L, st=[]; const e=left.match(new RegExp(`^(${N}) ${O} (${N})$`));
+    if(e){ L=OPS[e[2]](pnum(e[1]),pnum(e[3])); st.push(`Rechne zuerst links: ${left} = ${F(L)}`); } else if(new RegExp(`^${N}$`).test(left)) L=pnum(left); else return null;
+    st.push(L<R2?`${F(L)} ist kleiner als ${F(R2)} → <b>&lt;</b>`:L>R2?`${F(L)} ist größer als ${F(R2)} → <b>&gt;</b>`:`Beide sind gleich groß → <b>=</b>`); st.push("Merke: Die offene Seite zeigt immer zur größeren Zahl."); return st; }
+  return null; }
+const SOLVE={
+  m_round(t,src){ const n=pnum(src.split("≈")[0]); const lab=((strip(t.q).match(/auf (\S+)/)||[])[1]||"").replace(/\.$/,""); const to={Zehner:10,Hunderter:100,Tausender:1000,Zehntausender:10000,Ganze:1,"Zehntel":.1}[lab]; if(!to||!isFinite(n)) return null;
+    const d=Math.floor(round(n/(to/10),6))%10; const up=d>=5; return [`Schau auf die Ziffer rechts von der ${lab==="Ganze"?"Einer":lab}stelle: Das ist die <b>${d}</b>.`, up?`${d} ist 5 oder mehr → aufrunden.`:`${d} ist kleiner als 5 → abrunden.`, `${F(n)} ≈ <b>${F(t.nans)}</b>`]; },
+  m_units(t,src){ const m=src.match(new RegExp(`^(${RX_N}) (\\S+) (?:(${RX_N}) (\\S+) )?= \\? (\\S+)`)); if(!m) return null; const v=pnum(m[1]), u1=m[2], r=m[3]!=null?pnum(m[3]):0, tgt=m[5];
+    let e=UNITS.find(u=>u[1]===u1&&u[2]===tgt); if(e) return [`Merke: 1 ${u1} = ${F(e[3])} ${tgt}`, r?`${F(v)} ${u1} = ${F(v)} × ${F(e[3])} = ${F(v*e[3])} ${tgt}, dazu ${F(r)} ${tgt}`:`${F(v)} ${u1} = ${F(v)} × ${F(e[3])} ${tgt}`, `= <b>${F(v*e[3]+r)} ${tgt}</b>`];
+    e=UNITS.find(u=>u[2]===u1&&u[1]===tgt); if(e) return [`Merke: 1 ${tgt} = ${F(e[3])} ${u1}`, `Wie oft passt ${F(e[3])} in ${F(v)}? ${F(v)} : ${F(e[3])} = <b>${F(v/e[3])}</b>`, `Also: ${F(v)} ${u1} = <b>${F(v/e[3])} ${tgt}</b>`]; return null; },
+  m_mean(t,src){ const xs=(src.match(new RegExp(RX_N,"g"))||[]).map(pnum); if(xs.length<2) return null; const s=xs.reduce((a,b)=>a+b,0);
+    return [`Zähle alle Zahlen zusammen: ${xs.join(" + ")} = ${s}`, `Teile durch die Anzahl (${xs.length} Zahlen): ${s} : ${xs.length} = <b>${F(s/xs.length)}</b>`]; },
+  m_powers(t,src){ let m=src.match(/^(\d+)²/); if(m){ const n=+m[1]; return [`${n}² heißt ${n} × ${n}.`, `${n} × ${n} = <b>${n*n}</b>`]; }
+    m=src.match(/^(\d+)³/); if(m){ const n=+m[1]; return [`${n}³ heißt ${n} × ${n} × ${n}.`, `${n} × ${n} = ${n*n}`, `${n*n} × ${n} = <b>${n*n*n}</b>`]; }
+    m=src.match(/^10 (\d)/); if(m) return [`10 hoch ${m[1]} heißt: ${m[1]}-mal die 10 malnehmen.`, `Das ist eine 1 mit ${m[1]} Nullen: <b>${F(Math.pow(10,+m[1]))}</b>`]; return null; },
+  m_percent(t){ const q=strip(t.q); let m=q.match(/(\d+) % von (\d+)/); if(m){ const p=+m[1], B=+m[2], v=B*p/100;
+      if(p===50) return ["50 % ist die Hälfte.", `${B} : 2 = <b>${F(v)}</b>`];
+      if(p===25||p===75) return ["25 % ist ein Viertel.", `${B} : 4 = ${F(B/4)}`, p===75?`75 % sind drei Viertel: 3 × ${F(B/4)} = <b>${F(v)}</b>`:`Also: <b>${F(v)}</b>`];
+      if(p%10===0) return ["10 % ist ein Zehntel.", `10 % von ${B} = ${B} : 10 = ${F(B/10)}`, `${p} % sind ${p/10} × ${F(B/10)} = <b>${F(v)}</b>`];
+      if(p%5===0) return [`10 % von ${B} = ${F(B/10)}, also 5 % = die Hälfte davon = ${F(B/20)}`, p===5?`Also: <b>${F(v)}</b>`:`${p} % sind ${p/5} × ${F(B/20)} = <b>${F(v)}</b>`];
+      return [`1 % von ${B} = ${B} : 100 = ${F(B/100)}`, `${p} % sind ${p} × ${F(B/100)} = <b>${F(v)}</b>`]; }
+    m=q.match(/(\d+) von (\d+)/); if(m){ const a=+m[1], w=+m[2]; return [`${a} von ${w} ist der Bruch ${a}/${w}.`, `Erweitere oder kürze auf Hundertstel: ${a}/${w} = ${F(a*100/w)}/100`, `${F(a*100/w)}/100 = <b>${F(a*100/w)} %</b>`]; } return null; },
+  m_equation(t,src){ const N=RX_N; let m;
+    if((m=src.match(new RegExp(`^(\\d+)?x ([+−]) (${N}) = (${N})$`)))){ const a=m[1]?+m[1]:1, op=m[2], b=pnum(m[3]), c=pnum(m[4]); const rhs=op==="+"?c-b:c+b; const st=[`Mach die ${op==="+"?"Plus":"Minus"}-Rechnung rückgängig: ${a>1?a:""}x = ${F(c)} ${op==="+"?"−":"+"} ${F(b)} = ${F(rhs)}`];
+      if(a>1) st.push(`Teile durch ${a}: x = ${F(rhs)} : ${a} = <b>${F(rhs/a)}</b>`); else st[0]=st[0].replace(/= (\S+)$/,"= <b>$1</b>"); st.push(`Probe: ${a>1?a+" × ":""}${F(rhs/a)} ${op} ${F(b)} = ${F(c)} ✓`); return st; }
+    if((m=src.match(new RegExp(`^(\\d+) × x = (${N})$`)))){ const a=+m[1], c=pnum(m[2]); return [`Mach das Malnehmen rückgängig: x = ${F(c)} : ${a} = <b>${F(c/a)}</b>`, `Probe: ${a} × ${F(c/a)} = ${F(c)} ✓`]; }
+    if((m=src.match(new RegExp(`^x : (\\d+) = (${N})$`)))){ const a=+m[1], c=pnum(m[2]); return [`Mach das Teilen rückgängig: x = ${F(c)} × ${a} = <b>${F(c*a)}</b>`, `Probe: ${F(c*a)} : ${a} = ${F(c)} ✓`]; } return null; },
+  m_divis(t,src){ let m=src.match(/ggT\((\d+), (\d+)\)/); const div=n=>{ const d=[]; for(let i=1;i<=n;i++) if(n%i===0) d.push(i); return d; };
+    if(m){ const a=+m[1], b=+m[2]; return [`Teiler von ${a}: ${div(a).join(", ")}`, `Teiler von ${b}: ${div(b).join(", ")}`, `Der größte Teiler, der in beiden Listen steht: <b>${gcd(a,b)}</b>`]; }
+    m=src.match(/kgV\((\d+), (\d+)\)/); if(m){ const a=+m[1], b=+m[2], L=lcm(a,b); const ms=(x)=>{ const o=[]; for(let i=x;i<=L;i+=x) o.push(i); return o; }; return [`Vielfache von ${a}: ${ms(a).join(", ")}`, `Vielfache von ${b}: ${ms(b).join(", ")}`, `Die kleinste Zahl in beiden Reihen: <b>${L}</b>`]; } return null; },
+  m_fracvis(t){ const m=strip(t.q).match(/(\d+)\/(\d+) von (\d+)/); if(!m) return null; const a=+m[1], b=+m[2], w=+m[3]; return [`Teile das Ganze in ${b} gleiche Teile: ${w} : ${b} = ${w/b}`, a>1?`Nimm ${a} Teile davon: ${a} × ${w/b} = <b>${a*w/b}</b>`:`Ein Teil ist <b>${w/b}</b>`]; },
+  m_ratio(t){ const q=strip(t.q); let m=q.match(/(\d+) Dosen Katzenfutter kosten (\S+) €\. Wie viel kosten (\d+)/); if(m){ const n=+m[1], tot=pnum(m[2]), k=+m[3]; const one=tot/n;
+      return [`Erst für 1 Dose: ${F(tot)} € : ${n} = ${F(one)} €`, `Dann für ${k} Dosen: ${k} × ${F(one)} € = <b>${F(k*one)} €</b>`]; }
+    m=q.match(/1 : (\S+) .* (\d+) cm voneinander/); if(m){ const sc=pnum(m[1]), cm=+m[2]; return [`1 cm auf der Karte sind ${F(sc)} cm in Wirklichkeit.`, `${cm} cm × ${F(sc)} = ${F(cm*sc)} cm`, `100.000 cm = 1 km, also ${F(cm*sc)} cm = <b>${F(cm*sc/100000)} km</b>`]; } return null; },
+  m_story(t){ if(!t.calc) return null; const m=t.calc.match(new RegExp(`^(${RX_N}) ([+−×:]) (${RX_N}) = `)); const st=[`Schreibe die Rechnung auf: ${t.calc.replace(/ = [^=]*$/,"")}`];
+    if(m){ const s=calcSteps(pnum(m[1]),m[2],pnum(m[3])); if(s) return st.concat(s); } return [`Rechnung: ${t.calc.replace(/ = ([^=]*)$/," = <b>$1</b>")}`]; },
+  m_written(t,src){ const m=src.match(new RegExp(`^(${RX_N}) ([+−×]) ?(${RX_N})`)); if(!m) return null; const a=pnum(m[1]), op=m[2], b=pnum(m[3]);
+    if(op==="+") return colAdd(a,b); if(op==="−") return colSub(a,b);
+    if(b<10){ const da=digitsOf(a); let carry=0; const st=[`Rechne jede Stelle von ${F(a)} mal ${b}, von rechts nach links.`]; da.forEach((d,i)=>{ const s=d*b+carry; let l=`${PLACE[i]}: ${d} × ${b}${carry?" + "+carry+" (gemerkt)":""} = ${s}`; if(s>=10&&i<da.length-1) l+=` → schreibe ${s%10}, merke ${Math.floor(s/10)}`; st.push(l); carry=Math.floor(s/10); }); st.push(`Ergebnis: <b>${F(a*b)}</b>`); return st; }
+    return stepsMul(a,b); }
+};
+function mathSteps(t){ if(t.sub!=="ma") return null; const src=strip(t.src!=null?t.src:(t.show||"")).replace(/·/g,"×").replace(/\s+/g," ").trim();
+  const S=SOLVE[t.skill]; if(S){ try{ const r=S(t,src); if(r) return r; }catch(e){} }
+  if(t.skill==="m_fracops") return null;
+  try{ return exprSteps(src); }catch(e){ return null; } }
+/* kurzer Merksatz je Fertigkeit (für alle Fächer) */
+const SKILL_TIPS={
+  m_count:"Tippe beim Zählen jedes Tier einmal an – so zählst du keins doppelt.", m_tenframe:"Ein Zehnerfeld hat 10 Plätze: 5 oben und 5 unten.", m_addsub:"Bei Plus und Minus hilft: erst bis zum Zehner, dann den Rest.",
+  m_compare:"Das Krokodil frisst immer die größere Zahl: Das Maul (&lt; oder &gt;) zeigt zur größeren Zahl.", m_neighbors:"Der Vorgänger ist 1 kleiner, der Nachfolger ist 1 größer.", m_numberline:"Zähle die Striche zwischen zwei beschrifteten Zahlen: So weißt du, wie groß ein Schritt ist.",
+  m_sequence:"Schau, wie viel von einer Zahl zur nächsten dazukommt oder wegkommt.", m_pattern:"Suche das Stück, das sich immer wiederholt.", m_decompose:"Im Zahlenhaus ergeben beide Zimmer zusammen die Dachzahl.",
+  m_double:"Verdoppeln heißt: die Zahl plus dieselbe Zahl. Halbieren heißt: in zwei gleiche Teile teilen.", m_shapes:"Zähle die Ecken mit dem Finger, eine nach der anderen.", m_money:"Zähle zuerst die großen Scheine und Münzen, dann die kleinen.",
+  m_clock:"Der kurze Zeiger zeigt die Stunde, der lange Zeiger die Minuten. Jede Zahl auf der Uhr sind 5 Minuten.", m_tables:"Kernaufgaben (1×, 2×, 5×, 10×) helfen bei allen anderen Einmaleins-Aufgaben.", m_division:"Teilen ist die Umkehraufgabe vom Malnehmen.",
+  m_written:"Beim schriftlichen Rechnen fängst du immer rechts bei den Einern an.", m_dienes:"Platte = 100, Stange = 10, Würfel = 1.", m_place:"Von rechts: Einer, Zehner, Hunderter, Tausender.",
+  m_round:"0, 1, 2, 3, 4 → abrunden. 5, 6, 7, 8, 9 → aufrunden.", m_units:"Lerne die Umrechnungszahlen: 1 m = 100 cm, 1 kg = 1000 g, 1 h = 60 min.", m_story:"Lies die Frage zweimal und unterstreiche die wichtigen Zahlen.",
+  m_orderops:"Klammern zuerst, dann Punkt (× :) vor Strich (+ −).", m_fracvis:"Der Nenner (unten) sagt, in wie viele Teile geteilt wird. Der Zähler (oben) sagt, wie viele Teile gefärbt sind.",
+  m_fracops:"Beim Kürzen und Erweitern machst du oben und unten immer dasselbe.", m_decimal:"Komma unter Komma! Bei × 10 rutscht das Komma nach rechts, bei : 10 nach links.", m_negative:"Auf dem Zahlenstrahl: Plus geht nach rechts, Minus nach links.",
+  m_divis:"Teilbar durch 2: letzte Ziffer gerade. Durch 5: endet auf 0 oder 5. Durch 3: Quersumme durch 3 teilbar.", m_percent:"Prozent heißt „von Hundert“: 50 % ist die Hälfte, 25 % ein Viertel, 10 % ein Zehntel.",
+  m_area:"Umfang = alle Seiten zusammen. Fläche = Länge × Breite.", m_angle:"Ein rechter Winkel hat 90° (wie eine Heftecke). Kleiner ist spitz, größer ist stumpf.", m_equation:"Mach die Rechnung rückwärts, dann findest du x. Probe nicht vergessen!",
+  m_ratio:"Dreisatz: erst auf 1 zurückrechnen, dann auf die gesuchte Menge.", m_mean:"Mittelwert: alles zusammenzählen und durch die Anzahl teilen.", m_powers:"Die kleine Hochzahl sagt, wie oft die Zahl mit sich selbst malgenommen wird.",
+  m_coord:"Erst nach rechts (x), dann nach oben (y): (x|y).", m_balance:"Im Gleichgewicht sind beide Seiten gleich schwer.", m_data:"Fahre mit dem Finger vom Balken waagerecht zur Zahlenleiste.",
+  m_evenodd:"Gerade Zahlen enden auf 0, 2, 4, 6 oder 8.", m_sortnum:"Vergleiche zuerst die größte Stelle, dann die nächste.", m_rechenweg:"Erst bis zum Zehner, dann den Rest.", m_combi:"Für jede erste Wahl gibt es alle zweiten Möglichkeiten: Malnehmen hilft.",
+  d_anlaut:"Sprich das Wort langsam: Welchen Laut hörst du ganz am Anfang?", d_wortbild:"Sprich das Wort langsam und schau jeden Buchstaben an.", d_silbenzahl:"Klatsche bei jeder Silbe einmal.", d_silben:"Jede Silbe hat einen Selbstlaut (a, e, i, o, u, ä, ö, ü).",
+  d_reim:"Wörter reimen sich, wenn sie am Ende gleich klingen.", d_lueckenbuchstabe:"Sprich das Wort deutlich und hör genau hin.", d_diktat:"Sprich das Wort in Silben und schreibe Silbe für Silbe.", d_bauwort:"Merkwörter musst du üben: anschauen, abdecken, schreiben, vergleichen.",
+  d_artikel:"Sag den Begleiter laut mit dem Wort: der, die oder das – was klingt richtig?", d_plural:"Mehrzahl: Sag „viele …“ vor das Wort.", d_wortart:"Nomen: Dinge und Lebewesen. Verben: Was man tut. Adjektive: Wie etwas ist.",
+  d_gross:"Nomen (Namenwörter) und Satzanfänge schreibt man groß.", d_abc:"Sing das ABC leise mit, wenn du sortierst.", d_gegenteil:"Das Gegenteil ist das Wort, das genau anders herum ist.", d_satzzeichen:"Frage → ?  Ausruf → !  Erzählsatz → .",
+  d_satzbau:"Ein Satz beginnt groß, das Verb steht meist an zweiter Stelle.", d_lesen:"Lies den Text in Ruhe noch einmal und such die Stelle, die zur Frage passt.", d_verb:"Frag: Wer tut etwas? Das Verb passt sich an (ich gehe, du gehst).",
+  d_zeitform:"Gegenwart: jetzt. Vergangenheit: gestern. Zukunft: morgen.", d_rechtschreibung:"Verlängere das Wort oder suche ein verwandtes Wort, dann hörst du es besser.", d_zusammen:"Bei zusammengesetzten Nomen bestimmt das letzte Wort den Begleiter.",
+  d_steigerung:"groß – größer – am größten.", d_synonym:"Ein Synonym bedeutet (fast) dasselbe.", d_faelle:"Frage nach dem Fall: Wer? Wessen? Wem? Wen?", d_dassdas:"Kannst du „dies“, „welches“ oder „jenes“ einsetzen, schreibst du „das“, sonst „dass“.",
+  d_satzglieder:"Umstellprobe: Was zusammen bleibt, ist ein Satzglied.", d_komma:"Vor „aber“, „weil“, „dass“ und „denn“ steht ein Komma.", d_passiv:"Passiv: Etwas wird gemacht (wird + Verb).", d_redewendung:"Redewendungen meint man nicht wörtlich.",
+  d_stilmittel:"Vergleiche erkennt man oft an „wie“.", d_wortfeld:"Ein Wortfeld sind Wörter, die zum selben Thema gehören.",
+  f_hoer:"Hör ein zweites Mal genau hin (🔊).", f_vokabel:"Sag das französische Wort laut und denk an ein Bild dazu.", f_farben:"Die Farbe steht im Französischen meist hinter dem Wort: un chat noir.", f_zahlen:"Übe die Zahlen laut im Rhythmus: un, deux, trois …",
+  f_artikel:"le = männlich, la = weiblich, l' vor a, e, i, o, u, les = viele.", f_sons:"Hör auf den Klang: „ou“ klingt wie „u“, „oi“ wie „wa“.", f_verben:"je … / tu …s / il, elle … – die Endung passt zur Person.", f_negation:"Verneinung: ne … pas um das Verb herum.",
+  f_adjektiv:"Ist das Nomen weiblich, bekommt das Adjektiv meist ein -e.", f_possessif:"mon/ma/mes = mein, ton/ta/tes = dein, son/sa/ses = sein/ihr.", f_passe:"Passé composé: avoir oder être + Partizip (j'ai mangé).", f_imparfait:"Imparfait-Endungen: -ais, -ais, -ait, -ions, -iez, -aient.",
+  f_futur:"Futur: Infinitiv + -ai, -as, -a, -ons, -ez, -ont.", f_fragen:"Fragewörter: qui = wer, quoi = was, où = wo, quand = wann.", f_tage:"lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche.", f_diktat:"Sprich das Wort leise auf Französisch nach.",
+  f_phrase:"Im Französischen: Wer? – Was tut er? – Was/Wen?", f_lecture:"Such im Text die Wörter aus der Frage.",
+  l_vokabel:"Sag das Wort laut auf Luxemburgisch.", l_zuelen:"Zähl laut auf Luxemburgisch: eent, zwee, dräi …", l_deeg:"Méindeg, Dënschdeg, Mëttwoch, Donneschdeg, Freideg, Samschdeg, Sonndeg.", l_saetz:"Lies den Satz laut und hör, was passt.",
+  s_lebensraum:"Überlege: Wo findet das Tier sein Futter und sein Zuhause?", s_tierklasse:"Säugetiere trinken Milch, Vögel haben Federn, Fische Kiemen, Reptilien Schuppen.", s_nahrung:"Schau auf die Zähne: Spitze Zähne = Fleisch, flache Zähne = Pflanzen.",
+  s_tierkinder:"Viele Tierkinder haben eigene Namen: Kalb, Fohlen, Ferkel …", s_entwicklung:"Denk an die Reihenfolge: Ei → Larve → … → erwachsenes Tier.", s_jahreszeiten:"Frühling: März–Mai, Sommer: Juni–August, Herbst: September–November, Winter: Dezember–Februar.",
+  s_muell:"Gelb/blau (Valorlux): Verpackungen, Papier in die Papiertonne, Glas in den Glascontainer, Reste in den Bio-Müll.", s_stoffe:"Fest behält die Form, flüssig fließt, gasförmig verteilt sich in der Luft.", s_magnet:"Magnete ziehen Eisen an, aber kein Holz, Plastik, Papier oder Glas.",
+  s_planeten:"Merksatz: Mein Vater erklärt mir jeden Sonntag unseren Nachthimmel.", s_kompass:"Nie Ohne Seife Waschen: Norden, Osten, Süden, Westen im Uhrzeigersinn.", s_verkehr:"Erst schauen, dann gehen: links, rechts, links."
+};
+/* die richtige Lösung als Text/Bild, passend zur Darstellung */
+function answerHTML(t){
+  if(t.kind==="num") return F(t.ans)+(t.unit?" "+t.unit:"");
+  if(t.kind==="choice") return t.ans;
+  if(t.kind==="tf") return t.ans?"✓ Die Aussage stimmt.":"✗ Die Aussage stimmt nicht.";
+  if(t.kind==="letters") return t.word;
+  if(t.kind==="order") return t.items.join(t.vertical?"<br>":(t.joiner||" "));
+  if(t.kind==="sort") return t.bins.map((b,i)=>`${b.l}: ${t.items.filter(it=>it.b===i).map(it=>it.t).join(", ")||"–"}`).join("<br>");
+  if(t.kind==="match") return t.pairs.map(p=>`${p[0]} = ${p[1]}`).join("<br>");
+  return ""; }
+function solutionParts(t){ const steps=mathSteps(t)||[]; const ans=answerHTML(t); const tip=SKILL_TIPS[t.skill]||"";
+  const expl=t.expl && !(steps.length && /^Richtig ist/.test(strip(t.expl))) && !steps.some(s=>strip(s)===strip(t.expl)) ? t.expl : ""; return {steps, ans, expl, tip}; }
+function solutionBox(t){ const S=solutionParts(t); if(!S.steps.length && !S.ans && !S.expl) return null;
+  const box=el("div","solution");
+  const head=el("div","solhead",`<span>🧭 So geht es</span>`); const sp=el("button","softbtn solspk","🔊"); sp.setAttribute("aria-label","Lösungsweg vorlesen"); sp.onclick=()=>speakSeq(solutionSpeech(t,S),true); head.appendChild(sp); box.appendChild(head);
+  if(S.steps.length){ const ol=el("ol","solsteps"); S.steps.forEach(s=>ol.appendChild(el("li","",s))); box.appendChild(ol); }
+  if(S.ans && (!S.steps.length || t.kind==="tf")) box.appendChild(el("div","solans",`<span class="hint">Richtige Lösung:</span><div>${S.ans}</div>`));
+  if(S.expl) box.appendChild(el("div","solexpl",S.expl));
+  if(S.tip) box.appendChild(el("div","soltip","💡 "+S.tip));
+  return box; }
+function solutionSpeech(t,S){ const clean=s=>strip(s).replace(/→/g,", ").replace(/[✓✗]/g,"").replace(/&lt;/g,"kleiner als").replace(/&gt;/g,"größer als");
+  const segs=[["So geht es.","de-DE"]]; S.steps.forEach(s=>segs.push([clean(s),"de-DE"]));
+  if(!S.steps.length && S.ans){ const a=optSpeakable(S.ans); if(a) segs.push(["Richtig ist: "+clean(a), t.sub==="fr"&&t.kind!=="tf"?"fr-FR":"de-DE"]); }
+  if(S.expl) segs.push([clean(S.expl),"de-DE"]); if(S.tip) segs.push(["Tipp: "+clean(S.tip),"de-DE"]); return segs; }
+/* Fehlversuche: bis zu 3 Fehler pro Aufgabe, Farbe wird von Grün über Gelb und Orange zu Rot */
+const MAXMISS=3;
+function missMax(t){ if(t.kind==="tf") return 1; if(t.kind==="choice") return Math.max(1,Math.min(MAXMISS,(t.opts||[]).length-1)); return MAXMISS; }
+function missClass(m, solved){ return !solved?"m3":m<=0?"ok":m===1?"m1":m===2?"m2":"m3"; }
+function taskPoints(r){ if(!r) return 0; if(r.m==null) return r.ok?1:0; if(!r.solved) return 0; return Math.max(.25, 1-.25*r.m); }
+function missPips(t, m){ const mx=missMax(t); if(mx>=99) return ""; let h='<span class="pips">'; for(let i=0;i<mx;i++) h+=`<i class="${i<m?missClass(i+1,true):""}"></i>`; return h+"</span>"; }
+
 let RUN=null;
 const PRAISE=["Super!","Klasse!","Toll gemacht!","Richtig!","Spitze!","Genau!","Prima!","Bravo!","Stark!","Wunderbar!"];
 const TRYAGAIN=["Fast! Versuch es nochmal.","Hmm, schau nochmal genau.","Nicht ganz – du schaffst das!","Noch ein Versuch!"];
@@ -6140,11 +6338,15 @@ function startRound(date, mode, resume){
   RUN={P, cur, guide:GUIDES[hashStr(date)%GUIDES.length], boss:mode==="boss"?BOSSES[hashStr(date)%BOSSES.length]:null, tStart:Date.now()};
   document.body.classList.add("ingame"); showScreen("game");
   $("bossbar").style.display=RUN.boss?"flex":"none"; if(RUN.boss){ $("bossemo").textContent=RUN.boss[0]; }
-  nextTask(); }
+  drawSoundBtn(); nextTask(); }
 function drawProgress(){ const host=$("prog"); host.innerHTML=""; const c=RUN.cur;
-  c.plan.forEach((it,i)=>{ const s=el("span"); const r=c.res[i]; if(r) s.className=r.ok?"ok":"bad"; else if(i===c.i) s.className="now"; host.appendChild(s); });
+  c.plan.forEach((it,i)=>{ const s=el("span"); const r=c.res[i]; if(r) s.className=r.m!=null?missClass(r.m,r.solved):(r.ok?"ok":"bad"); else if(i===c.i) s.className="now"; host.appendChild(s); });
   $("gcoins").textContent="🪙 "+(RUN.P.coins);
-  if(RUN.boss){ const ok=c.res.filter(r=>r&&r.ok).length; $("bosshpfill").style.width=Math.max(0,100-ok/c.plan.length*100)+"%"; } }
+  if(RUN.boss){ const pts=c.res.reduce((a,r)=>a+taskPoints(r),0); $("bosshpfill").style.width=Math.max(0,100-pts/c.plan.length*100)+"%"; } }
+function drawSoundBtn(){ const b=$("btnsound"); if(!b) return; const on=ST.settings.sound==="an"; b.textContent=on?"🔊":"🔇"; b.classList.toggle("off",!on); b.setAttribute("aria-label",on?"Ton ausschalten":"Ton einschalten"); }
+$("btnsound").onclick=()=>{ ST.settings.sound=ST.settings.sound==="an"?"aus":"an"; save(); drawSoundBtn();
+  if(ST.settings.sound!=="an"){ try{ speechSynthesis.cancel(); }catch(e){} toast("🔇 Ton aus. Mit 🔊 an der Frage kannst du sie trotzdem anhören."); }
+  else { toast("🔊 Ton an"); if(RUN && RUN.task && !(RUN.A&&RUN.A.done)) speakSeq(taskSpeech(RUN.task)); } };
 function nextTask(){
   const c=RUN.cur; if(c.i>=c.plan.length) return finishRound();
   drawProgress(); const t=genTask(c.plan[c.i], RUN.P.grade); RUN.task=t; renderTask(t); }
@@ -6172,21 +6374,34 @@ function renderTask(t){
   const gl=el("div","guideline"); gl.appendChild(el("div","g", RUN.boss&&RUN.cur.i===0?RUN.boss[0]:RUN.guide));
   const bub=el("div","bubble"); const sp=el("button","spk","🔊"); sp.setAttribute("aria-label","Vorlesen"); sp.onclick=()=>speakSeq(taskSpeech(t,true), true);
   bub.appendChild(sp); bub.appendChild(el("span","",t.q)); gl.appendChild(bub); card.appendChild(gl);
-  const A=makeAttempt(t);
+  const A=makeAttempt(t); RUN.A=A; card.classList.remove("tm1","tm2","tm3");
   (RENDER[t.kind]||RENDER.choice)(t, A, card);
   card.appendChild(el("div","feedback","")); A.fb=card.querySelector(".feedback");
   if(ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(taskSpeech(t)); }, 250); }
 function makeAttempt(t){
+  const card=$("task");
   const A={miss:0, done:false,
-    bad(revealFn, max){ if(A.done) return; A.miss++; SFX.bad(); vibrate([50,30,50]); const card=$("task"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-      if(revealFn && A.miss>=(max||2)){ A.done=true; A.fb.className="feedback bad"; A.fb.textContent="Schau, so geht es:"; revealFn(); A.weiter(); }
-      else { A.fb.className="feedback bad"; A.fb.textContent=TRYAGAIN[A.miss%TRYAGAIN.length]; } },
-    good(){ if(A.done) return; A.done=true; SFX.ok(); vibrate(25); A.fb.className="feedback ok"; A.fb.textContent="✓ "+(A.miss?"Geschafft!":PRAISE[Math.floor(Math.random()*PRAISE.length)]);
-      if(t.expl && A.miss) A.fb.insertAdjacentHTML("afterend",`<div class="solution">${t.expl}</div>`);
-      record(t, A.miss===0); flyCoin(A.miss===0?2:1); setTimeout(()=>{ if(RUN && RUN.task===t){ RUN.cur.i++; save(); nextTask(); } }, A.miss?1500:900); },
-    weiter(){ record(t,false); flyCoin(1); const card=$("task"); if(t.expl) card.appendChild(el("div","solution",t.expl)); const b=el("button","bigbtn blue","Weiter ▶"); b.onclick=()=>{ RUN.cur.i++; save(); nextTask(); }; card.appendChild(b); } };
+    bad(revealFn){ if(A.done) return; A.miss++; SFX.bad(); vibrate([50,30,50]); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      const mx=missMax(t), cls=missClass(Math.min(A.miss,3),true); card.classList.remove("tm1","tm2","tm3"); card.classList.add("t"+cls);
+      card.querySelectorAll(".opt.wrong:not(.w1):not(.w2):not(.w3)").forEach(b=>b.classList.add("w"+Math.min(A.miss,3)));
+      if(revealFn && A.miss>=mx){ A.done=true; card.classList.remove("tm1","tm2"); card.classList.add("tm3"); A.fb.className="feedback m3"; A.fb.innerHTML="Schau, so geht es:"; revealFn(); A.weiter(); return; }
+      const left=Math.max(0,mx-A.miss);
+      A.fb.className="feedback "+cls; A.fb.innerHTML=(A.miss===1?"Fast! Schau nochmal genau.":A.miss===2?"Noch nicht – du schaffst das!":TRYAGAIN[A.miss%TRYAGAIN.length])+(revealFn&&left?` <span class="hint">(noch ${left} Versuch${left>1?"e":""})</span>`:"")+(revealFn?missPips(t,A.miss):""); },
+    good(){ if(A.done) return; A.done=true; SFX.ok(); vibrate(25); const m=A.miss;
+      A.fb.className="feedback "+(m?missClass(Math.min(m,3),true):"ok"); A.fb.innerHTML="✓ "+(m?(m===1?"Geschafft – mit nur 1 Fehler!":"Geschafft – mit "+m+" Fehlern!"):PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+      record(t, m, true); flyCoin(m===0?2:1);
+      const box=m && t.kind!=="blitz" && t.kind!=="multi" ? solutionBox(t) : null;
+      if(box){ A.fb.insertAdjacentElement("afterend", box); const b=el("button","bigbtn blue","Weiter ▶"); b.onclick=()=>{ if(RUN && RUN.task===t){ RUN.cur.i++; save(); nextTask(); } }; box.insertAdjacentElement("afterend", b);
+        if(ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(solutionSpeech(t,solutionParts(t))); }, 600);
+        setTimeout(()=>{ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} }, 50); return; }
+      setTimeout(()=>{ if(RUN && RUN.task===t){ RUN.cur.i++; save(); nextTask(); } }, m?1500:900); },
+    weiter(){ record(t, A.miss, false); flyCoin(1); const box=solutionBox(t); if(box) A.fb.insertAdjacentElement("afterend", box);
+      const b=el("button","bigbtn blue","Weiter ▶"); b.onclick=()=>{ RUN.cur.i++; save(); nextTask(); }; (box||A.fb).insertAdjacentElement("afterend", b);
+      if(box && ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(solutionSpeech(t,solutionParts(t))); }, 600);
+      if(box) setTimeout(()=>{ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} }, 50); } };
   return A; }
-function record(t, ok){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; const gain=ok?2:1; c.res[c.i]={ok, sub:t.sub, s:t.skill}; c.coins+=gain; earn(P,gain); if(ok && P.st.ok[t.sub]!=null) P.st.ok[t.sub]++;
+/* ok = beim ersten Versuch richtig (für Lernstand und Wiederholungen); m = Anzahl Fehler; solved = selbst gelöst */
+function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; const ok=miss===0 && solved; const gain=ok?2:1; c.res[c.i]={ok, m:miss, solved, sub:t.sub, s:t.skill}; c.coins+=gain; earn(P,gain); if(ok && P.st.ok[t.sub]!=null) P.st.ok[t.sub]++;
   const st=P.skill[t.skill]||(P.skill[t.skill]={n:0,ok:0,h:[]}); st.n++; if(ok) st.ok++; st.h.push(ok?1:0); if(st.h.length>8) st.h.shift(); st.last=c.date;
   P.review=P.review||[]; const idx=P.review.findIndex(r=>r.seed===it.seed && r.s===it.s);
   if(ok && idx>=0) P.review.splice(idx,1);
@@ -6196,7 +6411,8 @@ function flyCoin(n){ SFX.coin(); const b=$("gcoins").getBoundingClientRect(); co
 $("btnquit").onclick=()=>{ if(!RUN) return; RUN.cur.ms+=Date.now()-RUN.tStart; save(); speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel(); RUN=null; document.body.classList.remove("ingame"); renderHome(); showScreen("home"); toast("Pausiert – du kannst später weitermachen."); };
 function streakOf(P){ const set=new Set(P.played||[]); let d=todayStr(), n=0; if(!set.has(d)) d=addDays(d,-1); while(set.has(d)){ n++; d=addDays(d,-1); } return n; }
 function finishRound(){
-  const P=ensureRewards(RUN.P), c=RUN.cur; const n=c.plan.length, ok=c.res.filter(r=>r&&r.ok).length; const frac=ok/n;
+  const P=ensureRewards(RUN.P), c=RUN.cur; const n=c.plan.length, ok=c.res.filter(r=>r&&r.ok).length; const pts=c.res.reduce((a,r)=>a+taskPoints(r),0); const frac=pts/n;
+  const fewMiss=c.res.filter(r=>r&&!r.ok&&r.solved).length, shown=c.res.filter(r=>r&&r.m!=null&&!r.solved).length;
   const stars=frac>=.9?3:frac>=.7?2:1; const ms=c.ms+(Date.now()-RUN.tStart);
   const key=c.mode==="boss"?c.date+":boss":c.date; const prev=P.days[key]||{};
   P.days[key]={stars:Math.max(prev.stars||0,stars), ok:Math.max(prev.ok||0,ok), n, plays:(prev.plays||0)+1, ms:(prev.ms||0)+ms, at:Date.now()};
@@ -6215,7 +6431,7 @@ function finishRound(){
   const box=el("div","card summary");
   box.innerHTML=`<h2>${c.mode==="boss"?"Boss besiegt! 🏆":stars===3?"Fantastisch! 🎉":stars===2?"Super gemacht! 👏":"Geschafft! 💪"}</h2>
    <div class="bigstars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
-   <p><b>${ok} von ${n}</b> Aufgaben beim ersten Versuch richtig · ${Math.max(1,Math.round(ms/60000))} Min.</p>
+   <p><b>${ok} von ${n}</b> Aufgaben sofort richtig${fewMiss?` · <span style="color:#C27A00">${fewMiss} nach kleinem Fehler geschafft</span>`:""}${shown?` · ${shown} mit Lösungsweg`:""} · ${Math.max(1,Math.round(ms/60000))} Min.</p>
    <p>🪙 +${c.coins+bonus} Münzen ${firstToday&&streak>1?` · 🔥 ${streak} Tage in Folge!`:""} · 🎟️ +1 Spiel-Ticket · 🍎 +2 Futter</p>
    ${lvAfter.lv>lvBefore?`<div class="card levelup"><div style="font-size:2.6rem">${lvAfter.e}</div><b>Level ${lvAfter.lv}! Du bist jetzt „${lvAfter.name}“.</b></div>`:""}
    ${chestReady(P)?`<p>🎁 Deine Schatzkiste für heute wartet auf der Startseite!</p>`:""}`;
@@ -6241,7 +6457,7 @@ RENDER.choice=(t,A,card)=>{
   const grid=el("div","choices c"+cols+(cols===2&&t.emo?" c4w":"")); let bad=0;
   t.opts.forEach(o=>{ const b=el("button","opt"+(t.emo?" emoopt":"")+(strip(o).length>12&&!t.emo?" small":""), o);
     const sx=optSpeakable(o), sl=sx&&optLang(t,sx); if(sx && sl){ const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(sx,sl,true); }); b.appendChild(k); }
-    b.onclick=()=>{ if(A.done) return; if(t.optLang||(t.sub==="fr"&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR",true); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
+    b.onclick=()=>{ if(A.done) return; if(t.optLang||(t.sub==="fr"&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR"); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
       else { b.classList.add("wrong"); b.disabled=true; A.bad(()=>{ [...grid.children].forEach(x=>{ x.disabled=true; if(x.innerHTML===b.innerHTML) return; }); const r=[...grid.children].find(x=>x.dataset.v==="1"); if(r) r.classList.add("right"); }); } };
     if(o===t.ans) b.dataset.v="1"; grid.appendChild(b); });
   card.appendChild(grid); };
@@ -6282,7 +6498,7 @@ RENDER.order=(t,A,card)=>{ showBlock(t,card);
   const out=el("div","orderout"); if(t.vertical) out.style.flexDirection="column"; card.appendChild(out);
   const bank=el("div","tiles"); if(t.vertical){ bank.style.flexDirection="column"; } let next=0, miss=0;
   sh.forEach(o=>{ const b=el("button","tile word",o.x); if(t.vertical){ b.style.width="100%"; b.style.height="auto"; b.style.padding="10px"; b.style.fontSize="1rem"; }
-    b.onclick=()=>{ if(A.done) return; if(tl){ const sx=optSpeakable(o.x); if(sx) speak(sx,tl,true); }
+    b.onclick=()=>{ if(A.done) return; if(tl){ const sx=optSpeakable(o.x); if(sx) speak(sx,tl); }
       if(o.x===t.items[next]){ SFX.pop(); const c=el("span","tile word",o.x); if(t.vertical){ c.style.width="100%"; c.style.height="auto"; c.style.padding="8px"; c.style.fontSize="1rem"; } out.appendChild(c); b.classList.add("used"); b.style.display="none"; next++;
         bank.querySelectorAll(".hintglow").forEach(x=>x.classList.remove("hintglow"));
         if(next>=t.items.length){ A.good(); } }
@@ -6295,7 +6511,7 @@ RENDER.sort=(t,A,card)=>{ showBlock(t,card);
   const drop=(chip,bi)=>{ const it=chip._it; if(it.b===bi){ SFX.pop(); binEls[bi].querySelector(".inbin").appendChild(el("span","",it.t)); chip.remove(); left--; sel=null; if(!left) A.good(); }
     else { A.bad(); chip.classList.remove("sel"); sel=null; } };
   t.items.forEach(it=>{ const c=el("button","dchip",it.t); c._it=it;
-    c.onclick=()=>{ if(A.done) return; { const sx=optSpeakable(it.t); if(sx) speak(sx,sortItemLang(t,it),true); } bank.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sel=c; c.classList.add("sel"); };
+    c.onclick=()=>{ if(A.done) return; { const sx=optSpeakable(it.t); if(sx) speak(sx,sortItemLang(t,it)); } bank.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sel=c; c.classList.add("sel"); };
     // Ziehen & Ablegen mit dem Finger
     c.addEventListener("pointerdown",e=>{ if(A.done) return; const sx=e.clientX, sy=e.clientY; let ghost=null, over=-1;
       const mv=ev=>{ if(!ghost && Math.hypot(ev.clientX-sx,ev.clientY-sy)>10){ ghost=c.cloneNode(true); ghost.classList.add("drag"); document.body.appendChild(ghost); }
@@ -6310,7 +6526,7 @@ RENDER.match=(t,A,card)=>{ showBlock(t,card);
   const isEmo=s=>/^\p{Extended_Pictographic}/u.test(s) && s.length<=4;
   const tryMatch=()=>{ if(!sl||!sr) return; if(sl._i===sr._i){ SFX.pop(); sl.classList.add("done"); sr.classList.add("done"); sl.classList.remove("sel"); sr.classList.remove("sel"); left--; if(!left) A.good(); }
     else { A.bad(); sl.classList.remove("sel"); sr.classList.remove("sel"); } sl=sr=null; };
-  L.forEach(o=>{ const b=el("button","mitem",o.x); b._i=o.i; if(isEmo(o.x)) b.style.fontSize="2rem"; b.onclick=()=>{ if(A.done) return; cl.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sl=b; b.classList.add("sel"); if(SKI[t.skill]&&SKI[t.skill].sub==="fr") speak(o.x,"fr-FR",true); tryMatch(); }; cl.appendChild(b); });
+  L.forEach(o=>{ const b=el("button","mitem",o.x); b._i=o.i; if(isEmo(o.x)) b.style.fontSize="2rem"; b.onclick=()=>{ if(A.done) return; cl.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sl=b; b.classList.add("sel"); if(SKI[t.skill]&&SKI[t.skill].sub==="fr") speak(o.x,"fr-FR"); tryMatch(); }; cl.appendChild(b); });
   Rt.forEach(o=>{ const b=el("button","mitem",o.x); b._i=o.i; if(isEmo(o.x)) b.style.fontSize="2rem"; b.onclick=()=>{ if(A.done) return; cr.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sr=b; b.classList.add("sel"); tryMatch(); }; cr.appendChild(b); });
   card.appendChild(wrap); };
 RENDER.multi=(t,A,card)=>{
