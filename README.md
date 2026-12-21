@@ -36,6 +36,13 @@ Der Spielstand liegt im Browser (`localStorage`). Damit er auf mehreren Geräten
 
 Hinweis: Diese Repo ist öffentlich, darum wird der Spielstand bewusst nicht hier, sondern im privaten Gist gespeichert.
 
+### Familien-Extras
+
+GitHub-Sicherung, Home Assistant (Sterne, Münzen melden) und die „schöne Stimme“ sind Extras für zu Hause. In einer frischen
+Installation sind sie unsichtbar und tun nichts; das Spiel spricht dann mit keinem fremden Server. Sie erscheinen im
+Elternbereich, sobald auf dem Gerät schon etwas davon eingerichtet ist, oder einmalig mit `?familie=1` hinter der Adresse
+(`?familie=0` blendet sie wieder aus). Namen, Adressen und Token stehen nur auf dem Gerät, nicht im Programm.
+
 ## Technik & Erweitern
 
 Eine `index.html` ohne Abhängigkeiten. Wortlisten stehen im Abschnitt **DATEN**, neue Aufgabentypen im
@@ -49,8 +56,8 @@ Lizenz: MIT.
 Aufgaben, Texte, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht. Was von anderen stammt, darf auch
 gewerblich benutzt werden (Stand der Prüfung: 21.12.2026):
 
-- **3D-Tiere**: **Mint** und **Quaternius** (CC0, gemeinfrei), **vertexcat** (CC0), **vinish.dev** (CC BY 4.0),
-  **PolyWorld** von Henry Luo (MIT, zwei Teile CC BY 4.0) und **Harvest Hollow** von Krasimir Kralev (MIT).
+- **3D-Tiere**: **Mint** (CC0, gemeinfrei), **vinish.dev** (CC BY 4.0) und **PolyWorld** von Henry Luo
+  (MIT, zwei Teile CC BY 4.0). Der Clownfisch ist ein eigenes Modell (`tools/make-clownfish.mjs`).
   Einzelheiten: [models/CREDITS.md](models/CREDITS.md).
 - **Tierfotos**: 80 Fotos von Flickr (über Open Images V7), alle unter CC BY 2.0.
   Titel, Namen und Links: [photos/CREDITS.md](photos/CREDITS.md).

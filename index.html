@@ -7133,7 +7133,7 @@ function ensureRewards(P){ if(!P) return P;
   P.badges=P.badges||{}; P.zoo=P.zoo||{}; P.food=P.food==null?3:P.food;
   if(P.vBase==null){ const ev=+ST.settings.voucherEvery||150; P.vBase=Math.floor(P.xp/ev)*ev; P.vUsed=0; }
   P.redeemed=P.redeemed||[]; if(!P.wk || P.wk.k!==weekKey()) P.wk={k:weekKey(), xp:0, rounds:0};
-  if(P.haName==null){ const n=(P.name||"").trim().toLowerCase(); P.haName=HA_PEOPLE.includes(n)?n:""; }
+  if(P.haName==null){ const n=(P.name||"").trim().toLowerCase(); P.haName=haPeople().includes(n)?n:""; }
   return P; }
 /* alle Münzgewinne laufen hierüber: zählt auch Erfahrung (XP) und Wochenwert */
 function earn(P, n){ if(!n) return; ensureRewards(P); P.coins=(P.coins||0)+n; P.xp=(P.xp||0)+n; P.wk.xp+=n; }
@@ -7247,7 +7247,11 @@ function redeem(P, r){ const v=vouchers(P); if(v.free<1){ toast("Noch kein Gutsc
   sendHA(P,"belohnung",{belohnung:r[0]+" "+r[1]}); confetti(14); SFX.win&&SFX.win(); toast(`${r[0]} Gutschein eingelöst: ${r[1]}! Zeig es Mama oder Papa.`,3500); }
 
 /* ---------- Home Assistant ---------- */
-const HA_PEOPLE=["mario","kitty","lina","lucy"];
+/* Familien-Extras (Home Assistant, schöne Stimme, GitHub-Spielstand) sind in der Verkaufsfassung unsichtbar und tun nichts.
+   Sie erscheinen, sobald auf dem Gerät schon etwas davon eingerichtet ist, oder einmalig mit ?familie=1 hinter der Adresse (?familie=0 blendet sie wieder aus). */
+function extrasOn(){ const s=ST.settings; if(s.extras==="an") return true; if(s.extras==="aus") return false; return !!(s.haUrl||s.haBase||s.haToken||(ST.sync&&ST.sync.token)); }
+/* Personen in Home Assistant: stehen nur auf dem Gerät (Elternbereich), nicht im Programm */
+function haPeople(){ const l=String(ST.settings.haPeople||"").toLowerCase().split(/[,;\s]+/).filter(Boolean); Object.values(ST.profiles||{}).forEach(q=>{ if(q.haName && !l.includes(q.haName)) l.push(q.haName); }); return l; }
 function haSummary(P){ const L=levelOf(P); return `Lv ${L.lv} ${L.name} ${L.e} · 🔥 ${streakOf(P)} · ${P.wk.rounds} Runden/Woche · 🏅 ${Object.keys(P.badges).length} · 📒 ${Object.keys(P.album||{}).length}`; }
 function sendHA(P, typ, extra){ const url=(ST.settings.haUrl||"").trim(); ensureRewards(P); if(!url || !P.haName) return Promise.resolve(false);
   const L=levelOf(P); const body=new URLSearchParams(Object.assign({typ, person:P.haName, name:P.name||"", muenzen:String(P.coins||0), xp:String(P.xp||0), level:String(L.lv), rang:L.name,
@@ -7325,7 +7329,7 @@ function petTab(P,scr){ const c=el("div","card");
 function badgeTab(P,scr){ const c=el("div","card"); const n=Object.keys(P.badges).length; c.innerHTML=`<h2>🏅 Abzeichen</h2><p class="hint">${n} von ${BADGES.length} Abzeichen gesammelt. Jedes neue Abzeichen bringt Münzen.</p>`;
   const g=el("div","badgegrid"); BADGES.forEach(b=>{ const own=!!P.badges[b[0]]; const d=el("button","bdg"+(own?" own":""), `<span class="be">${own?b[1]:"🔒"}</span><b>${b[2]}</b><small>${b[3]}</small>`); d.onclick=()=>toast(`${b[1]} ${b[2]}: ${b[3]} (+${b[5]} 🪙)`,3000); g.appendChild(d); });
   c.appendChild(g); scr.appendChild(c); }
-function rankTab(P,scr){ const c=el("div","card"); c.innerHTML=`<h2>🏆 Rangliste der Woche</h2><p class="hint">Erfahrungspunkte dieser Woche. Mit dem GitHub-Spielstand im Elternbereich erscheinen auch Geschwister von anderen Geräten.</p>`;
+function rankTab(P,scr){ const c=el("div","card"); c.innerHTML=`<h2>🏆 Rangliste der Woche</h2><p class="hint">Erfahrungspunkte dieser Woche${extrasOn()?". Mit dem GitHub-Spielstand im Elternbereich erscheinen auch Geschwister von anderen Geräten.":" für alle Kinder auf diesem Gerät."}</p>`;
   const ps=Object.values(ST.profiles).map(ensureRewards).sort((a,b)=>(b.wk.k===weekKey()?b.wk.xp:0)-(a.wk.k===weekKey()?a.wk.xp:0)); const medal=["🥇","🥈","🥉"];
   ps.forEach((q,i)=>{ const L=levelOf(q); const r=el("div","rankrow"+(q.id===P.id?" me":""), `<span class="rk">${medal[i]||(i+1)+"."}</span>${avatarHtml(q)}<div class="rn"><b>${esc(q.name||"Lern-Held")}</b><small>Lv ${L.lv} ${L.e} ${L.name}</small></div><span class="pill coins">⚡ ${q.wk.k===weekKey()?q.wk.xp:0}</span>`); c.appendChild(r); });
   scr.appendChild(c); }
@@ -7356,18 +7360,18 @@ function load3D(){ if(window.THREE) return true; const s=document.getElementById
   try{ (0,eval)(s.textContent); return !!window.THREE; }catch(e){ console.error(e); return false; } }
 function webglOk(){ try{ const c=document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl")||c.getContext("experimental-webgl"))); }catch(e){ return false; } }
 
-const M3={"🐕":["dog",0.8],
- "🐈":["cat",0.6],
- "🐇":["rabbit",0.5],
- "🐄":["cow",1.4],
- "🐖":["pig",0.9],
- "🐑":["sheep",0.95],
- "🐐":["goat",1.0],
- "🐎":["horse",1.7],
- "🐔":["chicken",0.55],
+const M3={"🐕":["dog",0.75,0,"walk"],
+ "🐈":["cat",0.45,0,"walk"],
+ "🐇":["rabbit",0.6,0],
+ "🐄":["cow",1.4,0,"walk"],
+ "🐖":["pig",0.8,0,"walk"],
+ "🐑":["sheep",0.95,0,"walk"],
+ "🐐":["goat",1.0,0,"walk"],
+ "🐎":["horse",1.7,0,"walk"],
+ "🐔":["chicken",0.55,0],
  "🐓":["rooster",0.6,0],
  "🦃":["turkey",0.8,0],
- "🐁":["mouse",0.35],
+ "🐁":["mouse",0.3,0],
  "🐹":["hamster",0.4,0],
  "🦙":["llama",1.7,0,"walk"],
  "🦉":["owl",0.6,0],
@@ -7402,7 +7406,7 @@ const M3={"🐕":["dog",0.8],
  "🦂":["scorpion",1.1,0],
  "🦁":["lion",1.3,0],
  "🐆":["leopard",1.0,0,"walk"],
- "🦓":["zebra",1.6],
+ "🦓":["zebra",1.5,0,"walk"],
  "🦒":["giraffe",3.2,0],
  "🐘":["elephant",2.6,0],
  "🦏":["rhino",1.7,0],
@@ -7434,16 +7438,17 @@ const M3={"🐕":["dog",0.8],
  "🐙":["octopus",1.3,0],
  "🦑":["squid",1.2,0],
  "🦀":["crab",0.45,0],
- "🐠":["clownfish",0.5],
+ "🪼":["jellyfish",0.9,0,"jelly"],
+ "🐠":["clownfish",0.6,0,"fish"],
  "🐡":["blowfish",0.5,0,"fish"],
  "🦞":["lobster",0.9,0],
- "🦕":["sauropod",1.5],
- "🦖":["trex",2.2],
+ "🦕":["sauropod",2.8,0,"walk"],
+ "🦖":["trex",2.4,0],
  "🐉":["dragon",1.6,0,"walk"]};
-/* Echte 3D-Modelle (Ordner models/): Quaternius und Mint (CC0), vinish.dev (CC BY 4.0).
+/* Echte 3D-Modelle (Ordner models/): Mint (CC0), vinish.dev (CC BY 4.0), Clownfisch selbst erzeugt (tools/make-clownfish.mjs).
    PolyWorld (MIT, teils CC BY 4.0): fotorealistische Insekten, Reptilien und Meerestiere. Alle Quellen: models/CREDITS.md
    Eintrag: [Datei, Größe in Metern, (nur Kopf-Modelle:) [Körper, Bauch, Schwanz, Beine] oder 0, (ohne eigene Animation:) Biegung]
-   Biegung: "fish" = Schwanz schlägt seitlich, "fluke" = Schwanz schlägt auf und ab, "walk" = vier Beine laufen */
+   Biegung: "fish" = Schwanz schlägt seitlich, "fluke" = Schwanz schlägt auf und ab, "walk" = vier Beine laufen, "jelly" = Schirm pumpt und Fangarme wehen */
 const MODEL3={ cache:{}, loader:null };
 function modelLoad(id){ const T=window.THREE; if(MODEL3.cache[id]) return MODEL3.cache[id];
   if(!MODEL3.loader){ MODEL3.loader=new T.GLTFLoader(); MODEL3.loader.setMeshoptDecoder(T.MeshoptDecoder); }
@@ -7458,7 +7463,8 @@ function modelLoad(id){ const T=window.THREE; if(MODEL3.cache[id]) return MODEL3
 function bendModel(g, kind){ if(g.bend) return g.bend; const T=window.THREE, U=g.bend={uT:{value:0}, uA:{value:0}, uH:{value:1}}; g.scene.updateMatrixWorld(true);
   const bx=new T.Box3().setFromObject(g.scene); U.uH.value=bx.max.y-bx.min.y;
   const code={fish:"float f=clamp(.5-q.z,0.,1.); q.x+=sin(uT*1.3+q.z*5.)*(.012+.085*f*f);", fluke:"float f=clamp(.5-q.z,0.,1.); q.y+=sin(uT+q.z*4.)*(.01+.085*f*f);",
-    walk:"float f=1.-smoothstep(.0,.52*uH,q.y); float w=uT+(q.x*q.z>0.?0.:3.1416); q.z+=sin(w)*f*uA*.13*uH; q.y+=max(0.,cos(w))*f*uA*.05*uH;"}[kind];
+    walk:"float f=1.-smoothstep(.0,.52*uH,q.y); float w=uT+(q.x*q.z>0.?0.:3.1416); q.z+=sin(w)*f*uA*.13*uH; q.y+=max(0.,cos(w))*f*uA*.05*uH;",
+    jelly:"float f=clamp(1.-q.y/uH,0.,1.); q.xz*=1.+sin(uT*.8-f*2.5)*.09*smoothstep(.02,.4,f); q.y+=sin(uT*.8)*.03*uH*(1.-f); q.x+=sin(uT*.55+q.y*7.)*.05*uH*f*f; q.z+=cos(uT*.47+q.y*6.)*.05*uH*f*f;"}[kind];
   g.scene.traverse(m=>{ if(!m.isMesh) return; const N={value:m.matrixWorld.clone()}, I={value:m.matrixWorld.clone().invert()};
     const fix=o=>{ const c=o.clone(); c.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,U,{uN:N,uI:I}); sh.vertexShader="uniform float uT,uA,uH; uniform mat4 uN,uI;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n{ vec3 q=(uN*vec4(transformed,1.)).xyz; "+code+" transformed=(uI*vec4(q,1.)).xyz; }"); }; c.customProgramCacheKey=()=>"bend-"+kind; return c; };
     m.material=Array.isArray(m.material)?m.material.map(fix):fix(m.material); });
@@ -8038,9 +8044,8 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
   c.innerHTML=`<h2>ℹ️ Quellen und Lizenzen</h2>
   <p class="hint">Aufgaben, Texte, Spielideen, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht. Die 3D-Tiere, die Tierfotos und die 3D-Technik stammen von anderen und dürfen frei benutzt werden, auch gewerblich. Bei einigen muss man den Namen nennen. Das geschieht hier.</p>
   <details><summary>🦁 3D-Tiere</summary><div class="hint">
-   <p><b>Mint</b> (${A("https://mint.gg/free-3d-models","mint.gg/free-3d-models")}), ${CC0}, gemeinfrei: die meisten Säugetiere und Vögel, dazu Krokodil, Krebs, Kugelfisch, Dodo und Drache.</p>
-   <p><b>Quaternius</b> (${A("https://quaternius.com/","quaternius.com")}), ${CC0}, gemeinfrei: Hund, Katze, Kuh, Schwein, Schaf, Ziege, Pferd, Maus, Zebra, Clownfisch und die Dinosaurier. Das Huhn stammt von <b>vertexcat</b> (${A("https://vertexcat.itch.io/farm-animals-set","vertexcat.itch.io")}, ${CC0}).</p>
-   <p><b>Harvest Hollow</b> von Krasimir Kralev (${A("https://github.com/KrasimirKralev/harvest-hollow","github.com/KrasimirKralev/harvest-hollow")}), MIT-Lizenz, Copyright (c) 2026 Krasimir Kralev: der Hase, und die Umwandlung von Hund, Katze, Kuh, Schwein, Schaf, Ziege, Pferd und Huhn.</p>
+   <p><b>Mint</b> (${A("https://mint.gg/free-3d-models","mint.gg/free-3d-models")}), ${CC0}, gemeinfrei: alle Säugetiere und Vögel, die nicht weiter unten stehen, dazu Krokodil, Krebs, Kugelfisch, Qualle, Dodo, die Dinosaurier und der Drache.</p>
+   <p><b>Selbst gemacht</b>: Der Clownfisch wurde für den Lern-Zoo per Programm erzeugt, Form und Haut.</p>
    <p><b>vinish.dev</b>, ${BY4}: „Lion“, „African Elephant“, „Giraffe“, „Rhinoceros“, „Hippopotamus“, „Camel“ und „Red Fox“ by vinish.dev (${A("https://vinish.dev/free-3d-models/","vinish.dev/free-3d-models")}). Geändert: auf einheitliche Größe gebracht, die Renn-Bewegung entfernt, den Löwen vereinfacht, kleiner gespeichert.</p>
    <p><b>PolyWorld</b> (PolyAnimal und PolyAqua) von Henry Luo (${A("https://github.com/henry-luo/polyworld","github.com/henry-luo/polyworld")}), MIT-Lizenz, Copyright (c) 2026 Henry Luo: Frosch, Schildkröte, Schlange, Eidechse, Schnecke, Raupe, Schmetterling, Biene, Marienkäfer, Ameise, Grille, Spinne, Skorpion, Robbe, Wal, Delfin, Hai, Oktopus, Tintenfisch und Hummer. Geändert: gedreht, auf einheitliche Größe gebracht, Bewegungen umbenannt und gekürzt, kleiner gespeichert.</p>
    <p>Darin mit Namensnennung (${BY4}): Der <b>Schmetterling</b> trägt eine Flügelzeichnung nach einem Foto des Natural History Museum, London (© The Trustees of the Natural History Museum, London, Beleg BMNHE_1061754_22424, ${A("https://www.gbif.org/occurrence/1291201013","GBIF")}), von Henry Luo zugeschnitten, gespiegelt und in den Farben angepasst. Die Körperform der <b>Ameise</b> folgt Antscan-Daten von Julian Katzke, Francisco Hita Garcia, Philipp D. Lösel, Tomáš Faragó, Evan P. Economo, Thomas van de Kamp, Fumika Azuma, Marcus Zuber, Elias Hamann und Chandan Sarkar (2025), Beleg CASENT0709272 (${A("https://doi.org/10.35097/5gvb8gfcw0fm74z6","doi.org/10.35097/5gvb8gfcw0fm74z6")}), von Henry Luo zu einem beweglichen Modell umgebaut. Der Tintenfisch nutzt Maße und Texturen von Nachat (${CC0}).</p>
@@ -8050,8 +8055,8 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
    <ul style="padding-left:1.2em">${photos}</ul>
   </div></details>
   <details><summary>⚙️ Programm-Bausteine</summary><div class="hint">
-   <p><b>three.js</b> r187 (${A("https://threejs.org","threejs.org")}), Copyright © 2010-2026 three.js authors, MIT-Lizenz.<br><b>meshoptimizer</b> (Entpacker für die 3D-Dateien, ${A("https://github.com/zeux/meshoptimizer","github.com/zeux/meshoptimizer")}), Copyright (c) 2016-2026 Arseny Kapoulkine, MIT-Lizenz.<br><b>PolyWorld</b>, Copyright (c) 2026 Henry Luo, MIT-Lizenz.<br><b>Harvest Hollow</b>, Copyright (c) 2026 Krasimir Kralev, MIT-Lizenz.</p>
-   <p>Text der MIT-Lizenz, der für diese vier gilt:</p><pre style="white-space:pre-wrap;font-size:.75rem">${esc(MIT_TEXT)}</pre>
+   <p><b>three.js</b> r187 (${A("https://threejs.org","threejs.org")}), Copyright © 2010-2026 three.js authors, MIT-Lizenz.<br><b>meshoptimizer</b> (Entpacker für die 3D-Dateien, ${A("https://github.com/zeux/meshoptimizer","github.com/zeux/meshoptimizer")}), Copyright (c) 2016-2026 Arseny Kapoulkine, MIT-Lizenz.<br><b>PolyWorld</b>, Copyright (c) 2026 Henry Luo, MIT-Lizenz.</p>
+   <p>Text der MIT-Lizenz, der für diese drei gilt:</p><pre style="white-space:pre-wrap;font-size:.75rem">${esc(MIT_TEXT)}</pre>
   </div></details>
   <p class="hint">Danke an alle, die ihre Arbeit frei zur Verfügung stellen!</p>`;
   return c; }
@@ -8086,7 +8091,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   segRow("Ton & Vorlesen","sound",[["an","An"],["aus","Aus"]]); segRow("Aufgaben automatisch vorlesen","autoread",[["an","An"],["aus","Aus"]]); segRow("Antworten mit vorlesen","readAnswers",[["an","An"],["aus","Aus"]]); segRow("3D-Zoo Qualität","q3d",[["auto","Automatisch"],["spar","Sparsam"],["schoen","Schön"]]); segRow("3D-Tiere","m3d",[["modell","Echte Modelle"],["einfach","Einfache Formen"]]); segRow("Aufgaben pro Tagesrunde","roundLen",[[10,"10"],[15,"15"],[20,"20"],[25,"25"]]);
     // Stimmen
   const vc=el("div","card"); const allV=loadVoices(); vc.innerHTML=`<h2>🗣️ Stimmen</h2><p class="hint">Das Spiel nimmt automatisch die beste installierte Stimme (Premium vor Erweitert vor Standard). Hier kannst du selbst wählen und probehören. Gefunden: <b>${allV.length}</b> Stimmen auf diesem Gerät.</p>`;
-  { // Schöne Stimme über Home Assistant
+  if(extrasOn()){ // Schöne Stimme über Home Assistant (Familien-Extra)
     const hv=el("div",""); hv.style.cssText="border:2px solid #cfe8d6;border-radius:14px;padding:10px 12px;margin:8px 0 14px;background:#f6fbf7";
     hv.innerHTML=`<h3 style="margin:2px 0 4px">✨ Schöne Stimme über Home Assistant</h3><p class="hint">Liest mit den natürlichen Stimmen aus deinem Nabu-Casa-Abo vor (Deutsch, Französisch, Luxemburgisch mit deutscher Stimme). Dafür nutzt das Spiel Adresse und Token aus dem Abschnitt <b>🏠 Home Assistant</b> weiter unten. Schon gehörte Sätze bleiben auf dem Gerät, die nächsten Aufgaben werden vorgeladen. Ohne Internet, ohne Token oder wenn Home Assistant zu lange braucht, liest die Gerätestimme.</p>`;
     const st=el("p","hint",""); const showSt=()=>{ st.innerHTML=ST.settings.haVoice==="aus"?"Aus: es liest die Gerätestimme.":!haApiOk()?"⚠️ Noch nicht aktiv: unten bei 🏠 Home Assistant Adresse und Token eintragen.":Date.now()<HAV.downUntil?"⚠️ Home Assistant war gerade nicht erreichbar ("+esc(HAV.lastErr)+"). Die Gerätestimme springt ein, in 1 Minute versucht es das Spiel wieder.":"✓ Aktiv"+(HAV.lastMs?" · letzter neuer Satz in "+(HAV.lastMs/1000).toFixed(1).replace(".",",")+" s":""); };
@@ -8130,12 +8135,14 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   const hc=el("div","card"); hc.innerHTML=`<h2>🏠 Home Assistant</h2><p class="hint">Nach jeder Runde meldet das Spiel Münzen, Level und Serie an Home Assistant. Die erste geschaffte Tagesrunde des Tages gibt dort einen echten Stern. Eingelöste Gutscheine kommen als Nachricht. Trage hier die Webhook-Adresse ein (sie bleibt nur auf diesem Gerät und im privaten Spielstand).</p>`;
   const hu=el("input","txtin"); hu.type="password"; hu.placeholder="https://…ui.nabu.casa/api/webhook/…"; hu.value=ST.settings.haUrl||""; hu.onchange=()=>{ ST.settings.haUrl=hu.value.trim(); save(); toast("Gespeichert"); }; hc.appendChild(hu);
   hc.appendChild(el("h3","","Wer ist wer in Home Assistant?"));
+  { const hp=el("input","txtin"); hp.placeholder="Personen in Home Assistant, mit Komma getrennt"; hp.value=haPeople().join(", "); hp.onchange=()=>{ ST.settings.haPeople=hp.value.trim(); save(); renderParents(); }; hc.appendChild(hp);
+    hc.appendChild(el("p","hint","Die Namen so schreiben wie in den Zählern von Home Assistant (klein, ohne Leerzeichen). Sie bleiben auf diesem Gerät.")); }
   Object.values(ST.profiles).forEach(q=>{ ensureRewards(q); const r=el("div","setrow",`<span>${q.avatar||""} <b>${esc(q.name||"Lern-Held")}</b></span>`); const sl=el("select","txtin"); sl.style.maxWidth="160px";
-    sl.innerHTML=`<option value="">– nicht melden –</option>`+HA_PEOPLE.map(n=>`<option value="${n}">${n[0].toUpperCase()+n.slice(1)}</option>`).join(""); sl.value=q.haName||""; sl.onchange=()=>{ q.haName=sl.value; save(); }; r.appendChild(sl); hc.appendChild(r); });
+    sl.innerHTML=`<option value="">– nicht melden –</option>`+haPeople().map(n=>`<option value="${esc(n)}">${esc(n[0].toUpperCase()+n.slice(1))}</option>`).join(""); sl.value=q.haName||""; sl.onchange=()=>{ q.haName=sl.value; save(); }; r.appendChild(sl); hc.appendChild(r); });
   const tb2=el("button","softbtn","📡 Jetzt an Home Assistant senden"); tb2.onclick=()=>{ if(!ST.settings.haUrl){ toast("Bitte zuerst die Webhook-Adresse eintragen."); return; } Promise.all(Object.values(ST.profiles).map(q=>sendHA(q,"sync"))).then(()=>toast("Gesendet. In Home Assistant sollten die Werte jetzt stehen.",3000)); };
   hc.appendChild(tb2);
   hc.appendChild(el("h3","","⭐ Sterne in Münzen tauschen (1 ⭐ = "+STAR_COINS+" 🪙)"));
-  hc.appendChild(el("p","hint",`Damit das Spiel die Sterne aus Home Assistant lesen und tauschen kann, braucht es einmalig drei Dinge:<br>1. In Home Assistant unter <b>Einstellungen › System › Netzwerk › HTTP-Server</b> bei <b>CORS allowed origins</b> diese Adresse eintragen: <code>${esc(location.origin&&location.origin.startsWith("http")?location.origin:"https://mariohermess-cloud.github.io")}</code> (Home Assistant startet danach neu, die Änderung bitte bestätigen).<br>2. Am besten einen eigenen Benutzer <b>„Lernspiel“</b> ohne Admin-Rechte anlegen, als dieser anmelden und unter <b>Profil › Sicherheit › Langlebige Zugriffstoken</b> einen Token erstellen.<br>3. Hier die Adresse von Home Assistant (z. B. <code>https://…ui.nabu.casa</code>) und den Token eintragen. Beides bleibt nur auf diesem Gerät und wird nicht auf GitHub gespeichert.`));
+  hc.appendChild(el("p","hint",`Damit das Spiel die Sterne aus Home Assistant lesen und tauschen kann, braucht es einmalig drei Dinge:<br>1. In Home Assistant unter <b>Einstellungen › System › Netzwerk › HTTP-Server</b> bei <b>CORS allowed origins</b> diese Adresse eintragen: <code>${esc(location.origin&&location.origin.startsWith("http")?location.origin:"die Adresse, unter der das Spiel im Browser läuft")}</code> (Home Assistant startet danach neu, die Änderung bitte bestätigen).<br>2. Am besten einen eigenen Benutzer <b>„Lernspiel“</b> ohne Admin-Rechte anlegen, als dieser anmelden und unter <b>Profil › Sicherheit › Langlebige Zugriffstoken</b> einen Token erstellen.<br>3. Hier die Adresse von Home Assistant (z. B. <code>https://…ui.nabu.casa</code>) und den Token eintragen. Beides bleibt nur auf diesem Gerät und wird nicht auf GitHub gespeichert.`));
   const hb=el("input","txtin"); hb.placeholder="https://…ui.nabu.casa"; hb.value=ST.settings.haBase||""; hb.onchange=()=>{ ST.settings.haBase=hb.value.trim(); save(); toast("Gespeichert"); }; hc.appendChild(hb);
   const ht=el("input","txtin"); ht.type="password"; ht.placeholder="Langlebiger Zugriffstoken"; ht.style.marginTop="6px"; ht.value=ST.settings.haToken||""; ht.onchange=()=>{ ST.settings.haToken=ht.value.trim(); save(); toast("Gespeichert"); }; hc.appendChild(ht);
   const hs=el("p","hint",""); const tb3=el("button","softbtn","🔌 Verbindung testen"); tb3.style.marginTop="8px";
@@ -8143,20 +8150,20 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
     let bad=false; const out=[]; for(const q of Object.values(ST.profiles)){ if(!q.haName) continue; try{ const i=await haStars(q); out.push(`${q.name||q.haName}: ${i.stars} ⭐ (schon getauscht: ${i.swapped})`); }catch(e){ bad=true; out.push(`${q.name||q.haName}: ${e.message==="Failed to fetch"||e.name==="TypeError"?"keine Verbindung (meist fehlt der CORS-Eintrag aus Schritt 1 oder die Adresse stimmt nicht)":e.message}`); } }
     hs.textContent=out.length?(bad?"⚠️ ":"✓ ")+out.join(" · "):"Verbunden, aber kein Profil ist einer Person zugeordnet."; haCollectAll(true); };
   tb3.onclick=(f=>()=>f().catch(e=>{ hs.textContent=(e&&e.message==="Failed to fetch")?"Keine Verbindung. Meist fehlt der CORS-Eintrag (Schritt 1) oder die Adresse stimmt nicht.":"Fehler: "+(e&&e.message); }))(tb3.onclick);
-  hc.appendChild(tb3); hc.appendChild(hs); scr.appendChild(hc);
+  hc.appendChild(tb3); hc.appendChild(hs); if(extrasOn()) scr.appendChild(hc);
   scr.appendChild(creditsCard());
   scr.appendChild(sc);
   // Sicherung
-  const bc=el("div","card"); bc.innerHTML=`<h2>☁️ Spielstand sichern</h2>
-   <h3>GitHub (automatisch, für iPad und Android)</h3>
+  const bc=el("div","card"); bc.innerHTML=`<h2>💾 Spielstand sichern</h2>
+   <div id="ghbox"><h3>GitHub (automatisch, für iPad und Android)</h3>
    <p class="hint">Der Spielstand aller Profile wird in einem <b>privaten (geheimen) Gist</b> in deinem GitHub-Konto gespeichert und auf allen Geräten zusammengeführt. So geht's: Auf github.com › Settings › Developer settings › Personal access tokens einen Token mit der Berechtigung <b>„Gists: Read and write“</b> (bzw. Scope „gist“) erstellen und hier einfügen. Auf dem zweiten Gerät denselben Token eintragen, die Gist-ID wird dann automatisch gefunden.</p>
    <input class="txtin" id="ghtoken" type="password" placeholder="GitHub-Token (ghp_… oder github_pat_…)" value="${esc(ST.sync.token||"")}">
    <input class="txtin" id="ghgist" placeholder="Gist-ID (wird automatisch angelegt)" value="${esc(ST.sync.gist||"")}" style="margin-top:6px">
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="softbtn" id="ghsave">Speichern & verbinden</button><button class="softbtn" id="ghup">⬆ Jetzt hochladen</button><button class="softbtn" id="ghdown">⬇ Von GitHub laden</button></div>
-   <p class="hint" id="ghstatus">${ST.sync.last?"Zuletzt synchronisiert: "+new Date(ST.sync.last).toLocaleString("de-DE"):"Noch nicht verbunden."}</p>
-   <h3>Als Datei</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="softbtn" id="fexp">⬇ Datei sichern</button><label class="softbtn">⬆ Datei laden<input type="file" id="fimp" accept=".json,application/json" style="display:none"></label></div>
+   <p class="hint" id="ghstatus">${ST.sync.last?"Zuletzt synchronisiert: "+new Date(ST.sync.last).toLocaleString("de-DE"):"Noch nicht verbunden."}</p></div>
+   <h3>Als Datei</h3><p class="hint">Der Spielstand liegt nur auf diesem Gerät. Mit der Datei lässt er sich sichern und auf ein anderes Gerät mitnehmen.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="softbtn" id="fexp">⬇ Datei sichern</button><label class="softbtn">⬆ Datei laden<input type="file" id="fimp" accept=".json,application/json" style="display:none"></label></div>
    <h3>Zurücksetzen</h3><button class="softbtn danger" id="freset">🗑 Alles löschen</button>`;
-  scr.appendChild(bc);
+  scr.appendChild(bc); if(!extrasOn()) $("ghbox").style.display="none";
   $("ghsave").onclick=async()=>{ ST.sync.token=$("ghtoken").value.trim(); ST.sync.gist=$("ghgist").value.trim(); save(); await syncNow(true); renderParents(); };
   $("ghup").onclick=async()=>{ await syncNow(true); renderParents(); };
   $("ghdown").onclick=async()=>{ await syncDown(true); renderParents(); };
@@ -8194,6 +8201,7 @@ let syncTimer=null; function scheduleSync(){ if(!ST.sync||!ST.sync.token||!ST.sy
    14) START
    ================================================================ */
 (async function boot(){
+  try{ const f=new URLSearchParams(location.search).get("familie"); if(f==="1"||f==="0"){ ST.settings.extras=f==="1"?"an":"aus"; save(); } }catch(e){}
   if(ST.sync.token){ await syncDown(false); }
   if(!prof()){ if(Object.keys(ST.profiles).length){ ST.active=Object.keys(ST.profiles)[0]; } }
   if(!prof()){ renderStart(); showScreen("start"); }

@@ -8,11 +8,9 @@ unter „Quellen und Lizenzen“.
 | three.js r187 | in `index.html` eingebettet | three.js authors | MIT | Urheber- und Lizenzhinweis mitgeben |
 | meshoptimizer (Entpacker, Teil des three.js-Pakets) | in `index.html` eingebettet | Arseny Kapoulkine | MIT | Urheber- und Lizenzhinweis mitgeben |
 | PolyWorld (PolyAnimal, PolyAqua), 20 Modelle | `models/` | Henry Luo | MIT, zwei Teile CC BY 4.0 | Hinweis mitgeben, Namen nennen |
-| Harvest Hollow, 1 Modell und 8 Umwandlungen | `models/` | Krasimir Kralev | MIT | Urheber- und Lizenzhinweis mitgeben |
 | vinish.dev, 7 Modelle | `models/` | vinish.dev | CC BY 4.0 | Namen nennen, Änderungen angeben |
-| Mint, 43 Modelle | `models/` | Mint (mint.gg) | CC0 1.0 | keine |
-| Quaternius, 12 Modelle | `models/` | Quaternius | CC0 1.0 | keine |
-| vertexcat, 1 Modell | `models/` | vertexcat | CC0 1.0 | keine |
+| Mint, 57 Modelle | `models/` | Mint (mint.gg) | CC0 1.0 | keine |
+| Clownfisch, 1 Modell | `models/`, erzeugt mit `tools/make-clownfish.mjs` | eigenes Modell des Lern-Zoo | gehört zur App | keine |
 | 80 Tierfotos | `photos/` | siehe `photos/CREDITS.md` | CC BY 2.0 | Titel, Namen, Fundstelle und Lizenz nennen, Änderungen angeben |
 
 Einzelheiten zu jedem Modell stehen in [models/CREDITS.md](models/CREDITS.md), zu jedem Foto in
@@ -33,7 +31,6 @@ Der folgende Text gilt für diese Bestandteile:
 - three.js: Copyright © 2010-2026 three.js authors
 - meshoptimizer: Copyright (c) 2016-2026 Arseny Kapoulkine
 - PolyWorld (PolyAnimal, PolyAqua): Copyright (c) 2026 Henry Luo
-- Harvest Hollow: Copyright (c) 2026 Krasimir Kralev
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy
