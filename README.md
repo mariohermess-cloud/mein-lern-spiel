@@ -1,7 +1,7 @@
 # Mein Lern-Spiel · Lern-Zoo
 
 Offline-Lernspiel (eine einzige HTML-Datei) für Kinder der **1. bis 6. Klasse** im Luxemburger Schulrahmen:
-Mathe, Deutsch, Französisch, Sachkunde und Luxemburgisch.
+Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
 
 ## Live (GitHub Pages)
 
@@ -9,12 +9,15 @@ Mathe, Deutsch, Französisch, Sachkunde und Luxemburgisch.
 
 ## So funktioniert es
 
-- **Jeden Tag eine Tagesrunde** (Standard 15 Aufgaben, ca. 10–15 Minuten) aus allen fünf Fächern.
+- **Jeden Tag eine Tagesrunde** (Standard 15 Aufgaben, ca. 10–15 Minuten) aus allen sechs Fächern.
   Im Kalender kann man vorarbeiten und verpasste Tage nachholen; jede Wiederholung bringt neue Aufgaben.
-- **Aufgaben werden erzeugt**: rund 90 Fertigkeiten (z. B. Uhrzeit, Geld, Zahlenstrahl, Waage, Diagramme,
-  Brüche, Hör-Diktat, Wortarten sortieren, Lesetexte, Vokabeln, Tierklassen, Planeten …) in 9 Darstellungen
+- **Aufgaben werden erzeugt**: rund 115 Fertigkeiten (z. B. Uhrzeit, Geld, Zahlenstrahl, Waage, Diagramme,
+  Brüche, Hör-Diktat, Wortarten sortieren, Lesetexte, Vokabeln, Tierklassen, Planeten …) in 13 Darstellungen
   (Auswählen, Zahlen tippen, Richtig/Falsch, Buchstaben bauen, Reihenfolge, Sortieren mit Ziehen,
   Verbinden, Lesetext mit Fragen, Blitzrunde).
+- **Denken & Alltag** 🧠: Logik (Muster-Tafeln, Tier-Sudoku, Wege programmieren, Schließen …), Alltag (Fahrplan, Angebote
+  vergleichen, Rezepte, Zeitplan, Karte, Sparen …), Forschen und Lesen (fairer Versuch, Daten, Quellen, Texte). Eigene Aufgaben
+  im Stil von PISA, TIMSS und PIRLS; eine 15er-Tagesrunde enthält aus jeder der drei Gruppen eine Aufgabe.
 - **Schwierigkeit passt sich an**: Klasse + Zeitpunkt im Schuljahr + wie gut die Fertigkeit zuletzt klappte.
   Falsch gelöste Aufgaben kommen als Wiederholung zurück.
 - **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Avatar-Shop, 4 Mini-Spiele
