@@ -16,8 +16,8 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
   (Auswählen, Zahlen tippen, Richtig/Falsch, Buchstaben bauen, Reihenfolge, Sortieren mit Ziehen,
   Verbinden, Lesetext mit Fragen, Blitzrunde).
 - **Denken & Alltag** 🧠: Logik (Muster-Tafeln, Tier-Sudoku, Wege programmieren, Schließen …), Alltag (Fahrplan, Angebote
-  vergleichen, Rezepte, Zeitplan, Karte, Sparen …), Forschen und Lesen (fairer Versuch, Daten, Quellen, Texte). Eigene Aufgaben
-  im Stil von PISA, TIMSS und PIRLS; eine 15er-Tagesrunde enthält aus jeder der drei Gruppen eine Aufgabe.
+  vergleichen, Rezepte, Zeitplan, Karte, Sparen …), Forschen und Lesen (fairer Versuch, Daten, Quellen, Texte). Alle Aufgaben
+  sind eigene; sie üben verstehen, planen, lösen und prüfen. Eine 15er-Tagesrunde enthält aus jeder der drei Gruppen eine Aufgabe.
 - **Schwierigkeit passt sich an**: Klasse + Zeitpunkt im Schuljahr + wie gut die Fertigkeit zuletzt klappte.
   Falsch gelöste Aufgaben kommen als Wiederholung zurück.
 - **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Avatar-Shop, 4 Mini-Spiele
@@ -36,6 +36,13 @@ Der Spielstand liegt im Browser (`localStorage`). Damit er auf mehreren Geräten
 
 Hinweis: Diese Repo ist öffentlich, darum wird der Spielstand bewusst nicht hier, sondern im privaten Gist gespeichert.
 
+### Familien-Extras
+
+GitHub-Sicherung, Home Assistant (Sterne, Münzen melden) und die „schöne Stimme“ sind Extras für zu Hause. In einer frischen
+Installation sind sie unsichtbar und tun nichts; das Spiel spricht dann mit keinem fremden Server. Sie erscheinen im
+Elternbereich, sobald auf dem Gerät schon etwas davon eingerichtet ist, oder einmalig mit `?familie=1` hinter der Adresse
+(`?familie=0` blendet sie wieder aus). Namen, Adressen und Token stehen nur auf dem Gerät, nicht im Programm.
+
 ## Technik & Erweitern
 
 Eine `index.html` ohne Abhängigkeiten. Wortlisten stehen im Abschnitt **DATEN**, neue Aufgabentypen im
@@ -44,12 +51,17 @@ Name und Klasse bleiben, gesammelte Sterne werden zu Münzen.
 
 Lizenz: MIT.
 
-## 3D-Zoo und Danke
+## Quellen und Lizenzen
 
-Die 3D-Tiere stammen von **Quaternius** (CC0), **3moji** (3moji.org, CC BY-SA 4.0) und **PolyWorld** von Henry Luo
-(MIT, einzelne Teile CC BY 4.0), **Mint** (CC0) und **vinish.dev** (CC BY 4.0), einige Bauernhof-Tiere
-in der CC0-Umwandlung aus *Harvest Hollow*. Einzelheiten: [models/CREDITS.md](models/CREDITS.md).
-3D-Technik: [three.js](https://threejs.org) (MIT).
+Aufgaben, Texte, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht. Was von anderen stammt, darf auch
+gewerblich benutzt werden (Stand der Prüfung: 21.12.2026):
 
-Die **Tierfotos** auf den Tierkarten stammen von Flickr (über Open Images V7), alle unter CC BY 2.0.
-Namen und Links: [photos/CREDITS.md](photos/CREDITS.md).
+- **3D-Tiere**: **Mint** (CC0, gemeinfrei), **vinish.dev** (CC BY 4.0) und **PolyWorld** von Henry Luo
+  (MIT, zwei Teile CC BY 4.0). Der Clownfisch ist ein eigenes Modell (`tools/make-clownfish.mjs`).
+  Einzelheiten: [models/CREDITS.md](models/CREDITS.md).
+- **Tierfotos**: 80 Fotos von Flickr (über Open Images V7), alle unter CC BY 2.0.
+  Titel, Namen und Links: [photos/CREDITS.md](photos/CREDITS.md).
+- **3D-Technik**: [three.js](https://threejs.org) und meshoptimizer (MIT).
+  Lizenztexte: [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+
+In der App steht dasselbe im Elternbereich unter „Quellen und Lizenzen“.

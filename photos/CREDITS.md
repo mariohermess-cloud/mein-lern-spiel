@@ -2,16 +2,19 @@
 
 Alle Fotos stammen von Flickr und wurden über den Datensatz [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) ausgewählt.
 Lizenz jedes Fotos laut Datensatz: [Creative Commons Attribution 2.0 (CC BY 2.0)](https://creativecommons.org/licenses/by/2.0/).
+Am 21.12.2026 wurde jede Flickr-Seite einzeln geprüft: Alle 80 Fotos sind dort erreichbar und mit CC BY 2.0 gekennzeichnet.
+15 Fotos, die gelöscht, privat oder inzwischen anders lizenziert waren, wurden an diesem Tag ersetzt.
+Die Fotografinnen und Fotografen haben mit dem Lern-Zoo nichts zu tun und empfehlen ihn nicht.
 Änderung: zugeschnitten, auf 640 × 480 verkleinert und als WebP gespeichert.
 
 | Datei | Titel | Fotografin / Fotograf | Original |
 |---|---|---|---|
 | hund.webp | DSC_5812 | [Colin Bowern](https://www.flickr.com/people/colinbowern/) | [Flickr](https://www.flickr.com/photos/colinbowern/4163439575) |
 | katze.webp | Scooter - The Big Boy | [Shelley Ginger](https://www.flickr.com/people/39242181@N00/) | [Flickr](https://www.flickr.com/photos/39242181@N00/2834834000) |
-| hase.webp | Caught in the Open | [Randen Pederson](https://www.flickr.com/people/chefranden/) | [Flickr](https://www.flickr.com/photos/48394718@N00/210404933) |
+| hase.webp | Bunny rabbit, Leslie Street Spit, Toronto, ON | [tsaiproject](https://www.flickr.com/people/tsaiproject/) | [Flickr](https://www.flickr.com/photos/tsaiproject/9406744610) |
 | kuh.webp | Young Cow in White Horse Wood Country Park | [Tim Sheerman-Chase](https://www.flickr.com/people/tim_uk/) | [Flickr](https://www.flickr.com/photos/tim_uk/6093109273) |
 | schwein.webp | Heritage Park, Calgary | [Marilyn Peddle](https://www.flickr.com/people/marilynjane/) | [Flickr](https://www.flickr.com/photos/marilynjane/4765150960) |
-| schaf.webp | Sheep | [xlibber](https://www.flickr.com/people/xlibber/) | [Flickr](https://www.flickr.com/photos/xlibber/3274512265) |
+| schaf.webp | bahhhhhhhhh | [Darren Inouye](https://www.flickr.com/people/inouye/) | [Flickr](https://www.flickr.com/photos/inouye/6368135879) |
 | ziege.webp | Happy goat! | [Neil Piddock](https://www.flickr.com/people/piddysplace/) | [Flickr](https://www.flickr.com/photos/piddysplace/170671409) |
 | pferd.webp | Thoroughbred | [lovelychristy02](https://www.flickr.com/people/9208231@N02/) | [Flickr](https://www.flickr.com/photos/9208231@N02/1120334380) |
 | huhn.webp | Saphie | [nickodoherty](https://www.flickr.com/people/nick-od/) | [Flickr](https://www.flickr.com/photos/nick-od/3892345045) |
@@ -20,14 +23,14 @@ Lizenz jedes Fotos laut Datensatz: [Creative Commons Attribution 2.0 (CC BY 2.0)
 | fuchs.webp | Handsome | [Joni-Pekka Luomala](https://www.flickr.com/people/jeppe2/) | [Flickr](https://www.flickr.com/photos/jeppe2/4511036304) |
 | igel.webp | Nattvandrare | [Stefan Malmesjö](https://www.flickr.com/people/malmesjo/) | [Flickr](https://www.flickr.com/photos/malmesjo/5846395965) |
 | eichhoernchen.webp | squirrel | [adrian8_8](https://www.flickr.com/people/26349479@N07/) | [Flickr](https://www.flickr.com/photos/26349479@N07/3294718547) |
-| hirsch.webp | Richmond Area | [Janssem  Cardoso](https://www.flickr.com/people/janssem/) | [Flickr](https://www.flickr.com/photos/janssem/14547257489) |
+| hirsch.webp | Deer | [jans canon](https://www.flickr.com/people/43158397@N02/) | [Flickr](https://www.flickr.com/photos/43158397@N02/5078750388) |
 | wildschwein.webp | 2012-08-26 Bergtierpark Blindham 041 | [Allie_Caulfield](https://www.flickr.com/people/wm_archiv/) | [Flickr](https://www.flickr.com/photos/wm_archiv/8090701609) |
-| biber.webp | American Beaver (Castor canadensis), Grand Teton National Park | [Ralph Arvesen](https://www.flickr.com/people/rarvesen/) | [Flickr](https://www.flickr.com/photos/rarvesen/8453537208) |
-| otter.webp | Asian Short-clawed otter, Martin Mere July 2009 | [Gidzy](https://www.flickr.com/people/gidzy/) | [Flickr](https://www.flickr.com/photos/gidzy/3777501345) |
+| biber.webp | Grand River Beaver - Painesville, Ohio | [Laszlo Ilyes](https://www.flickr.com/people/laszlo-photo/) | [Flickr](https://www.flickr.com/photos/laszlo-photo/152839527) |
+| otter.webp | River otter | [Joyell VanGelder](https://www.flickr.com/people/40765798@N00/) | [Flickr](https://www.flickr.com/photos/40765798@N00/429190968) |
 | frosch.webp | Grenouille | [Charles de Mille-Isles](https://www.flickr.com/people/demartigny/) | [Flickr](https://www.flickr.com/photos/demartigny/6112589168) |
-| schildkroete.webp | Cruising Buddies | [OakleyOriginals](https://www.flickr.com/people/oakleyoriginals/) | [Flickr](https://www.flickr.com/photos/oakleyoriginals/7052572241) |
+| schildkroete.webp | Pana'ewa Rainforest Zoo--Tortoise Playing with Leaf | [Makuahine Pa'i Ki'i](https://www.flickr.com/people/hawaii-mcgraths/) | [Flickr](https://www.flickr.com/photos/hawaii-mcgraths/4485497761) |
 | schlange.webp | Pyhton | [Ozzy Delaney](https://www.flickr.com/people/24931020@N02/) | [Flickr](https://www.flickr.com/photos/24931020@N02/12865229243) |
-| eidechse.webp | Anole | [&#x27;villian](https://www.flickr.com/people/27113916@N00/) | [Flickr](https://www.flickr.com/photos/27113916@N00/135866965) |
+| eidechse.webp | Anole | ['villian](https://www.flickr.com/people/27113916@N00/) | [Flickr](https://www.flickr.com/photos/27113916@N00/135866965) |
 | krokodil.webp | American Alligator at Philadelphia Zoo | [David Beyer](https://www.flickr.com/people/yomanimus/) | [Flickr](https://www.flickr.com/photos/yomanimus/12580696625) |
 | loewe.webp | African Lion | [John5199](https://www.flickr.com/people/jonnyb558/) | [Flickr](https://www.flickr.com/photos/jonnyb558/10703721713) |
 | tiger.webp | DSC_0141 | [myth](https://www.flickr.com/people/nam21/) | [Flickr](https://www.flickr.com/photos/nam21/6084238816) |
@@ -40,12 +43,12 @@ Lizenz jedes Fotos laut Datensatz: [Creative Commons Attribution 2.0 (CC BY 2.0)
 | kamel.webp | camello en Rajasthan | [Pablo Nicolás Taibi Cicare](https://www.flickr.com/people/cirque-du-pablo/) | [Flickr](https://www.flickr.com/photos/cirque-du-pablo/2254528745) |
 | lama.webp | A well-fed llama | [Dave Lonsdale](https://www.flickr.com/people/davelonsdale/) | [Flickr](https://www.flickr.com/photos/davelonsdale/5744865445) |
 | kaenguru.webp | Eastern Grey Kangaroo (Macropus giganteus) | [Ron Knight](https://www.flickr.com/people/sussexbirder/) | [Flickr](https://www.flickr.com/photos/sussexbirder/8608759871) |
-| koala.webp | King of the gumtrees | [Karen Hull](https://www.flickr.com/people/32972667@N07/) | [Flickr](https://www.flickr.com/photos/32972667@N07/3209566484) |
+| koala.webp | Koala / Australia | [Michael Mayer](https://www.flickr.com/people/michael_mayer/) | [Flickr](https://www.flickr.com/photos/michael_mayer/16386004307) |
 | panda.webp | Bon appetite! | [Sherpas 428](https://www.flickr.com/people/sherpas428/) | [Flickr](https://www.flickr.com/photos/sherpas428/21534667840) |
 | affe.webp | Vervet Monkey | [Ben Tullis](https://www.flickr.com/people/tullis/) | [Flickr](https://www.flickr.com/photos/tullis/5265227337) |
-| gorilla.webp | gorilla yawn | [chadh](https://www.flickr.com/people/chadh-flickr/) | [Flickr](https://www.flickr.com/photos/chadh-flickr/468165725) |
-| orangutan.webp | Closeup of stuffed orangutang | [Hanumann](https://www.flickr.com/people/40883475@N00/) | [Flickr](https://www.flickr.com/photos/40883475@N00/4336375190) |
-| faultier.webp | Creatures of Costa Rica #creaturesofcostarica #costarica #animals #vacation #sloth #perezoso | [Alberto Otero García](https://www.flickr.com/people/albertoog/) | [Flickr](https://www.flickr.com/photos/albertoog/14989713222) |
+| gorilla.webp | Brookfield Zoo gorilla | [Upsilon Andromedae](https://www.flickr.com/people/upsand/) | [Flickr](https://www.flickr.com/photos/upsand/1437031138) |
+| orangutan.webp | Urangutan | [Pedro Alonso](https://www.flickr.com/people/pedroalonso/) | [Flickr](https://www.flickr.com/photos/pedroalonso/4700951201) |
+| faultier.webp | Choloepus_didactylus_2_-_Buffalo_Zoo | [Dave Pape](https://www.flickr.com/people/dpape/) | [Flickr](https://www.flickr.com/photos/dpape/2733424567) |
 | baer.webp | DSC_0997 | [Marshmallow](https://www.flickr.com/people/tmarschner/) | [Flickr](https://www.flickr.com/photos/tmarschner/2728816091) |
 | eisbaer.webp | Kansas City Zoo 2011-8-1-2 | [Josh Grenier](https://www.flickr.com/people/jdg32373/) | [Flickr](https://www.flickr.com/photos/jdg32373/6032236119) |
 | pinguin.webp | Gentoo Penguin | [Alex Slaven](https://www.flickr.com/people/ajaysphotography/) | [Flickr](https://www.flickr.com/photos/ajaysphotography/9057708159) |
@@ -68,20 +71,20 @@ Lizenz jedes Fotos laut Datensatz: [Creative Commons Attribution 2.0 (CC BY 2.0)
 | grille.webp | Orthoptera | [Sam Fraser-Smith](https://www.flickr.com/people/samfrasersmith/) | [Flickr](https://www.flickr.com/photos/samfrasersmith/4483175595) |
 | spinne.webp | lunch | [Pixel Addict](https://www.flickr.com/people/pixel_addict/) | [Flickr](https://www.flickr.com/photos/pixel_addict/978704460) |
 | skorpion.webp | Scorpion | [Col Ford and Natasha de Vere](https://www.flickr.com/people/col_and_tasha/) | [Flickr](https://www.flickr.com/photos/col_and_tasha/15270413837) |
-| adler.webp | Bald Eagle | [USFWSmidwest](https://www.flickr.com/people/usfwsmidwest/) | [Flickr](https://www.flickr.com/photos/usfwsmidwest/5609970172) |
-| papagei.webp | _MG_4252.jpg | [fabrice](https://www.flickr.com/people/akhen/) | [Flickr](https://www.flickr.com/photos/akhen/5546255976) |
+| adler.webp | Bald Eagle | [Ryan McFarland](https://www.flickr.com/people/zieak/) | [Flickr](https://www.flickr.com/photos/zieak/4467791735) |
+| papagei.webp | Parrot | [iamNigelMorris](https://www.flickr.com/people/34639903@N03/) | [Flickr](https://www.flickr.com/photos/34639903@N03/3292256607) |
 | pfau.webp | IMG_3729 | [Randi Hogsden](https://www.flickr.com/people/randihphotos/) | [Flickr](https://www.flickr.com/photos/randihphotos/166810271) |
 | flamingo.webp | flamingos. | [uncorrectedproofs](https://www.flickr.com/people/uncorrectedproofs/) | [Flickr](https://www.flickr.com/photos/uncorrectedproofs/3779406866) |
 | schwan.webp | London | [gniliep](https://www.flickr.com/people/lifeofpei/) | [Flickr](https://www.flickr.com/photos/lifeofpei/2003903390) |
-| taube.webp | DSC_0005 | [Jade Craven](https://www.flickr.com/people/cravenjade/) | [Flickr](https://www.flickr.com/photos/cravenjade/21845763029) |
+| taube.webp | White Pigeon | [uak_rock](https://www.flickr.com/people/66643486@N00/) | [Flickr](https://www.flickr.com/photos/66643486@N00/3244217320) |
 | rabe.webp | Freeloader | [John Fowler](https://www.flickr.com/people/snowpeak/) | [Flickr](https://www.flickr.com/photos/snowpeak/12214761173) |
 | hahn.webp | Kauai Wildlife | [Jeff](https://www.flickr.com/people/37276114@N02/) | [Flickr](https://www.flickr.com/photos/37276114@N02/14342754545) |
 | truthahn.webp | Turkey | [Kurman Communications, Inc.](https://www.flickr.com/people/kurmanphotos/) | [Flickr](https://www.flickr.com/photos/kurmanphotos/15542223677) |
 | fledermaus.webp | 沖繩熱帶果園 | [Alan Wat](https://www.flickr.com/people/alanwat/) | [Flickr](https://www.flickr.com/photos/alanwat/22474590082) |
-| maus.webp | Deer mice | [U.S. Department of Agriculture](https://www.flickr.com/people/usdagov/) | [Flickr](https://www.flickr.com/photos/usdagov/16750284119) |
+| maus.webp | Ratinho do cerrado / hairy-tailed bolo mouse (Necromys lasiurus) | [Wagner Machado Carlos Lemes](https://www.flickr.com/people/wagner-machado-carlos-lemes/) | [Flickr](https://www.flickr.com/photos/wagner-machado-carlos-lemes/19124078669) |
 | hamster.webp | Hammy the New Year's miracle hamster | [Sara Spildener](https://www.flickr.com/people/saraspildener/) | [Flickr](https://www.flickr.com/photos/saraspildener/4236166288) |
 | waschbaer.webp | CIMG1682 | [yel02](https://www.flickr.com/people/yel02/) | [Flickr](https://www.flickr.com/photos/yel02/215766765) |
-| stinktier.webp | Pepe.. Why you raise your tail like that | [Frank Boston](https://www.flickr.com/people/fixersphotos/) | [Flickr](https://www.flickr.com/photos/fixersphotos/3507610169) |
+| stinktier.webp | Striped Skunk | [USFWS Pacific Southwest Region](https://www.flickr.com/people/usfws_pacificsw/) | [Flickr](https://www.flickr.com/photos/usfws_pacificsw/5710971209) |
 | dachs.webp | BADGER | [Christopher Allen](https://www.flickr.com/people/44705405@N08/) | [Flickr](https://www.flickr.com/photos/44705405@N08/13743444615) |
 | wolf.webp | Gray wolf in Denali National Park | [Matt Zimmerman](https://www.flickr.com/people/16725630@N00/) | [Flickr](https://www.flickr.com/photos/16725630@N00/6068124462) |
 | bison.webp | Buffalo in Yellowstone National Park | [dominik18s](https://www.flickr.com/people/55571726@N05/) | [Flickr](https://www.flickr.com/photos/55571726@N05/8042237971) |

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FB07A"/><stop offset="1" stop-color="#2E7D4F"/></linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F58A2E"/><stop offset="1" stop-color="#E96A1C"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 268) scale(1) translate(-256 -268)">
+    <!-- Ohren -->
+    <path d="M118 236 L104 84 Q102 66 120 76 L232 150 Z" fill="url(#fur)"/>
+    <path d="M394 236 L408 84 Q410 66 392 76 L280 150 Z" fill="url(#fur)"/>
+    <path d="M136 196 L128 112 L196 158 Z" fill="#3B2A22"/>
+    <path d="M376 196 L384 112 L316 158 Z" fill="#3B2A22"/>
+    <!-- Kopf -->
+    <path d="M256 138 C352 138 424 196 432 276 C436 318 386 372 256 440 C126 372 76 318 80 276 C88 196 160 138 256 138 Z" fill="url(#fur)"/>
+    <!-- weisse Wangen -->
+    <path d="M80 282 C84 316 130 366 256 440 C382 366 428 316 432 282 C398 300 340 300 300 268 C286 292 270 304 256 304 C242 304 226 292 212 268 C172 300 114 300 80 282 Z" fill="#FFF6EA"/>
+    <!-- Augen -->
+    <ellipse cx="196" cy="250" rx="20" ry="24" fill="#2B1D17"/><ellipse cx="316" cy="250" rx="20" ry="24" fill="#2B1D17"/>
+    <circle cx="203" cy="241" r="7" fill="#fff"/><circle cx="323" cy="241" r="7" fill="#fff"/>
+    <!-- Nase und Mund -->
+    <path d="M222 388 Q256 368 290 388 Q282 424 256 438 Q230 424 222 388 Z" fill="#2B1D17"/>
+    <!-- Stern: Lernen -->
+    <path d="M256 168 l9 19 21 3 -15 15 4 21 -19 -10 -19 10 4 -21 -15 -15 21 -3 Z" fill="#FFD95A"/>
+  </g>
+</svg>

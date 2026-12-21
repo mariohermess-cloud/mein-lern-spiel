@@ -1,18 +1,16 @@
 # 3D-Tiere im Lern-Zoo: Herkunft und Lizenzen
 
+Stand der Prüfung: 21.12.2026. Alle Modelle dürfen auch gewerblich benutzt werden. Kein Modell verlangt, eigene Werke
+unter derselben Lizenz weiterzugeben. Namensnennung ist nötig bei vinish.dev und bei zwei Teilen aus PolyWorld (CC BY 4.0)
+sowie bei den MIT-Bausteinen (PolyWorld); sie steht hier und in der App unter Eltern, „Quellen und Lizenzen“.
+
 Die Dateien in diesem Ordner wurden für den Lern-Zoo umgewandelt (ausgerichtet, auf 1 m Höhe normiert,
 teils eingefärbt, vereinfacht und mit meshopt/WebP komprimiert).
 
-## 3moji – CC BY-SA 4.0
-Quelle: 3moji 3D Library, https://3moji.org/ (https://github.com/jeremytoys/3moji),
-Lizenz: Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
-Die umgewandelten Dateien stehen ebenfalls unter CC BY-SA 4.0.
-
-hamster, owl, bat, swan, buffalo, eagle, parrot, flamingo, dove, dodo, crab, blowfish, dragon
-
 ## Mint – CC0 1.0 (gemeinfrei)
 Quelle: Mint Free 3D models, https://mint.gg/free-3d-models (jeweils https://mint.gg/free-3d-models/NAME).
-Die Modelle wurden laut Anbieter mit dem KI-Werkzeug „Mint Modeler“ erzeugt und unter CC0 1.0 freigegeben.
+Laut Anbieter sind die Modelle mit dem KI-Werkzeug „Mint Modeler“ erzeugt und unter CC0 1.0 freigegeben
+(„commercial use and no attribution required“, geprüft am 21.12.2026). Jede Datei nennt ihre Fundstelle im Feld `asset.copyright`.
 Änderungen: auf 1 m Höhe normiert, auf rund 7 500 Dreiecke vereinfacht, Texturen auf 512 px (WebP), meshopt.
 
 bear (grizzly-bear), tiger (bengal-tiger), panda (giant-panda), wolf (gray-wolf), gorilla, polarbear (polar-bear),
@@ -21,6 +19,17 @@ deer (red-deer-stag), boar (wild-boar), badger (european-badger), skunk (striped
 hedgehog (european-hedgehog), chipmunk (red-squirrel), beaver (north-american-beaver), otter (river-otter),
 bison (american-bison), penguin (adelie-penguin), duck (mallard-duck), peacock, rooster, turkey (wild-turkey),
 blackbird (common-raven), crocodile, llama
+
+Seit dem 21.12.2026 (Ersatz für die früheren 3moji-Modelle, die unter CC BY-SA 4.0 standen):
+hamster (pet-hamster), owl (eurasian-eagle-owl), bat (fruit-bat), swan (white-swan), buffalo (domestic-water-buffalo),
+eagle (flying-bald-eagle), parrot (rainbow-lorikeet), flamingo (pink-flamingo), dove (white-dove), dodo (dodo-bird),
+crab (red-crab), blowfish (porcupinefish), dragon (green-dragon)
+
+Seit dem 21.12.2026 auch (Ersatz für die kantigen Figuren von Quaternius, vertexcat und Harvest Hollow, die ebenfalls
+frei waren, aber nicht zu den realistischen Tieren passten; die Qualle hatte vorher gar kein Modell):
+jellyfish (lions-mane-jellyfish), dog (golden-retriever-dog), cat (calico-cat), rabbit (european-brown-hare),
+cow (holstein-cow), pig (pink-pig), sheep (woolly-sheep), goat (farm-goat), horse (brown-horse), chicken (brown-hen),
+mouse (field-mouse), zebra (plains-zebra), sauropod (diplodocus), trex (tyrannosaurus-rex)
 
 ## vinish.dev – CC BY 4.0
 Quelle: https://vinish.dev/free-3d-models/wildlife, Lizenz: Creative Commons Attribution 4.0
@@ -53,13 +62,8 @@ Bestandteile mit Namensnennung (CC BY 4.0, https://creativecommons.org/licenses/
   Beleg CASENT0709272 (https://doi.org/10.35097/5gvb8gfcw0fm74z6), von Henry Luo zu einem animierten Modell umgebaut.
 - bee: nutzt CC0-Fotos von iNaturalist. Alle Einzelheiten: https://github.com/henry-luo/polyanimal/blob/main/NOTICE.md
 
-## Quaternius – CC0 1.0 (gemeinfrei)
-Quelle: https://quaternius.com/ (Farm Animals, Animal Packs, Easy Enemy, Fish Pack, Dinosaur Pack,
-Christmas Pack, Ultimate Animated Animals). Lizenz: CC0 1.0 Universal.
-
-- Direkt aus den Quaternius-Packs: mouse (Rat), zebra, clownfish (Fish3), sauropod (Apatosaurus), trex
-- Über die CC0-Umwandlungen des Spiels *Harvest Hollow* (https://github.com/KrasimirKralev/harvest-hollow,
-  Quellen dort in `public/assets/models/CREDITS.md`): dog (Shiba Inu), cat, rabbit, cow, pig,
-  sheep, goat, horse, chicken (Quellen: Quaternius und vertexcat, alle CC0)
+## Eigenes Modell
+clownfish: für den Lern-Zoo per Programm erzeugt (Form und Haut), ohne fremde Vorlage. Das Programm liegt in
+`tools/make-clownfish.mjs` und baut die Datei jederzeit neu.
 
 Danke an alle Künstlerinnen und Künstler!
