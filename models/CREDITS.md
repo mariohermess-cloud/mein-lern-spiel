@@ -8,11 +8,27 @@ Quelle: 3moji 3D Library, https://3moji.org/ (https://github.com/jeremytoys/3moj
 Lizenz: Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 Die umgewandelten Dateien stehen ebenfalls unter CC BY-SA 4.0.
 
-rooster, turkey, hamster, owl, fox, hedgehog, chipmunk, boar, badger, raccoon, skunk, bear, bat, duck, swan,
-beaver, otter, crocodile, hippo, buffalo,
-lion, leopard, giraffe, elephant, rhino, camel, tiger, monkey, gorilla, orangutan, sloth,
-panda, eagle, parrot, peacock, flamingo, dove, blackbird (eingefärbter „bird“), dodo, kangaroo, koala,
-polarbear, penguin, crab, blowfish, dragon
+hamster, owl, bat, swan, buffalo, eagle, parrot, flamingo, dove, dodo, crab, blowfish, dragon
+
+## Mint – CC0 1.0 (gemeinfrei)
+Quelle: Mint Free 3D models, https://mint.gg/free-3d-models (jeweils https://mint.gg/free-3d-models/NAME).
+Die Modelle wurden laut Anbieter mit dem KI-Werkzeug „Mint Modeler“ erzeugt und unter CC0 1.0 freigegeben.
+Änderungen: auf 1 m Höhe normiert, auf rund 7 500 Dreiecke vereinfacht, Texturen auf 512 px (WebP), meshopt.
+
+bear (grizzly-bear), tiger (bengal-tiger), panda (giant-panda), wolf (gray-wolf), gorilla, polarbear (polar-bear),
+koala, leopard, monkey (capuchin-monkey), orangutan, sloth (two-toed-sloth), kangaroo (red-kangaroo), raccoon,
+deer (red-deer-stag), boar (wild-boar), badger (european-badger), skunk (striped-skunk),
+hedgehog (european-hedgehog), chipmunk (red-squirrel), beaver (north-american-beaver), otter (river-otter),
+bison (american-bison), penguin (adelie-penguin), duck (mallard-duck), peacock, rooster, turkey (wild-turkey),
+blackbird (common-raven), crocodile, llama
+
+## vinish.dev – CC BY 4.0
+Quelle: https://vinish.dev/free-3d-models/wildlife, Lizenz: Creative Commons Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/). Namensnennung: „Lion“, „African Elephant“, „Giraffe“,
+„Rhinoceros“, „Hippopotamus“, „Camel“ und „Red Fox“ by vinish.dev.
+Änderungen: auf 1 m Höhe normiert, Lauf-Animation „Run“ entfernt, Löwe vereinfacht, WebP und meshopt.
+
+lion, elephant, giraffe, rhino, hippo, camel, fox
 
 ## PolyWorld (PolyAnimal und PolyAqua) – MIT, einzelne Teile CC BY 4.0
 Quelle: PolyWorld von Henry Luo, https://github.com/henry-luo/polyworld
@@ -41,9 +57,9 @@ Bestandteile mit Namensnennung (CC BY 4.0, https://creativecommons.org/licenses/
 Quelle: https://quaternius.com/ (Farm Animals, Animal Packs, Easy Enemy, Fish Pack, Dinosaur Pack,
 Christmas Pack, Ultimate Animated Animals). Lizenz: CC0 1.0 Universal.
 
-- Direkt aus den Quaternius-Packs: mouse (Rat), deer (Reindeer), zebra, clownfish (Fish3), sauropod (Apatosaurus), trex
+- Direkt aus den Quaternius-Packs: mouse (Rat), zebra, clownfish (Fish3), sauropod (Apatosaurus), trex
 - Über die CC0-Umwandlungen des Spiels *Harvest Hollow* (https://github.com/KrasimirKralev/harvest-hollow,
-  Quellen dort in `public/assets/models/CREDITS.md`): dog (Shiba Inu), wolf (Husky), cat, rabbit, cow, pig,
-  sheep, goat, horse, chicken, llama (Alpaca), bison (Quellen: Quaternius und vertexcat, alle CC0)
+  Quellen dort in `public/assets/models/CREDITS.md`): dog (Shiba Inu), cat, rabbit, cow, pig,
+  sheep, goat, horse, chicken (Quellen: Quaternius und vertexcat, alle CC0)
 
 Danke an alle Künstlerinnen und Künstler!
