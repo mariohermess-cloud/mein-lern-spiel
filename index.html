@@ -6843,7 +6843,7 @@ function validTask(t){ if(!t||!t.kind) return false;
 const B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const SEEN_MAX=60000, FRESH_PARTS=.6;
 function fp4(key){ const h=hashStr(key)>>>8; return B64[h>>>18&63]+B64[h>>>12&63]+B64[h>>>6&63]+B64[h&63]; }
-function taskKey(t){ const S=x=>strip(x==null?"":x), raw=x=>/<svg/.test(String(x))?String(x):S(x);
+function taskKey(t){ const S=x=>strip(x==null?"":x), raw=x=>(t.htmlopt||/<svg/.test(String(x)))?String(x):S(x);
   if(t.key) return "k|"+t.key;
   if(t.nans!=null) return "n|"+S(t.q0||t.q)+"|"+S(t.src)+"|"+t.nans;
   switch(t.kind){
