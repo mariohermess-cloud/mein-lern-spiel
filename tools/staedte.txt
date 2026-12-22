@@ -1,0 +1,142 @@
+Luxemburg|6.13|49.61|442|1|Hier steht der Palast des Großherzogs.
+Berlin|13.40|52.52|276|1|Hier steht das Brandenburger Tor.
+Hamburg|9.99|53.55|276|2|Die Stadt hat den größten Seehafen Deutschlands.
+München|11.58|48.14|276|2|Sie liegt nahe an den Alpen.
+Köln|6.96|50.94|276|2|Der Dom steht direkt am Rhein.
+Frankfurt am Main|8.68|50.11|276|2|Hier sitzt die Europäische Zentralbank.
+Paris|2.35|48.86|250|1|Hier steht der Eiffelturm.
+Marseille|5.37|43.30|250|2|Eine große Hafenstadt am Mittelmeer.
+Lyon|4.84|45.76|250|2|Hier fließt die Saône in die Rhône.
+Straßburg|7.75|48.58|250|2|Hier tagt das Europäische Parlament.
+Bordeaux|-0.58|44.84|250|3|Die Gegend ist für Wein bekannt.
+Brüssel|4.35|50.85|056|1|Hier steht das Atomium.
+Antwerpen|4.40|51.22|056|3|Der Hafen gehört zu den größten Europas.
+Amsterdam|4.90|52.37|528|1|Die Stadt ist für ihre Grachten bekannt.
+Rotterdam|4.48|51.92|528|2|Hier liegt der größte Hafen Europas.
+Rom|12.50|41.90|380|1|Hier steht das Kolosseum.
+Mailand|9.19|45.46|380|2|Die Stadt ist für Mode bekannt.
+Venedig|12.33|45.44|380|1|Die Stadt steht im Wasser und hat Kanäle statt Straßen.
+Neapel|14.27|40.85|380|2|Hinter der Stadt erhebt sich der Vesuv.
+Florenz|11.26|43.77|380|3|Hier begann die Renaissance.
+Madrid|-3.70|40.42|724|1|Sie liegt fast genau in der Mitte Spaniens.
+Barcelona|2.17|41.39|724|1|Hier steht die Sagrada Família.
+Sevilla|-5.98|37.39|724|3|Die Stadt liegt im heißen Süden Spaniens.
+Lissabon|-9.14|38.72|620|1|Gelbe Straßenbahnen fahren hier steile Hügel hinauf.
+Porto|-8.61|41.15|620|3|Nach der Stadt ist der Portwein benannt.
+Wien|16.37|48.21|040|1|Durch die Stadt fließt die Donau.
+Salzburg|13.05|47.81|040|3|Hier wurde Mozart geboren.
+Bern|7.45|46.95|756|1|Der Bär ist das Wappentier.
+Zürich|8.54|47.38|756|2|Es ist die größte Stadt der Schweiz.
+Genf|6.14|46.20|756|2|Hier haben viele Organisationen der UNO ihren Sitz.
+London|-0.13|51.51|826|1|Hier läutet Big Ben.
+Manchester|-2.24|53.48|826|3|Hier begann die Industrialisierung früh.
+Edinburgh|-3.19|55.95|826|2|Es ist die Hauptstadt von Schottland.
+Dublin|-6.26|53.35|372|1|Durch die Stadt fließt der Liffey.
+Kopenhagen|12.57|55.68|208|1|Am Hafen sitzt die Kleine Meerjungfrau.
+Stockholm|18.07|59.33|752|1|Die Stadt liegt auf vielen Inseln.
+Göteborg|11.97|57.71|752|3|Es ist die zweitgrößte Stadt Schwedens.
+Oslo|10.75|59.91|578|1|Sie liegt am Ende eines langen Fjords.
+Bergen|5.32|60.39|578|3|Hier regnet es besonders oft.
+Helsinki|24.94|60.17|246|1|Sie liegt am Finnischen Meerbusen.
+Warschau|21.01|52.23|616|1|Sie liegt an der Weichsel.
+Krakau|19.94|50.06|616|2|Hier lebten früher die polnischen Könige.
+Prag|14.42|50.09|203|1|Die Karlsbrücke führt über die Moldau.
+Athen|23.73|37.98|300|1|Über der Stadt steht die Akropolis.
+Thessaloniki|22.94|40.64|300|3|Es ist die zweitgrößte Stadt Griechenlands.
+Budapest|19.04|47.50|348|2|Die Donau trennt Buda und Pest.
+Zagreb|15.98|45.81|191|2|Es ist die größte Stadt Kroatiens.
+Bukarest|26.10|44.43|642|2|Es ist die größte Stadt Rumäniens.
+Sofia|23.32|42.70|100|2|Neben der Stadt liegt der Berg Witoscha.
+Ljubljana|14.51|46.06|705|2|Der Drache ist das Wahrzeichen der Stadt.
+Bratislava|17.11|48.15|703|2|Sie liegt direkt an der Grenze zu Österreich.
+Reykjavik|-21.94|64.15|352|1|Viele Häuser heizen mit heißem Wasser aus der Erde.
+Kiew|30.52|50.45|804|2|Sie liegt am Dnipro.
+Odessa|30.73|46.48|804|3|Eine Hafenstadt am Schwarzen Meer.
+Tallinn|24.75|59.44|233|2|Die Altstadt ist aus dem Mittelalter.
+Riga|24.11|56.95|428|2|Es ist die größte Stadt im Baltikum.
+Vilnius|25.28|54.69|440|2|Sie liegt im Südosten Litauens.
+Belgrad|20.46|44.79|688|3|Hier fließt die Save in die Donau.
+Sarajevo|18.41|43.86|070|3|Hier geschah 1914 das Attentat auf Franz Ferdinand.
+Tirana|19.82|41.33|008|3|Es ist die größte Stadt Albaniens.
+Skopje|21.43|42.00|807|3|Hier wurde Mutter Teresa geboren.
+Chișinău|28.86|47.01|498|3|Es ist die größte Stadt der Republik Moldau.
+Minsk|27.56|53.90|112|3|Es ist die größte Stadt von Belarus.
+Istanbul|28.98|41.01|792|1|Die Stadt liegt auf zwei Kontinenten.
+Ankara|32.86|39.93|792|2|Es ist die Hauptstadt, aber nicht die größte Stadt der Türkei.
+Moskau|37.62|55.76|643|1|Hier steht der Kreml.
+Sankt Petersburg|30.32|59.94|643|2|Im Juni wird es hier nachts kaum dunkel.
+Washington|-77.04|38.91|840|1|Hier steht das Weiße Haus.
+New York|-74.01|40.71|840|1|Hier steht die Freiheitsstatue.
+Los Angeles|-118.24|34.05|840|1|Hier liegt Hollywood.
+Chicago|-87.63|41.88|840|2|Die Stadt liegt am Michigansee.
+San Francisco|-122.42|37.77|840|2|Hier steht die Golden-Gate-Brücke.
+Ottawa|-75.70|45.42|124|1|Es ist die Hauptstadt, aber nicht die größte Stadt Kanadas.
+Toronto|-79.38|43.65|124|2|Es ist die größte Stadt Kanadas.
+Vancouver|-123.12|49.28|124|2|Sie liegt zwischen Pazifik und Bergen.
+Mexiko-Stadt|-99.13|19.43|484|1|Sie liegt über 2 000 Meter hoch.
+Havanna|-82.37|23.11|192|2|Hier fahren noch viele alte Autos aus den 1950er-Jahren.
+Guatemala-Stadt|-90.51|14.63|320|3|Rund um die Stadt gibt es Vulkane.
+Panama-Stadt|-79.52|8.98|591|3|Hier endet der Panamakanal am Pazifik.
+Brasília|-47.88|-15.79|076|1|Die Hauptstadt wurde ab 1956 neu gebaut.
+Rio de Janeiro|-43.20|-22.91|076|1|Über der Stadt steht eine riesige Christusstatue.
+São Paulo|-46.63|-23.55|076|2|Es ist die größte Stadt Südamerikas.
+Buenos Aires|-58.38|-34.60|032|1|Hier entstand der Tango.
+Lima|-77.04|-12.05|604|2|Die Hauptstadt liegt am Pazifik.
+Santiago|-70.67|-33.45|152|2|Hinter der Stadt ragen die Anden auf.
+Bogotá|-74.07|4.71|170|2|Sie liegt rund 2 600 Meter hoch.
+Caracas|-66.90|10.48|862|2|Sie liegt in einem Tal nahe der Karibik.
+Quito|-78.47|-0.18|218|3|Sie liegt fast genau am Äquator.
+Montevideo|-56.16|-34.90|858|3|Sie liegt am Río de la Plata.
+Asunción|-57.58|-25.26|600|3|Sie liegt am Fluss Paraguay.
+Kairo|31.24|30.04|818|1|In der Nähe stehen die Pyramiden von Gizeh.
+Rabat|-6.85|34.02|504|2|Sie liegt am Atlantik.
+Casablanca|-7.59|33.57|504|3|Es ist die größte Stadt Marokkos.
+Algier|3.06|36.75|012|2|Eine Hafenstadt am Mittelmeer.
+Tunis|10.18|36.81|788|2|In der Nähe liegen die Ruinen von Karthago.
+Tripolis|13.19|32.89|434|3|Eine Hafenstadt am Mittelmeer.
+Nairobi|36.82|-1.29|404|2|Direkt neben der Stadt leben Löwen im Nationalpark.
+Abuja|7.49|9.06|566|2|Sie wurde 1991 Hauptstadt.
+Lagos|3.38|6.52|566|2|Eine der größten Städte Afrikas.
+Kapstadt|18.42|-33.92|710|1|Hinter der Stadt liegt der Tafelberg.
+Johannesburg|28.05|-26.20|710|2|Die Stadt entstand durch Goldfunde.
+Dakar|-17.47|14.69|686|3|Sie liegt am westlichsten Punkt des afrikanischen Festlands.
+Addis Abeba|38.75|9.03|231|2|Hier hat die Afrikanische Union ihren Sitz.
+Kinshasa|15.27|-4.44|180|2|Sie liegt am Kongo.
+Luanda|13.23|-8.84|024|3|Eine Hafenstadt am Atlantik.
+Maputo|32.57|-25.97|508|3|Eine Hafenstadt am Indischen Ozean.
+Antananarivo|47.51|-18.88|450|2|Sie liegt im Hochland der Insel.
+Accra|-0.19|5.60|288|3|Eine Hafenstadt am Golf von Guinea.
+Bamako|-8.00|12.64|466|3|Sie liegt am Niger.
+Niamey|2.11|13.51|562|3|Sie liegt am Fluss Niger.
+N'Djamena|15.04|12.13|148|3|Sie liegt an der Grenze zu Kamerun.
+Khartum|32.56|15.50|729|3|Hier fließen Blauer und Weißer Nil zusammen.
+Windhoek|17.08|-22.56|516|3|Sie liegt im Hochland Namibias.
+Lusaka|28.32|-15.39|894|3|Es ist die größte Stadt Sambias.
+Yaoundé|11.52|3.87|120|3|Die Stadt liegt auf mehreren Hügeln.
+Peking|116.40|39.90|156|1|Hier liegt die Verbotene Stadt.
+Shanghai|121.47|31.23|156|1|Die Stadt hat einen der größten Häfen der Welt.
+Hongkong|114.17|22.32|156|2|Hier stehen besonders viele Hochhäuser.
+Tokio|139.69|35.69|392|1|Der Großraum Tokio ist einer der größten der Welt.
+Osaka|135.50|34.69|392|3|Eine große Hafenstadt im Westen Japans.
+Neu-Delhi|77.21|28.61|356|1|Es ist die Hauptstadt Indiens.
+Mumbai|72.88|19.08|356|1|Hier werden viele indische Filme gedreht.
+Bangkok|100.50|13.76|764|2|Durch die Stadt führen viele Kanäle.
+Seoul|126.98|37.57|410|2|Durch die Stadt fließt der Han.
+Hanoi|105.85|21.03|704|2|Sie liegt im Norden Vietnams.
+Jakarta|106.85|-6.21|360|2|Die Stadt sinkt langsam ab.
+Manila|120.98|14.60|608|2|Sie liegt an einer großen Bucht.
+Islamabad|73.05|33.68|586|3|Die Stadt wurde in den 1960er-Jahren geplant gebaut.
+Dhaka|90.41|23.81|050|3|Hier fahren sehr viele Fahrradrikschas.
+Kathmandu|85.32|27.72|524|3|Von hier starten viele Reisen zum Mount Everest.
+Ulaanbaatar|106.91|47.92|496|2|Es ist eine der kältesten Hauptstädte der Welt.
+Astana|71.43|51.13|398|2|Sie liegt in der Steppe.
+Teheran|51.39|35.69|364|2|Nördlich der Stadt liegt das Elburs-Gebirge.
+Bagdad|44.37|33.31|368|3|Sie liegt am Tigris.
+Riad|46.68|24.71|682|2|Sie liegt mitten in der Wüste.
+Kabul|69.17|34.53|004|3|Sie liegt etwa 1 800 Meter hoch.
+Canberra|149.13|-35.28|036|1|Sie wurde als Hauptstadt zwischen Sydney und Melbourne geplant.
+Sydney|151.21|-33.87|036|1|Hier steht das Opernhaus mit den weißen Dächern.
+Melbourne|144.96|-37.81|036|2|Hier gibt es eines der größten Straßenbahnnetze der Welt.
+Wellington|174.78|-41.29|554|1|Es ist oft sehr windig hier.
+Auckland|174.76|-36.85|554|2|Es ist die größte Stadt Neuseelands.
+Port Moresby|147.18|-9.44|598|3|Sie liegt an der Korallensee.

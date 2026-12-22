@@ -235,6 +235,13 @@ svg text{font-family:inherit;}
 .shopitem small{display:block;font-size:.8rem;font-weight:800;}
 .shopitem.owned{border-color:var(--ok);}
 .shopitem.worn{background:#e6f6ec;}
+/* Landkarten */
+.karte{display:block;width:100%;max-width:420px;max-height:40vh;margin:0 auto;background:#cfe8f5;border-radius:16px;touch-action:manipulation;}
+.karte .kl{fill:#fffdf5;stroke:#8a94ad;stroke-width:calc(.9px*var(--z));stroke-linejoin:round;}.karte .kx{fill:#ffe9b8;stroke:#c98a1b;}.karte .kh{fill:#f59b2d;stroke:#8a4f00;}
+.karte .kf{fill:none;stroke:#6db4e8;stroke-width:calc(2px*var(--z));stroke-linecap:round;}.karte .kfh{stroke:#1668c9;stroke-width:calc(6px*var(--z));}
+.karte .kp{fill:#2b3350;}.karte .ks{fill:#e2352b;stroke:#fff;stroke-width:1.4;}.karte .kr{fill:none;stroke:#d4511e;stroke-width:calc(3px*var(--z));}
+.karte .kn{font:800 calc(15px*var(--z)) Nunito,sans-serif;fill:#1b2440;paint-order:stroke;stroke:#fff;stroke-width:calc(4px*var(--z));stroke-linejoin:round;}.karte .kl2{font:700 11px Nunito,sans-serif;fill:#8089a3;}
+.karte .khit{fill:#f59b2d;}.karte circle.khit{fill:#e2352b;stroke:#fff;stroke-width:2;}.kartbox{margin:12px 0;}.kartbox .karte{max-width:100%;max-height:52vh;cursor:pointer;}.kartinfo{min-height:3.6em;font-size:1.1rem;text-align:center;}.kartinfo b{font-size:1.25rem;}
 .laborlink{display:block;margin:14px 0;padding:14px 16px;border-radius:14px;background:#101a38;color:#eef2ff;text-decoration:none;border-left:8px solid #ffc145;}
 .laborlink b{display:block;font-size:1.1rem;}.laborlink small{color:#a9b7e0;}
 .segbtns{display:flex;flex-wrap:wrap;gap:6px;}
@@ -5089,6 +5096,9 @@ three/build/three.module.js:
 <script src="fragen/luxemburgisch.js"></script>
 <script src="fragen/mathe.js"></script>
 <script src="fragen/denken.js"></script>
+<script src="karten/daten.js"></script>
+<script src="karten/karten.js"></script>
+<script src="fragen/karten.js"></script>
 <script src="fragen/schulplan.js"></script>
 <script src="schule/silben.js"></script>
 <script src="fragen/lesewerkstatt.js"></script>
@@ -9295,6 +9305,7 @@ function renderPath(){ const P=ensureRewards(prof()); if(!P) return; const scr=$
     b.style.setProperty("--c",SUBJ[k].hex); b.style.setProperty("--v",list.length?Math.round(sure/list.length*100):0); b.setAttribute("aria-label",`${SUBJ[k].n}: ${sure} von ${list.length} sicher`); b.onclick=()=>{ PATHSUB=k; renderPath(); }; tabs.appendChild(b); }); scr.appendChild(tabs);
   const sj=SUBJ[PATHSUB], list=pathSkills(P,PATHSUB), ms=list.map(s=>mast(P,s.id)), sure=ms.filter(m=>m.st==="sicher").length, next=pathNext(P,PATHSUB);
   const hd=el("div","lwhead",`<h2>${sj.e} ${sj.n}</h2><p>${sure} von ${list.length} Fertigkeiten sitzen sicher. Tippe auf einen Kreis und übe genau das.</p><div class="xpbar"><div style="width:${list.length?Math.round(sure/list.length*100):0}%"></div></div>`); hd.style.setProperty("--c",sj.hex); scr.appendChild(hd);
+  if(PATHSUB==="sa"){ const kb=el("button","bigbtn blue","🗺️ Landkarte entdecken<small>Antippen und zuhören</small>"); kb.onclick=()=>kartenEntdecker(P); scr.appendChild(kb); }
   if(PATHSUB==="ma"){ const kb=el("button","bigbtn gold",`⚡ Kopfrechen-Runde<small>60 Sekunden${P.kopf&&P.kopf.best?` · Rekord ${P.kopf.best} ${MEDAL[P.kopf.med||0]}`:""}</small>`); kb.onclick=()=>mentalStart(P); scr.appendChild(kb); }
   const path=el("div","lwpath"); path.style.setProperty("--c",sj.hex);
   list.forEach((sk,i)=>{ const m=ms[i]; const row=el("div","lwrow r"+(i%4)); const nb=el("button","lwnode "+m.st+(sk.id===next?" next":""), (m.st==="sicher"?PATH_STAR:String(i+1))+(sk.id===next?`<span class="pp">${(P.pet&&P.pet.e)||"👉"}</span>`:"")+(m.n?`<span class="dots">${pathDots(P,sk.id,5)}</span>`:""));
