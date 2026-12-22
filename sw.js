@@ -1,8 +1,9 @@
 /* Offline-Modul für den Lern-Zoo.
    Seite: erst aus dem Netz (damit Updates sofort ankommen), ohne Netz aus dem Speicher.
    Symbole und Manifest: aus dem Speicher. */
-const CACHE = "lernzoo-v8";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/icon.svg"];
+const CACHE = "lernzoo-v9";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/icon.svg",
+  "./fragen/sachkunde.js", "./fragen/deutsch.js", "./fragen/franzoesisch.js", "./fragen/luxemburgisch.js", "./fragen/mathe.js", "./fragen/denken.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -32,6 +33,10 @@ self.addEventListener("fetch", e => {
   if (/\/tts\/(de|fr)\//.test(url.pathname)) return;   // große Stimm-Dateien: die App legt sie selbst in "lz-tts-model-v1" ab          // Home Assistant, GitHub-Gist usw. nicht anfassen
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) {
     e.respondWith(fromNet(req, "./index.html").then(r => r || caches.match("./")));
+    return;
+  }
+  if (url.pathname.includes("/fragen/")) {               // Aufgaben-Pakete: wie die Seite erst aus dem Netz, damit neue Fragen ankommen
+    e.respondWith(fromNet(req, req.url));
     return;
   }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(m => m || fetch(req).then(res => {

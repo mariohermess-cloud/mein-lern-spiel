@@ -5060,6 +5060,13 @@ three/build/three.module.js:
 */
 
 </script>
+<!-- Fragen-Pakete: zusätzliche Aufgaben (siehe Abschnitt 7c). Fehlt eine Datei, läuft die App mit den übrigen Aufgaben weiter. -->
+<script src="fragen/sachkunde.js"></script>
+<script src="fragen/deutsch.js"></script>
+<script src="fragen/franzoesisch.js"></script>
+<script src="fragen/luxemburgisch.js"></script>
+<script src="fragen/mathe.js"></script>
+<script src="fragen/denken.js"></script>
 <script>
 "use strict";
 /* ================================================================
@@ -5762,7 +5769,7 @@ Kaz|Katze|🐈|1
 Päerd|Pferd|🐎|1
 Kou|Kuh|🐄|1
 Schof|Schaf|🐑|1
-Mous|Maus|🐁|1
+Maus|Maus|🐁|1
 Vull|Vogel|🐦|1
 Fësch|Fisch|🐟|1
 Schwäin|Schwein|🐖|2
@@ -5793,7 +5800,7 @@ Brout|Brot|🍞|2
 Kéis|Käse|🧀|3
 Mëllech|Milch|🥛|2
 Waasser|Wasser|💧|2
-Äppel|Apfel|🍎|2
+Apel|Apfel|🍎|2
 Ee|Ei|🥚|3
 Gromperen|Kartoffeln|🥔|3
 Kuch|Kuchen|🍰|3
@@ -5820,7 +5827,7 @@ Entschëllegt|Entschuldigung|🙇|4
 Bis muer|Bis morgen|📅|4`.split("\n").map(l=>{ const [lb,de,e,g]=l.split("|"); return {lb,de,e,g:+g}; });
 const LB_NUM = ["null","eent","zwee","dräi","véier","fënnef","sechs","siwen","aacht","néng","zéng","eelef","zwielef","dräizéng","véierzéng","fofzéng","siechzéng","siwwenzéng","uechtzéng","nonzéng","zwanzeg"];
 const LB_DAYS = ["Méindeg","Dënschdeg","Mëttwoch","Donneschdeg","Freideg","Samschdeg","Sonndeg"];
-const LB_PHRASES = [["Wéi heescht du?","Wie heißt du?",4],["Ech heeschen Ben.","Ich heiße Ben.",4],["Wéi al bass du?","Wie alt bist du?",4],["Ech sinn néng Joer al.","Ich bin neun Jahre alt.",4],["Wou wunns du?","Wo wohnst du?",4],["Wéi geet et?","Wie geht es?",3],["Ech hunn Honger.","Ich habe Hunger.",4],["Ech hunn Duuscht.","Ich habe Durst.",5],["Wat ass dat?","Was ist das?",4],["Ech hunn dech gär.","Ich hab dich lieb.",4],["Kanns du mir hëllefen?","Kannst du mir helfen?",5],["Ech ginn an d'Schoul.","Ich gehe in die Schule.",5],["Mäin Hond ass grouss.","Mein Hund ist groß.",5],["Mir spillen am Gaart.","Wir spielen im Garten.",6]];
+const LB_PHRASES = [["Wéi heescht du?","Wie heißt du?",4],["Ech heesche Ben.","Ich heiße Ben.",4],["Wéi al bass du?","Wie alt bist du?",4],["Ech sinn néng Joer al.","Ich bin neun Jahre alt.",4],["Wou wunns du?","Wo wohnst du?",4],["Wéi geet et?","Wie geht es?",3],["Ech hunn Honger.","Ich habe Hunger.",4],["Ech hunn Duuscht.","Ich habe Durst.",5],["Wat ass dat?","Was ist das?",4],["Ech hunn dech gär.","Ich hab dich lieb.",4],["Kanns du mir hëllefen?","Kannst du mir helfen?",5],["Ech ginn an d'Schoul.","Ich gehe in die Schule.",5],["Mäin Hond ass grouss.","Mein Hund ist groß.",5],["Mir spillen am Gaart.","Wir spielen im Garten.",6]];
 
 /* Sachkunde */
 const HABITAT = {Bauernhof:["Kuh","Schwein","Huhn","Schaf","Ziege","Pferd","Gans","Esel"],Wald:["Fuchs","Reh","Wildschwein","Eichhörnchen","Specht","Dachs","Igel","Eule"],Wasser:["Fisch","Ente","Frosch","Biber","Otter","Schwan","Hecht","Libelle"],
@@ -6314,7 +6321,7 @@ function numQ(R, o){
   if(form==="choice"){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg); return {kind:"choice", q:o.q, show:o.show, opts:ds.map(v=>f(v)+(o.unit?" "+o.unit:"")), ans:f(o.ans)+(o.unit?" "+o.unit:""), say:o.say, expl:o.expl, src:o.show, nans:o.ans, calc:o.calc}; }
   const truth=R.chance(.5); let shown=o.ans;
   if(!truth){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg).filter(v=>v!==o.ans); shown=ds[0]; }
-  return {kind:"tf", q:"Stimmt das?", show:(o.show?o.show+"<br>":"")+'<div class="midtxt">'+o.stmt(f(shown)+(o.unit?" "+o.unit:""))+'</div>', ans:shown===o.ans, say:o.say, expl:o.expl||("Richtig ist: "+f(o.ans)+(o.unit?" "+o.unit:"")), src:o.show, nans:o.ans, calc:o.calc}; }
+  return {kind:"tf", q:"Stimmt das?", q0:o.q, show:(o.show?o.show+"<br>":"")+'<div class="midtxt">'+o.stmt(f(shown)+(o.unit?" "+o.unit:""))+'</div>', ans:shown===o.ans, say:o.say, expl:o.expl||("Richtig ist: "+f(o.ans)+(o.unit?" "+o.unit:"")), src:o.show, nans:o.ans, calc:o.calc}; }
 function choiceQ(R, q, right, wrongs, extra){ const opts=R.shuf(uniq([right,...wrongs]).slice(0,4)); return Object.assign({kind:"choice", q, opts, ans:right}, extra||{}); }
 function frac(n,d){ return `<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-weight:800;"><span>${n}</span><span style="border-top:3px solid currentColor;padding:0 4px;">${d}</span></span>`; }
 const OPS={"+":(a,b)=>a+b,"−":(a,b)=>a-b,"×":(a,b)=>a*b,":":(a,b)=>a/b};
@@ -6692,11 +6699,11 @@ function genMiniText(R, g){
   const qs=[[`Wie heißt das Tier von ${k}?`,p[1],R.sample(pets.filter(z=>z!==p).map(z=>z[1]),2)],[`Welche Farbe hat ${p[1]}?`,col,R.sample(cols.filter(z=>z!==col),2)],[`Was frisst ${p[1]} gern?`,f,R.sample(foods.map(z=>z[0]).filter(z=>z!==f),2)]];
   if(g>=2){ x+=` Am Nachmittag gehen sie ${pl}. Dort treffen sie ${n} Freunde.`; qs.push([`Wohin gehen sie am Nachmittag?`,pl,R.sample(places.filter(z=>z!==pl),2)],[`Wie viele Freunde treffen sie?`,String(n),[String(n+1),String(n===2?4:n-1)]]); }
   if(g>=3){ const w=R.pick(["Plötzlich beginnt es zu regnen.","Plötzlich ist "+p[1]+" verschwunden.","Plötzlich hören sie ein lautes Geräusch."]); x+=" "+w+" Zum Glück ist am Ende alles gut."; qs.push(["Wie endet die Geschichte?","Alles ist gut.",["Alle sind traurig.","Es wird Nacht."]]); }
-  return {t:`${k} und ${p[1]}`, x, q:R.sample(qs,Math.min(3,qs.length)).map(z=>[z[0],z[1],...z[2]])}; }
+  return {t:`${k} und ${p[1]}`, x, k:"tier|"+g+"|"+p[0]+"|"+col, q:R.sample(qs,Math.min(3,qs.length)).map(z=>[z[0],z[1],...z[2]])}; }
 skill({id:"d_lesen", sub:"de", name:"Lesen und verstehen", g:[1,6], gen(R,c){
   const fixed=TEXTS.filter(t=>t.g===c.g || (c.lv>=2 && t.g===c.g+1)); const useGen=c.g<=3 && (R.chance(.5)||!fixed.length);
   const T=useGen?genMiniText(R,c.g):R.pick(fixed.length?fixed:TEXTS.filter(t=>t.g<=c.g));
-  return {kind:"multi", q:"Lies den Text genau und beantworte die Fragen.", text:`<h4>${T.t}</h4>${T.x}`, qs:T.q.map(z=>({q:z[0], opts:R.shuf(z.slice(1)), ans:z[1]})), say:T.t+". "+T.x}; }});
+  return {kind:"multi", q:"Lies den Text genau und beantworte die Fragen.", text:`<h4>${T.t}</h4>${T.x}`, qs:T.q.map(z=>({q:z[0], opts:R.shuf(z.slice(1)), ans:z[1]})), say:T.t+". "+T.x, key:T.k}; }});
 skill({id:"d_verb", sub:"de", name:"Verben beugen", g:[2,4], gen(R,c){
   const v=R.pick(VERBS.slice(0,c.g===2?10:30)); const pi=R.int(1,6); const right=v[pi]; const wr=uniq(v.slice(1,7)).filter(x=>x!==right);
   return choiceQ(R,`Welche Form passt? <i>(${v[0]})</i>`, right, R.sample(wr,3), {show:`<div class="bigtxt">${PRON[pi-1].replace(" (viele)","")} <span style="color:#E8A917">___</span></div>`, say:`Welche Form von ${v[0]} passt zu ${PRON[pi-1]}?`}); }});
@@ -7190,6 +7197,29 @@ skill({id:"pet_wissen", sub:"sa", name:"Was braucht mein Tier?", g:[1,6], gen(R,
   if(k===2) return mk(`Wie nennt man das Baby von ${x.name} (${x.a.n})?`, z.baby, others.map(e=>ZINFO[e].baby), `Das Baby heißt: ${z.baby}.`);
   const cr=CARES[z.care]; return mk(`${x.name} soll sich wohlfühlen. Welche Pflege passt zu diesem Tier (${x.a.n})?`, cr[1], Object.keys(CARES).filter(q=>q!==z.care).map(q=>CARES[q][1]), `${cr[1]}: ${cr[2]}`); }});
 
+/* ================================================================
+   7c) FRAGEN-PAKETE: zusätzliche Aufgaben aus dem Ordner fragen/ (eigene Dateien,
+   damit die Sammlung wachsen kann, ohne diese Seite zu ändern).
+   Ein Paket meldet sich mit LZ_MORE.push(function(){ … }) an und benutzt darin
+   skill({...}) für neue Fertigkeiten oder more(id, gewicht, fn, vonKlasse, bisKlasse)
+   für eine weitere Aufgaben-Form in einer vorhandenen Fertigkeit.
+   ================================================================ */
+const MORE={}, TIPS_MORE={};   // TIPS_MORE[id] = Merksatz für eine neue Fertigkeit
+function more(id, w, fn, g0, g1){ const sk=SK.find(s=>s.id===id); if(!sk) return;
+  if(!MORE[id]){ const base=sk.gen; MORE[id]=[[base,3,1,6]];
+    sk.gen=function(R,c){ const L=MORE[id].filter(x=>c.g>=x[2] && c.g<=x[3]); let tot=0; L.forEach(x=>tot+=x[1]); let r=R()*tot; for(const x of L){ r-=x[1]; if(r<0) return x[0].call(sk,R,c); } return base.call(sk,R,c); }; }
+  MORE[id].push([fn,w,g0||sk.g[0],g1||sk.g[1]]); }
+/* Zeilen "a|b|c" in Listen zerlegen */
+function rows(txt){ return txt.trim().split("\n").map(l=>l.split("|")); }
+/* kleine Helfer für die Pakete */
+const lzE=x=>x?`<div class="emo">${x}</div>`:"";
+function lzWin(R,a,n){ if(a.length<=n) return a; const st=R.int(0,a.length-n); return a.slice(st,st+n); }
+function lzMix(forms){ return function(R,c){ const L=forms.filter(f=>c.g>=f[0] && c.g<=f[1]); if(!L.length) return null; let tot=0; L.forEach(f=>tot+=(f[3]||1)); let r=R()*tot; for(const f of L){ r-=(f[3]||1); if(r<0) return f[2](R,c); } return L[0][2](R,c); }; }
+function lzOthers(R,pool,right,n,f){ const s=new Set([right]), out=[]; R.shuf(pool).forEach(x=>{ const v=f?f(x):x; if(v!=null && !s.has(v) && out.length<(n||3)){ s.add(v); out.push(v); } }); return out; }
+(window.LZ_MORE||[]).forEach(f=>{ try{ f(); }catch(e){ console.error("Fragen-Paket", e); } });
+/* Manche Zufallswerte ergeben keine gute Aufgabe (gen liefert null): dann mit derselben Zufallsfolge neu würfeln */
+SK.forEach(s=>{ const g=s.gen; s.gen=function(R,c){ for(let i=0;i<30;i++){ const t=g.call(s,R,c); if(t) return t; } return null; }; });
+
 const SKI = Object.fromEntries(SK.map(s=>[s.id,s]));
 const SUBJ = {ma:{n:"Mathe",hex:"#1c9a55",e:"🔢"}, de:{n:"Deutsch",hex:"#2a73e0",e:"📖"}, fr:{n:"Französisch",hex:"#e0651f",e:"🥐"}, sa:{n:"Sachkunde",hex:"#8f4fd6",e:"🌍"}, lb:{n:"Lëtzebuergesch",hex:"#0f95c4",e:"🇱🇺"}, lo:{n:"Denken & Alltag",hex:"#d63f78",e:"🧠"}};
 const QUOTA = {1:{ma:4,de:4,sa:2,fr:1,lb:1,lo:3},2:{ma:4,de:3,sa:2,fr:2,lb:1,lo:3},3:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3},4:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3},5:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3},6:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3}};
@@ -7236,6 +7266,72 @@ function validTask(t){ if(!t||!t.kind) return false;
   if(t.kind==="letters" && !t.word) return false;
   if(t.kind==="unit" && (!t.qs||!t.qs.length||!t.qs.every(validTask))) return false;
   return true; }
+
+/* ================================================================
+   8b) NIE DOPPELT: Die App merkt sich je Kind jede gestellte Frage.
+   Dieselbe Aufgabe = gleiche Frage, gleiches Material, gleiche Lösung – egal, ob getippt,
+   ausgewählt oder als „Stimmt das?“ gefragt wird. Sortier- und Verbinde-Aufgaben zählen
+   als neu, wenn die meisten ihrer Kärtchen neu sind.
+   P.seen  = Kette aus Fingerabdrücken (je 4 Zeichen) in der Reihenfolge des Auftretens
+   P.tpl   = wann welche Aufgaben-Form zuletzt dran war (sorgt für Abwechslung)
+   ST.settings.repeat: "nie" (Voreinstellung) = ist eine Fertigkeit durchgespielt, kommt eine
+     verwandte Fertigkeit; "alt" = dann die am längsten zurückliegende Frage; "egal" = aus.
+   ST.settings.revSame: "an" = falsch gelöste Aufgabe kommt wortgleich wieder (sonst neue Frage zum selben Thema).
+   ================================================================ */
+const B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const SEEN_MAX=60000, FRESH_PARTS=.6;
+function fp4(key){ const h=hashStr(key)>>>8; return B64[h>>>18&63]+B64[h>>>12&63]+B64[h>>>6&63]+B64[h&63]; }
+function taskKey(t){ const S=x=>strip(x==null?"":x), raw=x=>(t.htmlopt||/<svg/.test(String(x)))?String(x):S(x);
+  if(t.key) return "k|"+t.key;
+  if(t.nans!=null) return "n|"+S(t.q0||t.q)+"|"+S(t.src)+"|"+t.nans;
+  switch(t.kind){
+    case "choice": return "c|"+S(t.q)+"|"+S(t.show)+"|"+raw(t.ans);
+    case "tf": return "t|"+S(t.q)+"|"+S(t.show);
+    case "num": return "n|"+S(t.q)+"|"+S(t.show)+"|"+t.ans;
+    case "order": return "o|"+S(t.q)+"|"+t.items.map(S).join("~");
+    case "letters": return "l|"+t.word+"|"+S(t.q);
+    case "multi": case "unit": return "x|"+S(t.text);
+    case "sort": return "s|"+S(t.q)+"|"+t.items.map(i=>S(i.t)).sort().join("~");
+    case "match": return "m|"+t.pairs.map(p=>S(p[0])+"="+S(p[1])).sort().join("~");
+    case "blitz": return "b|"+t.stmts.map(x=>S(x[0])).sort().join("~"); }
+  return "z|"+t.kind+"|"+hashStr(JSON.stringify(t,(k,v)=>typeof v==="function"?undefined:v)); }
+function taskParts(t){ if(t.parts) return t.parts.map(p=>"p|"+p);
+  if(t.kind==="sort") return t.items.map(i=>"s|"+strip(t.q)+"|"+strip(i.t));
+  if(t.kind==="match") return t.pairs.map(p=>"m|"+strip(p[0])+"="+strip(p[1]));
+  if(t.kind==="blitz") return t.stmts.map(x=>"b|"+strip(x[0]));
+  return null; }
+function taskKeys(t){ const ps=taskParts(t); return ps&&ps.length?[taskKey(t),...ps]:[taskKey(t)]; }
+/* Form der Aufgabe: Fertigkeit + Darstellung + Wortlaut ohne Zahlen und ohne das hervorgehobene Wort */
+function taskTpl(t){ return t.tpl || ((t.skill||"")+":"+t.kind+":"+strip(String(t.q0||t.q||"").replace(/<b>.*?<\/b>/g,"…")).replace(/[\d.,]+/g,"#").slice(0,48)); }
+let SEENC=null;
+function seenMap(P){ const s=P.seen||""; if(!SEENC||SEENC.id!==P.id||SEENC.len!==s.length){ const m=new Map(); for(let i=0;i<s.length;i+=4) m.set(s.substr(i,4), i>>2); SEENC={id:P.id,len:s.length,m}; } return SEENC.m; }
+function seenAdd(P, keys, again){ const m=seenMap(P); let s=P.seen||""; keys.forEach(k=>{ const f=fp4(k); if(again||!m.has(f)){ m.set(f,s.length>>2); s+=f; } });
+  if(s.length>SEEN_MAX*4){ s=s.slice(-SEEN_MAX*4+4000); SEENC=null; } P.seen=s; if(SEENC) SEENC.len=s.length; P.seenN=(P.seenN||0)+1; }
+/* 1 = neu · zwischen 0 und 1 = teils neu · unter 0 = schon gestellt (je älter, desto näher an 0) */
+function freshOf(P, t){ const m=seenMap(P), n=m.size+1; const one=k=>{ const i=m.get(fp4(k)); return i==null?1:-(i+1)/n; };
+  const ps=taskParts(t); if(!ps||!ps.length) return one(taskKey(t));
+  const v=ps.map(one), neu=v.filter(x=>x>0).length/v.length; if(neu>=FRESH_PARTS && one(taskKey(t))>0) return 1;
+  return neu>0?neu*.5:v.reduce((a,b)=>a+b,0)/v.length; }
+function tplMark(P, t){ const T=P.tpl||(P.tpl={}); P.tplN=(P.tplN||0)+1; T[fp4(taskTpl(t))]=P.tplN;
+  const ks=Object.keys(T); if(ks.length>900){ ks.sort((a,b)=>T[a]-T[b]).slice(0,300).forEach(k=>delete T[k]); } }
+/* Liefert für einen Platz im Tagesplan eine Aufgabe, die dieses Kind noch nie hatte.
+   mark=true: die Aufgabe wird jetzt gezeigt und gemerkt (bleibt beim Weiterspielen dieselbe). */
+function freshTask(item, g, P, mark){
+  const plain=!P || item.sh || ST.settings.repeat==="egal" || (item.rev && ST.settings.revSame==="an");
+  if(plain){ const t=genTask(item,g); if(mark && P && !item.sh){ item.sh=1; seenAdd(P,taskKeys(t),true); tplMark(P,t); } return t; }
+  const R=makeRng((item.seed^0x2545F491)>>>0), sk0=SKI[item.s], cands=[]; let best=null;
+  const tryOne=(sid,seed)=>{ const t=genTask({s:sid,seed,lv:item.lv,rev:item.rev},g); const c={t,f:freshOf(P,t),sid,seed}; if(!best||c.f>best.f) best=c; if(c.f>=1) cands.push(c); };
+  tryOne(item.s,item.seed);
+  for(let k=0;k<36 && cands.length<4;k++) tryOne(item.s,R.int(1,2147483646));
+  if(!cands.length && ST.settings.repeat!=="alt"){ // Fertigkeit durchgespielt: verwandte Fertigkeit aus demselben Fach
+    const sibs=R.shuf(skillsFor(sk0.sub,g).filter(s=>s.id!==sk0.id && (!sk0.grp||s.grp===sk0.grp)));
+    for(const s of sibs){ for(let k=0;k<8 && !cands.length;k++) tryOne(s.id,R.int(1,2147483646)); if(cands.length) break; }
+    if(!cands.length) for(const s of sibs){ for(let k=0;k<40 && !cands.length;k++) tryOne(s.id,R.int(1,2147483646)); if(cands.length) break; } }
+  let pick=best;
+  if(cands.length){ const T=P.tpl||{}; pick=cands[0]; let age=T[fp4(taskTpl(pick.t))]||0; cands.forEach(c=>{ const a=T[fp4(taskTpl(c.t))]||0; if(a<age){ age=a; pick=c; } }); }
+  if(mark){ if(pick.sid!==item.s){ item.s0=item.s; item.s=pick.sid; } if(pick.seed!==item.seed){ item.seed0=item.seed; item.seed=pick.seed; }
+    item.sh=1; if(pick.f<1) item.rep=1; seenAdd(P,taskKeys(pick.t),pick.f<1); tplMark(P,pick.t); }
+  return pick.t; }
 
 /* ================================================================
    9) RUNDE SPIELEN
@@ -7408,7 +7504,7 @@ function answerHTML(t){
   if(t.kind==="sort") return t.bins.map((b,i)=>`${b.l}: ${t.items.filter(it=>it.b===i).map(it=>it.t).join(", ")||"–"}`).join("<br>");
   if(t.kind==="match") return t.pairs.map(p=>`${p[0]} = ${p[1]}`).join("<br>");
   return ""; }
-function solutionParts(t){ const steps=t.steps||mathSteps(t)||[]; const ans=answerHTML(t); const tip=SKILL_TIPS[t.skill]||"";
+function solutionParts(t){ const steps=t.steps||mathSteps(t)||[]; const ans=answerHTML(t); const tip=SKILL_TIPS[t.skill]||TIPS_MORE[t.skill]||"";
   const expl=t.expl && !(steps.length && /^Richtig ist/.test(strip(t.expl))) && !steps.some(s=>strip(s)===strip(t.expl)) ? t.expl : ""; return {steps, ans, expl, tip}; }
 function solutionBox(t){ const S=solutionParts(t); if(!S.steps.length && !S.ans && !S.expl) return null;
   const box=el("div","solution");
@@ -7453,10 +7549,10 @@ $("btnsound").onclick=()=>{ ST.settings.sound=ST.settings.sound==="an"?"aus":"an
   else { toast("🔊 Ton an"); if(RUN && RUN.task && !(RUN.A&&RUN.A.done)) speakSeq(taskSpeech(RUN.task)); } };
 function nextTask(){
   const c=RUN.cur; if(c.i>=c.plan.length) return finishRound();
-  drawProgress(); const t=genTask(c.plan[c.i], RUN.P.grade); RUN.task=t; renderTask(t); havPrefetchNext(); }
+  drawProgress(); const t=freshTask(c.plan[c.i], RUN.P.grade, RUN.P, true); RUN.task=t; renderTask(t); havPrefetchNext(); }
 /* schöne Stimme: aktuelle und die nächsten 2 Aufgaben schon im Hintergrund holen (genTask ist über den Seed fest) */
 function havPrefetchNext(){ if(!voiceOn() || ST.settings.autoread!=="an") return; const c=RUN&&RUN.cur; if(!c) return; havPrefetch(taskSpeech(RUN.task), 5);
-  setTimeout(()=>{ if(!RUN||RUN.cur!==c) return; for(let k=1;k<=2;k++){ const it=c.plan[c.i+k]; if(!it) break; try{ havPrefetch(taskSpeech(genTask(it, RUN.P.grade)), 3-k); }catch(e){} } }, 1200); }
+  setTimeout(()=>{ if(!RUN||RUN.cur!==c) return; for(let k=1;k<=2;k++){ const it=c.plan[c.i+k]; if(!it) break; try{ havPrefetch(taskSpeech(freshTask(it, RUN.P.grade, RUN.P, false)), 3-k); }catch(e){} } }, 1200); }
 function optSpeakable(o){ const h=String(o); if(/<svg|border-top|background:#|colorDot/.test(h)) return null; let x=strip(h.replace(/<br>/g,", ")); if(x==="<") return "kleiner als"; if(x===">") return "größer als"; if(x==="=") return "gleich"; if(/^\p{Extended_Pictographic}/u.test(x)) return null; return x||null; }
 function optLang(t,o){ if(t.optLang) return t.optLang; if(t.sub==="fr" && !/bedeutet|Wie heißt|Welche Zahl|Welches Tier/.test(strip(t.q)) && /[a-zàâçéèêëîïôûù']{2}/i.test(o)) return "fr-FR"; return "de-DE"; }
 function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o=>[optSpeakable(o), o]).filter(x=>x[0]); if(!list.length) return segs;
@@ -7512,7 +7608,7 @@ function makeAttempt(t){
 /* ok = beim ersten Versuch richtig (für Lernstand und Wiederholungen); m = Anzahl Fehler; solved = selbst gelöst */
 function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; const ok=miss===0 && solved; const gain=ok?2:1; c.res[c.i]={ok, m:miss, solved, sub:t.sub, s:t.skill}; c.coins+=gain; earn(P,gain); if(ok && P.st.ok[t.sub]!=null) P.st.ok[t.sub]++;
   const st=P.skill[t.skill]||(P.skill[t.skill]={n:0,ok:0,h:[]}); st.n++; if(ok) st.ok++; st.h.push(ok?(RUN.A&&RUN.A.hint?.5:1):0); if(st.h.length>8) st.h.shift(); st.last=c.date;
-  P.review=P.review||[]; const idx=P.review.findIndex(r=>r.seed===it.seed && r.s===it.s);
+  P.review=P.review||[]; const idx=P.review.findIndex(r=>r.seed===(it.seed0||it.seed) && r.s===(it.s0||it.s));
   if(ok && idx>=0) P.review.splice(idx,1);
   else if(!ok){ if(idx>=0){ P.review[idx].tries=(P.review[idx].tries||0)+1; if(P.review[idx].tries>=3) P.review.splice(idx,1); } else { P.review.push({s:it.s, seed:it.seed, lv:it.lv, tries:0}); if(P.review.length>30) P.review.shift(); } }
   petLearn(P,t,miss,solved,it); drawProgress(); save(); }
@@ -7854,8 +7950,8 @@ function petOf(P){ const p=P&&P.pet; if(!p) return null;
 function petHome(P,p){ try{ const h=habitatOf(petKey(p.e)); return !!(h&&P.zoo&&P.zoo[h]); }catch(e){ return false; } }
 function petBond(p){ return Math.floor((p.xp||0)+(p.feeds||0)*4); }
 function petStage(p){ let i=0; const b=petBond(p); while(i+1<PET_STAGES.length && b>=PET_STAGES[i+1][0]) i++; return PET_STAGES[i]; }
-function hm(s,def){ const m=/^(\d{1,2}):(\d{2})$/.exec(s||""); return m?+m[1]+ +m[2]/60:def; }
-function petAsleep(){ if(ST.settings.sleep==="aus") return false; const d=new Date(), h=d.getHours()+d.getMinutes()/60, a=hm(ST.settings.sleepFrom,20.5), b=hm(ST.settings.sleepTo,6.5); return a>b?(h>=a||h<b):(h>=a&&h<b); }
+function hmDec(s,def){ const m=/^(\d{1,2}):(\d{2})$/.exec(s||""); return m?+m[1]+ +m[2]/60:def; }
+function petAsleep(){ if(ST.settings.sleep==="aus") return false; const d=new Date(), h=d.getHours()+d.getMinutes()/60, a=hmDec(ST.settings.sleepFrom,20.5), b=hmDec(ST.settings.sleepTo,6.5); return a>b?(h>=a||h<b):(h>=a&&h<b); }
 /* Töne und Tierstimme: alles im Gerät erzeugt (Töne) bzw. vorgelesen (Laut der Tierart), keine Tonaufnahmen */
 const PSFX={happy:()=>tone([784,988,1175],.07), eat:()=>tone([330,262,330,262,392],.07), play:()=>tone([523,784,659,988,784],.06), wash:()=>tone([1046,1318,1568,2093],.05), sleep:()=>tone([392,330,262],.22), wish:()=>tone([659,784,988,1318,1568],.09), treat:()=>tone([784,1046,784,1046,1318],.07)};
 let PET_VT=0;
@@ -9072,6 +9168,19 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
   <p class="hint">Danke an alle, die ihre Arbeit frei zur Verfügung stellen!</p>`;
   return c; }
 
+/* Elternbereich: Karte "Immer neue Fragen" (Einstellungen zum Fragen-Gedächtnis, siehe Abschnitt 8b) */
+function freshCard(P){ const c=el("div","card"); const n=P?Math.floor((P.seen||"").length/4):0;
+  c.innerHTML=`<h2>🆕 Immer neue Fragen</h2><p>Die App merkt sich für jedes Kind, welche Fragen schon dran waren, und stellt sie nicht noch einmal: nicht am selben Tag und nicht nach Wochen.${P?` <b>${esc(P.name||"Kind")}</b> hat bisher <b>${fmtNum(P.seenN||0)}</b> Aufgaben bekommen (${fmtNum(n)} Merkpunkte).`:""}</p>`;
+  const seg=(label,key,def,vals)=>{ const r=el("div","setrow",`<span>${label}</span>`); const b=el("div","segbtns"); const cur=ST.settings[key]||def; vals.forEach(([v,l])=>{ const x=el("button",cur===v?"on":"",l); x.onclick=()=>{ ST.settings[key]=v; save(); renderParents(); }; b.appendChild(x); }); r.appendChild(b); c.appendChild(r); };
+  seg("Wenn ein Thema durchgespielt ist","repeat","nie",[["nie","Anderes Thema"],["alt","Älteste Frage wieder"],["egal","Wiederholen erlaubt"]]);
+  seg("Nach einem Fehler","revSame","aus",[["aus","Neue Frage zum selben Thema"],["an","Dieselbe Frage noch einmal"]]);
+  c.appendChild(el("p","hint","„Anderes Thema“: Sind in einem kleinen Thema (zum Beispiel Farben oder Wochentage) alle Fragen gestellt, kommt eine verwandte Aufgabe aus demselben Fach. Reihen wie das kleine Einmaleins werden in immer neuen Formen geübt."));
+  if(P){ const out=el("div","hint"); const b=el("button","softbtn","Vorrat an neuen Fragen zählen"); b.onclick=()=>{ b.disabled=true; out.textContent="Ich zähle …"; setTimeout(()=>{ const rowsH=[]; Object.keys(SUBJ).forEach(k=>{ const L=skillsFor(k,P.grade); let all=0, fresh=0, dry=0; L.forEach(sk=>{ let f=0; for(let i=0;i<24;i++){ const t=genTask({s:sk.id,seed:1+((hashStr(sk.id)+i*7919)%2147483000),lv:lvFor(P,sk.id,todayStr())},P.grade); all++; if(freshOf(P,t)>=1){ f++; fresh++; } } if(!f) dry++; });
+        rowsH.push(`<div class="barrow"><b>${SUBJ[k].e} ${SUBJ[k].n}</b><div class="track"><div style="width:${all?Math.round(fresh/all*100):0}%;background:${SUBJ[k].hex}"></div></div><span>${all?Math.round(fresh/all*100):0} %</span></div>${dry?`<div class="hint" style="margin:0 0 6px">${dry} von ${L.length} Themen sind durchgespielt.</div>`:""}`); });
+      out.innerHTML=`<p>So viele der Fragen für Klasse ${P.grade} sind für ${esc(P.name||"das Kind")} noch neu:</p><div class="bars">${rowsH.join("")}</div>`; b.disabled=false; },30); };
+    c.appendChild(b); c.appendChild(out);
+    const rs=el("button","softbtn","Gedächtnis für dieses Kind leeren"); let armed=false; rs.onclick=()=>{ if(!armed){ armed=true; rs.textContent="Wirklich leeren? Dann noch einmal tippen."; setTimeout(()=>{ armed=false; rs.textContent="Gedächtnis für dieses Kind leeren"; },5000); return; } P.seen=""; P.seenN=0; P.tpl={}; SEENC=null; save(); toast("Gedächtnis geleert: Alle Fragen gelten wieder als neu."); renderParents(); }; c.appendChild(rs); }
+  return c; }
 function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=prof();
   if(!PARENT_OK){ const a=RNDG.int(12,49), b=RNDG.int(12,49); const c=el("div","card"); c.innerHTML=`<h2>👪 Elternbereich</h2><p>Bitte löse die Aufgabe, um den Elternbereich zu öffnen:</p><div class="bigtxt" style="text-align:center">${a} + ${b} = ?</div>`;
     const inp=el("input","txtin"); inp.type="number"; inp.inputMode="numeric"; inp.style.fontSize="1.4rem"; inp.style.textAlign="center"; c.appendChild(inp);
@@ -9096,6 +9205,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
       <h3>Das klappt schon super</h3>${strong.length?"<ul>"+strong.map(w=>`<li>${SUBJ[SKI[w.id].sub].e} ${SKI[w.id].name}: ${Math.round(w.p*100)} %</li>`).join("")+"</ul>":'<p class="hint">Noch zu wenige Daten.</p>'}
       <p class="hint">Die Schwierigkeit passt sich automatisch an: Wenn eine Fertigkeit oft klappt, wird sie schwerer, sonst leichter. Falsche Aufgaben kommen in den nächsten Tagen als Wiederholung zurück (${(P.review||[]).length} offen).</p>`;
     scr.appendChild(ac); scr.appendChild(learnMapCard(P)); scr.appendChild(weekLetterCard(P)); }
+  scr.appendChild(freshCard(P));
   scr.appendChild(petParentCard(P)); scr.appendChild(choreParentCard());
   // Einstellungen
   const sc=el("div","card"); sc.innerHTML="<h2>⚙️ Einstellungen</h2>";
