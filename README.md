@@ -37,6 +37,8 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
 - **Mehrere Tiere:** Ab der Stufe „Jugendlich“ darf ein zweites Tier dazukommen, ab „Erwachsen“ ein drittes. Das Tier, das gerade nicht dran ist, ruht im Zoo.
 - **Zoo:** Das Begleittier kommt mit in den 3D-Zoo. Steht das Gehege seiner Art im Zoo, bleibt es länger froh.
 - **Wochenbrief:** Im Elternbereich stehen vier Sätze zur Woche (Fleiß, Stärke, wo Übung hilft, Alltag), zum Teilen oder Kopieren.
+- **Lernweg:** Eigene Seite für das Kind. Je Fach ein Weg aus Kreisen, einer je Fertigkeit: golden heißt sitzt sicher, farbig heißt in Arbeit, orange umrandet heißt hier hilft Üben. Ein Tipp auf einen Kreis startet fünf Aufgaben genau dazu. Das zählt nicht als Tagesrunde, bringt aber Münzen und lässt das Tier mitlernen.
+- **Aussehen:** eigene runde Schrift (Fredoka und Nunito, in der Datei eingebettet), Himmel und Hügel als Hintergrund, dicke Knöpfe, Bedürfnisse als Ringe, Wochenweg, neue Sieger-Seite. Der Elternbereich liegt jetzt oben rechts hinter 👪.
 - **Datenschutz:** Kurzfassung im Elternbereich, Entwurf in `DATENSCHUTZ.md`, Vorlage für das Impressum in `IMPRESSUM-VORLAGE.md`.
 
 ## Spielstand & Geräte (iPad, Android)
@@ -82,6 +84,7 @@ gewerblich benutzt werden (Stand der Prüfung: 21.12.2026):
 - **Tierfotos**: 80 Fotos von Flickr (über Open Images V7), alle unter CC BY 2.0.
   Titel, Namen und Links: [photos/CREDITS.md](photos/CREDITS.md).
 - **3D-Technik**: [three.js](https://threejs.org) und meshoptimizer (MIT).
+- **Schriften**: Fredoka und Nunito (SIL Open Font License 1.1), eingebettet.
   Lizenztexte: [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 
 In der App steht dasselbe im Elternbereich unter „Quellen und Lizenzen“.
