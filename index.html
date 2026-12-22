@@ -8791,11 +8791,17 @@ function topOf(A){ const h=A.h||((A.sp&&A.sp.s)||1)*.9; return (A.root.userData.
 function zfx(A, e, n, opt){ opt=opt||{}; for(let i=0;i<(n||1);i++){ const s=emojiSprite(e, opt.s||.55); const r=A.root.position; s.position.set(r.x+(Math.random()-.5)*.8, topOf(A)-.2+Math.random()*.2, r.z+(Math.random()-.5)*.8); Z3.sc.add(s); (Z3.fx=Z3.fx||[]).push({s, vy:opt.vy||.9, life:opt.life||1.6, t:0, d:i*.15}); } }
 function tickFx(dt){ if(Z3.fx) Z3.fx=Z3.fx.filter(f=>{ f.t+=dt; if(f.t<f.d){ f.s.visible=false; return true; } f.s.visible=true; f.s.position.y+=f.vy*dt; f.s.material.opacity=Math.max(0,1-(f.t-f.d)/f.life); if(f.t-f.d>f.life){ Z3.sc.remove(f.s); f.s.material.dispose(); return false; } return true; });
   /* kleine Gedanken-Blase über Tieren, die heute noch nichts bekommen haben (keine Strafe, nur ein Hinweis) */
-  const C=careDay(Z3.P); const vp=petOf(Z3.P); Z3.animals.forEach(A=>{ const need=A.a.visitor?(!vp?null:vp.sat<60&&Z3.P.food>0?"🍎":vp.cln<50?"🫧":"💖"):!C.fed[A.a.e]?"🍽️":!C.cared[A.a.e]?(CARES[(ZINFO[A.a.e]||{}).care]||["💧"])[0]:(C.fed[A.a.e]&&C.cared[A.a.e]?"💖":null);
+  Z3.animals.forEach(A=>{ const need=zooNeed(Z3.P,A.a);
     if(A.bubbleE!==need){ if(A.bubble){ Z3.sc.remove(A.bubble); A.bubble=null; } A.bubbleE=need; if(need){ A.bubble=emojiSprite(need, need==="💖"?.42:.5); A.bubble.material.opacity=need==="💖"?1:.85; Z3.sc.add(A.bubble); } }
     if(A.bubble){ const r=A.root.position; A.bubble.position.set(r.x, topOf(A)+Math.sin(performance.now()/500+A.phase)*.06, r.z); } }); }
-function zooTapAnimal(A){ const P=Z3.P, a=A.a, z=ZINFO[a.e]||{}; A.hopT=.6; SFX.pop&&SFX.pop();
-  if(a.visitor){ visitorCard(A,true); return; }
+/* Ist dieses Zootier das eigene Begleittier? Zu Besuch oder zu Hause im Gehege seiner Art (dann ist es dasselbe Tier). */
+function petHere(P,a){ const p=petOf(P); return p&&(a.visitor||petKey(p.e)===a.e)?p:null; }
+/* Welche Blase schwebt über dem Tier? Beim Begleittier zählt sein echter Hunger, nicht der Futterplan vom Zoo. */
+function zooNeed(P,a){ const p=petHere(P,a), C=careDay(P); if(p) return petAsleep()?"💤":p.sat<60&&P.food>0?"🍎":p.cln<50?"🫧":"💖"; if(a.visitor) return null;
+  const rest=(P.pets||[]).some(q=>petKey(q.e)===a.e);   // ruhende Begleittiere werden nicht hungrig
+  return !C.fed[a.e]&&!rest?"🍽️":!C.cared[a.e]?(CARES[(ZINFO[a.e]||{}).care]||["💧"])[0]:"💖"; }
+function zooTapAnimal(A, info){ const P=Z3.P, a=A.a, z=ZINFO[a.e]||{}; A.hopT=.6; SFX.pop&&SFX.pop();
+  if(!info&&petHere(P,a)){ visitorCard(A,true); return; }
   Z3.selA=A;
   P.zf=P.zf||{}; const fs=zFacts(a); const i=(P.zf[a.e]||0)%fs.length; const fact=fs[i]; P.zf[a.e]=(P.zf[a.e]||0)+1;
   P.zexp=P.zexp||{}; let bonus=""; if(!P.zexp[a.e] && P.zf[a.e]>=fs.length){ P.zexp[a.e]=1; earn(P,EXPERT_COINS); petNote(P,"neug",3); bonus=`<div class="z3bonus">🎓 Super! Du kennst jetzt alle Fakten über ${a.n === "Raupe"?"die Raupe":esc(a.n)}. +${EXPERT_COINS} 🪙</div>`; SFX.win&&SFX.win(); }
@@ -8803,21 +8809,22 @@ function zooTapAnimal(A){ const P=Z3.P, a=A.a, z=ZINFO[a.e]||{}; A.hopT=.6; SFX.
 /* Das eigene Begleittier ist im Gehege zu Besuch: Hier kann man sich genauso um es kümmern wie auf der Startseite. */
 function visitorCard(A, hello){ const P=Z3.P, p=petOf(P), pn=$("z3panel"); if(!p){ pn.style.display="none"; return; } Z3.selA=A; pn.style.display=""; const md=petMood(p), pc=v=>Math.round(v)+" %";
   pn.innerHTML=`<div class="z3card"><div class="z3head"><span class="z3big">${p.e}</span><div><b>${esc(p.name)}</b><div class="hint">Dein Begleittier · ${md[1]} ${md[0]}</div></div><button class="z3b z3close" id="z3cx">✕</button></div>
-   <div class="z3acts${P.treats>0?" four":""}"><button class="rewbtn" id="z3pfeed">🍎 Füttern <small>Futter: ${P.food||0}</small></button><button class="rewbtn" id="z3pplay">🎾 Spielen</button><button class="rewbtn" id="z3pwash">🫧 Pflegen</button>${P.treats>0?`<button class="rewbtn" id="z3ptreat">🦴 Leckerli <small>${P.treats}</small></button>`:""}</div><div id="z3do"></div>
+   <div class="z3acts${P.treats>0?" four":""}"><button class="rewbtn" id="z3pfeed">🍎 Füttern <small>Futter: ${P.food||0}</small></button><button class="rewbtn" id="z3pplay">🎾 Spielen</button><button class="rewbtn" id="z3pwash">🫧 Pflegen</button>${P.treats>0?`<button class="rewbtn" id="z3ptreat">🦴 Leckerli <small>${P.treats}</small></button>`:""}${A.a.visitor?"":`<button class="rewbtn" id="z3pinfo">📖 Steckbrief</button>`}</div><div id="z3do"></div>
    <div class="z3stat">🍎 Satt ${pc(p.sat)} · 🎾 Froh ${pc(p.joy)} · ⚡ Fit ${pc(p.fit)} · 🫧 Gepflegt ${pc(p.cln)}</div>
-   <div class="z3fact">💬 Ich besuche heute meine Freunde. Hier kannst du dich genauso um mich kümmern wie zu Hause.</div></div>`; pn.scrollTop=0;
+   <div class="z3fact">💬 ${A.a.visitor?"Ich besuche heute meine Freunde. Hier kannst du dich genauso um mich kümmern wie zu Hause.":"Hier im Gehege bin ich zu Hause. Schön, dass du mich besuchst!"}</div></div>`; pn.scrollTop=0;
   const again=fx=>{ A.hopT=.6; if(fx) zfx(A,fx,3); visitorCard(A); };
   $("z3cx").onclick=()=>{ pn.style.display="none"; Z3.selA=null; };
   $("z3pfeed").onclick=()=>visitorFeed(A,again);
   $("z3pplay").onclick=()=>{ const j=p.joy; petAct(P,"play"); again(p.joy>j?"🎾":null); };
-  $("z3pwash").onclick=()=>{ const c=p.cln; petAct(P,"wash"); again(p.cln>c?"✨":null); };
+  $("z3pwash").onclick=()=>{ const c=p.cln; petAct(P,"wash"); if(!A.a.visitor){ careDay(P).cared[A.a.e]=1; save(); } again(p.cln>c?"✨":null); };
+  if($("z3pinfo")) $("z3pinfo").onclick=()=>zooTapAnimal(A,true);
   if($("z3ptreat")) $("z3ptreat").onclick=()=>{ const n=P.treats; petAct(P,"treat"); again(P.treats<n?"💖":null); };
-  if(hello){ const m=`Ich bin ${p.name} und besuche heute meine Freunde!`; speak(m); } }
+  if(hello) speak(A.a.visitor?`Ich bin ${p.name} und besuche heute meine Freunde!`:`Ich bin ${p.name}. Hier bin ich zu Hause!`); }
 function visitorFeed(A, again){ const P=Z3.P, p=petOf(P), box=$("z3do"); const opts=(petAsleep()||p.sat>=96||P.food<=0)?null:petFoods(p);
   if(!opts){ if(petFeed(P)) again("💖"); return; }
   box.innerHTML=`<div class="z3q">Was frisst ${esc(p.name)}? Tippe auf das richtige Futter!</div><div class="z3shop">${opts.map(k=>`<button class="z3item" data-k="${k}"><span>${FOODS[k][0]}</span>${esc(FOODS[k][1])}</button>`).join("")}</div>`;
   speak(`Was frisst ${p.name}?`);
-  box.querySelectorAll(".z3item").forEach(b=>b.onclick=()=>{ if(petFeed(P,b.dataset.k)){ A.state="eat"; A.timer=3.5; A.target=null; again("💖"); } else { b.classList.add("bad"); b.disabled=true; } }); }
+  box.querySelectorAll(".z3item").forEach(b=>b.onclick=()=>{ if(petFeed(P,b.dataset.k)){ if(!A.a.visitor){ careDay(P).fed[A.a.e]=1; save(); } A.state="eat"; A.timer=3.5; A.target=null; again("💖"); } else { b.classList.add("bad"); b.disabled=true; } }); }
 function zExtra(e){ const k=ZCLS[e], d=dietOf(e); return (k?`<div>${ZCLASS[k][0]} <b>Tierklasse:</b> ${k}. <span class="hint">${ZCLASS[k][1]}</span></div>`:"")+(d?`<div>${d[0]} <b>Ernährung:</b> ${d[1]}</div>`:""); }
 function animalCard(A, fact, bonus){ const P=Z3.P, a=A.a, z=ZINFO[a.e], C=careDay(P), pn=$("z3panel"); pn.style.display=""; const fs=zFacts(a), known=Math.min(fs.length,(P.zf||{})[a.e]||0);
   const cr=z?CARES[z.care]:null; const done=x=>x?" ✓":"";
@@ -8828,7 +8835,7 @@ function animalCard(A, fact, bonus){ const P=Z3.P, a=A.a, z=ZINFO[a.e], C=careDa
   pn.scrollTop=0;
   $("z3cx").onclick=()=>{ pn.style.display="none"; Z3.selA=null; };
   $("z3say").onclick=()=>speak(`${a.n}. ${fact}`,null,true);
-  $("z3next").onclick=()=>zooTapAnimal(A);
+  $("z3next").onclick=()=>zooTapAnimal(A,true);
   if(!z) return;
   $("z3readb").onclick=()=>speak(`${a.n}. Frisst: ${z.eat}. Lebt: ${z.home}. Das Baby heißt: ${z.baby}. So klingt es: ${z.sound}. Größe: ${z.size}. Es wird ${z.age} alt.`+(ZCLS[a.e]?` Tierklasse: ${ZCLS[a.e]}. ${ZCLASS[ZCLS[a.e]][1]}`:""),null,true);
   $("z3feedb").onclick=()=>feedPanel(A);
@@ -8850,7 +8857,7 @@ function careAnimal(A){ const P=Z3.P, a=A.a, z=ZINFO[a.e], C=careDay(P), cr=CARE
   A.hopT=.6; zfx(A,cr[0],2,{s:.6}); setTimeout(()=>Z3&&zfx(A,"✨",3,{s:.4}),400); setTimeout(()=>Z3&&zfx(A,"💖",2),900);
   let msg=`${cr[1]}: ${cr[2]}`; if(!C.cared[a.e]){ C.cared[a.e]=1; earn(P,CARE_COINS); petNote(P,"sorg",1); P.st=P.st||{}; P.st.cares=(P.st.cares||0)+1; msg+=` Danke! Plus ${CARE_COINS} Münzen.`; $("z3coins").textContent="🪙 "+P.coins; }
   SFX.ok&&SFX.ok(); save(); speak(msg,null,true); toast(msg,3500); animalCard(A, zFacts(a)[((P.zf||{})[a.e]||1)-1]); }
-function careSummary(P, hid){ const C=careDay(P); const own=ANIMALS.filter(a=>P.album[a.e]&&habitatOf(a.e)===hid); const n=own.filter(a=>C.fed[a.e]&&C.cared[a.e]).length; return {n, of:own.length}; }
+function careSummary(P, hid){ const C=careDay(P); const own=ANIMALS.filter(a=>P.album[a.e]&&habitatOf(a.e)===hid); const n=own.filter(a=>(C.fed[a.e]&&C.cared[a.e])||zooNeed(P,a)==="💖").length; return {n, of:own.length}; }
 /* ================================================================
    11) BILDSCHIRME: Start/Profile, Heute+Kalender, Album, Shop
    ================================================================ */
