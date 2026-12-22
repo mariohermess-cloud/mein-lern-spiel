@@ -5394,7 +5394,7 @@ Entschëllegt|Entschuldigung|🙇|4
 Bis muer|Bis morgen|📅|4`.split("\n").map(l=>{ const [lb,de,e,g]=l.split("|"); return {lb,de,e,g:+g}; });
 const LB_NUM = ["null","eent","zwee","dräi","véier","fënnef","sechs","siwen","aacht","néng","zéng","eelef","zwielef","dräizéng","véierzéng","fofzéng","siechzéng","siwwenzéng","uechtzéng","nonzéng","zwanzeg"];
 const LB_DAYS = ["Méindeg","Dënschdeg","Mëttwoch","Donneschdeg","Freideg","Samschdeg","Sonndeg"];
-const LB_PHRASES = [["Wéi heescht du?","Wie heißt du?",4],["Ech heeschen Ben.","Ich heiße Ben.",4],["Wéi al bass du?","Wie alt bist du?",4],["Ech sinn néng Joer al.","Ich bin neun Jahre alt.",4],["Wou wunns du?","Wo wohnst du?",4],["Wéi geet et?","Wie geht es?",3],["Ech hunn Honger.","Ich habe Hunger.",4],["Ech hunn Duuscht.","Ich habe Durst.",5],["Wat ass dat?","Was ist das?",4],["Ech hunn dech gär.","Ich hab dich lieb.",4],["Kanns du mir hëllefen?","Kannst du mir helfen?",5],["Ech ginn an d'Schoul.","Ich gehe in die Schule.",5],["Mäin Hond ass grouss.","Mein Hund ist groß.",5],["Mir spillen am Gaart.","Wir spielen im Garten.",6]];
+const LB_PHRASES = [["Wéi heescht du?","Wie heißt du?",4],["Ech heesche Ben.","Ich heiße Ben.",4],["Wéi al bass du?","Wie alt bist du?",4],["Ech sinn néng Joer al.","Ich bin neun Jahre alt.",4],["Wou wunns du?","Wo wohnst du?",4],["Wéi geet et?","Wie geht es?",3],["Ech hunn Honger.","Ich habe Hunger.",4],["Ech hunn Duuscht.","Ich habe Durst.",5],["Wat ass dat?","Was ist das?",4],["Ech hunn dech gär.","Ich hab dich lieb.",4],["Kanns du mir hëllefen?","Kannst du mir helfen?",5],["Ech ginn an d'Schoul.","Ich gehe in die Schule.",5],["Mäin Hond ass grouss.","Mein Hund ist groß.",5],["Mir spillen am Gaart.","Wir spielen im Garten.",6]];
 
 /* Sachkunde */
 const HABITAT = {Bauernhof:["Kuh","Schwein","Huhn","Schaf","Ziege","Pferd","Gans","Esel"],Wald:["Fuchs","Reh","Wildschwein","Eichhörnchen","Specht","Dachs","Igel","Eule"],Wasser:["Fisch","Ente","Frosch","Biber","Otter","Schwan","Hecht","Libelle"],
@@ -6778,6 +6778,11 @@ function more(id, w, fn, g0, g1){ const sk=SK.find(s=>s.id===id); if(!sk) return
   MORE[id].push([fn,w,g0||sk.g[0],g1||sk.g[1]]); }
 /* Zeilen "a|b|c" in Listen zerlegen */
 function rows(txt){ return txt.trim().split("\n").map(l=>l.split("|")); }
+/* kleine Helfer für die Pakete */
+const lzE=x=>x?`<div class="emo">${x}</div>`:"";
+function lzWin(R,a,n){ if(a.length<=n) return a; const st=R.int(0,a.length-n); return a.slice(st,st+n); }
+function lzMix(forms){ return function(R,c){ const L=forms.filter(f=>c.g>=f[0] && c.g<=f[1]); if(!L.length) return null; let tot=0; L.forEach(f=>tot+=(f[3]||1)); let r=R()*tot; for(const f of L){ r-=(f[3]||1); if(r<0) return f[2](R,c); } return L[0][2](R,c); }; }
+function lzOthers(R,pool,right,n,f){ const s=new Set([right]), out=[]; R.shuf(pool).forEach(x=>{ const v=f?f(x):x; if(v!=null && !s.has(v) && out.length<(n||3)){ s.add(v); out.push(v); } }); return out; }
 (window.LZ_MORE||[]).forEach(f=>{ try{ f(); }catch(e){ console.error("Fragen-Paket", e); } });
 
 const SKI = Object.fromEntries(SK.map(s=>[s.id,s]));
