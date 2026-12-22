@@ -25,6 +25,14 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
 - **Elternbereich** (mit kleiner Rechenaufgabe geschützt): mehrere Kinder-Profile, Auswertung pro Fach
   und Fertigkeit, Einstellungen, Sicherung.
 
+## Begleittier, Förderung und Alltag
+
+- **Begleittier:** Jedes Kind sucht sich ein Tier aus und gibt ihm einen Namen. Es steht auf der Startseite (als 3D-Figur), hat vier Bedürfnisse (satt, froh, fit, gepflegt) und schläft nachts. Die Werte sinken langsam, aber dem Tier passiert nie etwas und es wird nie etwas abgezogen.
+- **Das Kind bringt es dem Tier bei:** Jede richtige Antwort lässt das passende Talent des Tieres wachsen (ein Blütenblatt je Fach). Die Stufe in der Mitte der Blüte ist die des schwächsten Blattes, darum lohnt sich gerade das schwächste Fach.
+- **Kleine Intelligenz (Regeln im Gerät, kein Internet, kein Sprachmodell):** Das Tier merkt sich, was zuletzt schwer war, wünscht sich jeden Tag eine Fertigkeit, die noch nicht sitzt (zwei Aufgaben dazu kommen in die Tagesrunde), fragt nach dem Lieblingsfach, hilft in Aufgaben (streicht eine falsche Antwort oder gibt den Merksatz, kostet Kraft und zählt als halbe Antwort) und führt ein Tagebuch. Sein Charakter entsteht aus dem Verhalten des Kindes.
+- **Förderung:** Jede Fertigkeit hat einen Stand (neu, braucht Hilfe, übt noch, sitzt sicher ab 80 % der letzten Aufgaben). Schwache Fertigkeiten kommen zuerst, sichere nur noch zum Auffrischen, das schwächste Fach bekommt bis zu zwei Aufgaben mehr. Eltern sehen das in der Lernkarte. Abschaltbar im Elternbereich.
+- **Alltag:** Eltern legen kleine Aufgaben zu Hause fest. Das Kind tippt sie an, die Eltern bestätigen mit einer kleinen Rechnung, dafür gibt es ein Leckerli für das Tier. Das geht ohne Home Assistant; mit Home Assistant bringen getauschte Sterne zusätzlich Leckerli.
+
 ## Spielstand & Geräte (iPad, Android)
 
 Der Spielstand liegt im Browser (`localStorage`). Damit er auf mehreren Geräten gleich ist:
