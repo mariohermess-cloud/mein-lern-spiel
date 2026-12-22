@@ -1,10 +1,11 @@
 /* Offline-Modul für den Lern-Zoo.
    Seite: erst aus dem Netz (damit Updates sofort ankommen), ohne Netz aus dem Speicher.
    Symbole und Manifest: aus dem Speicher. */
-const CACHE = "lernzoo-v11";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
+const CACHE = "lernzoo-v12";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/icon.svg",
   "./fragen/sachkunde.js", "./fragen/deutsch.js", "./fragen/franzoesisch.js", "./fragen/luxemburgisch.js", "./fragen/mathe.js", "./fragen/denken.js", "./fragen/schulplan.js", "./fragen/lesewerkstatt.js", "./schule/silben.js", "./schule/schule.js",
-  "./malen/malen.js", "./malen/zahlen.js", "./malen/ausmalen.js"];
+  "./malen/malen.js", "./malen/zahlen.js", "./malen/ausmalen.js",
+  "./labor/fonts/chakra-petch-latin-500-normal.woff2", "./labor/fonts/chakra-petch-latin-600-normal.woff2", "./labor/fonts/chakra-petch-latin-700-normal.woff2", "./labor/fonts/ibm-plex-sans-latin-400-normal.woff2", "./labor/fonts/ibm-plex-sans-latin-500-normal.woff2", "./labor/fonts/ibm-plex-sans-latin-600-normal.woff2", "./labor/index.html", "./labor/katex/fonts/KaTeX_AMS-Regular.woff2", "./labor/katex/fonts/KaTeX_Caligraphic-Bold.woff2", "./labor/katex/fonts/KaTeX_Caligraphic-Regular.woff2", "./labor/katex/fonts/KaTeX_Fraktur-Bold.woff2", "./labor/katex/fonts/KaTeX_Fraktur-Regular.woff2", "./labor/katex/fonts/KaTeX_Main-Bold.woff2", "./labor/katex/fonts/KaTeX_Main-BoldItalic.woff2", "./labor/katex/fonts/KaTeX_Main-Italic.woff2", "./labor/katex/fonts/KaTeX_Main-Regular.woff2", "./labor/katex/fonts/KaTeX_Math-BoldItalic.woff2", "./labor/katex/fonts/KaTeX_Math-Italic.woff2", "./labor/katex/fonts/KaTeX_SansSerif-Bold.woff2", "./labor/katex/fonts/KaTeX_SansSerif-Italic.woff2", "./labor/katex/fonts/KaTeX_SansSerif-Regular.woff2", "./labor/katex/fonts/KaTeX_Script-Regular.woff2", "./labor/katex/fonts/KaTeX_Size1-Regular.woff2", "./labor/katex/fonts/KaTeX_Size2-Regular.woff2", "./labor/katex/fonts/KaTeX_Size3-Regular.woff2", "./labor/katex/fonts/KaTeX_Size4-Regular.woff2", "./labor/katex/fonts/KaTeX_Typewriter-Regular.woff2", "./labor/katex/katex.min.css", "./labor/katex/katex.min.js", "./labor/kern.js", "./labor/labor.css", "./labor/labor.js", "./labor/mathe.js", "./labor/natur.js", "./labor/sprachen.js", "./labor/versuche.js", "./labor/welt.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -33,10 +34,11 @@ self.addEventListener("fetch", e => {
   if (url.origin !== location.origin) return;
   if (/\/tts\/(de|fr)\//.test(url.pathname)) return;   // große Stimm-Dateien: die App legt sie selbst in "lz-tts-model-v1" ab          // Home Assistant, GitHub-Gist usw. nicht anfassen
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) {
-    e.respondWith(fromNet(req, "./index.html").then(r => r || caches.match("./")));
+    const page = /\/labor\/(index\.html)?$/.test(url.pathname) ? "./labor/index.html" : "./index.html";   // zwei Seiten: Lern-Zoo und Labor
+    e.respondWith(fromNet(req, page));
     return;
   }
-  if (/\/(fragen|schule)\/[^/]+\.js$/.test(url.pathname)) {               // Aufgaben-Pakete: wie die Seite erst aus dem Netz, damit neue Fragen ankommen
+  if (/\/(fragen|schule|labor)\/[^/]+\.(js|css)$/.test(url.pathname)) {               // Aufgaben-Pakete: wie die Seite erst aus dem Netz, damit neue Fragen ankommen
     e.respondWith(fromNet(req, req.url));
     return;
   }

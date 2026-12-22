@@ -20,6 +20,9 @@ unter „Quellen und Lizenzen“.
 | ONNX Runtime Web 1.31.1 | `tts/ort/` | Microsoft Corporation | MIT | Copyright und Lizenztext beilegen |
 | Tesseract.js 7.0.0 und tesseract.js-core 7.0.0 (Texterkennung) | `schule/ocr/` | naptha und Mitwirkende, Kern von Google und Mitwirkenden | Apache License 2.0 | Lizenztext beilegen (liegt in `schule/ocr/`) |
 | Sprachmodelle Deutsch und Französisch für Tesseract | `schule/ocr/*.traineddata.gz` | Tesseract-Projekt, Pakete `@tesseract.js-data` | Pakete laut npm MIT, Modelle des Tesseract-Projekts Apache License 2.0 | Lizenztext beilegen |
+| KaTeX 0.16 (Formeln) | `labor/katex/` | Khan Academy und Mitwirkende | MIT, Schriften OFL 1.1 | Lizenztext beilegen (liegt in `labor/katex/`) |
+| Schrift Chakra Petch (lateinische Zeichen) | `labor/fonts/` | The Chakra Petch Project Authors | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `labor/fonts/`) |
+| Schrift IBM Plex Sans (lateinische Zeichen) | `labor/fonts/` | IBM Corp. | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `labor/fonts/`) |
 
 Einzelheiten zu jedem Modell stehen in [models/CREDITS.md](models/CREDITS.md), zu jedem Foto in
 [photos/CREDITS.md](photos/CREDITS.md), zur Vorlesestimme in [tts/CREDITS.md](tts/CREDITS.md).
@@ -29,7 +32,7 @@ CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/legalcode ·
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/legalcode ·
 CC BY 2.0 https://creativecommons.org/licenses/by/2.0/legalcode
 
-Schriften, Töne und Emojis: Die App bringt zwei freie Schriften mit (Fredoka und Nunito, siehe unten), aber keine
+Schriften, Töne und Emojis: Die App bringt freie Schriften mit (Fredoka und Nunito, siehe unten, im Labor Chakra Petch und IBM Plex Sans), aber keine
 Tondateien und keine Emoji-Bilder. Die Emojis zeichnet das Gerät, die Töne erzeugt die App selbst, vorgelesen wird mit
 den Stimmen des Geräts oder, wenn im Elternbereich geladen, mit der computererzeugten Stimme aus `tts/`. Die Schriften stammen von Google Fonts (fonts.google.com), jeweils der Teil mit den lateinischen
 Zeichen, unverändert.

@@ -235,6 +235,8 @@ svg text{font-family:inherit;}
 .shopitem small{display:block;font-size:.8rem;font-weight:800;}
 .shopitem.owned{border-color:var(--ok);}
 .shopitem.worn{background:#e6f6ec;}
+.laborlink{display:block;margin:14px 0;padding:14px 16px;border-radius:14px;background:#101a38;color:#eef2ff;text-decoration:none;border-left:8px solid #ffc145;}
+.laborlink b{display:block;font-size:1.1rem;}.laborlink small{color:#a9b7e0;}
 .segbtns{display:flex;flex-wrap:wrap;gap:6px;}
 .segbtns button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;min-height:42px;}
 .segbtns button.on{background:var(--ma);color:#fff;border-color:var(--ma);}
@@ -9224,12 +9226,14 @@ function topBar(P){ const st=streakOf(P); const d=el("div","topbar"); const ob=o
   const bp=d.querySelector(".bosspill"); if(bp) bp.onclick=()=>{ toast("👑 Freitags-Boss vom "+niceDate(ob[ob.length-1])); startBoss(P, ob[ob.length-1]); }; return d; }
 
 /* ---- Start: Profil anlegen / auswählen ---- */
+/* Ab der 7e gibt es kein Zoo mehr, sondern das Labor (eigene Seite im Ordner labor/) */
+function laborLink(txt){ const a=el("a","laborlink",`<b>${txt||"Ab der 7e: zum Labor"}</b><small>Mathe, Naturwissenschaften, Sprachen und mehr, 7e bis 1re, Classique und Général</small>`); a.href="labor/index.html"; return a; }
 function renderStart(pick){ const scr=$("scr-start"); scr.innerHTML=""; const ps=Object.values(ST.profiles);
   scr.appendChild(el("div","hello",`<img class="logo" src="icons/icon.svg" alt="" onerror="this.remove()"><h1>Lern-Zoo</h1><p>Dein Tier lernt mit dir</p><div class="parade"><span>🦊</span><span>🐘</span><span>🐧</span><span>🦉</span><span>🐬</span><span>🦁</span></div>`));
   if(ps.length && pick!==false){ const c=el("div","card"); c.appendChild(el("h2","","Wer spielt? 👋"));
     ps.forEach(P=>{ const b=el("button","profrow"+(P.id===ST.active?" on":""), `${avatarHtml(P)}<div><b>${esc(P.name||"Lern-Held")}</b><br><span class="hint">${P.grade}. Klasse · ⭐ ${Object.values(P.days).reduce((a,d)=>a+(d.stars||0),0)} · 🔥 ${streakOf(P)}</span></div>`);
       b.onclick=()=>{ ST.active=P.id; save(); renderHome(); showScreen("home"); }; c.appendChild(b); });
-    const add=el("button","bigbtn blue","+ Neues Kind anlegen"); add.onclick=()=>{ renderStart(false); }; c.appendChild(add); scr.appendChild(c); return; }
+    const add=el("button","bigbtn blue","+ Neues Kind anlegen"); add.onclick=()=>{ renderStart(false); }; c.appendChild(add); scr.appendChild(c); scr.appendChild(laborLink()); return; }
   const c=el("div","card"); let grade=3, av="🦊";
   c.innerHTML=`<h2>Willkommen im Lern-Zoo! 🦁</h2><p class="hint">Jeden Tag wartet eine neue Tagesrunde mit Aufgaben aus Mathe, Deutsch, Französisch, Sachkunde und Luxemburgisch. Für jede Runde gibt es Münzen und ein neues Tier fürs Album.</p>
    <h3>Wie heißt du?</h3><input class="txtin" id="newname" maxlength="20" placeholder="Name (kann leer bleiben)">
@@ -9239,7 +9243,7 @@ function renderStart(pick){ const scr=$("scr-start"); scr.innerHTML=""; const ps
   const avs=c.querySelector("#newav"); GUIDES.slice(0,12).forEach(e=>{ const b=el("button",e===av?"on":"",e); b.style.fontSize="1.6rem"; b.onclick=()=>{ av=e; avs.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); }; avs.appendChild(b); });
   const go=el("button","bigbtn green","Los geht's! 🚀"); go.onclick=()=>{ const P=newProfile(c.querySelector("#newname").value.trim(), grade, av); P.coins=20; ST.profiles[P.id]=P; ST.active=P.id; save(); renderHome(); showScreen("home"); toast("20 Start-Münzen geschenkt! 🪙"); };
   c.appendChild(go); if(ps.length){ const back=el("button","bigbtn ghost","Zurück"); back.style.color="var(--muted)"; back.onclick=()=>{ renderStart(true); }; c.appendChild(back); }
-  scr.appendChild(c); }
+  scr.appendChild(c); scr.appendChild(laborLink()); }
 
 /* ---- Heute + Kalender ---- */
 function renderHome(){ const P=ensureRewards(prof()); if(!P){ renderStart(); showScreen("start"); return; } refreshBadge();
@@ -9448,9 +9452,11 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
    <p>Kyutai bittet darum, die Stimmen nicht zu benutzen, um Menschen nachzuahmen oder erzeugte Aufnahmen als echt auszugeben.</p>
    <p><b>ONNX Runtime Web</b> (Rechenprogramm für das Sprachmodell, ${A("https://onnxruntime.ai","onnxruntime.ai")}), Copyright (c) Microsoft Corporation, MIT-Lizenz, Text siehe oben bei den Programm-Bausteinen.</p>
    <p><b>Tesseract.js und tesseract.js-core 7.0.0</b> (Texterkennung für Seiten aus der Schule, ${A("https://github.com/naptha/tesseract.js","github.com/naptha/tesseract.js")}) mit den Sprachmodellen Deutsch und Französisch des Tesseract-Projekts, Apache-Lizenz 2.0. Der Lizenztext liegt der App im Ordner <code>schule/ocr</code> bei.</p>
+   <p><b>KaTeX 0.16</b> (Formeln im Labor, ${A("https://katex.org","katex.org")}), Copyright (c) 2013-2020 Khan Academy and other contributors, MIT-Lizenz. Der Lizenztext liegt im Ordner <code>labor/katex</code> bei.</p>
   </div></details>
   <details><summary>🔤 Schriften</summary><div class="hint">
    <p><b>Fredoka</b>, Copyright 2016 The Fredoka Project Authors (${A("https://github.com/hafontia/Fredoka-One","github.com/hafontia/Fredoka-One")}).<br><b>Nunito</b>, Copyright 2014 The Nunito Project Authors (${A("https://github.com/googlefonts/nunito","github.com/googlefonts/nunito")}).<br>Beide stehen unter der SIL Open Font License 1.1 und stecken unverändert in der App (nur die lateinischen Zeichen).</p>
+   <p>Im Labor: <b>Chakra Petch</b> (Cadson Demak) und <b>IBM Plex Sans</b> (IBM Corp.), ebenfalls SIL Open Font License 1.1. Die Lizenztexte liegen im Ordner <code>labor/fonts</code> bei.</p>
    <pre style="white-space:pre-wrap;font-size:.75rem">${esc(OFL_TEXT)}</pre>
   </div></details>
   <p class="hint">Danke an alle, die ihre Arbeit frei zur Verfügung stellen!</p>`;
@@ -9481,7 +9487,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
     const del=el("button","softbtn danger","Löschen"); del.onclick=()=>{ if(confirm("Profil „"+(Q.name||"ohne Namen")+"“ wirklich löschen?")){ delete ST.profiles[Q.id]; if(ST.active===Q.id) ST.active=Object.keys(ST.profiles)[0]||null; save(); renderParents(); } };
     const act=el("button","softbtn","Aktiv"); act.onclick=()=>{ ST.active=Q.id; save(); renderParents(); };
     const btns=el("div",""); btns.style.display="flex"; btns.style.flexDirection="column"; btns.style.gap="6px"; if(Q.id!==ST.active) btns.appendChild(act); btns.appendChild(del); r.appendChild(btns); pc.appendChild(r); });
-  const add=el("button","softbtn","+ Kind hinzufügen"); add.onclick=()=>{ renderStart(false); showScreen("start"); }; pc.appendChild(add); scr.appendChild(pc);
+  const add=el("button","softbtn","+ Kind hinzufügen"); add.onclick=()=>{ renderStart(false); showScreen("start"); }; pc.appendChild(add); pc.appendChild(laborLink("Für Große ab der 7e: Labor")); scr.appendChild(pc);
   if(P){ scr.appendChild(schoolCard(P)); scr.appendChild(ordersCard(P)); scr.appendChild(planCard(P)); }
   if(P){ // Auswertung
     const ac=el("div","card"); const since=addDays(todayStr(),-30); const days=Object.entries(P.days).filter(([k])=>!k.includes(":")&&k>=since);

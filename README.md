@@ -1,6 +1,6 @@
 # Mein Lern-Spiel · Lern-Zoo
 
-Offline-Lernspiel (eine einzige HTML-Datei) für Kinder der **1. bis 6. Klasse** im Luxemburger Schulrahmen:
+Offline-Lernspiel (eine einzige HTML-Datei) für Kinder der **1. bis 6. Klasse** im Luxemburger Schulrahmen, dazu das **Labor** für die 7e bis 1re:
 Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
 
 ## Live (GitHub Pages)
@@ -93,6 +93,20 @@ Lizenz: MIT.
   (`fragen/lesewerkstatt.js`) aus der eigenen App Kidzootopia.
 - `fragen/schulplan.js` ergänzt Themen aus dem Lehrplan, die gefehlt haben: Symmetrie, Netze, Einheiten, Technik,
   früher und heute, Feste, Zusammenleben, Medien.
+
+### Labor: 7e bis 1re (`labor/`)
+
+Eigene Seite ohne Zoo für das Lycée, erreichbar von der Startseite und aus dem Elternbereich, direkt unter `labor/`.
+
+- Klassen 7e, 6e, 5e, 4e, 3e, 2e, 1re, Zweig **Classique (ESC)** oder **Général (ESG)**, Mathe normal oder vertieft,
+  Mathe-Aufgaben auf Deutsch oder Französisch.
+- 74 Themen in fünf Bereichen, dargestellt als Periodensystem. Ein Element füllt sich, je besser das Thema sitzt.
+- Zu jedem Thema: kurze Erklärung, Beispiel mit Lösung, 8 Aufgaben. Dazu gemischte Runden mit Wiederholung, Sprint
+  (90 Sekunden), fünf Versuche mit Reglern und eine Auswertung.
+- `kern.js` (Werkzeuge, `topic({...})`), `mathe.js`, `natur.js`, `sprachen.js`, `welt.js` (Themen), `versuche.js`,
+  `labor.js` (Oberfläche, Spielstand `labor_v1`).
+- Die Mathe-Themen je Klasse folgen öffentlichen Programmen Luxemburger Lycées, die übrigen Fächer sind eine eigene
+  Einschätzung. Die Zuordnung ist von keiner Lehrkraft geprüft, die Sektionen der oberen Klassen sind nicht einzeln abgebildet.
 
 ### Fragen-Pakete und „nie doppelt“
 
