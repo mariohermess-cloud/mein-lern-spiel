@@ -16,6 +16,12 @@ Stand: 22.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 
 - Der Anbieter der Webseite, auf der die App liegt (zurzeit GitHub Pages), verarbeitet wie bei jeder Webseite die IP-Adresse des Geräts.
 
+## Seiten aus der Schule (Foto-Scan)
+
+- Die Texterkennung läuft vollständig auf dem Gerät. Programm und Sprachmodelle kommen aus der App selbst (`schule/ocr/`), es wird kein fremder Server gefragt.
+- Foto und erkannter Text werden nicht gespeichert und nicht verschickt. Gespeichert werden nur die Lernwörter, Themen und der Zahlenraum, die ein Erwachsener bestätigt.
+- Wer den Spielstand selbst mit dem eigenen GitHub-Gist abgleicht, gleicht auch diese Lernwörter und Themen mit ab.
+
 ## Vorlesen
 
 - Die App nutzt die Sprachausgabe des Geräts. Manche Browser verwenden dafür Online-Stimmen ihres Herstellers. Dann wird der vorgelesene Text an diesen Hersteller übertragen. Eine auf dem Gerät installierte Stimme vermeidet das.

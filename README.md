@@ -79,6 +79,21 @@ Name und Klasse bleiben, gesammelte Sterne werden zu Münzen.
 
 Lizenz: MIT.
 
+### Schule: Lehrplan, Foto-Scan, Aufträge (`schule/`)
+
+- **Schulstoff in Luxemburg** (Elternbereich): die Lernziele der Klassen 1 bis 6 nach dem Plan d'études 2026, in eigenen
+  Worten zusammengefasst und mit den Fertigkeiten der App verbunden (`LUPLAN` in `schule/schule.js`). Die Zuordnung ist
+  eine Auslegung und von keiner Lehrkraft geprüft.
+- **Seite hinzufügen**: Foto aus Heft oder Buch (oder abgetippter Text), Texterkennung auf dem Gerät mit Tesseract.js,
+  danach erkennt die App Sprache, Thema, Zahlenraum, Lernwörter und Vokabelpaare. Ein Erwachsener bestätigt, dann
+  entsteht ein Schulpaket mit eigenen Übungen. Foto und Text werden nicht gespeichert. Handschrift erkennt sie kaum.
+- **Aufträge** (Runden bis zu einem Datum), **Prüfung** mit Medaille, **So geht es** (Beispiel Schritt für Schritt) und
+  **Kopfrechen-Runde**.
+- **Lesehilfe** je Kind (Silbenfarben, große Schrift), **Schmierblatt** in Mathe und Denken, **Lesewerkstatt**
+  (`fragen/lesewerkstatt.js`) aus der eigenen App Kidzootopia.
+- `fragen/schulplan.js` ergänzt Themen aus dem Lehrplan, die gefehlt haben: Symmetrie, Netze, Einheiten, Technik,
+  früher und heute, Feste, Zusammenleben, Medien.
+
 ### Fragen-Pakete und „nie doppelt“
 
 Die meisten Aufgaben stehen in eigenen Dateien im Ordner `fragen/` (ein Paket je Fach). Ein Paket meldet sich mit

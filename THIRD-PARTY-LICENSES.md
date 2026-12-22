@@ -18,6 +18,8 @@ unter „Quellen und Lizenzen“.
 | Stimmen Fabien, Estelle | `tts/fr/voice-*.f16` | Kyutai | CC0 1.0 | keine |
 | Stimmen Jonas, Kim | `tts/de/voice-*.f16` | Datensatz CML-TTS (Oliveira u. a., 2023), Freiwillige von LibriVox | CC BY 4.0 | Namen, Fundstelle und Lizenz nennen, Änderungen angeben |
 | ONNX Runtime Web 1.31.1 | `tts/ort/` | Microsoft Corporation | MIT | Copyright und Lizenztext beilegen |
+| Tesseract.js 7.0.0 und tesseract.js-core 7.0.0 (Texterkennung) | `schule/ocr/` | naptha und Mitwirkende, Kern von Google und Mitwirkenden | Apache License 2.0 | Lizenztext beilegen (liegt in `schule/ocr/`) |
+| Sprachmodelle Deutsch und Französisch für Tesseract | `schule/ocr/*.traineddata.gz` | Tesseract-Projekt, Pakete `@tesseract.js-data` | Pakete laut npm MIT, Modelle des Tesseract-Projekts Apache License 2.0 | Lizenztext beilegen |
 
 Einzelheiten zu jedem Modell stehen in [models/CREDITS.md](models/CREDITS.md), zu jedem Foto in
 [photos/CREDITS.md](photos/CREDITS.md), zur Vorlesestimme in [tts/CREDITS.md](tts/CREDITS.md).

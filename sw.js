@@ -1,9 +1,9 @@
 /* Offline-Modul für den Lern-Zoo.
    Seite: erst aus dem Netz (damit Updates sofort ankommen), ohne Netz aus dem Speicher.
    Symbole und Manifest: aus dem Speicher. */
-const CACHE = "lernzoo-v10";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
+const CACHE = "lernzoo-v11";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/icon.svg",
-  "./fragen/sachkunde.js", "./fragen/deutsch.js", "./fragen/franzoesisch.js", "./fragen/luxemburgisch.js", "./fragen/mathe.js", "./fragen/denken.js",
+  "./fragen/sachkunde.js", "./fragen/deutsch.js", "./fragen/franzoesisch.js", "./fragen/luxemburgisch.js", "./fragen/mathe.js", "./fragen/denken.js", "./fragen/schulplan.js", "./fragen/lesewerkstatt.js", "./schule/silben.js", "./schule/schule.js",
   "./malen/malen.js", "./malen/zahlen.js", "./malen/ausmalen.js"];
 
 self.addEventListener("install", e => {
@@ -36,7 +36,7 @@ self.addEventListener("fetch", e => {
     e.respondWith(fromNet(req, "./index.html").then(r => r || caches.match("./")));
     return;
   }
-  if (url.pathname.includes("/fragen/")) {               // Aufgaben-Pakete: wie die Seite erst aus dem Netz, damit neue Fragen ankommen
+  if (/\/(fragen|schule)\/[^/]+\.js$/.test(url.pathname)) {               // Aufgaben-Pakete: wie die Seite erst aus dem Netz, damit neue Fragen ankommen
     e.respondWith(fromNet(req, req.url));
     return;
   }
