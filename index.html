@@ -7210,6 +7210,8 @@ function lzWin(R,a,n){ if(a.length<=n) return a; const st=R.int(0,a.length-n); r
 function lzMix(forms){ return function(R,c){ const L=forms.filter(f=>c.g>=f[0] && c.g<=f[1]); if(!L.length) return null; let tot=0; L.forEach(f=>tot+=(f[3]||1)); let r=R()*tot; for(const f of L){ r-=(f[3]||1); if(r<0) return f[2](R,c); } return L[0][2](R,c); }; }
 function lzOthers(R,pool,right,n,f){ const s=new Set([right]), out=[]; R.shuf(pool).forEach(x=>{ const v=f?f(x):x; if(v!=null && !s.has(v) && out.length<(n||3)){ s.add(v); out.push(v); } }); return out; }
 (window.LZ_MORE||[]).forEach(f=>{ try{ f(); }catch(e){ console.error("Fragen-Paket", e); } });
+/* Manche Zufallswerte ergeben keine gute Aufgabe (gen liefert null): dann mit derselben Zufallsfolge neu würfeln */
+SK.forEach(s=>{ const g=s.gen; s.gen=function(R,c){ for(let i=0;i<30;i++){ const t=g.call(s,R,c); if(t) return t; } return null; }; });
 
 const SKI = Object.fromEntries(SK.map(s=>[s.id,s]));
 const SUBJ = {ma:{n:"Mathe",hex:"#1c9a55",e:"🔢"}, de:{n:"Deutsch",hex:"#2a73e0",e:"📖"}, fr:{n:"Französisch",hex:"#e0651f",e:"🥐"}, sa:{n:"Sachkunde",hex:"#8f4fd6",e:"🌍"}, lb:{n:"Lëtzebuergesch",hex:"#0f95c4",e:"🇱🇺"}, lo:{n:"Denken & Alltag",hex:"#d63f78",e:"🧠"}};
@@ -7316,7 +7318,8 @@ function freshTask(item, g, P, mark){
   for(let k=0;k<36 && cands.length<4;k++) tryOne(item.s,R.int(1,2147483646));
   if(!cands.length && ST.settings.repeat!=="alt"){ // Fertigkeit durchgespielt: verwandte Fertigkeit aus demselben Fach
     const sibs=R.shuf(skillsFor(sk0.sub,g).filter(s=>s.id!==sk0.id && (!sk0.grp||s.grp===sk0.grp)));
-    for(const s of sibs){ for(let k=0;k<6 && !cands.length;k++) tryOne(s.id,R.int(1,2147483646)); if(cands.length) break; } }
+    for(const s of sibs){ for(let k=0;k<8 && !cands.length;k++) tryOne(s.id,R.int(1,2147483646)); if(cands.length) break; }
+    if(!cands.length) for(const s of sibs){ for(let k=0;k<40 && !cands.length;k++) tryOne(s.id,R.int(1,2147483646)); if(cands.length) break; } }
   let pick=best;
   if(cands.length){ const T=P.tpl||{}; pick=cands[0]; let age=T[fp4(taskTpl(pick.t))]||0; cands.forEach(c=>{ const a=T[fp4(taskTpl(c.t))]||0; if(a<age){ age=a; pick=c; } }); }
   if(mark){ if(pick.sid!==item.s){ item.s0=item.s; item.s=pick.sid; } if(pick.seed!==item.seed){ item.seed0=item.seed; item.seed=pick.seed; }
@@ -7940,8 +7943,8 @@ function petOf(P){ const p=P&&P.pet; if(!p) return null;
 function petHome(P,p){ try{ const h=habitatOf(petKey(p.e)); return !!(h&&P.zoo&&P.zoo[h]); }catch(e){ return false; } }
 function petBond(p){ return Math.floor((p.xp||0)+(p.feeds||0)*4); }
 function petStage(p){ let i=0; const b=petBond(p); while(i+1<PET_STAGES.length && b>=PET_STAGES[i+1][0]) i++; return PET_STAGES[i]; }
-function hm(s,def){ const m=/^(\d{1,2}):(\d{2})$/.exec(s||""); return m?+m[1]+ +m[2]/60:def; }
-function petAsleep(){ if(ST.settings.sleep==="aus") return false; const d=new Date(), h=d.getHours()+d.getMinutes()/60, a=hm(ST.settings.sleepFrom,20.5), b=hm(ST.settings.sleepTo,6.5); return a>b?(h>=a||h<b):(h>=a&&h<b); }
+function hmDec(s,def){ const m=/^(\d{1,2}):(\d{2})$/.exec(s||""); return m?+m[1]+ +m[2]/60:def; }
+function petAsleep(){ if(ST.settings.sleep==="aus") return false; const d=new Date(), h=d.getHours()+d.getMinutes()/60, a=hmDec(ST.settings.sleepFrom,20.5), b=hmDec(ST.settings.sleepTo,6.5); return a>b?(h>=a||h<b):(h>=a&&h<b); }
 /* Töne und Tierstimme: alles im Gerät erzeugt (Töne) bzw. vorgelesen (Laut der Tierart), keine Tonaufnahmen */
 const PSFX={happy:()=>tone([784,988,1175],.07), eat:()=>tone([330,262,330,262,392],.07), play:()=>tone([523,784,659,988,784],.06), wash:()=>tone([1046,1318,1568,2093],.05), sleep:()=>tone([392,330,262],.22), wish:()=>tone([659,784,988,1318,1568],.09), treat:()=>tone([784,1046,784,1046,1318],.07)};
 let PET_VT=0;
@@ -9139,6 +9142,19 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
   <p class="hint">Danke an alle, die ihre Arbeit frei zur Verfügung stellen!</p>`;
   return c; }
 
+/* Elternbereich: Karte "Immer neue Fragen" (Einstellungen zum Fragen-Gedächtnis, siehe Abschnitt 8b) */
+function freshCard(P){ const c=el("div","card"); const n=P?Math.floor((P.seen||"").length/4):0;
+  c.innerHTML=`<h2>🆕 Immer neue Fragen</h2><p>Die App merkt sich für jedes Kind, welche Fragen schon dran waren, und stellt sie nicht noch einmal: nicht am selben Tag und nicht nach Wochen.${P?` <b>${esc(P.name||"Kind")}</b> hat bisher <b>${fmtNum(P.seenN||0)}</b> Aufgaben bekommen (${fmtNum(n)} Merkpunkte).`:""}</p>`;
+  const seg=(label,key,def,vals)=>{ const r=el("div","setrow",`<span>${label}</span>`); const b=el("div","segbtns"); const cur=ST.settings[key]||def; vals.forEach(([v,l])=>{ const x=el("button",cur===v?"on":"",l); x.onclick=()=>{ ST.settings[key]=v; save(); renderParents(); }; b.appendChild(x); }); r.appendChild(b); c.appendChild(r); };
+  seg("Wenn ein Thema durchgespielt ist","repeat","nie",[["nie","Anderes Thema"],["alt","Älteste Frage wieder"],["egal","Wiederholen erlaubt"]]);
+  seg("Nach einem Fehler","revSame","aus",[["aus","Neue Frage zum selben Thema"],["an","Dieselbe Frage noch einmal"]]);
+  c.appendChild(el("p","hint","„Anderes Thema“: Sind in einem kleinen Thema (zum Beispiel Farben oder Wochentage) alle Fragen gestellt, kommt eine verwandte Aufgabe aus demselben Fach. Reihen wie das kleine Einmaleins werden in immer neuen Formen geübt."));
+  if(P){ const out=el("div","hint"); const b=el("button","softbtn","Vorrat an neuen Fragen zählen"); b.onclick=()=>{ b.disabled=true; out.textContent="Ich zähle …"; setTimeout(()=>{ const rowsH=[]; Object.keys(SUBJ).forEach(k=>{ const L=skillsFor(k,P.grade); let all=0, fresh=0, dry=0; L.forEach(sk=>{ let f=0; for(let i=0;i<24;i++){ const t=genTask({s:sk.id,seed:1+((hashStr(sk.id)+i*7919)%2147483000),lv:lvFor(P,sk.id,todayStr())},P.grade); all++; if(freshOf(P,t)>=1){ f++; fresh++; } } if(!f) dry++; });
+        rowsH.push(`<div class="barrow"><b>${SUBJ[k].e} ${SUBJ[k].n}</b><div class="track"><div style="width:${all?Math.round(fresh/all*100):0}%;background:${SUBJ[k].hex}"></div></div><span>${all?Math.round(fresh/all*100):0} %</span></div>${dry?`<div class="hint" style="margin:0 0 6px">${dry} von ${L.length} Themen sind durchgespielt.</div>`:""}`); });
+      out.innerHTML=`<p>So viele der Fragen für Klasse ${P.grade} sind für ${esc(P.name||"das Kind")} noch neu:</p><div class="bars">${rowsH.join("")}</div>`; b.disabled=false; },30); };
+    c.appendChild(b); c.appendChild(out);
+    const rs=el("button","softbtn","Gedächtnis für dieses Kind leeren"); let armed=false; rs.onclick=()=>{ if(!armed){ armed=true; rs.textContent="Wirklich leeren? Dann noch einmal tippen."; setTimeout(()=>{ armed=false; rs.textContent="Gedächtnis für dieses Kind leeren"; },5000); return; } P.seen=""; P.seenN=0; P.tpl={}; SEENC=null; save(); toast("Gedächtnis geleert: Alle Fragen gelten wieder als neu."); renderParents(); }; c.appendChild(rs); }
+  return c; }
 function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=prof();
   if(!PARENT_OK){ const a=RNDG.int(12,49), b=RNDG.int(12,49); const c=el("div","card"); c.innerHTML=`<h2>👪 Elternbereich</h2><p>Bitte löse die Aufgabe, um den Elternbereich zu öffnen:</p><div class="bigtxt" style="text-align:center">${a} + ${b} = ?</div>`;
     const inp=el("input","txtin"); inp.type="number"; inp.inputMode="numeric"; inp.style.fontSize="1.4rem"; inp.style.textAlign="center"; c.appendChild(inp);
@@ -9163,6 +9179,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
       <h3>Das klappt schon super</h3>${strong.length?"<ul>"+strong.map(w=>`<li>${SUBJ[SKI[w.id].sub].e} ${SKI[w.id].name}: ${Math.round(w.p*100)} %</li>`).join("")+"</ul>":'<p class="hint">Noch zu wenige Daten.</p>'}
       <p class="hint">Die Schwierigkeit passt sich automatisch an: Wenn eine Fertigkeit oft klappt, wird sie schwerer, sonst leichter. Falsche Aufgaben kommen in den nächsten Tagen als Wiederholung zurück (${(P.review||[]).length} offen).</p>`;
     scr.appendChild(ac); scr.appendChild(learnMapCard(P)); scr.appendChild(weekLetterCard(P)); }
+  scr.appendChild(freshCard(P));
   scr.appendChild(petParentCard(P)); scr.appendChild(choreParentCard());
   // Einstellungen
   const sc=el("div","card"); sc.innerHTML="<h2>⚙️ Einstellungen</h2>";

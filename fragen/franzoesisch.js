@@ -361,7 +361,7 @@ more("f_hoer", 1.2, function(R,c){ const P=frPool(Math.max(2,c.g)).filter(v=>v.e
   const lab=k=>TH_E[k]+" "+TH_DE[k]; return {kind:"choice", q:"Hör gut zu! Wozu gehört das Wort? 🔊", opts:R.shuf([lab(v.th),...R.sample(ks,3).map(lab)]), ans:lab(v.th), cols:2, sayFr:v.fr, nosay:true, say:"Hör gut zu! Wozu gehört das Wort?", showFallback:v.fr, expl:v.fr+" = "+v.de, key:"frhoergrp|"+v.fr}; });
 
 const COUNT=[["chats","🐈"],["chiens","🐕"],["vaches","🐄"],["lapins","🐇"],["canards","🦆"],["poules","🐔"],["moutons","🐑"],["pommes","🍎"],["bananes","🍌"],["fraises","🍓"],["étoiles","⭐"],["fleurs","🌸"],["ballons","⚽"],["livres","📖"],["voitures","🚗"],["poissons","🐟"]];
-more("f_hoer", 1.1, function(R,c){ const a=R.pick(COUNT), n=R.int(2,5); const b=R.pick(COUNT.filter(x=>x!==a)); const m=n===2?3:n===5?4:R.pick([n-1,n+1]); const pic=(x,k)=>x[1].repeat(k);
+more("f_hoer", 1.1, function(R,c){ const a=R.pick(COUNT), n=R.int(2,c.g===1?8:9); const b=R.pick(COUNT.filter(x=>x!==a)); const m=n===2?3:n>=8?n-1:R.pick([n-1,n+1]); const pic=(x,k)=>x[1].repeat(k);
   return {kind:"choice", q:"Hör gut zu! Welches Bild passt? 🔊", opts:R.shuf([pic(a,n),pic(a,m),pic(b,n)]), ans:pic(a,n), cols:1, emo:true, sayFr:frNum(n)+" "+a[0], nosay:true, say:"Hör gut zu! Welches Bild passt?", showFallback:frNum(n)+" "+a[0], expl:frNum(n)+" "+a[0]+" = "+n+" "+a[1], key:"frhoern|"+n+"|"+a[0]}; }, 1, 3);
 /* ---------- Wörter: neue Formen ---------- */
 const allW=g=>frPool(g).map(v=>({fr:v.fr,de:v.de,th:v.th})).concat(MOTS.filter(m=>m.g<=g));

@@ -73,6 +73,17 @@ Name und Klasse bleiben, gesammelte Sterne werden zu Münzen.
 
 Lizenz: MIT.
 
+### Fragen-Pakete und „nie doppelt“
+
+Die meisten Aufgaben stehen in eigenen Dateien im Ordner `fragen/` (ein Paket je Fach). Ein Paket meldet sich mit
+`LZ_MORE.push(function(){ … })` an und benutzt darin `skill({...})` für ein neues Thema oder
+`more(id, gewicht, fn, vonKlasse, bisKlasse)` für eine weitere Aufgabenform in einem vorhandenen Thema.
+Neue Datei: in `index.html` als `<script src="fragen/…js">` und in `sw.js` (Liste `FILES`) eintragen.
+
+Die App merkt sich je Kind jede gestellte Frage (`P.seen`, Abschnitt „8b) NIE DOPPELT“) und stellt sie nicht noch einmal.
+Ist ein kleines Thema durchgespielt, kommt eine verwandte Aufgabe aus demselben Fach. Im Elternbereich lässt sich das
+unter „Immer neue Fragen“ ändern. Alle Aufgaben sind selbst geschrieben, nichts stammt aus Schulbüchern oder anderen Apps.
+
 ## Quellen und Lizenzen
 
 Aufgaben, Texte, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht. Was von anderen stammt, darf auch
