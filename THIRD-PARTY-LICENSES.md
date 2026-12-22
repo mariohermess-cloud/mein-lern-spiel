@@ -12,9 +12,13 @@ unter „Quellen und Lizenzen“.
 | Mint, 57 Modelle | `models/` | Mint (mint.gg) | CC0 1.0 | keine |
 | Clownfisch, 1 Modell | `models/`, erzeugt mit `tools/make-clownfish.mjs` | eigenes Modell des Lern-Zoo | gehört zur App | keine |
 | 80 Tierfotos | `photos/` | siehe `photos/CREDITS.md` | CC BY 2.0 | Titel, Namen, Fundstelle und Lizenz nennen, Änderungen angeben |
+| Sprachmodell Pocket TTS, Deutsch und Französisch | `tts/de/`, `tts/fr/` | Kyutai, umgewandelt von sunpebble | CC BY 4.0 | Namen, Fundstelle und Lizenz nennen, Änderungen angeben |
+| Stimmen Fabien, Estelle | `tts/fr/voice-*.f16` | Kyutai | CC0 1.0 | keine |
+| Stimmen Jonas, Kim | `tts/de/voice-*.f16` | Datensatz CML-TTS (Oliveira u. a., 2023), Freiwillige von LibriVox | CC BY 4.0 | Namen, Fundstelle und Lizenz nennen, Änderungen angeben |
+| ONNX Runtime Web 1.31.1 | `tts/ort/` | Microsoft Corporation | MIT | Copyright und Lizenztext beilegen |
 
 Einzelheiten zu jedem Modell stehen in [models/CREDITS.md](models/CREDITS.md), zu jedem Foto in
-[photos/CREDITS.md](photos/CREDITS.md).
+[photos/CREDITS.md](photos/CREDITS.md), zur Vorlesestimme in [tts/CREDITS.md](tts/CREDITS.md).
 
 Lizenztexte der Creative-Commons-Lizenzen:
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/legalcode ·
@@ -22,7 +26,7 @@ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/legalcode ·
 CC BY 2.0 https://creativecommons.org/licenses/by/2.0/legalcode
 
 Schriften, Töne und Emojis: Die App bringt keine Schriftdateien, keine Tondateien und keine Emoji-Bilder mit.
-Schrift und Emojis zeichnet das Gerät, die Töne erzeugt die App selbst, vorgelesen wird mit den Stimmen des Geräts.
+Schrift und Emojis zeichnet das Gerät, die Töne erzeugt die App selbst, vorgelesen wird mit den Stimmen des Geräts oder, wenn im Elternbereich geladen, mit der computererzeugten Stimme aus `tts/`.
 
 ## MIT-Lizenz
 
@@ -31,6 +35,7 @@ Der folgende Text gilt für diese Bestandteile:
 - three.js: Copyright © 2010-2026 three.js authors
 - meshoptimizer: Copyright (c) 2016-2026 Arseny Kapoulkine
 - PolyWorld (PolyAnimal, PolyAqua): Copyright (c) 2026 Henry Luo
+- ONNX Runtime Web: Copyright (c) Microsoft Corporation
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

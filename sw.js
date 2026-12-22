@@ -1,7 +1,7 @@
 /* Offline-Modul für den Lern-Zoo.
    Seite: erst aus dem Netz (damit Updates sofort ankommen), ohne Netz aus dem Speicher.
    Symbole und Manifest: aus dem Speicher. */
-const CACHE = "lernzoo-v6";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
+const CACHE = "lernzoo-v7";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/icon.svg"];
 
 self.addEventListener("install", e => {
@@ -28,7 +28,8 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;          // Home Assistant, GitHub-Gist usw. nicht anfassen
+  if (url.origin !== location.origin) return;
+  if (/\/tts\/(de|fr)\//.test(url.pathname)) return;   // große Stimm-Dateien: die App legt sie selbst in "lz-tts-model-v1" ab          // Home Assistant, GitHub-Gist usw. nicht anfassen
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) {
     e.respondWith(fromNet(req, "./index.html").then(r => r || caches.match("./")));
     return;
