@@ -1,7 +1,7 @@
 # Mein Lern-Spiel · Lern-Zoo
 
 Offline-Lernspiel (eine einzige HTML-Datei) für Kinder der **1. bis 6. Klasse** im Luxemburger Schulrahmen, dazu das **Labor** für die 7e bis 1re:
-Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
+Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch, **Fürs Leben** und **Denken & Alltag**.
 
 ## Live (GitHub Pages)
 
@@ -9,7 +9,7 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
 
 ## So funktioniert es
 
-- **Jeden Tag eine Tagesrunde** (Standard 15 Aufgaben, ca. 10–15 Minuten) aus allen sechs Fächern.
+- **Jeden Tag eine Tagesrunde** (Standard 15 Aufgaben, ca. 10–15 Minuten) aus allen sieben Fächern.
   Im Kalender kann man vorarbeiten und verpasste Tage nachholen; jede Wiederholung bringt neue Aufgaben.
 - **Aufgaben werden erzeugt**: rund 115 Fertigkeiten (z. B. Uhrzeit, Geld, Zahlenstrahl, Waage, Diagramme,
   Brüche, Hör-Diktat, Wortarten sortieren, Lesetexte, Vokabeln, Tierklassen, Planeten …) in 13 Darstellungen
@@ -100,13 +100,37 @@ Eigene Seite ohne Zoo für das Lycée, erreichbar von der Startseite und aus dem
 
 - Klassen 7e, 6e, 5e, 4e, 3e, 2e, 1re, Zweig **Classique (ESC)** oder **Général (ESG)**, Mathe normal oder vertieft,
   Mathe-Aufgaben auf Deutsch oder Französisch.
-- 74 Themen in fünf Bereichen, dargestellt als Periodensystem. Ein Element füllt sich, je besser das Thema sitzt.
+- 133 Themen in 21 Fächern (Latein, Spanisch und Italienisch zuerst aus), dargestellt als Periodensystem. Ein Element füllt sich, je besser das Thema sitzt.
 - Zu jedem Thema: kurze Erklärung, Beispiel mit Lösung, 8 Aufgaben. Dazu gemischte Runden mit Wiederholung, Sprint
   (90 Sekunden), fünf Versuche mit Reglern und eine Auswertung.
-- `kern.js` (Werkzeuge, `topic({...})`), `mathe.js`, `natur.js`, `sprachen.js`, `welt.js` (Themen), `versuche.js`,
+- **Etappen** (`etappen.js`): Der Rechenweg wird Zeile für Zeile selbst eingetippt. **Erst lernen**: Karten vor den Fragen.
+- **Mathe erleben** (`praxis.js`): 69 Arten von Aufgaben mit Bild aus Weltraum und Alltag, auch zu Logarithmus, Ableitung und Integral.
+- **Rechenzeile**: Im Zahlenfeld darf eine Formel stehen, zum Beispiel `(40+20)×10`. OK rechnet sie aus (`schule/rechner.js`, ohne `eval`).
+- **Globus**, **Begleiter** (`begleiter.js`, freiwillig, höchstens dreimal füttern am Tag) und **Fokuszeit**.
+- `kern.js` (Werkzeuge, `topic({...})`), `mathe.js`, `natur.js`, `sprachen.js`, `welt.js`, `natur2.js`, `geo.js`, `mehr.js`, `leben.js` (Themen), `versuche.js`,
   `labor.js` (Oberfläche, Spielstand `labor_v1`).
 - Die Mathe-Themen je Klasse folgen öffentlichen Programmen Luxemburger Lycées, die übrigen Fächer sind eine eigene
   Einschätzung. Die Zuordnung ist von keiner Lehrkraft geprüft, die Sektionen der oberen Klassen sind nicht einzeln abgebildet.
+
+### Karten und Globus (`karten/`)
+
+- Umrisse aus Natural Earth (gemeinfrei), erzeugt mit `tools/karten.mjs`; 95 Länder, 142 Städte (`tools/staedte.txt`).
+- **Globus-Reise** (`globus.js`): Das Kind dreht, die App wählt das Land nach Klasse und Können (Lernkasten mit fünf Stufen). Wer ein Land
+  zweimal und viermal richtig erkennt, gewinnt dessen Tiere. 21 davon gibt es nur dort (`zootiere.js`).
+
+### Fürs Leben (`fragen/alltag.js`, `schule/leben.js`)
+
+- 13 Themen als kurze Szenen mit Entscheidung: Sicherheit, Straße, Notruf, Essen, Fitness, Gesundheit, Geld, Internet, Benehmen, Gefühle,
+  Haushalt, Werken, Dranbleiben. Nach jeder Antwort steht das Warum.
+- Dazu Bewegungspause, Teller bauen, Notruf üben (ruft niemanden an) und die Notfall-Karte.
+- Die Inhalte sind selbst geschrieben und nicht von Fachleuten geprüft.
+
+### Dranbleiben ohne Handysucht (`schule/pause.js`)
+
+- **Feierabend**: 30 Minuten am Tag in Klasse 1 und 2, sonst 45, im Elternbereich änderbar. Eine angefangene Runde darf fertig werden,
+  Eltern können um 15 Minuten verlängern. Nach 20 Minuten am Stück kommt eine Augenpause.
+- **Fokuszeit** belohnt das Weglegen des Handys. **Mein Vorsatz** ist eine einzige kleine Gewohnheit mit festem Zeitpunkt.
+- Die Serie hat Ruhetage (zwei pro Woche). Es gibt keine Benachrichtigungen.
 
 ### Fragen-Pakete und „nie doppelt“
 
@@ -122,11 +146,12 @@ unter „Immer neue Fragen“ ändern. Alle Aufgaben sind selbst geschrieben, ni
 ## Quellen und Lizenzen
 
 Aufgaben, Texte, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht. Was von anderen stammt, darf auch
-gewerblich benutzt werden (Stand der Prüfung: 21.12.2026):
+gewerblich benutzt werden (Stand der Prüfung: 23.12.2026):
 
 - **3D-Tiere**: **Mint** (CC0, gemeinfrei), **vinish.dev** (CC BY 4.0) und **PolyWorld** von Henry Luo
-  (MIT, zwei Teile CC BY 4.0). Der Clownfisch ist ein eigenes Modell (`tools/make-clownfish.mjs`).
+  (MIT, vier Teile CC BY 4.0). Der Clownfisch ist ein eigenes Modell (`tools/make-clownfish.mjs`).
   Einzelheiten: [models/CREDITS.md](models/CREDITS.md).
+- **Landkarten**: Natural Earth (gemeinfrei) über world-atlas (ISC).
 - **Tierfotos**: 80 Fotos von Flickr (über Open Images V7), alle unter CC BY 2.0.
   Titel, Namen und Links: [photos/CREDITS.md](photos/CREDITS.md).
 - **3D-Technik**: [three.js](https://threejs.org) und meshoptimizer (MIT).

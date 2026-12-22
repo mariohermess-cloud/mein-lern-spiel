@@ -1,7 +1,7 @@
 # 3D-Tiere im Lern-Zoo: Herkunft und Lizenzen
 
 Stand der Prüfung: 21.12.2026. Alle Modelle dürfen auch gewerblich benutzt werden. Kein Modell verlangt, eigene Werke
-unter derselben Lizenz weiterzugeben. Namensnennung ist nötig bei vinish.dev und bei zwei Teilen aus PolyWorld (CC BY 4.0)
+unter derselben Lizenz weiterzugeben. Namensnennung ist nötig bei vinish.dev und bei vier Teilen aus PolyWorld (CC BY 4.0)
 sowie bei den MIT-Bausteinen (PolyWorld); sie steht hier und in der App unter Eltern, „Quellen und Lizenzen“.
 
 Die Dateien in diesem Ordner wurden für den Lern-Zoo umgewandelt (ausgerichtet, auf 1 m Höhe normiert,
@@ -53,7 +53,19 @@ Rauheits-Texturen entfernt, mit meshopt/WebP komprimiert.
 - PolyAqua: seal (Seehund), whale (Buckelwal), dolphin (Großer Tümmler), shark (Weißer Hai), octopus,
   squid (Großflossen-Riffkalmar, Maße und Texturen von Nachat, CC0 1.0), lobster (Amerikanischer Hummer)
 
+Seit dem 23.12.2026 dazu, für das Globus-Spiel:
+- PolyAnimal: komodo (Komodowaran), chameleon (Jemenchamäleon), frilled (Kragenechse), iguana (Grüner Leguan), gecko (Taggecko),
+  tortoise (Spornschildkröte), treefrog (Rotaugenlaubfrosch), poisonfrog (Goldener Pfeilgiftfrosch), monarch (Monarchfalter),
+  atlasmoth (Atlasspinner), scarab (Skarabäus), rhinobeetle (Japanischer Nashornkäfer), goliath (Goliathkäfer)
+- PolyAqua: orca, narwhal (Narwal), manatee (Seekuh), seaturtle (Grüne Meeresschildkröte), sealion (Seelöwe), whaleshark (Walhai),
+  seahorse (Seepferdchen), spermwhale (Pottwal)
+Umgewandelt mit `tools/convert-polyworld.mjs`. Die Bilder in `karten/tiere/` sind aus den Modellen dieses Ordners berechnet.
+
 Bestandteile mit Namensnennung (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/):
+- seaturtle: „Sea Turtle“ von Eloi (https://sketchfab.com/3d-models/sea-turtle-23dcb315dea44f5082b020b04710bd31,
+  https://sketchfab.com/Eloiart), über Aquaria, von Henry Luo ausgerichtet, vereinfacht und mit Schwimmbewegung versehen.
+- monarch: Flügeltextur nach einem Foto des Natural History Museum, London (© The Trustees of the Natural History Museum,
+  London, Beleg BMNHE_1084121_53282, https://www.gbif.org/occurrence/1291182366), von Henry Luo zugeschnitten und angepasst.
 - butterfly: Flügeltextur nach einem Foto des Natural History Museum, London
   (© The Trustees of the Natural History Museum, London, Beleg BMNHE_1061754_22424,
   https://www.gbif.org/occurrence/1291201013), von Henry Luo zugeschnitten, gespiegelt und farbkorrigiert.

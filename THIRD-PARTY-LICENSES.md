@@ -1,18 +1,20 @@
 # Fremde Bestandteile im Lern-Zoo und ihre Lizenzen
 
-Stand der Prüfung: 22.12.2026. Diese Datei gehört zu jeder Kopie der App. In der App steht dasselbe im Elternbereich
+Stand der Prüfung: 23.12.2026. Diese Datei gehört zu jeder Kopie der App. In der App steht dasselbe im Elternbereich
 unter „Quellen und Lizenzen“.
 
 | Bestandteil | Wo | Urheber | Lizenz | Pflicht |
 |---|---|---|---|---|
 | three.js r187 | in `index.html` eingebettet | three.js authors | MIT | Urheber- und Lizenzhinweis mitgeben |
 | meshoptimizer (Entpacker, Teil des three.js-Pakets) | in `index.html` eingebettet | Arseny Kapoulkine | MIT | Urheber- und Lizenzhinweis mitgeben |
-| PolyWorld (PolyAnimal, PolyAqua), 20 Modelle | `models/` | Henry Luo | MIT, zwei Teile CC BY 4.0 | Hinweis mitgeben, Namen nennen |
+| PolyWorld (PolyAnimal, PolyAqua), 41 Modelle | `models/` | Henry Luo | MIT, vier Teile CC BY 4.0 | Hinweis mitgeben, Namen nennen |
 | vinish.dev, 7 Modelle | `models/` | vinish.dev | CC BY 4.0 | Namen nennen, Änderungen angeben |
 | Mint, 57 Modelle | `models/` | Mint (mint.gg) | CC0 1.0 | keine |
 | Clownfisch, 1 Modell | `models/`, erzeugt mit `tools/make-clownfish.mjs` | eigenes Modell des Lern-Zoo | gehört zur App | keine |
 | Schrift Fredoka (lateinische Zeichen) | in `index.html` eingebettet | The Fredoka Project Authors | SIL Open Font License 1.1 | Urheber- und Lizenzhinweis mitgeben, Schrift nicht einzeln verkaufen |
 | Schrift Nunito (lateinische Zeichen) | in `index.html` eingebettet | The Nunito Project Authors | SIL Open Font License 1.1 | Urheber- und Lizenzhinweis mitgeben, Schrift nicht einzeln verkaufen |
+| Ländergrenzen und Umrisse (Natural Earth, über das Paket world-atlas 2.0.2) | `karten/daten.js`, `karten/globus-daten.js`, erzeugt mit `tools/karten.mjs` | Natural Earth, Paket von Mike Bostock | Daten gemeinfrei, Paket ISC | keine, Nennung freiwillig |
+| 82 Tierbilder für Globus und Begleiter | `karten/tiere/` | aus den Modellen in `models/` berechnet | wie das jeweilige Modell | Namen wie beim Modell nennen |
 | 80 Tierfotos | `photos/` | siehe `photos/CREDITS.md` | CC BY 2.0 | Titel, Namen, Fundstelle und Lizenz nennen, Änderungen angeben |
 | Sprachmodell Pocket TTS, Deutsch und Französisch | `tts/de/`, `tts/fr/` | Kyutai, umgewandelt von sunpebble | CC BY 4.0 | Namen, Fundstelle und Lizenz nennen, Änderungen angeben |
 | Stimmen Fabien, Estelle | `tts/fr/voice-*.f16` | Kyutai | CC0 1.0 | keine |
