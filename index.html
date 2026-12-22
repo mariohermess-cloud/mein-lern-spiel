@@ -6266,11 +6266,11 @@ function genMiniText(R, g){
   const qs=[[`Wie heißt das Tier von ${k}?`,p[1],R.sample(pets.filter(z=>z!==p).map(z=>z[1]),2)],[`Welche Farbe hat ${p[1]}?`,col,R.sample(cols.filter(z=>z!==col),2)],[`Was frisst ${p[1]} gern?`,f,R.sample(foods.map(z=>z[0]).filter(z=>z!==f),2)]];
   if(g>=2){ x+=` Am Nachmittag gehen sie ${pl}. Dort treffen sie ${n} Freunde.`; qs.push([`Wohin gehen sie am Nachmittag?`,pl,R.sample(places.filter(z=>z!==pl),2)],[`Wie viele Freunde treffen sie?`,String(n),[String(n+1),String(n===2?4:n-1)]]); }
   if(g>=3){ const w=R.pick(["Plötzlich beginnt es zu regnen.","Plötzlich ist "+p[1]+" verschwunden.","Plötzlich hören sie ein lautes Geräusch."]); x+=" "+w+" Zum Glück ist am Ende alles gut."; qs.push(["Wie endet die Geschichte?","Alles ist gut.",["Alle sind traurig.","Es wird Nacht."]]); }
-  return {t:`${k} und ${p[1]}`, x, q:R.sample(qs,Math.min(3,qs.length)).map(z=>[z[0],z[1],...z[2]])}; }
+  return {t:`${k} und ${p[1]}`, x, k:"tier|"+g+"|"+p[0]+"|"+col, q:R.sample(qs,Math.min(3,qs.length)).map(z=>[z[0],z[1],...z[2]])}; }
 skill({id:"d_lesen", sub:"de", name:"Lesen und verstehen", g:[1,6], gen(R,c){
   const fixed=TEXTS.filter(t=>t.g===c.g || (c.lv>=2 && t.g===c.g+1)); const useGen=c.g<=3 && (R.chance(.5)||!fixed.length);
   const T=useGen?genMiniText(R,c.g):R.pick(fixed.length?fixed:TEXTS.filter(t=>t.g<=c.g));
-  return {kind:"multi", q:"Lies den Text genau und beantworte die Fragen.", text:`<h4>${T.t}</h4>${T.x}`, qs:T.q.map(z=>({q:z[0], opts:R.shuf(z.slice(1)), ans:z[1]})), say:T.t+". "+T.x}; }});
+  return {kind:"multi", q:"Lies den Text genau und beantworte die Fragen.", text:`<h4>${T.t}</h4>${T.x}`, qs:T.q.map(z=>({q:z[0], opts:R.shuf(z.slice(1)), ans:z[1]})), say:T.t+". "+T.x, key:T.k}; }});
 skill({id:"d_verb", sub:"de", name:"Verben beugen", g:[2,4], gen(R,c){
   const v=R.pick(VERBS.slice(0,c.g===2?10:30)); const pi=R.int(1,6); const right=v[pi]; const wr=uniq(v.slice(1,7)).filter(x=>x!==right);
   return choiceQ(R,`Welche Form passt? <i>(${v[0]})</i>`, right, R.sample(wr,3), {show:`<div class="bigtxt">${PRON[pi-1].replace(" (viele)","")} <span style="color:#E8A917">___</span></div>`, say:`Welche Form von ${v[0]} passt zu ${PRON[pi-1]}?`}); }});

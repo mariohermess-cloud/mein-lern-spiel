@@ -15,7 +15,7 @@ LB_VOC.forEach(v=>{ if(!v.th) v.th="gruss"; });
 
 const VOC=`Geess|Ziege|🐐|1|tier
 Int|Ente|🦆|1|tier
-Gäns|Gans|🪿|3|tier
+Gäns|Gans||3|tier
 Hunn|Hahn|🐓|2|tier
 Kallef|Kalb|🐮|2|tier
 Wollef|Wolf|🐺|1|tier
@@ -53,7 +53,7 @@ orange|orange|🟠|1|faarf
 rosa|rosa|🌸|1|faarf
 gro|grau|🐘|2|faarf
 mof|lila|🟣|2|faarf
-hellblo|hellblau|🩵|3|faarf
+hellblo|hellblau||3|faarf
 donkelrout|dunkelrot|🍷|4|faarf
 Kand|Kind|🧒|1|fam
 Kanner|Kinder|👧|2|fam
@@ -77,7 +77,7 @@ Zänn|Zähne|😁|2|kierper
 Aarm|Arm|💪|1|kierper
 Been|Bein|🦵|1|kierper
 Fanger|Finger|☝️|1|kierper
-Bauch|Bauch|🫃|2|kierper
+Bauch|Bauch||2|kierper
 Réck|Rücken||3|kierper
 Häerz|Herz|❤️|1|kierper
 Hals|Hals||3|kierper
@@ -130,7 +130,7 @@ Trap|Treppe||3|haus
 Luucht|Lampe|💡|1|haus
 Schlëssel|Schlüssel|🔑|1|haus
 Auer|Uhr|🕐|1|haus
-Spigel|Spiegel|🪞|3|haus
+Spigel|Spiegel||3|haus
 Schaf|Schrank|🗄️|3|haus
 Teller|Teller||2|haus
 Läffel|Löffel|🥄|2|haus
@@ -189,7 +189,7 @@ Séi|See||3|natur
 Wiss|Wiese||3|natur
 Gras|Gras|🌱|2|natur
 Blat|Blatt|🍃|2|natur
-Steen|Stein|🪨|2|natur
+Steen|Stein||2|natur
 Feier|Feuer|🔥|1|natur
 Äis|Eis (gefrorenes Wasser)|🧊|2|natur
 Donnerwieder|Gewitter|⛈️|3|natur
@@ -205,7 +205,7 @@ Niwwel|Nebel|🌫️|4|natur
 Stuerm|Sturm|🌪️|4|natur
 Blëtz|Blitz|⚡|3|natur
 Rous|Rose|🌹|2|natur
-Planz|Pflanze|🪴|3|natur
+Planz|Pflanze||3|natur
 Schong|Schuhe|👟|1|kleeder
 Box|Hose|👖|1|kleeder
 Hiem|Hemd|👔|2|kleeder
@@ -422,11 +422,11 @@ function dist(R, P, v, n){ const same=P.filter(x=>x!==v && x.th===v.th && x.de!=
 more("l_vokabel", 2.2, function(R,c){ const P=pool(c.g).filter(v=>v.e && TH_NAME[v.th] || v.th==="verb" && v.e); const v=R.pick(P); const o=dist(R,P,v,3);
   return {kind:"choice", q:"Wéi heescht dat op Lëtzebuergesch? (Wie heißt das auf Luxemburgisch?)", show:E(v.e), opts:R.shuf([v.lb,...o.map(x=>x.lb)]), ans:v.lb, optLang:"lb-LU", cols:2, say:"Wie heißt das auf Luxemburgisch?", expl:v.lb+" = "+v.de, key:"lbbild|"+v.lb}; });
 more("l_vokabel", 1.6, function(R,c){ const P=pool(c.g); const v=R.pick(P); const ok=R.chance(.5); const w=ok?v:dist(R,P,v,1)[0];
-  return {kind:"tf", q:"Stëmmt dat? (Stimmt das?)", show:`<div class="midtxt"><b>${v.lb}</b> heißt auf Deutsch <b>${w.de}</b>.</div>`, ans:ok, sayLb:v.lb, say:"Stimmt das? "+v.lb+" heißt auf Deutsch "+w.de+".", expl:v.lb+" = "+v.de, key:"lbtf|"+v.lb+"|"+w.de}; });
+  return {kind:"tf", q:"Stëmmt dat? (Stimmt das?)", show:`<div class="midtxt"><b>${v.lb}</b> heißt auf Deutsch <b>${w.de}</b>.</div>`, ans:ok, sayLb:v.lb, say:"Stimmt das? "+v.lb+" heißt auf Deutsch "+w.de+".", expl:v.lb+" = "+v.de, key:"lbtf|"+v.lb+"|"+ok}; });
 more("l_vokabel", 1.4, function(R,c){ const ks=Object.keys(TH_NAME).concat(["verb","adj"]); const k=R.pick(ks); const A=pool(c.g).filter(v=>v.th===k), B=pool(c.g).filter(v=>v.th!==k && v.th!=="gruss" && v.th!=="kleng" && v.th!=="zait");
   if(A.length<5 || B.length<3) return null; const three=R.sample(A,3), odd=R.pick(B); const nm={verb:"Tunwörter", adj:"Wiewörter"}[k]||TH_NAME[k].replace(/^.*\((.*)\)$/,"$1");
   return {kind:"choice", q:"Wat passt net dobäi? (Was passt nicht dazu?)", opts:R.shuf([odd.lb,...three.map(x=>x.lb)]), ans:odd.lb, optLang:"lb-LU", cols:2, say:"Welches Wort passt nicht zu den anderen?",
-    expl:three.map(x=>x.lb+" ("+x.de+")").join(", ")+" gehören zu „"+nm+"“. "+odd.lb+" heißt "+odd.de+".", key:"lbodd|"+odd.lb+"|"+three.map(x=>x.lb).sort().join(",")}; }, 2, 6);
+    expl:three.map(x=>x.lb+" ("+x.de+")").join(", ")+" gehören zu „"+nm+"“. "+odd.lb+" heißt "+odd.de+".", key:"lbodd|"+odd.lb+"|"+k}; }, 2, 6);
 more("l_vokabel", 1.2, function(R,c){ const P=pool(c.g).filter(v=>v.e && v.th!=="gruss"); const sel=[]; R.shuf(P).forEach(v=>{ if(sel.length<4 && !sel.some(s=>s.e===v.e||s.de===v.de)) sel.push(v); });
   return {kind:"match", q:"Verbann d'Bild mam Wuert. (Verbinde Bild und Wort.)", pairs:sel.map(v=>[v.e,v.lb]), say:"Verbinde jedes Bild mit dem luxemburgischen Wort."}; });
 more("l_vokabel", 1.2, function(R,c){ const P=pool(c.g).filter(v=>/^[A-Za-zäëéèöüÄËÉ]{3,9}$/.test(v.lb) && v.lb!==v.de); const v=R.pick(P);
@@ -484,7 +484,7 @@ skill({id:"l_geigendeel", sub:"lb", name:"Géigendeel (Gegenteil)", g:[3,6], gen
   if(t<=1){ const a=p[t], b=p[1-t]; return choiceQ(R, `Wat ass de Géigendeel vu(n) <b>${a}</b>? (Was ist das Gegenteil?)`, b, R.sample(all.filter(x=>x!==a && x!==b && !P.some(q=>(q[0]===a&&q[1]===x)||(q[1]===a&&q[0]===x))),3), {optLang:"lb-LU", cols:2, sayLb:a, say:"Was ist das Gegenteil von diesem Wort?", expl:a+" ("+deOf(a)+") – "+b+" ("+deOf(b)+")", key:"lbopp|"+a}); }
   if(t===2){ const sel=[]; R.shuf(P).forEach(x=>{ if(sel.length<4 && !sel.some(s=>s.includes(x[0])||s.includes(x[1]))) sel.push(x); }); return {kind:"match", q:"Verbann d'Géigendeeler. (Verbinde die Gegenteile.)", pairs:sel.map(x=>[x[0],x[1]]), say:"Verbinde die Gegenteile."}; }
   const ok=R.chance(.5); const w=ok?p[1]:R.pick(all.filter(x=>x!==p[0] && x!==p[1] && !P.some(q=>(q[0]===p[0]&&q[1]===x)||(q[1]===p[0]&&q[0]===x))));
-  return {kind:"tf", q:"Stëmmt dat? (Stimmt das?)", show:`<div class="midtxt"><b>${p[0]}</b> ass de Géigendeel vu(n) <b>${w}</b>.</div>`, ans:ok, say:"Stimmt das? Sind diese zwei Wörter Gegenteile?", sayLb:p[0]+" – "+w, expl:p[0]+" ("+deOf(p[0])+") – "+p[1]+" ("+deOf(p[1])+")", key:"lbopptf|"+p[0]+"|"+w}; }});
+  return {kind:"tf", q:"Stëmmt dat? (Stimmt das?)", show:`<div class="midtxt"><b>${p[0]}</b> ass de Géigendeel vu(n) <b>${w}</b>.</div>`, ans:ok, say:"Stimmt das? Sind diese zwei Wörter Gegenteile?", sayLb:p[0]+" – "+w, expl:p[0]+" ("+deOf(p[0])+") – "+p[1]+" ("+deOf(p[1])+")", key:"lbopptf|"+p[0]+"|"+ok}; }});
 TIPS_MORE.l_geigendeel="Géigendeel heißt Gegenteil: grouss – kleng, waarm – kal, Dag – Nuecht.";
 
 /* ---------- Zuelen bis 100 ---------- */

@@ -113,7 +113,7 @@ la lettre|der Brief|✉️|école|3
 le dessin|die Zeichnung|🖼️|école|2
 la question|die Frage|❓|école|3
 l'histoire|die Geschichte|📚|école|3
-la fenêtre|das Fenster|🪟|maison|2
+la fenêtre|das Fenster||maison|2
 la cuisine|die Küche|🍳|maison|3
 la salle de bain|das Badezimmer|🛁|maison|3
 le salon|das Wohnzimmer|🛋️|maison|3
@@ -121,7 +121,7 @@ le jardin|der Garten|🌷|maison|2
 la lampe|die Lampe|💡|maison|2
 la clé|der Schlüssel|🔑|maison|2
 l'horloge|die Uhr|🕐|maison|3
-le miroir|der Spiegel|🪞|maison|4
+le miroir|der Spiegel||maison|4
 la cuillère|der Löffel|🥄|maison|3
 la fourchette|die Gabel|🍴|maison|3
 le couteau|das Messer|🔪|maison|3
@@ -129,7 +129,7 @@ la tasse|die Tasse|☕|maison|3
 le téléphone|das Telefon|📱|maison|2
 la télévision|der Fernseher|📺|maison|2
 le savon|die Seife|🧼|maison|3
-la brosse à dents|die Zahnbürste|🪥|maison|3
+la brosse à dents|die Zahnbürste||maison|3
 le cadeau|das Geschenk|🎁|maison|2
 le parapluie|der Regenschirm|☂️|maison|2
 la poubelle|der Mülleimer|🗑️|maison|4
@@ -143,7 +143,7 @@ la rivière|der Fluss|🏞️|nature|4
 la mer|das Meer|🌊|nature|2
 l'herbe|das Gras|🌱|nature|3
 la feuille|das Blatt|🍃|nature|3
-la pierre|der Stein|🪨|nature|4
+la pierre|der Stein||nature|4
 le feu|das Feuer|🔥|nature|2
 le bonhomme de neige|der Schneemann|⛄|nature|2
 l'arc-en-ciel|der Regenbogen|🌈|nature|2
@@ -348,7 +348,7 @@ l'argent|das Geld|4
 le travail|die Arbeit|5
 le pays|das Land|5`).map(r=>({fr:r[0], de:r[1], g:+r[2]}));
 const usedE=new Set(FR_VOC.map(v=>v.e)), haveFr=new Set(FR_VOC.map(v=>v.fr));
-rows(VOC).forEach(r=>{ if(haveFr.has(r[0])) return; haveFr.add(r[0]); if(usedE.has(r[2])){ MOTS.push({fr:r[0], de:r[1], g:Math.max(3,+r[4])}); return; } usedE.add(r[2]); FR_VOC.push({fr:r[0], de:r[1], e:r[2], th:r[3], g:+r[4]}); });
+rows(VOC).forEach(r=>{ if(haveFr.has(r[0])) return; haveFr.add(r[0]); if(!r[2] || usedE.has(r[2])){ MOTS.push({fr:r[0], de:r[1], g:Math.max(3,+r[4])}); return; } usedE.add(r[2]); FR_VOC.push({fr:r[0], de:r[1], e:r[2], th:r[3], g:+r[4]}); });
 const TH_DE={animaux:"Tiere", nourriture:"Essen und Trinken", corps:"Körper", famille:"Familie", "école":"Schule", maison:"Zuhause", nature:"Natur", transport:"Fahrzeuge", "vêtements":"Kleidung", ville:"Stadt", "métiers":"Berufe und Figuren", loisirs:"Freizeit"};
 const TH_FR={animaux:"les animaux", nourriture:"la nourriture", corps:"le corps", famille:"la famille", "école":"l'école", maison:"la maison", nature:"la nature", transport:"les transports", "vêtements":"les vêtements", ville:"la ville", "métiers":"les métiers", loisirs:"les loisirs"};
 const TH_E={animaux:"🐾", nourriture:"🍽️", corps:"🧍", famille:"👪", "école":"🎒", maison:"🏠", nature:"🌳", transport:"🚦", "vêtements":"👕", ville:"🏙️", "métiers":"🧑‍🔧", loisirs:"🎈"};
@@ -356,7 +356,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 
 /* ---------- Hören (Klasse 1 und 2: ohne Lesen) ---------- */
 more("f_hoer", 1.6, function(R,c){ const P=frPool(Math.max(2,c.g)).filter(v=>v.e); const v=R.pick(P); const ok=R.chance(.5); const S=P.filter(x=>x.e!==v.e && x.th===v.th); const w=ok?v:R.pick(S.length>1?S:P.filter(x=>x.e!==v.e));
-  return {kind:"tf", q:"Hör gut zu! Passt das Wort zum Bild? 🔊", show:E(w.e), ans:ok, sayFr:v.fr, nosay:true, say:"Hör gut zu! Passt das Wort zum Bild?", showFallback:v.fr, expl:v.fr+" = "+v.de, key:"frhoertf|"+v.fr+"|"+w.e}; });
+  return {kind:"tf", q:"Hör gut zu! Passt das Wort zum Bild? 🔊", show:E(w.e), ans:ok, sayFr:v.fr, nosay:true, say:"Hör gut zu! Passt das Wort zum Bild?", showFallback:v.fr, expl:v.fr+" = "+v.de, key:"frhoertf|"+v.fr+"|"+ok}; });
 more("f_hoer", 1.2, function(R,c){ const P=frPool(Math.max(2,c.g)).filter(v=>v.e && TH_DE[v.th]); const v=R.pick(P); const ks=Object.keys(TH_DE).filter(k=>k!==v.th && !(v.th==="ville"&&k==="transport") && !(v.th==="métiers"&&k==="famille"));
   const lab=k=>TH_E[k]+" "+TH_DE[k]; return {kind:"choice", q:"Hör gut zu! Wozu gehört das Wort? 🔊", opts:R.shuf([lab(v.th),...R.sample(ks,3).map(lab)]), ans:lab(v.th), cols:2, sayFr:v.fr, nosay:true, say:"Hör gut zu! Wozu gehört das Wort?", showFallback:v.fr, expl:v.fr+" = "+v.de, key:"frhoergrp|"+v.fr}; });
 
@@ -366,10 +366,10 @@ more("f_hoer", 1.1, function(R,c){ const a=R.pick(COUNT), n=R.int(2,5); const b=
 /* ---------- Wörter: neue Formen ---------- */
 const allW=g=>frPool(g).map(v=>({fr:v.fr,de:v.de,th:v.th})).concat(MOTS.filter(m=>m.g<=g));
 more("f_vokabel", 1.5, function(R,c){ const P=frPool(c.g); const v=R.pick(P); const ok=R.chance(.5); const S=P.filter(x=>x.de!==v.de && x.th===v.th); const w=ok?v:R.pick(S.length>1?S:P.filter(x=>x.de!==v.de));
-  return {kind:"tf", q:"Stimmt das?", show:`<div class="midtxt"><b>${v.fr}</b> heißt auf Deutsch <b>${w.de}</b>.</div>`, ans:ok, sayFr:v.fr, say:"Stimmt das?", expl:v.fr+" = "+v.de, key:"frtf|"+v.fr+"|"+w.de}; });
+  return {kind:"tf", q:"Stimmt das?", show:`<div class="midtxt"><b>${v.fr}</b> heißt auf Deutsch <b>${w.de}</b>.</div>`, ans:ok, sayFr:v.fr, say:"Stimmt das?", expl:v.fr+" = "+v.de, key:"frtf|"+v.fr+"|"+ok}; });
 more("f_vokabel", 1.4, function(R,c){ const ks=Object.keys(TH_DE).filter(k=>frPool(c.g).filter(v=>v.th===k).length>=4); if(ks.length<2) return null; const k=R.pick(ks); const A=frPool(c.g).filter(v=>v.th===k), B=frPool(c.g).filter(v=>v.th!==k && TH_DE[v.th] && !(k==="ville"&&v.th==="transport") && !(k==="transport"&&v.th==="ville") && !(k==="maison"&&v.th==="école") && !(k==="école"&&v.th==="maison"));
   const three=R.sample(A,3), odd=R.pick(B); return {kind:"choice", q:"Quel mot ne va pas avec les autres ? (Welches Wort passt nicht dazu?)", opts:R.shuf([odd.fr,...three.map(x=>x.fr)]), ans:odd.fr, optLang:"fr-FR", cols:2, say:"Welches Wort passt nicht zu den anderen?",
-    expl:three.map(x=>x.fr).join(", ")+": "+TH_DE[k]+". "+odd.fr+" = "+odd.de, key:"frodd|"+odd.fr+"|"+three.map(x=>x.fr).sort().join(",")}; }, 3, 6);
+    expl:three.map(x=>x.fr).join(", ")+": "+TH_DE[k]+". "+odd.fr+" = "+odd.de, key:"frodd|"+odd.fr+"|"+k}; }, 3, 6);
 more("f_vokabel", 2.2, function(R,c){ const P=MOTS.filter(m=>m.g<=c.g); if(P.length<6) return null; const v=R.pick(P); const o=R.sample(P.filter(x=>x.de!==v.de && x.fr!==v.fr && (/^(le |la |les |l')/.test(x.fr))===(/^(le |la |les |l')/.test(v.fr))),3);
   if(R.chance(.5)) return {kind:"choice", q:"Was bedeutet das Wort?", show:`<div class="bigtxt">${v.fr}</div>`, opts:R.shuf([v.de,...o.map(x=>x.de)]), ans:v.de, cols:2, sayFr:v.fr, key:"frmot|"+v.fr};
   return {kind:"choice", q:"Wie heißt das auf Französisch?", show:`<div class="bigtxt">${v.de}</div>`, opts:R.shuf([v.fr,...o.map(x=>x.fr)]), ans:v.fr, cols:2, optLang:"fr-FR", say:"Wie heißt "+v.de+" auf Französisch?", key:"frmot2|"+v.fr}; }, 3, 6);
@@ -436,7 +436,7 @@ skill({id:"f_contraires", sub:"fr", name:"Les contraires (Gegenteile)", g:[3,6],
   if(t<=1){ const a=p[t], b=p[1-t]; return choiceQ(R, `Quel est le contraire de <b>${a}</b> ? (Was ist das Gegenteil?)`, b, R.sample(all.filter(x=>x!==a && x!==b && !bad(a,x)),3), {optLang:"fr-FR", cols:2, sayFr:a, say:"Was ist das Gegenteil von", expl:a+" ≠ "+b, key:"fropp|"+a}); }
   if(t===2){ const sel=[]; R.shuf(P).forEach(x=>{ if(sel.length<4 && !sel.some(s=>s.includes(x[0])||s.includes(x[1]))) sel.push(x); }); return {kind:"match", q:"Relie les contraires. (Verbinde die Gegenteile.)", pairs:sel.map(x=>[x[0],x[1]]), lang:"fr-FR", say:"Verbinde die Gegenteile."}; }
   const ok=R.chance(.5); const w=ok?p[1]:R.pick(all.filter(x=>x!==p[0] && x!==p[1] && !bad(p[0],x)));
-  return {kind:"tf", q:"Vrai ou faux ? (Stimmt das?)", show:`<div class="midtxt"><b>${p[0]}</b> est le contraire de <b>${w}</b>.</div>`, ans:ok, sayFr:p[0]+" est le contraire de "+w, say:"Stimmt das?", expl:p[0]+" ≠ "+p[1], key:"fropptf|"+p[0]+"|"+w}; }});
+  return {kind:"tf", q:"Vrai ou faux ? (Stimmt das?)", show:`<div class="midtxt"><b>${p[0]}</b> est le contraire de <b>${w}</b>.</div>`, ans:ok, sayFr:p[0]+" est le contraire de "+w, say:"Stimmt das?", expl:p[0]+" ≠ "+p[1], key:"fropptf|"+p[0]+"|"+ok}; }});
 TIPS_MORE.f_contraires="Le contraire heißt Gegenteil: grand – petit, chaud – froid, ouvrir – fermer.";
 
 /* ---------- Verben ---------- */
