@@ -431,6 +431,12 @@ footer.navbar button.active{color:#fff;background:#23864a;box-shadow:0 3px 0 #16
 .chk{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-weight:700;} .chk input{width:24px;height:24px;flex:none;}
 @media(max-width:380px){ .choregrid{grid-template-columns:1fr;} }
 
+.petlist{display:flex;flex-direction:column;gap:8px;margin:8px 0;}
+.petrow{display:flex;align-items:center;gap:10px;border:2.5px solid #cfc4a8;border-radius:16px;padding:8px 10px;background:#fff;}
+.petrow .pe{font-size:2.2rem;line-height:1;} .petrow div{flex:1;min-width:0;} .petrow small{color:var(--muted);font-weight:700;}
+.lrow{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);} .lrow>span{font-size:1.7rem;line-height:1.2;flex:none;} .lrow:last-of-type{border-bottom:none;}
+.timerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;} .timerow input{width:auto;}
+.placebox{background:#e9f5ee;border:2.5px solid #23864a;border-radius:18px;padding:10px 12px;margin-top:10px;text-align:left;}
 /* Lernkarte (Eltern) */
 .lmrow{display:grid;grid-template-columns:150px 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:.92rem;}
 .lmbar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#ece7da;border:1px solid #cfc4a8;} .lmbar i{display:block;height:100%;}
@@ -6763,6 +6769,7 @@ const QUOTA = {1:{ma:4,de:4,sa:2,fr:1,lb:1,lo:3},2:{ma:4,de:3,sa:2,fr:2,lb:1,lo:
 function skillsFor(sub, g){ return SK.filter(s=>s.sub===sub && g>=s.g[0] && g<=s.g[1]); }
 function lvFor(P, id, date){ const p=schoolProgress(date); let lv=p<.3?0:p<.65?1:2; const st=P.skill[id];
   if(st && st.h && st.h.length>=4){ const avg=st.h.reduce((a,b)=>a+b,0)/st.h.length; if(avg>=.85) lv++; else if(avg<.5) lv--; }
+  else if(P.lvl0 && SKI[id]){ const v=P.lvl0[SKI[id].sub]; if(v>=1) lv++; else if(v===0) lv--; }   // Kennenlern-Runde als Startwert
   return clamp(lv,0,3); }
 function quotaFor(g, len){ const q=Object.assign({},QUOTA[g]); const tot=Object.values(q).reduce((a,b)=>a+b,0); if(len===tot) return q;
   const f=len/tot; const out={}; let sum=0; Object.keys(q).forEach(k=>{ out[k]=Math.max(k==="lb"||k==="fr"?1:1,Math.round(q[k]*f)); sum+=out[k]; });
@@ -6770,6 +6777,7 @@ function quotaFor(g, len){ const q=Object.assign({},QUOTA[g]); const tot=Object.
 function buildPlan(P, date, salt, mode){
   const g=P.grade; const R=makeRng(hashStr(P.id+"|"+date+"|"+g+"|"+(salt||0)+"|"+(mode||"day")));
   if(mode==="boss"){ const subs=["ma","lo","de","fr","sa","ma","lo","lb"]; return subs.map(sub=>{ const sk=R.pick(skillsFor(sub,g)); return {s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+1)}; }); }
+  if(mode==="start"){ /* Kennenlern-Runde: aus jedem Fach zwei Aufgaben, die zweite eine Stufe schwerer */ const a=[], b=[]; Object.keys(SUBJ).forEach(sub=>{ R.shuf(skillsFor(sub,g).filter(x=>!/^pet_/.test(x.id))).slice(0,2).forEach((sk,i)=>(i?b:a).push({s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+i)})); }); return a.concat(b); }
   const len=ST.settings.roundLen||15; const q=quotaFor(g,len); const items=[]; focusQuota(P,q,date);
   // Wiederholung: Aufgaben, die zuletzt nicht geklappt haben (höchstens 3)
   const rev=(P.review||[]).filter(r=>SKI[r.s] && g>=SKI[r.s].g[0] && g<=SKI[r.s].g[1]).slice(0,3);
@@ -6777,7 +6785,7 @@ function buildPlan(P, date, salt, mode){
   Object.keys(q).forEach(sub=>{ const pool=skillsFor(sub,g); if(!pool.length) return; let bag=R.shuf(pool);
     // seltener geübte Fertigkeiten bevorzugen
     if(ST.settings.focus==="aus") bag.sort((a,b)=>((P.skill[a.id]||{}).n||0)-((P.skill[b.id]||{}).n||0) + (R()-.5)*6);
-    else { /* Förderung: was noch schwach ist zuerst, was sicher sitzt nur noch zum Auffrischen */ const key=new Map(bag.map(x=>[x.id, needOf(P,x,date)+(R()-.5)*2.2])); bag.sort((a,b)=>key.get(a.id)-key.get(b.id)); }
+    else { /* Förderung: was noch schwach ist zuerst, was sicher sitzt nur noch zum Auffrischen */ const key=new Map(bag.map(x=>[x.id, needOf(P,x,date)+(R()-.5)*({sanft:3.4,stark:1.2}[ST.settings.focus]||2.2)])); bag.sort((a,b)=>key.get(a.id)-key.get(b.id)); }
     // Denken & Alltag: aus jeder Gruppe (Logik, Alltag, Forschen und Lesen) etwas; was als Wiederholung schon dabei ist, kommt zuletzt
     if(sub==="lo"){ const seen=items.filter(it=>SKI[it.s].sub==="lo").map(it=>SKI[it.s].grp); const gs=R.shuf(["log","all","for"]).sort((a,b)=>seen.includes(a)-seen.includes(b)).map(k=>bag.filter(x=>x.grp===k)); bag=bag.flatMap((_,i)=>gs.map(x=>x[i]).filter(Boolean)); }
     for(let i=0;i<q[sub];i++){ const sk=bag[i%bag.length]; items.push({s:sk.id, seed:R.int(1,2147483646), lv:lvFor(P,sk.id,date)}); } });
@@ -7087,22 +7095,22 @@ function finishRound(){
   const P=ensureRewards(RUN.P), c=RUN.cur; const n=c.plan.length, ok=c.res.filter(r=>r&&r.ok).length; const pts=c.res.reduce((a,r)=>a+taskPoints(r),0); const frac=pts/n;
   const fewMiss=c.res.filter(r=>r&&!r.ok&&r.solved).length, shown=c.res.filter(r=>r&&r.m!=null&&!r.solved).length;
   const stars=frac>=.9?3:frac>=.7?2:1; const ms=c.ms+(Date.now()-RUN.tStart);
-  const key=c.mode==="boss"?c.date+":boss":c.date; const prev=P.days[key]||{};
+  const key=c.mode==="boss"?c.date+":boss":c.mode==="start"?c.date+":start":c.date; const prev=P.days[key]||{};
   P.days[key]={stars:Math.max(prev.stars||0,stars), ok:Math.max(prev.ok||0,ok), n, plays:(prev.plays||0)+1, ms:(prev.ms||0)+ms, at:Date.now()};
-  if(c.mode!=="boss"){ P.days[c.date].plays=(prev.plays||0)+1; }
+  if(c.mode==="day"){ P.days[c.date].plays=(prev.plays||0)+1; }
   P.timeMs=(P.timeMs||0)+ms; const today=todayStr(); const firstToday=!(P.played||[]).includes(today); if(firstToday){ P.played=(P.played||[]).concat([today]).slice(-400); }
   ensureRewards(P); const lvBefore=levelOf(P).lv;
   const streak=streakOf(P); let bonus=5+(firstToday?Math.min(streak,7):0); if(c.mode==="boss") bonus+=15; earn(P,bonus);
   if(c.mode==="boss") P.st.boss++; else { P.st.rounds++; P.wk.rounds++; if(stars===3) P.st.perfect++; } P.food=(P.food||0)+2;
-  const haStar=c.mode!=="boss" && !prev.stars && P.haStar!==today; if(haStar) P.haStar=today;
-  const petBox=petRoundEnd(P,c,firstToday); const lvAfter=levelOf(P);
+  const haStar=c.mode==="day" && !prev.stars && P.haStar!==today; if(haStar) P.haStar=today;
+  const petBox=(c.mode==="start"?placeDone(P,c):"")+petRoundEnd(P,c,firstToday); const lvAfter=levelOf(P);
   P.tickets=(P.tickets||0)+1;
   // neues Tier fürs Album
   let newA=null, gold=false; if(!prev.stars || c.mode==="boss"){ const missing=ANIMALS.filter(a=>!P.album[a.e]); newA=missing.length?RNDG.pick(missing):RNDG.pick(ANIMALS); P.album[newA.e]=(P.album[newA.e]||0)+1; if(c.mode==="boss"){ gold=true; P.gold=P.gold||{}; P.gold[newA.e]=1; } }
   P.cur=null; save(); RUN=null; document.body.classList.remove("ingame");
   const scr=$("scr-done"); scr.innerHTML="";
   const box=el("div","card summary");
-  box.innerHTML=`<h2>${c.mode==="boss"?"Boss besiegt! 🏆":stars===3?"Fantastisch! 🎉":stars===2?"Super gemacht! 👏":"Geschafft! 💪"}</h2>
+  box.innerHTML=`<h2>${c.mode==="start"?"Schön, dich kennenzulernen! 🤝":c.mode==="boss"?"Boss besiegt! 🏆":stars===3?"Fantastisch! 🎉":stars===2?"Super gemacht! 👏":"Geschafft! 💪"}</h2>
    <div class="bigstars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
    <p><b>${ok} von ${n}</b> Aufgaben sofort richtig${fewMiss?` · <span style="color:#C27A00">${fewMiss} nach kleinem Fehler geschafft</span>`:""}${shown?` · ${shown} mit Lösungsweg`:""} · ${Math.max(1,Math.round(ms/60000))} Min.</p>
    <p>🪙 +${c.coins+bonus} Münzen ${firstToday&&streak>1?` · 🔥 ${streak} Tage in Folge!`:""} · 🎟️ +1 Spiel-Ticket · 🍎 +2 Futter</p>
@@ -7112,7 +7120,7 @@ function finishRound(){
   const b1=el("button","bigbtn gold","🎮 Mini-Spiel spielen"); b1.onclick=()=>{ renderGames(); showScreen("games"); };
   const b2=el("button","bigbtn green",P.pet?`Zurück zu ${esc(P.pet.name)}`:"Zurück zur Startseite"); b2.onclick=()=>{ renderHome(); showScreen("home"); };
   box.appendChild(b1);
-  if(c.mode!=="boss" && isFriday(c.date) && !P.days[c.date+":boss"]){ const b3=el("button","bigbtn red","👑 Freitags-Boss herausfordern"); b3.onclick=()=>startRound(c.date,"boss"); box.appendChild(b3); }
+  if(c.mode==="day" && isFriday(c.date) && !P.days[c.date+":boss"]){ const b3=el("button","bigbtn red","👑 Freitags-Boss herausfordern"); b3.onclick=()=>startRound(c.date,"boss"); box.appendChild(b3); }
   box.appendChild(b2); scr.appendChild(box); showScreen("done"); SFX.win(); confetti(stars*10);
   if(lvAfter.lv>lvBefore) setTimeout(()=>speak("Level "+lvAfter.lv+"! Du bist jetzt "+lvAfter.name+"."),2500);
   setTimeout(()=>checkBadges(P),1200); sendHA(P,"runde",{stern:haStar?"1":"0", sterne_runde:String(stars)}); }
@@ -7274,7 +7282,7 @@ function ensureRewards(P){ if(!P) return P;
   if(fresh){ const ds=Object.keys(P.days||{}); P.st.rounds=ds.filter(k=>!k.includes(":")).length; P.st.boss=ds.filter(k=>k.endsWith(":boss")).length; P.st.perfect=ds.filter(k=>!k.includes(":") && P.days[k].stars===3).length; }
   P.badges=P.badges||{}; P.zoo=P.zoo||{}; P.food=P.food==null?3:P.food;
   if(P.vBase==null){ const ev=+ST.settings.voucherEvery||150; P.vBase=Math.floor(P.xp/ev)*ev; P.vUsed=0; }
-  P.redeemed=P.redeemed||[]; if(!P.wk || P.wk.k!==weekKey()) P.wk={k:weekKey(), xp:0, rounds:0};
+  P.redeemed=P.redeemed||[]; if(!P.wk || P.wk.k!==weekKey()){ if(P.wk&&P.wk.k) weekSnap(P); P.wk={k:weekKey(), xp:0, rounds:0}; }
   if(P.haName==null){ const n=(P.name||"").trim().toLowerCase(); P.haName=haPeople().includes(n)?n:""; }
   return P; }
 /* alle Münzgewinne laufen hierüber: zählt auch Erfahrung (XP) und Wochenwert */
@@ -7406,11 +7414,18 @@ function petOf(P){ const p=P&&P.pet; if(!p) return null;
   if(p.sat==null){ p.sat=70; p.joy=70; p.fit=85; p.cln=80; p.t=Date.now(); const f=p.feeds||0; if(p.xp==null) p.xp=f>=30?480:f>=15?140:f>=5?20:0; /* altes Haustier behält seine Stufe */ }
   p.tal=p.tal||{}; p.ch=p.ch||{}; p.mem=p.mem||{}; p.finds=p.finds||[]; p.log=p.log||[]; p.xp=p.xp||0; if(P.treats==null) P.treats=0;
   const now=Date.now(), h=Math.min(72,Math.max(0,(now-(p.t||now))/3600000));
-  if(h>.02){ p.t=now; p.sat=Math.max(12,p.sat-3.2*h); p.joy=Math.max(15,p.joy-1.6*h); p.cln=Math.max(15,p.cln-1.1*h); p.fit=Math.min(100,p.fit+7*h); }
+  if(h>.02){ p.t=now; p.sat=Math.max(12,p.sat-3.2*h); const home=petHome(P,p); p.joy=Math.max(home?30:15,p.joy-(home?1:1.6)*h); p.cln=Math.max(15,p.cln-1.1*h); p.fit=Math.min(100,p.fit+7*h); }
   return p; }
+function petHome(P,p){ try{ const h=habitatOf(petKey(p.e)); return !!(h&&P.zoo&&P.zoo[h]); }catch(e){ return false; } }
 function petBond(p){ return Math.floor((p.xp||0)+(p.feeds||0)*4); }
 function petStage(p){ let i=0; const b=petBond(p); while(i+1<PET_STAGES.length && b>=PET_STAGES[i+1][0]) i++; return PET_STAGES[i]; }
-function petAsleep(){ const d=new Date(), h=d.getHours()+d.getMinutes()/60; return h>=20.5 || h<6.5; }
+function hm(s,def){ const m=/^(\d{1,2}):(\d{2})$/.exec(s||""); return m?+m[1]+ +m[2]/60:def; }
+function petAsleep(){ if(ST.settings.sleep==="aus") return false; const d=new Date(), h=d.getHours()+d.getMinutes()/60, a=hm(ST.settings.sleepFrom,20.5), b=hm(ST.settings.sleepTo,6.5); return a>b?(h>=a||h<b):(h>=a&&h<b); }
+/* Töne und Tierstimme: alles im Gerät erzeugt (Töne) bzw. vorgelesen (Laut der Tierart), keine Tonaufnahmen */
+const PSFX={happy:()=>tone([784,988,1175],.07), eat:()=>tone([330,262,330,262,392],.07), play:()=>tone([523,784,659,988,784],.06), wash:()=>tone([1046,1318,1568,2093],.05), sleep:()=>tone([392,330,262],.22), wish:()=>tone([659,784,988,1318,1568],.09), treat:()=>tone([784,1046,784,1046,1318],.07)};
+let PET_VT=0;
+function petVoice(p){ if(ST.settings.petVoice==="aus"||Date.now()-PET_VT<2500) return false; const z=ZINFO[petKey(p.e)]; const s=z&&z.sound?z.sound.replace(/\(.*?\)/g,"").replace(/\s+/g," ").trim():""; if(!s) return false; PET_VT=Date.now(); speak(s,"de-DE"); return true; }
+function petSound(k){ if(ST.settings.petVoice!=="aus"&&PSFX[k]) PSFX[k](); }
 function petMood(p){ if(petAsleep()) return ["😴","schläft tief und fest","sleep"]; if(p.sat<35) return ["🥺","hat Hunger","hungry"]; if(p.fit<25) return ["🥱","ist müde","tired"];
   if(p.cln<30) return ["🫧","möchte gepflegt werden","dirty"]; if(p.joy<35) return ["🙁","möchte spielen","bored"];
   const a=(p.sat+p.joy+p.fit+p.cln)/4; return a>=72?["😄","ist glücklich","happy"]:["🙂","ist zufrieden","ok"]; }
@@ -7429,9 +7444,11 @@ function subMast(P,sub){ const ids=skillsFor(sub,P.grade).map(s=>s.id); let n=0,
 function needOf(P,sk,date){ const m=mast(P,sk.id); const old=m.last && m.last<addDays(date,-14);
   return (m.st==="schwach"?0:m.st==="uebt"?1:m.st==="neu"?1.2:old?2:3)+Math.min(m.n,20)*.02; }
 /* Förderung: das schwächste Fach bekommt eine oder zwei Aufgaben mehr, das stärkste entsprechend weniger; dazu der Fach-Wunsch des Kindes */
-function focusQuota(P,q,date){
-  if(ST.settings.focus!=="aus"){ const subs=Object.keys(q).map(k=>({k,m:subMast(P,k)})).filter(x=>x.m.n>=10).sort((a,b)=>a.m.avg-b.m.avg);
-    if(subs.length>=2){ const lo=subs[0], hi=subs[subs.length-1], d=hi.m.avg-lo.m.avg; if(d>=.12 && q[hi.k]>1){ q[hi.k]--; q[lo.k]++; if(d>=.3 && q[hi.k]>2){ q[hi.k]--; q[lo.k]++; } } } }
+function subLevel(P,k){ const m=subMast(P,k); if(m.n>=10) return m.avg; const v=P.lvl0&&P.lvl0[k]; return v==null?null:.15+v*.7; }
+function focusQuota(P,q,date){ const F=ST.settings.focus||"an";
+  if(F!=="aus"){ const subs=Object.keys(q).map(k=>({k,a:subLevel(P,k)})).filter(x=>x.a!=null).sort((x,y)=>x.a-y.a);
+    if(subs.length>=2){ const lo=subs[0], hi=subs[subs.length-1], d=hi.a-lo.a; let n=Math.min(d>=.45?3:d>=.3?2:d>=.12?1:0, F==="sanft"?1:F==="stark"?3:2);
+      while(n-->0){ /* von dem starken Fach nehmen, das gerade die meisten Aufgaben hat */ const top=subs.filter(x=>x.k!==lo.k && x.a>=hi.a-.05 && q[x.k]>1).sort((x,y)=>q[y.k]-q[x.k])[0]; if(!top) break; q[top.k]--; q[lo.k]++; } } }
   const p=P.pet; if(p&&p.pick&&p.pick.d===date&&q[p.pick.sub]!=null){ const hi=Object.keys(q).filter(k=>k!==p.pick.sub).sort((a,b)=>q[b]-q[a])[0]; if(hi&&q[hi]>1){ q[hi]--; q[p.pick.sub]++; } } }
 function weakSkill(P){ const all=SK.filter(s=>P.grade>=s.g[0]&&P.grade<=s.g[1]).map(s=>({s,m:mast(P,s.id)}));
   const weak=all.filter(x=>x.m.st==="schwach"||(x.m.st==="uebt"&&x.m.avg<.7)).sort((a,b)=>a.m.avg-b.m.avg);
@@ -7439,7 +7456,7 @@ function weakSkill(P){ const all=SK.filter(s=>P.grade>=s.g[0]&&P.grade<=s.g[1]).
   const p=P.pet; if(!p) return null; const sub=Object.keys(TALENTS).sort((a,b)=>(p.tal[a]||0)-(p.tal[b]||0))[0];
   const pool=all.filter(x=>x.s.sub===sub&&x.m.st!=="sicher").sort((a,b)=>a.m.n-b.m.n); return pool.length?pool[0].s:null; }
 function petWish(P){ const p=petOf(P); if(!p) return null; const t=todayStr(); if(p.wish&&p.wish.d===t) return p.wish;
-  const s=weakSkill(P); p.wish=s?{d:t,s:s.id,need:2,got:0,done:false}:{d:t,s:null,done:true}; return p.wish; }
+  const s=weakSkill(P); p.wish=s?{d:t,s:s.id,need:ST.settings.focus==="stark"?3:ST.settings.focus==="sanft"?1:2,got:0,done:false}:{d:t,s:null,done:true}; return p.wish; }
 /* Wunsch des Tieres in den Tagesplan mischen: ersetzt Aufgaben, die das Kind schon sicher kann */
 function wishPlan(P,items,date,R){ const w=petWish(P); if(!w||!w.s||w.done||!SKI[w.s]) return; let need=w.need-(w.got||0);
   items.forEach(it=>{ if(need>0&&it.s===w.s&&!it.rev){ it.wish=true; need--; } });
@@ -7453,7 +7470,7 @@ function petLearn(P,t,miss,solved,it){ const p=petOf(P); if(!p) return; const w=
   if(solved&&!miss){ p.crumbs=(p.crumbs||0)+1; if(p.crumbs>=3){ p.crumbs=0; P.food=(P.food||0)+1; RUN&&(RUN.petMsg=`🍎 Futter für ${p.name} verdient!`); } }
   if(!solved){ p.mem.hard=t.skill; p.mem.hardD=todayStr(); }
   if(it&&it.wish&&solved&&p.wish&&p.wish.d===todayStr()&&!p.wish.done){ p.wish.got=(p.wish.got||0)+1;
-    if(p.wish.got>=p.wish.need){ p.wish.done=true; p.joy=cap100(p.joy+25); p.xp+=6; P.st.wishes=(P.st.wishes||0)+1; const g=petGift(P); petLog(p,`Mein Wunsch ging in Erfüllung: Wir haben „${SKI[p.wish.s].name}“ geübt.`); setTimeout(()=>{ toast(`💫 Wunsch von ${p.name} erfüllt! ${g}`,3500); },900); } }
+    if(p.wish.got>=p.wish.need){ p.wish.done=true; p.joy=cap100(p.joy+25); p.xp+=6; P.st.wishes=(P.st.wishes||0)+1; const g=petGift(P); petLog(p,`Mein Wunsch ging in Erfüllung: Wir haben „${SKI[p.wish.s].name}“ geübt.`); setTimeout(()=>{ petSound("wish"); toast(`💫 Wunsch von ${p.name} erfüllt! ${g}`,3500); },900); } }
   const lv1=talLv(p,t.sub); if(lv1>lv0){ petLog(p,`Ich habe dazugelernt: ${TALENTS[t.sub][0]} ist jetzt auf Stufe ${lv1}.`); setTimeout(()=>toast(`${p.e} ${p.name} lernt von dir: ${TALENTS[t.sub][0]} Stufe ${lv1}!`,3000),400); }
   const st1=petStars(p); if(st1>st0){ earn(P,20); P.treats++; petLog(p,`Alle meine Talente sind auf Stufe ${st1}. Wir sind ein tolles Team!`); setTimeout(()=>{ toast(`🌼 Alle Talente von ${p.name} auf Stufe ${st1}! +20 🪙 +1 🦴`,4000); confetti(14); },1600); }
   const stg1=petStage(p); if(stg1!==stg0){ petLog(p,`Ich bin gewachsen! Jetzt bin ich: ${stg1[1]}.`); setTimeout(()=>{ toast(`${stg1[2]} ${p.name} ist gewachsen: ${stg1[1]}!`,3500); confetti(12); },2400); } }
@@ -7476,13 +7493,13 @@ function petFeed(P, k, done){ const p=petOf(P), z=ZINFO[petKey(p.e)];
   if(P.food<=0){ toast("Kein Futter mehr. Jede dritte richtige Antwort bringt 🍎!"); return false; }
   if(k&&z&&!z.food.includes(k)){ SFX.bad&&SFX.bad(); const m=`${FOODS[k][1]}? Das mag ich nicht. Ich fresse: ${z.eat}.`; toast(`${p.e} ${m}`,3500); speak(m); return false; }
   const t=todayStr(); if(p.fedDay!==t){ p.fedDay=t; p.fedN=0; } P.food--; p.fedN++; p.feeds=(p.feeds||0)+1; p.last=t; p.sat=cap100(p.sat+32); p.joy=cap100(p.joy+5); P.st.feeds++; if(p.fedN<=3) earn(P,1); if(k) p.mem.fav=k; petChar(p,"sorg",1);
-  save(); checkBadges(P); SFX.ok&&SFX.ok(); const m=k?`Mmh, ${FOODS[k][1]}! Danke, ${P.name||"du"}!`:"Mmh, lecker! Danke!"; toast(`${p.e} ${m}`,2200); speak(m); petHop("eat"); done&&done(); return true; }
+  save(); checkBadges(P); petSound("eat"); const m=k?`Mmh, ${FOODS[k][1]}! Danke, ${P.name||"du"}!`:"Mmh, lecker! Danke!"; toast(`${p.e} ${m}`,2200); speak(m); petHop("eat"); done&&done(); return true; }
 function petAct(P, kind){ const p=petOf(P); if(!p) return; const sl=petAsleep();
-  if(kind==="pet"){ SFX.pop&&SFX.pop(); if(sl){ toast(`${p.name} lächelt im Schlaf. 😴`); return; } if(p.petT!==todayStr()+":"+new Date().getHours()){ p.petT=todayStr()+":"+new Date().getHours(); p.joy=cap100(p.joy+8); } petHop(); toast(`${p.e} ${p.name} freut sich! 💛`,1500); }
+  if(kind==="pet"){ if(sl){ petSound("sleep"); toast(`${p.name} lächelt im Schlaf. 😴`); return; } if(!petVoice(p)) petSound("happy"); if(p.petT!==todayStr()+":"+new Date().getHours()){ p.petT=todayStr()+":"+new Date().getHours(); p.joy=cap100(p.joy+8); } petHop(); toast(`${p.e} ${p.name} freut sich! 💛`,1500); }
   if(kind==="treat"){ if(!(P.treats>0)){ toast("Leckerli gibt es für erledigte Alltags-Aufgaben. 🦴"); return; } if(sl){ toast(`Pst! ${p.name} schläft. Das Leckerli wartet bis morgen.`); return; }
-    P.treats--; p.joy=cap100(p.joy+25); p.sat=cap100(p.sat+10); p.xp+=3; SFX.win&&SFX.win(); petHop("eat"); confetti(6); const m="Ein Leckerli! Du hast heute im Alltag geholfen. Danke!"; toast(`${p.e} ${m}`,3000); speak(m); }
-  if(kind==="play"){ if(sl){ toast(`Pst! ${p.name} schläft.`); return; } if(p.fit<18){ toast(`${p.name} ist zu müde zum Toben. Eine Pause hilft.`); return; } p.joy=cap100(p.joy+22); p.fit=cap100(p.fit-14); p.cln=cap100(p.cln-6); petChar(p,"spiel",1); SFX.pop&&SFX.pop(); petHop("play"); toast(`🎾 ${p.name} tobt mit dir herum!`,1800); }
-  if(kind==="wash"){ if(p.cln>=92){ toast(`${p.name} ist schon blitzsauber. ✨`); return; } const z=ZINFO[petKey(p.e)], cr=z&&CARES[z.care]; p.cln=100; p.joy=cap100(p.joy+6); petChar(p,"sorg",1); SFX.ok&&SFX.ok(); petHop(); const m=cr?`${cr[1]}: ${cr[2]}`:"Jetzt bin ich wieder blitzsauber!"; toast(`${cr?cr[0]:"🫧"} ${m}`,3200); speak(m); }
+    P.treats--; p.joy=cap100(p.joy+25); p.sat=cap100(p.sat+10); p.xp+=3; petSound("treat"); petHop("eat"); confetti(6); const m="Ein Leckerli! Du hast heute im Alltag geholfen. Danke!"; toast(`${p.e} ${m}`,3000); speak(m); }
+  if(kind==="play"){ if(sl){ toast(`Pst! ${p.name} schläft.`); return; } if(p.fit<18){ toast(`${p.name} ist zu müde zum Toben. Eine Pause hilft.`); return; } p.joy=cap100(p.joy+22); p.fit=cap100(p.fit-14); p.cln=cap100(p.cln-6); petChar(p,"spiel",1); petSound("play"); petHop("play"); toast(`🎾 ${p.name} tobt mit dir herum!`,1800); }
+  if(kind==="wash"){ if(p.cln>=92){ toast(`${p.name} ist schon blitzsauber. ✨`); return; } const z=ZINFO[petKey(p.e)], cr=z&&CARES[z.care]; p.cln=100; p.joy=cap100(p.joy+6); petChar(p,"sorg",1); petSound("wash"); petHop(); const m=cr?`${cr[1]}: ${cr[2]}`:"Jetzt bin ich wieder blitzsauber!"; toast(`${cr?cr[0]:"🫧"} ${m}`,3200); speak(m); }
   save(); }
 let PET_HOP=null; function petHop(kind){ PET_HOP={k:kind||"hop", t:performance.now()}; document.querySelectorAll(".petemo").forEach(d=>{ d.classList.remove("wiggle"); void d.offsetWidth; d.classList.add("wiggle"); }); }
 
@@ -7491,6 +7508,8 @@ function petThoughts(P){ const p=petOf(P), out=[]; if(!p) return out; const t=to
   const add=(pr,txt,btn)=>out.push({pr,txt,btn}); const go=()=>startRound(t,"day",!!(P.cur&&P.cur.date===t&&P.cur.mode==="day"));
   const seen=p.mem.seen, gap=seen?Math.round((parseYmd(t)-parseYmd(seen))/864e5):0; const playedToday=(P.played||[]).includes(t);
   if(petAsleep()) add(100,`Zzz … ${p.name} schläft. Gute Nacht, ${nm}! Morgen lernen wir weiter.`);
+  if(!P.lvl0 && !Object.keys(P.days).length && !petAsleep()) add(97,"Ich möchte dich kennenlernen! Zeig mir in 12 kurzen Aufgaben, was du schon kannst. Dann weiß ich, was wir zusammen üben.",["▶ Kennenlern-Runde",()=>startRound(t,"start",!!(P.cur&&P.cur.date===t&&P.cur.mode==="start"))]);
+  if(Object.keys(P.zoo||{}).length && !(p.vis&&p.vis.d===t) && !petAsleep()) add(42,"Ich möchte heute die Tiere im Zoo besuchen. Kommst du mit?",["🏞️ Zum Zoo",()=>{ ZOOTAB="zoo"; renderZoo(); showScreen("zoo"); }]);
   if(!seen) add(95,`Hallo ${nm}! Ich bin ${p.name}. Bringst du mir bei, was du in der Schule lernst?`,["▶ Los geht's",go]);
   else if(gap>=3) add(90,`${nm}, da bist du ja! Ich habe ${gap} Tage auf dich gewartet. Schön, dass du da bist!`);
   if(P.treats>0) add(80,`Du hast im Alltag geholfen! Ich rieche ${P.treats} Leckerli … darf ich?`,["🦴 Leckerli geben",()=>{ petAct(P,"treat"); renderHome(); }]);
@@ -7522,12 +7541,12 @@ function petBubble(P, host){ const p=petOf(P), ths=petThoughts(P); if(!ths.lengt
 
 /* ---------- Tier aussuchen und benennen ---------- */
 function petAdoptDialog(P, after){ const ov=el("div","overlay"), c=el("div","card adopt"); let pick=null;
-  c.innerHTML=`<h2>🐾 Such dir dein Begleittier aus</h2><p class="hint">Es wohnt ab jetzt bei dir, lernt mit dir und wächst mit jeder richtigen Antwort. Es hat Hunger, will spielen und gepflegt werden. Keine Sorge: Ihm passiert nie etwas, auch wenn du einmal keine Zeit hast.</p>`;
+  c.innerHTML=`<h2>🐾 ${P.pet?"Hol dir noch ein Tier dazu":"Such dir dein Begleittier aus"}</h2><p class="hint">Es wohnt ab jetzt bei dir, lernt mit dir und wächst mit jeder richtigen Antwort. Es hat Hunger, will spielen und gepflegt werden. Keine Sorge: Ihm passiert nie etwas, auch wenn du einmal keine Zeit hast.</p>`;
   const g=el("div","adoptgrid"); const list=uniq(GUIDES.map(petKey).filter(e=>ZINFO[e]).concat(ANIMALS.filter(a=>P.album[a.e]&&ZINFO[a.e]).map(a=>a.e)));
   const nm=el("input","txtin"); nm.maxLength=14; nm.placeholder="Wie soll dein Tier heißen?"; const go=el("button","bigbtn green","💛 Das ist mein Tier!"); go.disabled=true;
   list.forEach(e=>{ const a=ANIMALS.find(x=>x.e===e); const b=el("button","adoptopt",`<span>${e}</span><small>${a?esc(a.n):""}</small>`); b.onclick=()=>{ pick=e; g.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); go.disabled=false; if(a) speak(a.n); }; g.appendChild(b); });
   const row=el("div",""); row.style.cssText="display:flex;gap:8px;margin-top:10px"; const dice=el("button","softbtn","🎲 Namens-Idee"); dice.onclick=()=>{ nm.value=PET_NAMES[Math.floor(Math.random()*PET_NAMES.length)]; }; row.appendChild(nm); row.appendChild(dice);
-  go.onclick=()=>{ if(!pick) return; P.pet={e:pick, name:nm.value.trim()||PET_NAMES[Math.floor(Math.random()*PET_NAMES.length)], feeds:0, born:todayStr()}; const p=petOf(P); petLog(p,`Heute bin ich bei ${P.name||"meinem Kind"} eingezogen.`); save(); checkBadges(P); confetti(16); SFX.win&&SFX.win(); ov.remove(); PET_TH=0; (after||renderHome)(); speak(`Hallo! Ich bin ${p.name}.`); };
+  go.onclick=()=>{ if(!pick) return; if(P.pet){ P.pets=P.pets||[]; P.pets.push(P.pet); } P.pet={e:pick, name:nm.value.trim()||PET_NAMES[Math.floor(Math.random()*PET_NAMES.length)], feeds:0, born:todayStr()}; const p=petOf(P); petLog(p,`Heute bin ich bei ${P.name||"meinem Kind"} eingezogen.`); save(); checkBadges(P); confetti(16); SFX.win&&SFX.win(); ov.remove(); PET_TH=0; (after||renderHome)(); speak(`Hallo! Ich bin ${p.name}.`); };
   const x=el("button","softbtn","Später"); x.onclick=()=>ov.remove(); c.appendChild(g); c.appendChild(row); c.appendChild(go); c.appendChild(x); ov.appendChild(c); document.body.appendChild(ov); }
 function petFeedDialog(P){ const p=petOf(P); if(!p) return; if(petAsleep()||p.sat>=96||P.food<=0){ petFeed(P); return; } const opts=petFoods(p); if(!opts){ if(petFeed(P)) renderHome(); return; }
   const ov=el("div","overlay"), c=el("div","card"); c.innerHTML=`<h2>${p.e} Was frisst ${esc(p.name)}?</h2><p class="hint">Tippe auf das richtige Futter. Du hast 🍎 ${P.food}.</p>`; const row=el("div","z3shop");
@@ -7590,7 +7609,9 @@ function petTab(P,scr){ const p=petOf(P); if(!p){ const c=el("div","card"); c.in
    <p><b>${stg[2]} ${stg[1]}</b> · ${esc(p.name)} ${md[1]} ${md[0]}</p>
    <div class="xpbar"><div style="width:${nx?Math.round((bond-stg[0])/(nx[0]-stg[0])*100):100}%"></div></div><p class="hint">${nx?`Freundschaft ${bond} von ${nx[0]} bis „${nx[1]}“. Sie wächst mit jeder richtigen Antwort und wenn du dich kümmerst.`:"Ganz groß geworden. Ihr seid beste Freunde! 💞"}</p>`;
   const acts=el("div","rewrow four"); [["🍎",`Füttern (${P.food})`,()=>petFeedDialog(P)],["🎾","Spielen",()=>{ petAct(P,"play"); renderZoo(); }],["🫧","Pflegen",()=>{ petAct(P,"wash"); renderZoo(); }],["🦴",`Leckerli (${P.treats||0})`,()=>{ petAct(P,"treat"); renderZoo(); }]].forEach(([e,l,f])=>{ const b=el("button","rewbtn",`<span class="em">${e}</span>${l}`); b.onclick=f; acts.appendChild(b); }); c.appendChild(acts);
+  const hh=HABITATS.find(h=>h.id===habitatOf(petKey(p.e))); if(hh) c.appendChild(el("p","hint",petHome(P,p)?`🏡 Das Gehege „${hh.n}“ steht in deinem Zoo. Dort fühlt sich ${esc(p.name)} zu Hause und bleibt länger froh.`:`🏗️ Baue im Zoo das Gehege „${hh.n}“. Dort ist ${esc(p.name)} zu Hause und bleibt länger froh.`));
   const rn=el("button","softbtn","✏️ Umbenennen"); rn.onclick=()=>{ const n=prompt("Neuer Name für dein Tier:",p.name); if(n&&n.trim()){ p.name=n.trim().slice(0,14); save(); renderZoo(); } }; c.appendChild(rn); scr.appendChild(c);
+  scr.appendChild(petsCard(P));
   const tc=el("div","card"); const low=Object.keys(TALENTS).sort((x,y)=>(p.tal[x]||0)-(p.tal[y]||0))[0];
   tc.innerHTML=`<h2>🌼 Was ${esc(p.name)} von dir gelernt hat</h2><p class="hint">Jedes Blütenblatt ist ein Fach. Es wächst, wenn du Aufgaben richtig löst. In der Mitte steht die Stufe, die <b>alle</b> Blätter schon erreicht haben. Für jede neue Stufe gibt es 20 🪙 und ein Leckerli.</p><div class="flowerrow">${petFlower(p)}<div class="tallist">${Object.keys(TALENTS).map(k=>{ const lv=talLv(p,k), a0=lv?talNeed(lv-1):0, pc=lv>=10?100:Math.round(((p.tal[k]||0)-a0)/(talNeed(lv)-a0)*100); return `<div class="talrow"><b style="color:${TALENTS[k][1]}">${SUBJ[k].e} ${TALENTS[k][0]}</b><span>Stufe ${lv}</span><div class="xpbar small"><div style="width:${pc}%;background:${TALENTS[k][1]}"></div></div></div>`; }).join("")}</div></div>
    <p>💡 ${esc(p.name)} möchte als Nächstes die <b>${TALENTS[low][0]}</b> trainieren: mit Aufgaben in ${SUBJ[low].n}.</p>`; scr.appendChild(tc);
@@ -7600,12 +7621,22 @@ function petTab(P,scr){ const p=petOf(P); if(!p){ const c=el("div","card"); c.in
   const lc=el("div","card"); lc.innerHTML=`<h2>📔 Tagebuch von ${esc(p.name)}</h2>`+(p.log.length?p.log.slice(-8).reverse().map(l=>`<p class="logrow"><small class="hint">${niceDate(l.d)}</small><br>${esc(l.t)}</p>`).join(""):`<p class="hint">Hier schreibt ${esc(p.name)} auf, was ihr zusammen erlebt.</p>`); scr.appendChild(lc); }
 
 /* ---------- Alltag: Aufgaben zu Hause bringen Leckerli ---------- */
-function choreList(){ const c=ST.settings.chores; return Array.isArray(c)&&c.length?c:DEF_CHORES; }
+function choreList(P){ const h=P&&P.haTodo; if(haTodoOn()&&h&&h.items&&h.items.length) return h.items.map(x=>x.n); const c=ST.settings.chores; return Array.isArray(c)&&c.length?c:DEF_CHORES; }
+/* Alltags-Aufgaben aus einer To-do-Liste in Home Assistant (nur Familien-Extra) */
+function haTodoOn(){ return extrasOn() && haApiOk() && !!(ST.settings.haTodo||"").trim(); }
+function haTodoEntity(P){ return (ST.settings.haTodo||"").trim().replace("{person}",P.haName||""); }
+async function haTodoSync(P){ if(!haTodoOn() || (/\{person\}/.test(ST.settings.haTodo)&&!P.haName)) return 0; const ent=haTodoEntity(P);
+  const r=await haApi("services/todo/get_items?return_response","POST",{entity_id:ent}); const raw=(((r&&r.service_response)||{})[ent]||{}).items||[];
+  const before=JSON.stringify(P.haTodo&&P.haTodo.items); P.haTodo={d:todayStr(), items:raw.slice(0,10).map(x=>({n:String(x.summary||"").trim().slice(0,40), uid:x.uid||x.summary, done:x.status==="completed"})).filter(x=>x.n)};
+  let n=0; const C=choreDay(P); P.haDone=P.haDone||{}; P.haTodo.items.forEach(x=>{ if(x.done){ if(!P.haDone[x.uid]){ P.haDone[x.uid]=1; choreOk(P,x.n,null,true); n++; } else if(C.s[x.n]!==2) C.s[x.n]=2; } else { delete P.haDone[x.uid]; if(C.s[x.n]===2) delete C.s[x.n]; } });
+  save(); return n || (before!==JSON.stringify(P.haTodo.items)?-1:0); }
+function haTodoDone(P,name){ if(!haTodoOn()||!P.haTodo) return; const it=P.haTodo.items.find(x=>x.n===name); if(!it||it.done) return; it.done=true; P.haDone=P.haDone||{}; P.haDone[it.uid]=1;
+  haApi("services/todo/update_item","POST",{entity_id:haTodoEntity(P), item:it.uid, status:"completed"}).catch(()=>{}); }
 function choreDay(P){ const t=todayStr(); if(!P.chore||P.chore.d!==t){ const old=P.chore; P.chorePend=(P.chorePend||[]).concat(old?Object.keys(old.s).filter(k=>old.s[k]===1).map(k=>({d:old.d,n:k})):[]).slice(-20); P.chore={d:t,s:{}}; } return P.chore; }
-function choreOk(P,name,day){ const C=choreDay(P); if(day===C.d||!day){ if(C.s[name]===2) return; C.s[name]=2; } else P.chorePend=(P.chorePend||[]).filter(x=>!(x.d===day&&x.n===name));
-  P.treats=(P.treats||0)+1; earn(P,3); ensureRewards(P); P.st.chores=(P.st.chores||0)+1; const p=petOf(P); if(p){ petChar(p,"hilf",3); p.mem.chore=name; p.mem.choreD=todayStr(); petLog(p,`${P.name||"Mein Kind"} hat „${name.replace(/^\S+\s/,"")}“ geschafft. Dafür bekomme ich ein Leckerli!`); } }
+function choreOk(P,name,day,fromHA){ if(!fromHA) haTodoDone(P,name); const C=choreDay(P); if(day===C.d||!day){ if(C.s[name]===2) return; C.s[name]=2; } else P.chorePend=(P.chorePend||[]).filter(x=>!(x.d===day&&x.n===name));
+  P.treats=(P.treats||0)+1; earn(P,3); ensureRewards(P); P.st.chores=(P.st.chores||0)+1; P.wk.chores=(P.wk.chores||0)+1; const p=petOf(P); if(p){ petChar(p,"hilf",3); p.mem.chore=name; p.mem.choreD=todayStr(); petLog(p,`${P.name||"Mein Kind"} hat „${name.replace(/^\S+\s/,"")}“ geschafft. Dafür bekomme ich ein Leckerli!`); } }
 function chorePending(P){ const C=choreDay(P); return Object.keys(C.s).filter(k=>C.s[k]===1).map(k=>({d:C.d,n:k})).concat(P.chorePend||[]); }
-function choreCard(P){ if(ST.settings.choresOn==="aus") return null; const C=choreDay(P), list=choreList(), c=el("div","card chores"); const pend=chorePending(P);
+function choreCard(P){ if(ST.settings.choresOn==="aus") return null; const C=choreDay(P), list=choreList(P), c=el("div","card chores"); const pend=chorePending(P);
   c.innerHTML=`<h2>🏠 Mein Alltag heute</h2><p class="hint">Was du zu Hause schaffst, zählt auch hier: Jede erledigte Aufgabe bringt ein Leckerli 🦴 für dein Tier und 3 🪙.</p>`; const g=el("div","choregrid");
   list.forEach(n=>{ const s=C.s[n]||0; const b=el("button","chore s"+s,`<span>${esc(n)}</span><small>${s===2?"✅ geschafft":s===1?"⏳ wartet auf Mama oder Papa":"antippen, wenn erledigt"}</small>`); b.disabled=s>0;
     b.onclick=()=>{ if(ST.settings.choreSelf==="an"){ choreOk(P,n); save(); checkBadges(P); SFX.win&&SFX.win(); confetti(6); toast("🦴 Geschafft! Ein Leckerli für dein Tier."); } else { C.s[n]=1; save(); SFX.ok&&SFX.ok(); toast("Super! Jetzt bestätigt Mama oder Papa, dann gibt es das Leckerli."); } renderHome(); }; g.appendChild(b); }); c.appendChild(g);
@@ -7626,11 +7657,79 @@ function learnMapCard(P){ const c=el("div","card"); const lab={schwach:["🔴","
   c.innerHTML=`<h2>🗺️ Lernkarte: ${esc(P.name||"Kind")}</h2><p class="hint">Jede Fertigkeit der ${P.grade}. Klasse hat einen Stand: ${Object.values(lab).map(l=>l[0]+" "+l[1]).join(" · ")}. „Sicher“ heißt: mindestens 80 % der letzten Aufgaben sofort richtig. Klassenziel erreicht: <b>${tot?Math.round(sure/tot*100):0} %</b> (${sure} von ${tot} Fertigkeiten).</p>${rows}
    <h3>Förderplan der App</h3><p class="hint">Schwache Fertigkeiten kommen in jeder Runde zuerst dran, sichere nur noch zum Auffrischen. Das schwächste Fach bekommt bis zu zwei Aufgaben mehr.${w?` Heutiger Wunsch des Begleittiers: „${esc(w)}“.`:""}</p>${weak.length?"<ul>"+weak.slice(0,8).map(x=>"<li>"+esc(x[1])+"</li>").join("")+"</ul>":'<p class="hint">Im Moment fällt keine Fertigkeit ab. Nach ein paar Runden steht hier mehr.</p>'}`; return c; }
 function choreParentCard(){ const c=el("div","card"); c.innerHTML=`<h2>🏠 Alltags-Aufgaben</h2><p class="hint">Kleine Aufgaben zu Hause, eine pro Zeile, am Anfang ein Emoji. Das Kind tippt sie auf der Startseite an, ihr bestätigt mit einer kleinen Rechnung. Jede bestätigte Aufgabe bringt ein Leckerli für das Begleittier und 3 Münzen.</p>`;
+  if(haTodoOn()) c.appendChild(el("p","hint",`🏠 Die Aufgaben kommen gerade aus Home Assistant (Liste „${esc(ST.settings.haTodo)}“). Was dort abgehakt wird, zählt hier als erledigt. Die Liste unten gilt nur, wenn Home Assistant nichts liefert.`));
   const ta=el("textarea","txtin"); ta.rows=6; ta.value=choreList().join("\n"); ta.onchange=()=>{ ST.settings.chores=ta.value.split("\n").map(l=>l.trim()).filter(Boolean).slice(0,10); save(); toast("Alltags-Aufgaben gespeichert"); }; c.appendChild(ta);
-  [["Alltags-Aufgaben zeigen","choresOn",[["an","An"],["aus","Aus"]],"an"],["Kind darf selbst abhaken (ohne Bestätigung)","choreSelf",[["aus","Nein"],["an","Ja"]],"aus"],["Schwächen gezielt fördern","focus",[["an","An"],["aus","Aus"]],"an"]].forEach(([l,k,vals,def])=>{ const r=el("div","setrow",`<span>${l}</span>`), s=el("div","segbtns"); vals.forEach(([v,t])=>{ const b=el("button",(ST.settings[k]||def)===v?"on":"",t); b.onclick=()=>{ ST.settings[k]=v; save(); renderParents(); }; s.appendChild(b); }); r.appendChild(s); c.appendChild(r); });
+  [["Alltags-Aufgaben zeigen","choresOn",[["an","An"],["aus","Aus"]],"an"],["Kind darf selbst abhaken (ohne Bestätigung)","choreSelf",[["aus","Nein"],["an","Ja"]],"aus"]].forEach(([l,k,vals,def])=>{ const r=el("div","setrow",`<span>${l}</span>`), s=el("div","segbtns"); vals.forEach(([v,t])=>{ const b=el("button",(ST.settings[k]||def)===v?"on":"",t); b.onclick=()=>{ ST.settings[k]=v; save(); renderParents(); }; s.appendChild(b); }); r.appendChild(s); c.appendChild(r); });
   Object.values(ST.profiles).forEach(q=>{ const pend=chorePending(q); if(pend.length){ const r=el("div","setrow",`<span><b>${esc(q.name||"Kind")}</b>: ${pend.map(x=>esc(x.n)).join(", ")}</span>`); const b=el("button","softbtn","✔ Alle bestätigen"); b.onclick=()=>{ pend.forEach(x=>choreOk(q,x.n,x.d)); save(); renderParents(); toast("Bestätigt. Die Leckerli sind gutgeschrieben."); }; r.appendChild(b); c.appendChild(r); } });
   return c; }
 
+
+
+/* ---------- Mehrere Tiere: ab „Jugendlich“ ein zweites, ab „Erwachsen“ ein drittes ---------- */
+function petAll(P){ return (P.pet?[P.pet]:[]).concat(P.pets||[]); }
+function petSlots(P){ const b=Math.max(0,...petAll(P).map(petBond)); return 1+(b>=200?1:0)+(b>=600?1:0); }
+function petSwitch(P,i){ const cur=P.pet, nx=(P.pets||[])[i]; if(!nx) return; P.pets[i]=cur; P.pet=nx; nx.t=Date.now(); PET_TH=0; save(); petSound("happy"); toast(`${nx.e} ${nx.name} ist jetzt bei dir. ${cur.name} ruht sich im Zoo aus.`,3000); }
+function petsCard(P){ const c=el("div","card"), all=petAll(P), slots=petSlots(P); c.innerHTML=`<h2>🐾 Meine Tiere <small class="hint">${all.length} von 3</small></h2>`; const l=el("div","petlist");
+  all.forEach((q,i)=>{ const r=el("div","petrow",`<span class="pe">${q.e}</span><div><b>${esc(q.name)}</b><br><small>${petStage(q)[2]} ${petStage(q)[1]} · ${i?"ruht sich im Zoo aus":"ist gerade bei dir"}</small></div>`); if(i){ const b=el("button","softbtn","🔁 Wechseln"); b.onclick=()=>{ petSwitch(P,i-1); renderZoo(); }; r.appendChild(b); } l.appendChild(r); }); c.appendChild(l);
+  if(all.length<slots){ const b=el("button","bigbtn green","➕ Noch ein Tier dazuholen"); b.onclick=()=>petAdoptDialog(P,renderZoo); c.appendChild(b); }
+  else if(all.length<3) c.appendChild(el("p","hint",all.length===1?"Wenn eines deiner Tiere „Jugendlich“ ist, darfst du ein zweites dazuholen.":"Wenn eines deiner Tiere „Erwachsen“ ist, darfst du ein drittes dazuholen."));
+  c.appendChild(el("p","hint","Ein Tier, das im Zoo ruht, wird nicht hungrig. Jedes Tier lernt für sich: Seine Blüte wächst nur, wenn es bei dir ist.")); return c; }
+
+/* ---------- Kennenlern-Runde: Startwert je Fach ---------- */
+function placeDone(P,c){ const per={}; c.res.forEach(r=>{ if(!r) return; const o=per[r.sub]||(per[r.sub]={n:0,ok:0}); o.n++; if(r.ok) o.ok++; }); P.lvl0={}; Object.keys(per).forEach(k=>P.lvl0[k]=per[k].ok/per[k].n); P.lvl0d=c.date;
+  const strong=Object.keys(per).filter(k=>P.lvl0[k]>=1), weak=Object.keys(per).filter(k=>P.lvl0[k]===0); const nm=k=>SUBJ[k].e+" "+SUBJ[k].n;
+  return `<div class="placebox"><b>🤝 Das weiß die App jetzt über dich</b><p style="margin:6px 0 0">${strong.length?`Das kannst du schon richtig gut: <b>${strong.map(nm).join(", ")}</b>. Dort werden die Aufgaben etwas schwerer.`:"Du hast dich tapfer durch alle Fächer gearbeitet."}${weak.length?` Hier üben wir gemeinsam mehr und fangen leichter an: <b>${weak.map(nm).join(", ")}</b>.`:""}</p></div>`; }
+
+/* ---------- Das Tier kommt mit in den 3D-Zoo ---------- */
+function petVisit(P,hid,L){ const p=petOf(P); if(!p) return; const e=petKey(p.e), a=ANIMALS.find(x=>x.e===e), t=todayStr(); if(!a) return;
+  const home=habitatOf(e), hh=HABITATS.find(h=>h.id===hid), same=home===hid;
+  if(!same && !!L.under!==!!((HAB3[home]||{}).under)) return;   // Landtiere tauchen nicht, Fische laufen nicht
+  p.vis=p.vis&&p.vis.d===t?p.vis:{d:t,h:{}}; if(!p.vis.h[hid]){ const first=!Object.keys(p.vis.h).length; p.vis.h[hid]=1; p.joy=cap100(p.joy+(first?15:6)); petChar(p,"neug",1); if(first) petLog(p, same?`Ich war heute zu Hause im Gehege „${hh.n}“.`:`Ich habe die Tiere im Gehege „${hh.n}“ besucht.`); save(); }
+  setTimeout(()=>{ if(Z3&&Z3.alive&&Z3.hid===hid) toast(same?`${p.e} ${p.name} ist hier zu Hause und freut sich!`:`${p.e} ${p.name} kommt mit und besucht die Tiere hier!`,3000); },900);
+  if(same && P.album[e]) return;   // ein Tier dieser Art steht schon im Gehege
+  const va={e, n:p.name, f:a.f, visitor:true}, pos=[1.6,1.8,.6], def=M3[e];
+  if(!def || ST.settings.m3d==="einfach"){ addAnimal(va,pos); return; }
+  modelLoad(def[0]).then(g=>{ if(Z3&&Z3.alive&&Z3.hid===hid) addAnimal(va,pos,buildModelAnimal(e,g)); }).catch(()=>{ if(Z3&&Z3.alive&&Z3.hid===hid) addAnimal(va,pos); }); }
+
+/* ---------- Wochenbrief für Eltern ---------- */
+function sureCount(P){ return SK.filter(x=>P.grade>=x.g[0]&&P.grade<=x.g[1]&&mast(P,x.id).st==="sicher").length; }
+function weekSnap(P){ try{ P.wkLog=(P.wkLog||[]).concat([{k:P.wk.k, xp:P.wk.xp||0, rounds:P.wk.rounds||0, chores:P.wk.chores||0, sure:sureCount(P)}]).slice(-12); }catch(e){} }
+function weekLetter(P){ ensureRewards(P); const wk=weekKey(), nm=P.name||"Ihr Kind", days=Object.entries(P.days).filter(([k])=>!k.includes(":")&&k>=wk);
+  const tasks=days.reduce((a,[,d])=>a+d.n*(d.plays||1),0), min=Math.round(days.reduce((a,[,d])=>a+(d.ms||0),0)/60000), sure=sureCount(P), last=(P.wkLog||[]).slice(-1)[0];
+  const subs=Object.keys(SUBJ).map(k=>({k,m:subMast(P,k)})).filter(x=>x.m.n>=6).sort((a,b)=>b.m.avg-a.m.avg);
+  const weak=SK.filter(x=>P.grade>=x.g[0]&&P.grade<=x.g[1]).map(x=>({s:x,m:mast(P,x.id)})).filter(x=>x.m.st==="schwach"||(x.m.st==="uebt"&&x.m.avg<.7)).sort((a,b)=>a.m.avg-b.m.avg)[0];
+  const L=[];
+  L.push(["📅","Fleiß", days.length?`${nm} hat diese Woche an ${days.length} von 7 Tagen gelernt: ${tasks} Aufgaben in etwa ${min} Minuten. Serie: ${streakOf(P)} Tage.`:`${nm} hat diese Woche noch keine Tagesrunde gespielt. Eine kurze Runde am Tag bringt mehr als eine lange am Wochenende.`]);
+  L.push(["💪","Stärke", subs.length?`Am sichersten ist ${SUBJ[subs[0].k].n} (${Math.round(subs[0].m.avg*100)} % sofort richtig). ${sure} Fertigkeiten der ${P.grade}. Klasse sitzen sicher`+(last&&sure-last.sure>0?`, das sind ${sure-last.sure} mehr als vor einer Woche.`:"."):"Für eine Aussage über Stärken braucht die App noch ein paar Runden."]);
+  L.push(["🎯","Hier hilft Übung", weak?`„${weak.s.name}“ in ${SUBJ[weak.s.sub].n} klappt erst bei ${Math.round(weak.m.avg*100)} %. Die App übt das jetzt öfter.`+(SKILL_TIPS[weak.s.id]?` Tipp für zu Hause: ${strip(SKILL_TIPS[weak.s.id])}`:""):(P.lvl0&&Object.keys(P.lvl0).some(k=>P.lvl0[k]===0)?`In der Kennenlern-Runde war ${Object.keys(P.lvl0).filter(k=>P.lvl0[k]===0).map(k=>SUBJ[k].n).join(" und ")} noch schwer. Die App fängt dort leichter an und übt mehr.`:"Im Moment fällt keine Fertigkeit ab.")]);
+  const p=petOf(P), tr=p?petTraits(p):[]; L.push(["🏠","Alltag und Tier", `${P.wk.chores||0} Alltags-Aufgaben bestätigt.`+(p?` ${p.name} ist „${petStage(p)[1]}“`+(tr.length?` und ${tr.map(k=>CHARS[k][0]).join(", ")}.`:"."):"")]);
+  return {wk, L, text:`Wochenbrief Lern-Zoo für ${nm}, Woche ab ${niceDate(wk)}\n\n`+L.map(x=>`${x[0]} ${x[1]}: ${x[2]}`).join("\n\n")}; }
+function weekLetterCard(P){ const W=weekLetter(P), c=el("div","card letter"); c.innerHTML=`<h2>📬 Wochenbrief: ${esc(P.name||"Kind")}</h2><p class="hint">Woche ab ${niceDate(W.wk)}, Stand heute. Das Wichtigste in vier Sätzen.</p>`+W.L.map(x=>`<div class="lrow"><span>${x[0]}</span><div><b>${x[1]}</b><br>${esc(x[2])}</div></div>`).join("");
+  const b=el("button","softbtn","📤 Teilen oder kopieren"); b.onclick=async()=>{ try{ if(navigator.share){ await navigator.share({text:W.text}); return; } await navigator.clipboard.writeText(W.text); toast("Wochenbrief kopiert"); }catch(e){ if(e&&e.name==="AbortError") return; toast("Teilen ging nicht. Bitte den Text markieren und kopieren."); } }; c.appendChild(b); return c; }
+
+/* ---------- Eltern: Begleittier und Förderung einstellen ---------- */
+function petParentCard(P){ const c=el("div","card"); c.innerHTML=`<h2>🐾 Begleittier und Förderung</h2>`;
+  const seg=(l,k,vals,def)=>{ const r=el("div","setrow",`<span>${l}</span>`), g=el("div","segbtns"); vals.forEach(([v,t])=>{ const b=el("button",(ST.settings[k]||def)===v?"on":"",t); b.onclick=()=>{ ST.settings[k]=v; save(); renderParents(); }; g.appendChild(b); }); r.appendChild(g); c.appendChild(r); };
+  seg("Schwächen gezielt fördern","focus",[["aus","Aus"],["sanft","Sanft"],["an","Normal"],["stark","Stark"]],"an");
+  c.appendChild(el("p","hint","Sanft: höchstens eine Aufgabe mehr im schwächsten Fach und ein Wunsch des Tieres. Normal: bis zu zwei. Stark: bis zu drei."));
+  seg("Tier schläft nachts","sleep",[["an","An"],["aus","Aus"]],"an");
+  if(ST.settings.sleep!=="aus"){ const r=el("div","setrow timerow","<span>Schlafenszeit</span>"), w=el("div","timerow"); const mk=(k,def)=>{ const i=el("input","txtin"); i.type="time"; i.value=ST.settings[k]||def; i.onchange=()=>{ if(/^\d{1,2}:\d{2}$/.test(i.value)){ ST.settings[k]=i.value; save(); toast("Schlafenszeit gespeichert"); } }; return i; };
+    w.appendChild(el("span","","von")); w.appendChild(mk("sleepFrom","20:30")); w.appendChild(el("span","","bis")); w.appendChild(mk("sleepTo","06:30")); r.appendChild(w); c.appendChild(r);
+    c.appendChild(el("p","hint","In dieser Zeit schläft das Tier: Füttern und Spielen gehen erst danach wieder. Lernen geht immer.")); }
+  seg("Tierstimme und Tier-Töne","petVoice",[["an","An"],["aus","Aus"]],"an");
+  if(P){ const v=P.lvl0, nm=k=>SUBJ[k].n; c.appendChild(el("p","hint",v?`Kennenlern-Runde vom ${niceDate(P.lvl0d||todayStr())}: stark in ${Object.keys(v).filter(k=>v[k]>=1).map(nm).join(", ")||"–"}, mehr Übung in ${Object.keys(v).filter(k=>v[k]===0).map(nm).join(", ")||"–"}.`:"Die Kennenlern-Runde (12 Aufgaben, zwei je Fach) gibt der Förderung einen Startwert, bevor genug Runden gespielt sind."));
+    const b=el("button","softbtn",`🤝 Kennenlern-Runde für ${esc(P.name||"das Kind")} ${v?"neu ":""}starten`); b.onclick=()=>startRound(todayStr(),"start"); c.appendChild(b); }
+  return c; }
+
+/* ---------- Datenschutz in einfachen Worten (beschreibt, was die App technisch tut) ---------- */
+const IMPRINT="";   // Anbieter-Angaben für den Verkauf: Name, Anschrift, E-Mail. Leer = Karte „Impressum“ wird nicht gezeigt.
+function privacyCard(){ const c=el("div","card"); c.innerHTML=`<h2>🔒 Datenschutz</h2>
+  <p><b>Alles bleibt auf diesem Gerät.</b> Namen, Klasse, Lernstand, Münzen und das Begleittier werden nur im Speicher dieses Browsers abgelegt. Es gibt kein Konto, keine Anmeldung, keine Werbung und keine Auswertung durch Dritte.</p>
+  <p><b>Die App ruft von sich aus keine fremden Server auf.</b> Beim Öffnen werden nur die Dateien der App selbst geladen. Der Anbieter der Webseite, auf der die App liegt, sieht dabei wie bei jeder Webseite die IP-Adresse des Geräts.</p>
+  <p><b>Vorlesen</b> nutzt die Stimmen dieses Geräts. Manche Browser lassen Online-Stimmen ihres Herstellers sprechen. Dann geht der vorgelesene Text an diesen Hersteller. Im Zweifel hilft eine auf dem Gerät installierte Stimme (siehe „Stimmen“).</p>
+  <p><b>Löschen:</b> Ein Profil lässt sich oben bei „Profile“ löschen. Wer die Daten der Webseite im Browser löscht, löscht alles.</p>
+  ${extrasOn()?`<p><b>Familien-Extras:</b> Nur wenn ihr sie selbst einrichtet, sendet die App Spielstände an euer eigenes Home Assistant und an euer eigenes GitHub-Gist. Die Zugangsdaten liegen nur auf diesem Gerät.</p>`:""}
+  <p class="hint">Diese Beschreibung ersetzt keine geprüfte Datenschutzerklärung.</p>`+(IMPRINT?`<h3>Impressum</h3><p>${IMPRINT}</p>`:""); return c; }
 
 /* ---------- Tier hilft in der Aufgabe (kostet etwas Kraft, zählt als halbe Antwort) ---------- */
 function petHelpBtn(t,A,card){ const P=RUN.P, p=petOf(P); if(!p||RUN.boss||t.kind==="blitz") return null;
@@ -7686,16 +7785,21 @@ const haNum=s=>{ const n=Math.round(Number(s&&s.state)); return isFinite(n)?n:0;
 async function haStars(P){ ensureRewards(P); if(!haApiOk()||!P.haName) return null;
   const [s,t]=await Promise.all([haApi("states/counter.sterne_"+P.haName), haApi("states/counter.lern_zoo_tausch_"+P.haName)]);
   return {stars:haNum(s), swapped:haNum(t)}; }
+const HA_NEW={};
 function haCredit(P, info){ if(!info) return 0; if(P.haTausch==null) P.haTausch=0; const d=info.swapped-P.haTausch;
+  { const tot=info.stars+info.swapped; if(P.haTot==null||tot<P.haTot) P.haTot=tot; const e=tot-P.haTot;   // neu verdiente Sterne seit dem letzten Blick
+    if(e>0){ P.haTot=tot; const k=Math.min(e,5); P.treats=(P.treats||0)+k; petNote(P,"hilf",2*k); const p=P.pet; if(p) petLog(p,`Zu Hause ${e===1?"einen Stern":e+" Sterne"} verdient. Dafür gibt es Leckerli für mich!`); HA_NEW[P.id]=k; save(); } }
   if(d<0){ P.haTausch=info.swapped; save(); return 0; }   // Zähler in HA wurde zurückgesetzt: nur neu merken, nie abziehen
-  if(d>0){ P.coins=(P.coins||0)+d*STAR_COINS; P.treats=(P.treats||0)+d; P.haTausch=info.swapped; P.st.haStars=(P.st.haStars||0)+d; save(); sendHA(P,"sync"); }
+  if(d>0){ P.coins=(P.coins||0)+d*STAR_COINS; P.haTausch=info.swapped; P.st.haStars=(P.st.haStars||0)+d; save(); sendHA(P,"sync"); }
   return d; }
 let haLast=0;
 async function haCollectAll(force){ if(!haApiOk() || (!force && Date.now()-haLast<30000)) return; haLast=Date.now();
-  const got=[]; for(const P of Object.values(ST.profiles)){ try{ const info=await haStars(P); const d=haCredit(P, info); if(d>0) got.push([P,d]); if(info && P.id===ST.active) P._haStars=info.stars; }catch(e){} }
+  const got=[]; let re=false; for(const P of Object.values(ST.profiles)){ try{ const info=await haStars(P); const d=haCredit(P, info); if(d>0) got.push([P,d]); if(info && P.id===ST.active) P._haStars=info.stars; }catch(e){}
+    try{ const n=await haTodoSync(P); if(n) re=true; if(n>0 && P.id===ST.active){ confetti(8); toast(`🦴 ${n} Alltags-Aufgabe${n>1?"n":""} in Home Assistant abgehakt: Leckerli für dein Tier!`,3500); } }catch(e){}
+    if(HA_NEW[P.id]){ re=true; if(P.id===ST.active) toast(`⭐ Zu Hause ${HA_NEW[P.id]>1?HA_NEW[P.id]+" Sterne":"einen Stern"} verdient: 🦴 Leckerli für dein Tier!`,3500); delete HA_NEW[P.id]; } }
   const me=got.find(x=>x[0].id===ST.active);
   if(me){ confetti(14); SFX.win&&SFX.win(); toast(`⭐ ${me[1]} Stern${me[1]>1?"e":""} aus Home Assistant = +${me[1]*STAR_COINS} 🪙`,3500); }
-  if(got.length && !RUN && $("scr-home").classList.contains("active")) renderHome(); }
+  if((got.length||re) && !RUN && $("scr-home").classList.contains("active")) renderHome(); }
 /* Karte auf der Startseite: Sterne aus Home Assistant sehen und selbst tauschen */
 function haStarCard(P, scr){ if(!haApiOk() || !P.haName) return; const c=el("div","card"); c.innerHTML=`<b>⭐ Sterne aus Home Assistant</b><p class="hint" style="margin:4px 0 8px">Für Aufräumen und Helfen bekommst du zu Hause Sterne. Jeder Stern ist hier <b>${STAR_COINS} Münzen</b> wert.</p>`;
   const st=el("p","","Ich schaue nach …"); c.appendChild(st); const row=el("div",""); row.style.cssText="display:flex;gap:8px;flex-wrap:wrap"; c.appendChild(row); scr.appendChild(c);
@@ -8152,6 +8256,7 @@ function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id==
   owned.forEach((a,i)=>{ const pos=posOf(a,i); const def=M3[a.e];
     if(!def || ST.settings.m3d==="einfach"){ addAnimal(a,pos); return; }
     modelLoad(def[0]).then(g=>{ if(!Z3||!Z3.alive) return; addAnimal(a,pos,buildModelAnimal(a.e,g)); }).catch(err=>{ console.warn("Modell fehlt", def[0], err); if(Z3&&Z3.alive) addAnimal(a,pos); }); });
+  petVisit(P,hid,L);
   save();
   if(!owned.length) $("z3hint").textContent="Noch keine Tiere für dieses Gehege im Album. Spiel Tagesrunden und sammle passende Tiere!";
   const res=()=>{ const w=ov.clientWidth, hh=ov.clientHeight; ren.setSize(w,hh,false); cam.aspect=w/hh; cam.updateProjectionMatrix(); }; Z3.onRes=res; window.addEventListener("resize",res); res();
@@ -8249,7 +8354,9 @@ function tickFx(dt){ if(Z3.fx) Z3.fx=Z3.fx.filter(f=>{ f.t+=dt; if(f.t<f.d){ f.s
   const C=careDay(Z3.P); Z3.animals.forEach(A=>{ const need=!C.fed[A.a.e]?"🍽️":!C.cared[A.a.e]?(CARES[(ZINFO[A.a.e]||{}).care]||["💧"])[0]:(C.fed[A.a.e]&&C.cared[A.a.e]?"💖":null);
     if(A.bubbleE!==need){ if(A.bubble){ Z3.sc.remove(A.bubble); A.bubble=null; } A.bubbleE=need; if(need){ A.bubble=emojiSprite(need, need==="💖"?.42:.5); A.bubble.material.opacity=need==="💖"?1:.85; Z3.sc.add(A.bubble); } }
     if(A.bubble){ const r=A.root.position; A.bubble.position.set(r.x, topOf(A)+Math.sin(performance.now()/500+A.phase)*.06, r.z); } }); }
-function zooTapAnimal(A){ const P=Z3.P, a=A.a, z=ZINFO[a.e]||{}; A.hopT=.6; SFX.pop&&SFX.pop(); Z3.selA=A;
+function zooTapAnimal(A){ const P=Z3.P, a=A.a, z=ZINFO[a.e]||{}; A.hopT=.6; SFX.pop&&SFX.pop();
+  if(a.visitor){ const m=`Ich bin ${a.n} und besuche heute meine Freunde!`; toast(`${a.e} ${m}`,2600); speak(m); return; }
+  Z3.selA=A;
   P.zf=P.zf||{}; const fs=zFacts(a); const i=(P.zf[a.e]||0)%fs.length; const fact=fs[i]; P.zf[a.e]=(P.zf[a.e]||0)+1;
   P.zexp=P.zexp||{}; let bonus=""; if(!P.zexp[a.e] && P.zf[a.e]>=fs.length){ P.zexp[a.e]=1; earn(P,EXPERT_COINS); petNote(P,"neug",3); bonus=`<div class="z3bonus">🎓 Super! Du kennst jetzt alle Fakten über ${a.n === "Raupe"?"die Raupe":esc(a.n)}. +${EXPERT_COINS} 🪙</div>`; SFX.win&&SFX.win(); }
   save(); animalCard(A, fact, bonus); speak(`${a.n}. ${fact}`+(bonus?` Super! Du bist jetzt Experte für dieses Tier.`:"")); }
@@ -8469,7 +8576,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   const pc=el("div","card"); pc.innerHTML="<h2>👪 Profile</h2>";
   Object.values(ST.profiles).forEach(Q=>{ const r=el("div","profrow"+(Q.id===ST.active?" on":"")); r.innerHTML=`${avatarHtml(Q)}<div style="flex:1"><input class="txtin" value="${esc(Q.name)}" placeholder="Name" style="margin-bottom:6px"><div class="segbtns"></div></div>`;
     r.querySelector("input").onchange=e=>{ Q.name=e.target.value.trim(); save(); };
-    const sb=r.querySelector(".segbtns"); for(let g=1;g<=6;g++){ const b=el("button",Q.grade===g?"on":"",g+". Kl."); b.onclick=()=>{ Q.grade=g; Q.cur=null; save(); renderParents(); }; sb.appendChild(b); }
+    const sb=r.querySelector(".segbtns"); for(let g=1;g<=6;g++){ const b=el("button",Q.grade===g?"on":"",g+". Kl."); b.onclick=()=>{ Q.grade=g; Q.cur=null; Q.lvl0=null; save(); renderParents(); }; sb.appendChild(b); }
     const del=el("button","softbtn danger","Löschen"); del.onclick=()=>{ if(confirm("Profil „"+(Q.name||"ohne Namen")+"“ wirklich löschen?")){ delete ST.profiles[Q.id]; if(ST.active===Q.id) ST.active=Object.keys(ST.profiles)[0]||null; save(); renderParents(); } };
     const act=el("button","softbtn","Aktiv"); act.onclick=()=>{ ST.active=Q.id; save(); renderParents(); };
     const btns=el("div",""); btns.style.display="flex"; btns.style.flexDirection="column"; btns.style.gap="6px"; if(Q.id!==ST.active) btns.appendChild(act); btns.appendChild(del); r.appendChild(btns); pc.appendChild(r); });
@@ -8484,8 +8591,8 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
       <h3>Hier braucht es noch Übung</h3>${weak.length?"<ul>"+weak.map(w=>`<li>${SUBJ[SKI[w.id].sub].e} ${SKI[w.id].name}: ${Math.round(w.p*100)} % (${w.n} Aufgaben)</li>`).join("")+"</ul>":'<p class="hint">Noch zu wenige Daten.</p>'}
       <h3>Das klappt schon super</h3>${strong.length?"<ul>"+strong.map(w=>`<li>${SUBJ[SKI[w.id].sub].e} ${SKI[w.id].name}: ${Math.round(w.p*100)} %</li>`).join("")+"</ul>":'<p class="hint">Noch zu wenige Daten.</p>'}
       <p class="hint">Die Schwierigkeit passt sich automatisch an: Wenn eine Fertigkeit oft klappt, wird sie schwerer, sonst leichter. Falsche Aufgaben kommen in den nächsten Tagen als Wiederholung zurück (${(P.review||[]).length} offen).</p>`;
-    scr.appendChild(ac); scr.appendChild(learnMapCard(P)); }
-  scr.appendChild(choreParentCard());
+    scr.appendChild(ac); scr.appendChild(learnMapCard(P)); scr.appendChild(weekLetterCard(P)); }
+  scr.appendChild(petParentCard(P)); scr.appendChild(choreParentCard());
   // Einstellungen
   const sc=el("div","card"); sc.innerHTML="<h2>⚙️ Einstellungen</h2>";
   const segRow=(label,key,vals)=>{ const r=el("div","setrow",`<span>${label}</span>`); const s=el("div","segbtns"); vals.forEach(([v,l])=>{ const b=el("button",String(ST.settings[key])===String(v)?"on":"",l); b.onclick=()=>{ ST.settings[key]=v; save(); renderParents(); }; s.appendChild(b); }); r.appendChild(s); sc.appendChild(r); };
@@ -8537,6 +8644,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   const hu=el("input","txtin"); hu.type="password"; hu.placeholder="https://…ui.nabu.casa/api/webhook/…"; hu.value=ST.settings.haUrl||""; hu.onchange=()=>{ ST.settings.haUrl=hu.value.trim(); save(); toast("Gespeichert"); }; hc.appendChild(hu);
   hc.appendChild(el("h3","","Wer ist wer in Home Assistant?"));
   { const hp=el("input","txtin"); hp.placeholder="Personen in Home Assistant, mit Komma getrennt"; hp.value=haPeople().join(", "); hp.onchange=()=>{ ST.settings.haPeople=hp.value.trim(); save(); renderParents(); }; hc.appendChild(hp);
+    hc.appendChild(el("p","hint","<b>Alltags-Aufgaben aus Home Assistant (optional):</b> Name einer To-do-Liste. Mit {person} bekommt jedes Kind seine eigene Liste, zum Beispiel todo.aufgaben_{person}. Offene Einträge erscheinen beim Kind als Alltags-Aufgaben. Was in Home Assistant abgehakt wird, bringt ein Leckerli.")); const ht=el("input","txtin"); ht.placeholder="todo.aufgaben_{person}"; ht.value=ST.settings.haTodo||""; ht.onchange=()=>{ ST.settings.haTodo=ht.value.trim(); save(); haLast=0; haCollectAll(true); toast("Gespeichert"); }; hc.appendChild(ht);
     hc.appendChild(el("p","hint","Die Namen so schreiben wie in den Zählern von Home Assistant (klein, ohne Leerzeichen). Sie bleiben auf diesem Gerät.")); }
   Object.values(ST.profiles).forEach(q=>{ ensureRewards(q); const r=el("div","setrow",`<span>${q.avatar||""} <b>${esc(q.name||"Lern-Held")}</b></span>`); const sl=el("select","txtin"); sl.style.maxWidth="160px";
     sl.innerHTML=`<option value="">– nicht melden –</option>`+haPeople().map(n=>`<option value="${esc(n)}">${esc(n[0].toUpperCase()+n.slice(1))}</option>`).join(""); sl.value=q.haName||""; sl.onchange=()=>{ q.haName=sl.value; save(); }; r.appendChild(sl); hc.appendChild(r); });
@@ -8552,7 +8660,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
     hs.textContent=out.length?(bad?"⚠️ ":"✓ ")+out.join(" · "):"Verbunden, aber kein Profil ist einer Person zugeordnet."; haCollectAll(true); };
   tb3.onclick=(f=>()=>f().catch(e=>{ hs.textContent=(e&&e.message==="Failed to fetch")?"Keine Verbindung. Meist fehlt der CORS-Eintrag (Schritt 1) oder die Adresse stimmt nicht.":"Fehler: "+(e&&e.message); }))(tb3.onclick);
   hc.appendChild(tb3); hc.appendChild(hs); if(extrasOn()) scr.appendChild(hc);
-  scr.appendChild(creditsCard());
+  scr.appendChild(privacyCard()); scr.appendChild(creditsCard());
   scr.appendChild(sc);
   // Sicherung
   const bc=el("div","card"); bc.innerHTML=`<h2>💾 Spielstand sichern</h2>

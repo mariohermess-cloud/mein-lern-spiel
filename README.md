@@ -32,6 +32,12 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
 - **Kleine Intelligenz (Regeln im Gerät, kein Internet, kein Sprachmodell):** Das Tier merkt sich, was zuletzt schwer war, wünscht sich jeden Tag eine Fertigkeit, die noch nicht sitzt (zwei Aufgaben dazu kommen in die Tagesrunde), fragt nach dem Lieblingsfach, hilft in Aufgaben (streicht eine falsche Antwort oder gibt den Merksatz, kostet Kraft und zählt als halbe Antwort) und führt ein Tagebuch. Sein Charakter entsteht aus dem Verhalten des Kindes.
 - **Förderung:** Jede Fertigkeit hat einen Stand (neu, braucht Hilfe, übt noch, sitzt sicher ab 80 % der letzten Aufgaben). Schwache Fertigkeiten kommen zuerst, sichere nur noch zum Auffrischen, das schwächste Fach bekommt bis zu zwei Aufgaben mehr. Eltern sehen das in der Lernkarte. Abschaltbar im Elternbereich.
 - **Alltag:** Eltern legen kleine Aufgaben zu Hause fest. Das Kind tippt sie an, die Eltern bestätigen mit einer kleinen Rechnung, dafür gibt es ein Leckerli für das Tier. Das geht ohne Home Assistant; mit Home Assistant bringen getauschte Sterne zusätzlich Leckerli.
+- **Einstellbar im Elternbereich:** Stärke der Förderung (aus, sanft, normal, stark), Schlafenszeit des Tieres, Tierstimme und Töne.
+- **Kennenlern-Runde:** 12 Aufgaben beim ersten Start, zwei je Fach. Das Ergebnis ist der Startwert für Schwierigkeit und Förderung, bis genug Runden gespielt sind.
+- **Mehrere Tiere:** Ab der Stufe „Jugendlich“ darf ein zweites Tier dazukommen, ab „Erwachsen“ ein drittes. Das Tier, das gerade nicht dran ist, ruht im Zoo.
+- **Zoo:** Das Begleittier kommt mit in den 3D-Zoo. Steht das Gehege seiner Art im Zoo, bleibt es länger froh.
+- **Wochenbrief:** Im Elternbereich stehen vier Sätze zur Woche (Fleiß, Stärke, wo Übung hilft, Alltag), zum Teilen oder Kopieren.
+- **Datenschutz:** Kurzfassung im Elternbereich, Entwurf in `DATENSCHUTZ.md`, Vorlage für das Impressum in `IMPRESSUM-VORLAGE.md`.
 
 ## Spielstand & Geräte (iPad, Android)
 
@@ -50,6 +56,10 @@ GitHub-Sicherung, Home Assistant (Sterne, Münzen melden) und die „schöne Sti
 Installation sind sie unsichtbar und tun nichts; das Spiel spricht dann mit keinem fremden Server. Sie erscheinen im
 Elternbereich, sobald auf dem Gerät schon etwas davon eingerichtet ist, oder einmalig mit `?familie=1` hinter der Adresse
 (`?familie=0` blendet sie wieder aus). Namen, Adressen und Token stehen nur auf dem Gerät, nicht im Programm.
+
+Mit Home Assistant bringt jeder zu Hause verdiente Stern ein Leckerli für das Begleittier. Wer im Elternbereich zusätzlich eine
+To-do-Liste einträgt (zum Beispiel `todo.aufgaben_{person}`), bekommt deren offene Einträge als Alltags-Aufgaben in die App;
+was in Home Assistant abgehakt wird, zählt in der App als erledigt, und umgekehrt.
 
 ## Technik & Erweitern
 
