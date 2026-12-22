@@ -1,0 +1,37 @@
+# Datenschutz im Lern-Zoo (Entwurf)
+
+Stand: 22.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist keine geprüfte Datenschutzerklärung und keine Rechtsberatung. Vor dem Verkauf sollte ihn eine fachkundige Person prüfen und um die Angaben des Anbieters ergänzen.
+
+## Was die App speichert
+
+- Namen der Kinder (frei wählbar, darf leer bleiben), Klasse, Lernstand, Münzen, Begleittier, Alltags-Aufgaben und Einstellungen.
+- Alles liegt nur im Speicher des Browsers auf dem Gerät (`localStorage`). Es gibt kein Konto und keine Anmeldung.
+
+## Was die App nicht tut
+
+- Keine Werbung, keine Auswertung durch Dritte, keine Cookies von Dritten.
+- Die App ruft von sich aus keine fremden Server auf. Geprüft am 22.12.2026 im Browser: null Anfragen an fremde Adressen in der Verkaufsfassung.
+
+## Was beim Aufrufen der Webseite passiert
+
+- Der Anbieter der Webseite, auf der die App liegt (zurzeit GitHub Pages), verarbeitet wie bei jeder Webseite die IP-Adresse des Geräts.
+
+## Vorlesen
+
+- Die App nutzt die Sprachausgabe des Geräts. Manche Browser verwenden dafür Online-Stimmen ihres Herstellers. Dann wird der vorgelesene Text an diesen Hersteller übertragen. Eine auf dem Gerät installierte Stimme vermeidet das.
+
+## Familien-Extras (nur wenn selbst eingerichtet)
+
+- Home Assistant: Die App sendet Münzen, Level, Serie, Name und Laune des Begleittiers an das eigene Home Assistant und liest dort Sterne und, falls eingetragen, eine To-do-Liste.
+- GitHub-Gist: Die App legt den Spielstand in einem geheimen Gist des eigenen GitHub-Kontos ab.
+- Zugangsdaten (Adresse, Token) liegen nur auf dem Gerät und nie im öffentlichen Programmcode.
+
+## Löschen
+
+- Ein Profil lässt sich im Elternbereich löschen. Wer die Webseiten-Daten im Browser löscht, löscht alles.
+
+## Noch zu ergänzen (Anbieter)
+
+- Name und Anschrift des Verantwortlichen, Kontakt.
+- Rechtsgrundlagen, Rechte der Betroffenen, zuständige Aufsichtsbehörde (in Luxemburg die CNPD).
+- Bei einem Vertrieb über App-Stores: deren eigene Angaben zum Datenschutz.
