@@ -235,6 +235,8 @@ svg text{font-family:inherit;}
 .shopitem small{display:block;font-size:.8rem;font-weight:800;}
 .shopitem.owned{border-color:var(--ok);}
 .shopitem.worn{background:#e6f6ec;}
+.laborlink{display:block;margin:14px 0;padding:14px 16px;border-radius:14px;background:#101a38;color:#eef2ff;text-decoration:none;border-left:8px solid #ffc145;}
+.laborlink b{display:block;font-size:1.1rem;}.laborlink small{color:#a9b7e0;}
 .segbtns{display:flex;flex-wrap:wrap;gap:6px;}
 .segbtns button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;min-height:42px;}
 .segbtns button.on{background:var(--ma);color:#fff;border-color:var(--ma);}
@@ -796,6 +798,18 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 .z3steps{position:absolute;top:calc(72px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;max-width:560px;margin:0 auto;} .z3st{flex:1;min-width:0;background:rgba(255,255,255,.72);border-radius:16px;padding:7px 9px 8px;font-family:var(--disp);font-weight:600;font-size:.86rem;color:var(--ink);opacity:.8;} .z3st span{margin-right:5px;} .z3st i{display:block;height:8px;border-radius:9px;background:rgba(27,36,64,.14);margin-top:6px;overflow:hidden;} .z3st b{display:block;height:100%;border-radius:9px;background:var(--grass);transition:width .15s;} .z3st.on{background:#fff;opacity:1;box-shadow:0 4px 0 rgba(0,0,0,.2);} .z3st.ok{opacity:1;} .z3st.ok span{color:#178a43;}
 .z3say{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;background:#fff;border-radius:22px;padding:12px 16px;font-weight:700;font-size:1rem;line-height:1.35;color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.2);} .z3say .z3b{margin-top:9px;width:100%;color:#fff;} body.install .toast{bottom:auto;top:calc(136px + env(safe-area-inset-top));}
 /* ===== ENDE DESIGN 3 ===== */
+
+/* ---- Schule: Pakete, Lehrplan, Lesehilfe, Schmierblatt ---- */
+.bigbtn small{display:block;font-size:.86rem;font-weight:500;opacity:.85;margin-top:2px;}
+.lugoal{border-top:2px solid var(--line);padding:4px 0;} .lugoal summary{padding:10px 2px;font-weight:700;cursor:pointer;line-height:1.35;} .luav{font-size:.75rem;background:#e9f3ff;border-radius:8px;padding:2px 7px;white-space:nowrap;}
+.lurow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;border-top:1px solid var(--line);} .lurow>span{min-width:0;overflow-wrap:anywhere;} .lurow small{color:var(--muted);} .lurow .softbtn{flex:none;} .lurow.old>span{opacity:.65;} .rowbtns{display:flex;flex-direction:column;gap:6px;flex:none;}
+.schov .card{max-width:640px;} .schov img{display:block;max-width:100%;max-height:34vh;margin:12px auto;border-radius:12px;border:2px solid var(--line);} .schbtns label{text-align:center;cursor:pointer;} .schlab{display:block;font-weight:700;margin-top:10px;} .schlab textarea{margin-top:6px;font-size:1rem;line-height:1.45;font-weight:500;resize:vertical;}
+.ocrbar{height:12px;border-radius:8px;background:#dbe3f3;overflow:hidden;margin:10px 0;} .ocrbar>div{height:100%;background:var(--blue);transition:width .2s;}
+.schchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;} .schchip{border:2px solid var(--edge);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:600;font-size:1rem;text-align:left;} .schchip.bad{border-color:#e08a2c;} .schchip.on{background:var(--blue);border-color:var(--blue2);color:#fff;} .schchip.bad.on{background:#b85f0b;border-color:#8a4606;} .schadd{display:flex;gap:8px;margin:8px 0;} .schadd .softbtn{flex:none;}
+.sil i{font-style:normal;} .sil .s0{color:#1857b8;} .sil .s1{color:#c4242b;} .opt.right .sil i,.opt:disabled .sil i{color:inherit;}
+.lesegross .bubble>span,.lesegross .opt,.lesegross .readbox,.lesegross .midtxt{letter-spacing:.06em;word-spacing:.22em;line-height:1.75;} .lesegross .bubble>span{font-size:1.35rem;} .lesegross .readbox{font-size:1.35rem;} .lesegross .opt{font-size:1.6rem;} .lesegross .opt.small{font-size:1.3rem;}
+.padbtn{margin-top:14px;} .pad{margin-top:10px;} .pad canvas{display:block;width:100%;border:2.5px solid var(--edge);border-radius:16px;background:#fff repeating-linear-gradient(0deg,transparent 0 21px,#e3eaf6 21px 22px);touch-action:none;} .padbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;} .padbar .on{background:#e9f3ff;border-color:var(--blue);}
+.howto .howq{font-size:1.12rem;line-height:1.5;} .kopftop{display:flex;justify-content:space-between;font-size:1.3rem;} .kopf .numbox.good{border-color:var(--ok);color:var(--ok);} .kopf .keypad.kp3{grid-template-columns:repeat(3,1fr);}
 </style>
 </head>
 <body>
@@ -5075,6 +5089,10 @@ three/build/three.module.js:
 <script src="fragen/luxemburgisch.js"></script>
 <script src="fragen/mathe.js"></script>
 <script src="fragen/denken.js"></script>
+<script src="fragen/schulplan.js"></script>
+<script src="schule/silben.js"></script>
+<script src="fragen/lesewerkstatt.js"></script>
+<script src="schule/schule.js"></script>
 <script>
 "use strict";
 /* ================================================================
@@ -7243,6 +7261,8 @@ function quotaFor(g, len){ const q=Object.assign({},QUOTA[g]); const tot=Object.
   while(sum>len){ const k=Object.keys(out).sort((a,b)=>out[b]-out[a])[0]; out[k]--; sum--; } while(sum<len){ out.ma++; sum++; } return out; }
 function buildPlan(P, date, salt, mode, opt){
   const g=P.grade; const R=makeRng(hashStr(P.id+"|"+date+"|"+g+"|"+(salt||0)+"|"+(mode||"day")));
+  if(mode==="skill" && opt.plan) return opt.plan;
+  if(mode==="skill" && opt.exam){ /* Prüfung: 8 Aufgaben, die Hälfte eine Stufe schwerer */ const lv=lvFor(P,opt.skill,date); return [0,1,2,3,4,5,6,7].map(i=>({s:opt.skill, seed:R.int(1,2147483646), lv:Math.min(3,lv+(i>3?1:0))})); }
   if(mode==="skill"){ /* Lernweg: fünf Aufgaben zu einer einzigen Fertigkeit */ const sk=SKI[opt.skill], lv=lvFor(P,sk.id,date); return [0,1,2,3,4].map(()=>({s:sk.id, seed:R.int(1,2147483646), lv})); }
   if(mode==="boss"){ const subs=["ma","lo","de","fr","sa","ma","lo","lb"]; return subs.map(sub=>{ const sk=R.pick(skillsFor(sub,g)); return {s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+1)}; }); }
   if(mode==="start"){ /* Kennenlern-Runde: aus jedem Fach zwei Aufgaben, die zweite eine Stufe schwerer */ const a=[], b=[]; Object.keys(SUBJ).forEach(sub=>{ R.shuf(skillsFor(sub,g).filter(x=>!/^pet_/.test(x.id))).slice(0,2).forEach((sk,i)=>(i?b:a).push({s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+i)})); }); return a.concat(b); }
@@ -7258,16 +7278,17 @@ function buildPlan(P, date, salt, mode, opt){
     if(sub==="lo"){ const seen=items.filter(it=>SKI[it.s].sub==="lo").map(it=>SKI[it.s].grp); const gs=R.shuf(["log","all","for"]).sort((a,b)=>seen.includes(a)-seen.includes(b)).map(k=>bag.filter(x=>x.grp===k)); bag=bag.flatMap((_,i)=>gs.map(x=>x[i]).filter(Boolean)); }
     for(let i=0;i<q[sub];i++){ const sk=bag[i%bag.length]; items.push({s:sk.id, seed:R.int(1,2147483646), lv:lvFor(P,sk.id,date)}); } });
   if(date===todayStr()) wishPlan(P,items,date,R);
+  schoolPlan(P,items,date,R);   // aktuelle Schulpakete einmischen
   // mischen, sodass nicht zweimal dasselbe Fach hintereinander kommt
   const left=R.shuf(items), out=[]; while(left.length){ let k=left.findIndex(it=>!out.length || SKI[it.s].sub!==SKI[out[out.length-1].s].sub); if(k<0) k=0; out.push(left.splice(k,1)[0]); }
   return out; }
 function genTask(item, g){
   const sk=SKI[item.s]; const R=makeRng(item.seed); let t=null;
-  for(let tries=0; tries<4 && !t; tries++){ try{ t=sk.gen(makeRng(item.seed+tries*7919),{g, lv:item.lv}); if(!validTask(t)) t=null; }catch(e){ console.warn("Generator", sk.id, e); t=null; } }
+  for(let tries=0; tries<4 && !t; tries++){ try{ t=sk.gen(makeRng(item.seed+tries*7919),{g, lv:item.lv, it:item}); if(!validTask(t)) t=null; }catch(e){ console.warn("Generator", sk.id, e); t=null; } }
   if(!t){ const a=R.int(2,9), b=R.int(2,9); t={kind:"num", q:"Rechne aus.", show:`<div class="bigtxt">${a} + ${b} = ?</div>`, ans:a+b}; }
   t.sub=sk.sub; t.skill=sk.id; t.rev=!!item.rev; return t; }
 function validTask(t){ if(!t||!t.kind) return false;
-  if(t.kind==="choice"){ if(!t.opts||t.opts.length<2) return false; if(!t.opts.includes(t.ans)) return false; if(new Set(t.opts).size!==t.opts.length) return false; }
+  if(t.kind==="choice"||t.kind==="flash"){ if(!t.opts||t.opts.length<2) return false; if(!t.opts.includes(t.ans)) return false; if(new Set(t.opts).size!==t.opts.length) return false; }
   if(t.kind==="num" && !Number.isFinite(+t.ans)) return false;
   if(t.kind==="order" && (!t.items||t.items.length<2)) return false;
   if(t.kind==="sort" && (!t.items||t.items.length<2)) return false;
@@ -7327,7 +7348,7 @@ function tplMark(P, t){ const T=P.tpl||(P.tpl={}); P.tplN=(P.tplN||0)+1; T[fp4(t
 /* Liefert für einen Platz im Tagesplan eine Aufgabe, die dieses Kind noch nie hatte.
    mark=true: die Aufgabe wird jetzt gezeigt und gemerkt (bleibt beim Weiterspielen dieselbe). */
 function freshTask(item, g, P, mark){
-  const plain=!P || item.sh || ST.settings.repeat==="egal" || (item.rev && ST.settings.revSame==="an");
+  const plain=!P || item.sh || SKI[item.s].again || ST.settings.repeat==="egal" || (item.rev && ST.settings.revSame==="an");
   if(plain){ const t=genTask(item,g); if(mark && P && !item.sh){ item.sh=1; seenAdd(P,taskKeys(t),true); tplMark(P,t); } return t; }
   const R=makeRng((item.seed^0x2545F491)>>>0), sk0=SKI[item.s], cands=[]; let best=null;
   const tryOne=(sid,seed)=>{ const t=genTask({s:sid,seed,lv:item.lv,rev:item.rev},g); const c={t,f:freshOf(P,t),sid,seed}; if(!best||c.f>best.f) best=c; if(c.f>=1) cands.push(c); };
@@ -7507,7 +7528,7 @@ const SKILL_TIPS={
 /* die richtige Lösung als Text/Bild, passend zur Darstellung */
 function answerHTML(t){
   if(t.kind==="num") return F(t.ans)+(t.unit?" "+t.unit:"");
-  if(t.kind==="choice") return t.ans;
+  if(t.kind==="choice"||t.kind==="flash") return t.ans;
   if(t.kind==="tf") return t.ans?"✓ Die Aussage stimmt.":"✗ Die Aussage stimmt nicht.";
   if(t.kind==="letters") return t.word;
   if(t.kind==="order") return t.items.join(t.vertical?"<br>":(t.joiner||" "));
@@ -7530,7 +7551,7 @@ function solutionSpeech(t,S){ const clean=s=>strip(s).replace(/→/g,", ").repla
   if(S.expl) segs.push([clean(S.expl),"de-DE"]); if(S.tip) segs.push(["Tipp: "+clean(S.tip),"de-DE"]); return segs; }
 /* Fehlversuche: bis zu 3 Fehler pro Aufgabe, Farbe wird von Grün über Gelb und Orange zu Rot */
 const MAXMISS=3;
-function missMax(t){ if(t.kind==="tf") return 1; if(t.kind==="choice") return Math.max(1,Math.min(MAXMISS,(t.opts||[]).length-1)); return MAXMISS; }
+function missMax(t){ if(t.kind==="tf") return 1; if(t.kind==="choice"||t.kind==="flash") return Math.max(1,Math.min(MAXMISS,(t.opts||[]).length-1)); return MAXMISS; }
 function missClass(m, solved){ return !solved?"m3":m<=0?"ok":m===1?"m1":m===2?"m2":"m3"; }
 function taskPoints(r){ if(!r) return 0; if(r.m==null) return r.ok?1:0; if(!r.solved) return 0; return Math.max(.25, 1-.25*r.m); }
 function missPips(t, m){ const mx=missMax(t); if(mx>=99) return ""; let h='<span class="pips">'; for(let i=0;i<mx;i++) h+=`<i class="${i<m?missClass(i+1,true):""}"></i>`; return h+"</span>"; }
@@ -7543,7 +7564,7 @@ function startRound(date, mode, resume, opt){
   let cur=P.cur;
   if(!(resume && cur && cur.date===date && cur.mode===(mode||"day"))){
     const salt=mode==="skill" ? 200+((P.days[date+":ueb"]||{}).plays||0)*7+hashStr(opt.skill)%1000 : ((P.days[date]||{}).plays||0) + (mode==="boss"?100:0);
-    cur={date, mode:mode||"day", salt, plan:buildPlan(P,date,salt,mode||"day",opt), i:0, res:[], coins:0, t0:Date.now(), ms:0}; if(mode==="skill") cur.skill=opt.skill;
+    cur={date, mode:mode||"day", salt, plan:buildPlan(P,date,salt,mode||"day",opt), i:0, res:[], coins:0, t0:Date.now(), ms:0}; if(mode==="skill"){ cur.skill=opt.skill; if(opt.pk) cur.pk=opt.pk; if(opt.exam) cur.exam=1; }
     P.cur=cur; save(); }
   RUN={P, cur, guide:(P.pet&&P.pet.e)||GUIDES[hashStr(date)%GUIDES.length], boss:mode==="boss"?BOSSES[hashStr(date)%BOSSES.length]:null, tStart:Date.now()};
   document.body.classList.add("ingame"); showScreen("game");
@@ -7576,22 +7597,26 @@ function sortSegs(t){ const segs=[]; const bl=t.bins.map(b=>optSpeakable(b.l)).f
 function taskSpeech(t, withAnswers){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.sayLb) segs.push([t.sayLb,"lb-LU"]);
   if(t.kind==="tf" && t.show){ const st=strip(t.show); if(st) segs.push([st, t.sub==="fr"?"fr-FR":"de-DE"]); }
   if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]);
+  if(t.hear) segs.push(t.hear);
+  if(t.noRead) return segs;   // Leseübung: die Antworten soll das Kind selbst lesen
   if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="choice" && !t.emo) segs.push(...answerSegs(t));
   if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="order") segs.push(...tileSegs(t));
   if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="sort") segs.push(...sortSegs(t));
   return segs; }
 function renderTask(t){
   const card=$("task"); card.innerHTML=""; card.classList.remove("shake");
-  const sj=SUBJ[t.sub]; const top=el("div","taskhead", `<span class="subtag" style="background:${sj.hex}">${sj.e} ${sj.n}</span>${t.rev?'<span class="reviewtag">🔁 Wiederholung</span>':""}${RUN.cur.mode==="skill"?'<span class="reviewtag">🗺️ Lernweg</span>':""}${RUN.cur.plan[RUN.cur.i].wish&&RUN.P.pet?`<span class="wishtag">💫 Wunsch von ${esc(RUN.P.pet.name)}</span>`:""}<span class="tcount">${RUN.cur.i+1} / ${RUN.cur.plan.length}</span>`);
+  const sj=SUBJ[t.sub]; const top=el("div","taskhead", `<span class="subtag" style="background:${sj.hex}">${sj.e} ${sj.n}</span>${t.rev?'<span class="reviewtag">🔁 Wiederholung</span>':""}${RUN.cur.mode==="skill"?`<span class="reviewtag">${RUN.cur.pk?"🎒 Aus der Schule":RUN.cur.exam?"🏅 Prüfung":"🗺️ Lernweg"}</span>`:RUN.cur.plan[RUN.cur.i].sch?'<span class="reviewtag">🎒 Aus der Schule</span>':""}${RUN.cur.plan[RUN.cur.i].wish&&RUN.P.pet?`<span class="wishtag">💫 Wunsch von ${esc(RUN.P.pet.name)}</span>`:""}<span class="tcount">${RUN.cur.i+1} / ${RUN.cur.plan.length}</span>`);
   card.style.setProperty("--sub",sj.hex); card.appendChild(top);
   const gl=el("div","guideline"); gl.appendChild(el("div","g", RUN.boss&&RUN.cur.i===0?RUN.boss[0]:RUN.guide));
   const bub=el("div","bubble"); const sp=el("button","spk","🔊"); sp.setAttribute("aria-label","Vorlesen"); sp.onclick=()=>speakSeq(taskSpeech(t,true), true);
   bub.appendChild(sp); bub.appendChild(el("span","",t.q)); gl.appendChild(bub); card.appendChild(gl);
   const A=makeAttempt(t); RUN.A=A; card.classList.remove("tm1","tm2","tm3");
+  if(t.hear) hearBlock(t, card);
   (RENDER[t.kind]||RENDER.choice)(t, A, card);
-  if(t.sub==="lo" && SKILL_TIPS[t.skill]){ const tp=el("button","softbtn lotipp","💡 Tipp"); tp.onclick=()=>{ const x=el("div","soltip","💡 "+SKILL_TIPS[t.skill]); tp.replaceWith(x); if(ST.settings.sound==="an") speak(strip(SKILL_TIPS[t.skill]),"de-DE",true); }; card.appendChild(tp); }
+  if(t.sub==="lo" && SKILL_TIPS[t.skill] && !RUN.cur.exam){ const tp=el("button","softbtn lotipp","💡 Tipp"); tp.onclick=()=>{ const x=el("div","soltip","💡 "+SKILL_TIPS[t.skill]); tp.replaceWith(x); if(ST.settings.sound==="an") speak(strip(SKILL_TIPS[t.skill]),"de-DE",true); }; card.appendChild(tp); }
   card.appendChild(el("div","feedback","")); A.fb=card.querySelector(".feedback");
-  const ph=petHelpBtn(t,A,card); if(ph) A.fb.insertAdjacentElement("beforebegin",ph);
+  const ph=RUN.cur.exam?null:petHelpBtn(t,A,card); if(ph) A.fb.insertAdjacentElement("beforebegin",ph);
+  padBtn(t,card); readAid(t,card);
   if(ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(taskSpeech(t)); }, 250); }
 function makeAttempt(t){
   const card=$("task");
@@ -7621,9 +7646,10 @@ function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; cons
   P.review=P.review||[]; const idx=P.review.findIndex(r=>r.seed===(it.seed0||it.seed) && r.s===(it.s0||it.s));
   if(ok && idx>=0) P.review.splice(idx,1);
   else if(!ok){ if(idx>=0){ P.review[idx].tries=(P.review[idx].tries||0)+1; if(P.review[idx].tries>=3) P.review.splice(idx,1); } else { P.review.push({s:it.s, seed:it.seed, lv:it.lv, tries:0}); if(P.review.length>30) P.review.shift(); } }
+  if(t.lw) lwMark(P,t.lw[0],t.lw[1],ok);
   petLearn(P,t,miss,solved,it); drawProgress(); save(); }
 function flyCoin(n){ SFX.coin(); const b=$("gcoins").getBoundingClientRect(); const f=el("div","coinfly","🪙".repeat(n)); f.style.left=(b.left)+"px"; f.style.top=(b.top+30)+"px"; document.body.appendChild(f); setTimeout(()=>f.remove(),1000); $("gcoins").textContent="🪙 "+RUN.P.coins; }
-$("btnquit").onclick=()=>{ if(!RUN) return; if(RUN.cur.mode==="skill"){ stopSpeech(); RUN.P.cur=null; save(); RUN=null; document.body.classList.remove("ingame"); renderPath(); showScreen("path"); return; }
+$("btnquit").onclick=()=>{ if(!RUN) return; if(RUN.cur.mode==="skill"){ const pk=RUN.cur.pk; stopSpeech(); RUN.P.cur=null; save(); RUN=null; document.body.classList.remove("ingame"); if(pk){ renderHome(); showScreen("home"); } else { renderPath(); showScreen("path"); } return; }
   RUN.cur.ms+=Date.now()-RUN.tStart; save(); stopSpeech(); RUN=null; document.body.classList.remove("ingame"); renderHome(); showScreen("home"); toast("Pausiert – du kannst später weitermachen."); };
 function streakOf(P){ const set=new Set(P.played||[]); let d=todayStr(), n=0; if(!set.has(d)) d=addDays(d,-1); while(set.has(d)){ n++; d=addDays(d,-1); } return n; }
 function finishRound(){
@@ -7642,22 +7668,24 @@ function finishRound(){
   if(!skl) P.tickets=(P.tickets||0)+1;
   // neues Tier fürs Album
   let newA=null, gold=false; if(!skl && (!prev.stars || c.mode==="boss")){ const missing=ANIMALS.filter(a=>!P.album[a.e]); newA=missing.length?RNDG.pick(missing):RNDG.pick(ANIMALS); P.album[newA.e]=(P.album[newA.e]||0)+1; if(c.mode==="boss"){ gold=true; P.gold=P.gold||{}; P.gold[newA.e]=1; } }
+  const schMsg=skl?(c.exam?examDone(P,c,ok,n):orderCount(P,c)):"", pk=c.pk?packs(P).find(k=>k.id===c.pk):null;
   P.cur=null; save(); RUN=null; document.body.classList.remove("ingame");
   const scr=$("scr-done"); scr.innerHTML="";
   const box=el("div","card summary");
   const star=on=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13.5 27.4 30.2 4.4-21.9 21.3 5.2 30.1L50 75l-27 14.2 5.2-30.1L6.3 37.8l30.2-4.4z" fill="${on?"#ffd23f":"rgba(255,255,255,.26)"}" stroke="${on?"#e09a00":"rgba(255,255,255,.6)"}" stroke-width="5" stroke-linejoin="round"/>${on?'<path d="M36 41l7-15" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>':""}</svg>`;
-  const sm=skl&&SKI[c.skill]?mast(P,c.skill):null;
-  const title=skl?(sm&&sm.st==="sicher"?"Das sitzt jetzt! ⭐":"Gut geübt! 💪"):c.mode==="start"?"Schön, dich kennenzulernen! 🤝":c.mode==="boss"?"Boss besiegt! 🏆":stars===3?"Fantastisch! 🎉":stars===2?"Super gemacht! 👏":"Geschafft! 💪";
+  const sm=skl&&SKI[c.skill]&&!c.pk?mast(P,c.skill):null;
+  const title=c.exam?"Prüfung geschafft! 🏅":skl?(sm&&sm.st==="sicher"?"Das sitzt jetzt! ⭐":"Gut geübt! 💪"):c.mode==="start"?"Schön, dich kennenzulernen! 🤝":c.mode==="boss"?"Boss besiegt! 🏆":stars===3?"Fantastisch! 🎉":stars===2?"Super gemacht! 👏":"Geschafft! 💪";
   const rt=(cl,e,v,l)=>`<div class="rt ${cl}"><span>${e}</span>${v}<small>${l}</small></div>`;
   box.innerHTML=`<div class="finhero ${c.mode==="boss"?"boss":"s"+stars}"><h2>${title}</h2>
     <div class="starrow" role="img" aria-label="${stars} von 3 Sternen">${[1,2,3].map(i=>star(i<=stars)).join("")}</div>
     <p><b>${ok} von ${n}</b> sofort richtig${fewMiss?` · ${fewMiss} nach kleinem Fehler geschafft`:""}${shown?` · ${shown} mit Lösungsweg`:""} · ${Math.max(1,Math.round(ms/60000))} Min.</p></div>
-   ${skl&&SKI[c.skill]?`<p style="margin:0 0 12px"><b>${SUBJ[SKI[c.skill].sub].e} ${esc(SKI[c.skill].name)}:</b> ${({sicher:"sitzt jetzt sicher. Stark!",uebt:"du wirst immer besser. Noch ein paar Runden, dann sitzt es.",schwach:"das üben wir weiter. Jede Runde hilft.",neu:"ein guter Anfang!"})[sm.st]}</p>`:""}
+   ${schMsg}${pk?`<p style="margin:0 0 12px"><b>🎒 ${esc(pk.t)}:</b> ${packLine(P,pk)}</p>`:""}
+   ${skl&&SKI[c.skill]&&!c.pk&&!c.exam?`<p style="margin:0 0 12px"><b>${SUBJ[SKI[c.skill].sub].e} ${esc(SKI[c.skill].name)}:</b> ${({sicher:"sitzt jetzt sicher. Stark!",uebt:"du wirst immer besser. Noch ein paar Runden, dann sitzt es.",schwach:"das üben wir weiter. Jede Runde hilft.",neu:"ein guter Anfang!"})[sm.st]}</p>`:""}
    <div class="rewtiles">${rt("c1","🪙","+"+(c.coins+bonus),"Münzen")}${firstToday&&streak>1?rt("c2","🔥",streak,"Tage in Folge"):""}${skl?"":rt("c3","🎟️","+1","Spiel-Ticket")+rt("c4","🍎","+2","Futter")}</div>
    ${lvAfter.lv>lvBefore?`<div class="card levelup"><div style="font-size:2.6rem">${lvAfter.e}</div><b>Level ${lvAfter.lv}! Du bist jetzt „${lvAfter.name}“.</b></div>`:""}
    ${petBox}${!skl&&chestReady(P)?`<p>🎁 Deine Schatzkiste für heute wartet auf der Startseite!</p>`:""}`;
   if(newA){ box.innerHTML+=`<div class="newbox${gold?" gold":""}"><div class="hint">${gold?"Goldenes Tier":"Neues Tier"} für dein Album!</div><div class="newanimal">${newA.e}</div><h3 style="margin:2px 0">${newA.n}</h3><p style="margin:4px 0">${newA.f}</p></div>`; setTimeout(()=>speak("Neues Tier: "+newA.n+". "+newA.f),600); }
-  if(skl){ const bw=el("button","bigbtn blue","🗺️ Zurück zum Lernweg"); bw.onclick=()=>{ renderPath(); showScreen("path"); }; box.appendChild(bw); const ba=el("button","bigbtn gold","🔁 Noch einmal üben"); ba.onclick=()=>startRound(todayStr(),"skill",false,{skill:c.skill}); box.appendChild(ba); scr.appendChild(box); showScreen("done"); SFX.win(); confetti(stars*8); setTimeout(()=>checkBadges(P),1200); return; }
+  if(skl){ const bw=el("button","bigbtn blue",c.pk?"🏠 Zur Startseite":"🗺️ Zurück zum Lernweg"); bw.onclick=()=>{ if(c.pk){ renderHome(); showScreen("home"); return; } renderPath(); showScreen("path"); }; box.appendChild(bw); const ba=el("button","bigbtn gold","🔁 Noch einmal üben"); ba.onclick=()=>pk?packStart(P,pk):startRound(todayStr(),"skill",false,{skill:c.skill}); box.appendChild(ba); scr.appendChild(box); showScreen("done"); SFX.win(); confetti(stars*8); setTimeout(()=>checkBadges(P),1200); return; }
   const b1=el("button","bigbtn gold","🎮 Mini-Spiel spielen"); b1.onclick=()=>{ renderGames(); showScreen("games"); };
   const b2=el("button","bigbtn green",P.pet?`Zurück zu ${esc(P.pet.name)}`:"Zurück zur Startseite"); b2.onclick=()=>{ renderHome(); showScreen("home"); };
   box.appendChild(b1);
@@ -7670,6 +7698,11 @@ function finishRound(){
    ================================================================ */
 const RENDER={};
 function showBlock(t, card){ if(t.show) card.appendChild(el("div","show",t.show)); }
+/* Hör-Aufgabe: Wort oder Satz anhören; ohne Stimme auf dem Gerät kurz zeigen */
+function hearBlock(t, card){ const w=el("div","show"); if(hasVoice(t.hear[1])){ const b=sayWordBtn(t.hear[0],t.hear[1]); b.textContent="🔊 Anhören"; w.appendChild(b); } else { flashWord(w,t.flashFallback||t.hear[0],t.hear[0].length>14?6000:2500); w.appendChild(el("div","hint","Merk es dir! (Keine Stimme gefunden)")); } card.appendChild(w); }
+/* Blitzlesen: Wort kurz zeigen, dann auswählen; „Nochmal zeigen“ kostet nichts */
+RENDER.flash=(t,A,card)=>{ const w=el("div","show flashw"), x=el("div","bigtxt","👀"); w.appendChild(x); const b=el("button","softbtn","▶ Wort zeigen"); let tm=0; w.appendChild(b); card.appendChild(w); const g=()=>card.querySelector(".choices"); b.onclick=()=>{ if(A.done) return; clearTimeout(tm); x.textContent=t.word; b.disabled=true; if(g()) g().style.visibility="hidden"; tm=setTimeout(()=>{ x.textContent="❓"; b.disabled=false; b.textContent="🔁 Nochmal zeigen"; if(g()) g().style.visibility=""; },t.ms||1200); };
+  RENDER.choice(t,A,card); g().style.visibility="hidden"; };
 function sayWordBtn(text, lang){ const b=el("button","softbtn","🔊 Nochmal hören"); b.onclick=()=>speak(text, lang, true); return b; }
 RENDER.choice=(t,A,card)=>{
   if(t.sayFr && t.showFallback && !hasVoice("fr")) card.appendChild(el("div","show",`<div class="bigtxt">${t.showFallback}</div><div class="hint">(Keine französische Stimme gefunden – lies das Wort.)</div>`));
@@ -7678,8 +7711,8 @@ RENDER.choice=(t,A,card)=>{
   const long=t.opts.some(o=>strip(o).length>26); const cols=t.cols|| (t.htmlopt?2: long?1: t.emo?(t.opts.length===4?4:3): t.opts.length===3?3:2);
   const grid=el("div","choices c"+cols+(cols===2&&t.emo?" c4w":"")); let bad=0;
   t.opts.forEach(o=>{ const b=el("button","opt"+(t.emo?" emoopt":"")+(strip(o).length>12&&!t.emo?" small":""), o);
-    const sx=optSpeakable(o), sl=sx&&optLang(t,sx); if(sx && sl){ const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(sx,sl,true); }); b.appendChild(k); }
-    b.onclick=()=>{ if(A.done) return; if(t.optLang||(t.sub==="fr"&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR"); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
+    const sx=optSpeakable(o), sl=sx&&optLang(t,sx); if(sx && sl && !t.noRead){ const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(sx,sl,true); }); b.appendChild(k); }
+    b.onclick=()=>{ if(A.done) return; if((t.optLang&&t.optLang!=="de-DE")||(t.sub==="fr"&&!t.optLang&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR"); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
       else { b.classList.add("wrong"); b.disabled=true; A.bad(()=>{ [...grid.children].forEach(x=>{ x.disabled=true; if(x.innerHTML===b.innerHTML) return; }); const r=[...grid.children].find(x=>x.dataset.v==="1"); if(r) r.classList.add("right"); }); } };
     if(o===t.ans) b.dataset.v="1"; grid.appendChild(b); });
   card.appendChild(grid); };
@@ -8274,6 +8307,7 @@ function privacyCard(){ const c=el("div","card"); c.innerHTML=`<h2>🔒 Datensch
   <p><b>Alles bleibt auf diesem Gerät.</b> Namen, Klasse, Lernstand, Münzen und das Begleittier werden nur im Speicher dieses Browsers abgelegt. Es gibt kein Konto, keine Anmeldung, keine Werbung und keine Auswertung durch Dritte.</p>
   <p><b>Die App ruft von sich aus keine fremden Server auf.</b> Beim Öffnen werden nur die Dateien der App selbst geladen. Der Anbieter der Webseite, auf der die App liegt, sieht dabei wie bei jeder Webseite die IP-Adresse des Geräts.</p>
   <p><b>Vorlesen</b> nutzt die Stimmen dieses Geräts. Manche Browser lassen Online-Stimmen ihres Herstellers sprechen. Dann geht der vorgelesene Text an diesen Hersteller. Im Zweifel hilft eine auf dem Gerät installierte Stimme (siehe „Stimmen“).</p>
+  <p><b>Seiten aus der Schule:</b> Die Texterkennung läuft auf diesem Gerät. Foto und erkannter Text werden nicht gespeichert und nicht verschickt. Gespeichert werden nur die Lernwörter, Themen und der Zahlenraum, die ihr bestätigt.</p>
   <p><b>Löschen:</b> Ein Profil lässt sich oben bei „Profile“ löschen. Wer die Daten der Webseite im Browser löscht, löscht alles.</p>
   ${extrasOn()?`<p><b>Familien-Extras:</b> Nur wenn ihr sie selbst einrichtet, sendet die App Spielstände an euer eigenes Home Assistant und an euer eigenes GitHub-Gist. Die Zugangsdaten liegen nur auf diesem Gerät.</p>`:""}
   <p class="hint">Diese Beschreibung ersetzt keine geprüfte Datenschutzerklärung.</p>`+(IMPRINT?`<h3>Impressum</h3><p>${IMPRINT}</p>`:""); return c; }
@@ -9192,12 +9226,14 @@ function topBar(P){ const st=streakOf(P); const d=el("div","topbar"); const ob=o
   const bp=d.querySelector(".bosspill"); if(bp) bp.onclick=()=>{ toast("👑 Freitags-Boss vom "+niceDate(ob[ob.length-1])); startBoss(P, ob[ob.length-1]); }; return d; }
 
 /* ---- Start: Profil anlegen / auswählen ---- */
+/* Ab der 7e gibt es kein Zoo mehr, sondern das Labor (eigene Seite im Ordner labor/) */
+function laborLink(txt){ const a=el("a","laborlink",`<b>${txt||"Ab der 7e: zum Labor"}</b><small>Mathe, Naturwissenschaften, Sprachen und mehr, 7e bis 1re, Classique und Général</small>`); a.href="labor/index.html"; return a; }
 function renderStart(pick){ const scr=$("scr-start"); scr.innerHTML=""; const ps=Object.values(ST.profiles);
   scr.appendChild(el("div","hello",`<img class="logo" src="icons/icon.svg" alt="" onerror="this.remove()"><h1>Lern-Zoo</h1><p>Dein Tier lernt mit dir</p><div class="parade"><span>🦊</span><span>🐘</span><span>🐧</span><span>🦉</span><span>🐬</span><span>🦁</span></div>`));
   if(ps.length && pick!==false){ const c=el("div","card"); c.appendChild(el("h2","","Wer spielt? 👋"));
     ps.forEach(P=>{ const b=el("button","profrow"+(P.id===ST.active?" on":""), `${avatarHtml(P)}<div><b>${esc(P.name||"Lern-Held")}</b><br><span class="hint">${P.grade}. Klasse · ⭐ ${Object.values(P.days).reduce((a,d)=>a+(d.stars||0),0)} · 🔥 ${streakOf(P)}</span></div>`);
       b.onclick=()=>{ ST.active=P.id; save(); renderHome(); showScreen("home"); }; c.appendChild(b); });
-    const add=el("button","bigbtn blue","+ Neues Kind anlegen"); add.onclick=()=>{ renderStart(false); }; c.appendChild(add); scr.appendChild(c); return; }
+    const add=el("button","bigbtn blue","+ Neues Kind anlegen"); add.onclick=()=>{ renderStart(false); }; c.appendChild(add); scr.appendChild(c); scr.appendChild(laborLink()); return; }
   const c=el("div","card"); let grade=3, av="🦊";
   c.innerHTML=`<h2>Willkommen im Lern-Zoo! 🦁</h2><p class="hint">Jeden Tag wartet eine neue Tagesrunde mit Aufgaben aus Mathe, Deutsch, Französisch, Sachkunde und Luxemburgisch. Für jede Runde gibt es Münzen und ein neues Tier fürs Album.</p>
    <h3>Wie heißt du?</h3><input class="txtin" id="newname" maxlength="20" placeholder="Name (kann leer bleiben)">
@@ -9207,7 +9243,7 @@ function renderStart(pick){ const scr=$("scr-start"); scr.innerHTML=""; const ps
   const avs=c.querySelector("#newav"); GUIDES.slice(0,12).forEach(e=>{ const b=el("button",e===av?"on":"",e); b.style.fontSize="1.6rem"; b.onclick=()=>{ av=e; avs.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); }; avs.appendChild(b); });
   const go=el("button","bigbtn green","Los geht's! 🚀"); go.onclick=()=>{ const P=newProfile(c.querySelector("#newname").value.trim(), grade, av); P.coins=20; ST.profiles[P.id]=P; ST.active=P.id; save(); renderHome(); showScreen("home"); toast("20 Start-Münzen geschenkt! 🪙"); };
   c.appendChild(go); if(ps.length){ const back=el("button","bigbtn ghost","Zurück"); back.style.color="var(--muted)"; back.onclick=()=>{ renderStart(true); }; c.appendChild(back); }
-  scr.appendChild(c); }
+  scr.appendChild(c); scr.appendChild(laborLink()); }
 
 /* ---- Heute + Kalender ---- */
 function renderHome(){ const P=ensureRewards(prof()); if(!P){ renderStart(); showScreen("start"); return; } refreshBadge();
@@ -9218,6 +9254,7 @@ function renderHome(){ const P=ensureRewards(prof()); if(!P){ renderStart(); sho
   const b=el("button","bigbtn go", resume?`▶ Weiterspielen (Aufgabe ${P.cur.i+1} von ${P.cur.plan.length})`: td?"🔁 Nochmal spielen (neue Aufgaben)":"▶ Tagesrunde starten"); b.onclick=()=>startRound(today,"day",resume); const btns=[note,b];
   if(fri){ const bossDone=P.days[today+":boss"]; const bb=el("button","bigbtn red", bossDone?"👑 Boss besiegt – nochmal kämpfen":"👑 Freitags-Boss: Wochenaufgaben-Kampf"); bb.disabled=!td && !bossDone; if(!td && !bossDone) bb.textContent="👑 Freitags-Boss (nach der Tagesrunde)"; bb.onclick=()=>startRound(today,"boss", P.cur&&P.cur.mode==="boss"&&P.cur.date===today); btns.push(bb); }
   scr.appendChild(petHero(P,btns));
+  const sh=schoolHome(P); if(sh) scr.appendChild(sh);
   { /* Wochenweg */ const wk=el("div","card"); const mon=addDays(today, -((parseYmd(today).getDay()+6)%7)); let row='<div class="weekpath">';
     for(let i=0;i<7;i++){ const d=addDays(mon,i); const done=P.days[d]; row+=`<div class="wp ${done?"done":d===today?"now":d<today?"miss":""}"><i>${done?"⭐":d===today?((P.pet&&P.pet.e)||"🐾"):""}</i>${WD_SHORT[i]}</div>`; }
     const stn=streakOf(P); wk.innerHTML=`<h2>🗓️ Meine Woche${stn>1?` <small class="hint" style="font-size:.9rem">· 🔥 ${stn} Tage in Folge</small>`:""}</h2>${row}</div>`+(P.review&&P.review.length?`<p class="hint" style="margin:10px 0 0">🔁 ${P.review.length} Aufgabe${P.review.length>1?"n":""} zum Wiederholen ${P.review.length>1?"kommen":"kommt"} in den nächsten Runden wieder.</p>`:"");
@@ -9258,10 +9295,11 @@ function renderPath(){ const P=ensureRewards(prof()); if(!P) return; const scr=$
     b.style.setProperty("--c",SUBJ[k].hex); b.style.setProperty("--v",list.length?Math.round(sure/list.length*100):0); b.setAttribute("aria-label",`${SUBJ[k].n}: ${sure} von ${list.length} sicher`); b.onclick=()=>{ PATHSUB=k; renderPath(); }; tabs.appendChild(b); }); scr.appendChild(tabs);
   const sj=SUBJ[PATHSUB], list=pathSkills(P,PATHSUB), ms=list.map(s=>mast(P,s.id)), sure=ms.filter(m=>m.st==="sicher").length, next=pathNext(P,PATHSUB);
   const hd=el("div","lwhead",`<h2>${sj.e} ${sj.n}</h2><p>${sure} von ${list.length} Fertigkeiten sitzen sicher. Tippe auf einen Kreis und übe genau das.</p><div class="xpbar"><div style="width:${list.length?Math.round(sure/list.length*100):0}%"></div></div>`); hd.style.setProperty("--c",sj.hex); scr.appendChild(hd);
+  if(PATHSUB==="ma"){ const kb=el("button","bigbtn gold",`⚡ Kopfrechen-Runde<small>60 Sekunden${P.kopf&&P.kopf.best?` · Rekord ${P.kopf.best} ${MEDAL[P.kopf.med||0]}`:""}</small>`); kb.onclick=()=>mentalStart(P); scr.appendChild(kb); }
   const path=el("div","lwpath"); path.style.setProperty("--c",sj.hex);
   list.forEach((sk,i)=>{ const m=ms[i]; const row=el("div","lwrow r"+(i%4)); const nb=el("button","lwnode "+m.st+(sk.id===next?" next":""), (m.st==="sicher"?PATH_STAR:String(i+1))+(sk.id===next?`<span class="pp">${(P.pet&&P.pet.e)||"👉"}</span>`:"")+(m.n?`<span class="dots">${pathDots(P,sk.id,5)}</span>`:""));
     nb.setAttribute("aria-label",`${sk.name}: ${PATH_LAB[m.st]}`); nb.onclick=()=>pathSheet(P,sk); row.appendChild(nb);
-    const lab=el("button","lwlab st-"+m.st,`<b>${esc(sk.name)}</b><small>${PATH_LAB[m.st]}${sk.id===next?" · hier geht es weiter":""}</small>`); lab.onclick=nb.onclick; row.appendChild(lab); path.appendChild(row); });
+    const lab=el("button","lwlab st-"+m.st,`<b>${esc(sk.name)}${P.med&&P.med[sk.id]?" "+MEDAL[P.med[sk.id]]:""}</b><small>${PATH_LAB[m.st]}${sk.id===next?" · hier geht es weiter":""}</small>`); lab.onclick=nb.onclick; row.appendChild(lab); path.appendChild(row); });
   scr.appendChild(path); pathTrail(path); }
 /* gepunkteter Weg von Kreis zu Kreis; wird nach dem Zeichnen und bei gedrehtem Gerät neu gelegt */
 function pathTrail(path){ const draw=()=>{ if(!document.body.contains(path)||!path.offsetParent) return; const old=path.querySelector("svg.trail"); if(old) old.remove(); const b=path.getBoundingClientRect();
@@ -9271,8 +9309,10 @@ function pathTrail(path){ const draw=()=>{ if(!document.body.contains(path)||!pa
   requestAnimationFrame(draw); if(!pathTrail.on){ pathTrail.on=true; window.addEventListener("resize",()=>{ const p=document.querySelector("#scr-path.active .lwpath"); if(p) pathTrail(p); }); } }
 function pathSheet(P,sk){ const m=mast(P,sk.id), sj=SUBJ[sk.sub]; const ov=el("div","overlay"), c=el("div","card lwsheet");
   const txt={sicher:"Das kannst du richtig gut. Zum Auffrischen darfst du es trotzdem üben.",uebt:"Du bist auf dem Weg. Wenn fast alles sofort klappt, wird der Kreis golden.",schwach:"Das ist noch schwer. Mit ein paar Runden wird es leichter.",neu:"Das hast du noch nicht oft gemacht. Probier es aus!"}[m.st];
-  c.innerHTML=`<div class="big">${m.st==="sicher"?"⭐":sj.e}</div><h2 style="text-align:center">${esc(sk.name)}</h2><p style="text-align:center;margin:0">${txt}</p><div class="dots">${pathDots(P,sk.id,8)}</div><p class="hint" style="text-align:center;margin:0 0 6px">Deine letzten Aufgaben: grün = sofort richtig, gelb = mit Hilfe, orange = noch nicht.</p>${SKILL_TIPS[sk.id]?`<div class="soltip">💡 ${SKILL_TIPS[sk.id]}</div>`:""}`;
+  c.innerHTML=`<div class="big">${m.st==="sicher"?"⭐":sj.e}</div><h2 style="text-align:center">${esc(sk.name)}</h2><p style="text-align:center;margin:0">${txt}</p><div class="dots">${pathDots(P,sk.id,8)}</div><p class="hint" style="text-align:center;margin:0 0 6px">Deine letzten Aufgaben: grün = sofort richtig, gelb = mit Hilfe, orange = noch nicht.</p>${SKILL_TIPS[sk.id]||TIPS_MORE[sk.id]?`<div class="soltip">💡 ${SKILL_TIPS[sk.id]||TIPS_MORE[sk.id]}</div>`:""}`;
   const go=el("button","bigbtn gold","▶ 5 Aufgaben üben"); go.onclick=()=>{ ov.remove(); startRound(todayStr(),"skill",false,{skill:sk.id}); }; c.appendChild(go);
+  const hw=el("button","bigbtn blue","💡 Zeig mir, wie es geht"); hw.onclick=()=>{ ov.remove(); showHow(P,sk); }; if(!NOHOW.test(sk.id)) c.appendChild(hw);
+  const ex=el("button","bigbtn",`🏅 Prüfung: 8 Aufgaben ohne Hilfe ${MEDAL[(P.med||{})[sk.id]||0]}`); ex.onclick=()=>{ ov.remove(); startRound(todayStr(),"skill",false,{skill:sk.id,exam:1}); }; c.appendChild(ex);
   const x=el("button","bigbtn ghost","Zurück"); x.style.color="var(--muted)"; x.onclick=()=>ov.remove(); c.appendChild(x); ov.onclick=e=>{ if(e.target===ov) ov.remove(); }; ov.appendChild(c); document.body.appendChild(ov); }
 
 /* ---- Album ---- */
@@ -9411,9 +9451,12 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
    <p>Stimmen: <b>Fabien</b> und <b>Estelle</b> nach Aufnahmen von Kyutai, ${CC0}. <b>Jonas</b> und <b>Kim</b> (Namen frei gewählt) nach kurzen Ausschnitten aus dem Datensatz CML-TTS (Oliveira u. a., 2023), ${BY4}, gelesen von Freiwilligen von LibriVox. Niemand soll versuchen, die Sprecherinnen und Sprecher zu erkennen.</p>
    <p>Kyutai bittet darum, die Stimmen nicht zu benutzen, um Menschen nachzuahmen oder erzeugte Aufnahmen als echt auszugeben.</p>
    <p><b>ONNX Runtime Web</b> (Rechenprogramm für das Sprachmodell, ${A("https://onnxruntime.ai","onnxruntime.ai")}), Copyright (c) Microsoft Corporation, MIT-Lizenz, Text siehe oben bei den Programm-Bausteinen.</p>
+   <p><b>Tesseract.js und tesseract.js-core 7.0.0</b> (Texterkennung für Seiten aus der Schule, ${A("https://github.com/naptha/tesseract.js","github.com/naptha/tesseract.js")}) mit den Sprachmodellen Deutsch und Französisch des Tesseract-Projekts, Apache-Lizenz 2.0. Der Lizenztext liegt der App im Ordner <code>schule/ocr</code> bei.</p>
+   <p><b>KaTeX 0.16</b> (Formeln im Labor, ${A("https://katex.org","katex.org")}), Copyright (c) 2013-2020 Khan Academy and other contributors, MIT-Lizenz. Der Lizenztext liegt im Ordner <code>labor/katex</code> bei.</p>
   </div></details>
   <details><summary>🔤 Schriften</summary><div class="hint">
    <p><b>Fredoka</b>, Copyright 2016 The Fredoka Project Authors (${A("https://github.com/hafontia/Fredoka-One","github.com/hafontia/Fredoka-One")}).<br><b>Nunito</b>, Copyright 2014 The Nunito Project Authors (${A("https://github.com/googlefonts/nunito","github.com/googlefonts/nunito")}).<br>Beide stehen unter der SIL Open Font License 1.1 und stecken unverändert in der App (nur die lateinischen Zeichen).</p>
+   <p>Im Labor: <b>Chakra Petch</b> (Cadson Demak) und <b>IBM Plex Sans</b> (IBM Corp.), ebenfalls SIL Open Font License 1.1. Die Lizenztexte liegen im Ordner <code>labor/fonts</code> bei.</p>
    <pre style="white-space:pre-wrap;font-size:.75rem">${esc(OFL_TEXT)}</pre>
   </div></details>
   <p class="hint">Danke an alle, die ihre Arbeit frei zur Verfügung stellen!</p>`;
@@ -9444,7 +9487,8 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
     const del=el("button","softbtn danger","Löschen"); del.onclick=()=>{ if(confirm("Profil „"+(Q.name||"ohne Namen")+"“ wirklich löschen?")){ delete ST.profiles[Q.id]; if(ST.active===Q.id) ST.active=Object.keys(ST.profiles)[0]||null; save(); renderParents(); } };
     const act=el("button","softbtn","Aktiv"); act.onclick=()=>{ ST.active=Q.id; save(); renderParents(); };
     const btns=el("div",""); btns.style.display="flex"; btns.style.flexDirection="column"; btns.style.gap="6px"; if(Q.id!==ST.active) btns.appendChild(act); btns.appendChild(del); r.appendChild(btns); pc.appendChild(r); });
-  const add=el("button","softbtn","+ Kind hinzufügen"); add.onclick=()=>{ renderStart(false); showScreen("start"); }; pc.appendChild(add); scr.appendChild(pc);
+  const add=el("button","softbtn","+ Kind hinzufügen"); add.onclick=()=>{ renderStart(false); showScreen("start"); }; pc.appendChild(add); pc.appendChild(laborLink("Für Große ab der 7e: Labor")); scr.appendChild(pc);
+  if(P){ scr.appendChild(schoolCard(P)); scr.appendChild(ordersCard(P)); scr.appendChild(planCard(P)); }
   if(P){ // Auswertung
     const ac=el("div","card"); const since=addDays(todayStr(),-30); const days=Object.entries(P.days).filter(([k])=>!k.includes(":")&&k>=since);
     const tasks=days.reduce((a,[,d])=>a+d.n*(d.plays||1),0); const per={}; Object.entries(P.skill).forEach(([id,s])=>{ const sk=SKI[id]; if(!sk) return; const o=per[sk.sub]||(per[sk.sub]={n:0,ok:0}); o.n+=s.n; o.ok+=s.ok; });
@@ -9455,7 +9499,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
       <h3>Hier braucht es noch Übung</h3>${weak.length?"<ul>"+weak.map(w=>`<li>${SUBJ[SKI[w.id].sub].e} ${SKI[w.id].name}: ${Math.round(w.p*100)} % (${w.n} Aufgaben)</li>`).join("")+"</ul>":'<p class="hint">Noch zu wenige Daten.</p>'}
       <h3>Das klappt schon super</h3>${strong.length?"<ul>"+strong.map(w=>`<li>${SUBJ[SKI[w.id].sub].e} ${SKI[w.id].name}: ${Math.round(w.p*100)} %</li>`).join("")+"</ul>":'<p class="hint">Noch zu wenige Daten.</p>'}
       <p class="hint">Die Schwierigkeit passt sich automatisch an: Wenn eine Fertigkeit oft klappt, wird sie schwerer, sonst leichter. Falsche Aufgaben kommen in den nächsten Tagen als Wiederholung zurück (${(P.review||[]).length} offen).</p>`;
-    scr.appendChild(ac); scr.appendChild(learnMapCard(P)); scr.appendChild(weekLetterCard(P)); }
+    scr.appendChild(ac); scr.appendChild(learnMapCard(P)); scr.appendChild(weekLetterCard(P)); scr.appendChild(readCard(P)); }
   scr.appendChild(freshCard(P));
   scr.appendChild(petParentCard(P)); scr.appendChild(choreParentCard());
   // Einstellungen

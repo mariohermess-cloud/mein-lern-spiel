@@ -1,7 +1,7 @@
 {
   "name": "Mein Lern-Spiel · Lern-Zoo",
   "short_name": "Lern-Zoo",
-  "description": "Jeden Tag eine Lernrunde für Klasse 1 bis 6, mit Tier-Zoo.",
+  "description": "Jeden Tag eine Lernrunde für Klasse 1 bis 6 mit Tier-Zoo, dazu das Labor für 7e bis 1re.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

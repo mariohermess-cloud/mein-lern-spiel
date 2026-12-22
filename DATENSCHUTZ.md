@@ -5,6 +5,7 @@ Stand: 22.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 ## Was die App speichert
 
 - Namen der Kinder (frei wählbar, darf leer bleiben), Klasse, Lernstand, Münzen, Begleittier, Alltags-Aufgaben und Einstellungen.
+- Im Labor (7e bis 1re): Name (darf leer bleiben), Klasse, Zweig, Einstellungen und Lernstand, getrennt vom Lern-Zoo.
 - Alles liegt nur im Speicher des Browsers auf dem Gerät (`localStorage`). Es gibt kein Konto und keine Anmeldung.
 
 ## Was die App nicht tut
@@ -15,6 +16,12 @@ Stand: 22.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 ## Was beim Aufrufen der Webseite passiert
 
 - Der Anbieter der Webseite, auf der die App liegt (zurzeit GitHub Pages), verarbeitet wie bei jeder Webseite die IP-Adresse des Geräts.
+
+## Seiten aus der Schule (Foto-Scan)
+
+- Die Texterkennung läuft vollständig auf dem Gerät. Programm und Sprachmodelle kommen aus der App selbst (`schule/ocr/`), es wird kein fremder Server gefragt.
+- Foto und erkannter Text werden nicht gespeichert und nicht verschickt. Gespeichert werden nur die Lernwörter, Themen und der Zahlenraum, die ein Erwachsener bestätigt.
+- Wer den Spielstand selbst mit dem eigenen GitHub-Gist abgleicht, gleicht auch diese Lernwörter und Themen mit ab.
 
 ## Vorlesen
 

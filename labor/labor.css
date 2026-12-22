@@ -1,0 +1,71 @@
+/* Labor: Die Farben sind Flammenfarben aus der Chemie: Natrium (gelb), Kupfer (türkis), Strontium (rot), Kalium (flieder), Barium (grün).
+   Jedes Thema ist ein Element, das sich füllt, je besser es sitzt. */
+@font-face{font-family:Petch;font-weight:500;src:url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Petch;font-weight:600;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Petch;font-weight:700;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Plex;font-weight:400;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Plex;font-weight:500;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Plex;font-weight:600;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{--bg:#101a38;--pan:#18254d;--pan2:#203061;--lin:#34477f;--tx:#eef2ff;--mu:#a9b7e0;--ma:#ffc145;--na:#35d3bd;--sp:#ff7a80;--we:#b9a2ff;--it:#b4dc58;--ok:#5be0a0;--no:#ff8f8a;--act:#ffc145;--ink:#101a38;color-scheme:dark}
+:root[data-hell]{--bg:#e9edf8;--pan:#fff;--pan2:#f3f5fc;--lin:#c3cce6;--tx:#131d3d;--mu:#4d5b88;--ma:#e5a100;--na:#0fa892;--sp:#e24a55;--we:#7d5fe0;--it:#7ba51a;--ok:#12854f;--no:#c22f2f;--act:#ffc145;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 1.0625rem/1.5 Plex,system-ui,sans-serif}
+#app{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+h1,h2,h3,.disp{font-family:Petch,Plex,sans-serif;line-height:1.15;margin:0;font-weight:700;text-wrap:balance}
+h1{font-size:1.7rem}h2{font-size:1.35rem}h3{font-size:1.08rem;font-weight:600}
+p{margin:.5em 0;max-width:65ch}small,.mu{color:var(--mu)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top .grow{flex:1;min-width:0}.top small{display:block}
+.ib{width:46px;height:46px;border-radius:10px;border:1.5px solid var(--lin);background:var(--pan);display:grid;place-items:center;flex:none;padding:0}
+.ib svg{width:22px;height:22px}
+.go{display:block;width:100%;text-align:left;border:0;border-radius:14px;background:var(--act);color:var(--ink);padding:16px 18px;font:700 1.2rem/1.25 Petch,sans-serif}
+.go small{display:block;font:500 .95rem/1.4 Plex,sans-serif;color:var(--ink);opacity:.82;margin-top:2px}
+.go:active{transform:translateY(1px)}
+.b{border:1.5px solid var(--lin);background:var(--pan);border-radius:10px;padding:11px 15px;min-height:46px;font-weight:500;text-align:left}
+.b.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 26px}
+.duo .b{padding:13px 15px}.duo b{display:block;font-family:Petch,sans-serif;font-weight:600}
+/* Periodensystem */
+.fam{margin:0 0 22px}.fam h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px;color:var(--c)}
+.fam h2 small{font:400 .9rem Plex,sans-serif}
+.pse{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.el{position:relative;aspect-ratio:1/1.12;border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--bg));background:var(--pan);border-radius:5px;padding:6px 7px;text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.el::before{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--v,0)*100%);background:color-mix(in srgb,var(--c) 42%,var(--pan));z-index:-1;border-top:2px solid var(--c)}
+.el[style*="--v:0;"]::before{border:0}
+.el .no{font-size:.72rem;color:var(--mu);line-height:1}.el .sy{font:700 1.65rem/1 Petch,sans-serif}.el .nm{font-size:.66rem;line-height:1.15;hyphens:auto;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.el.due .no{color:var(--tx)}.el.due .no::after{content:" fällig";font-weight:600}
+.pad .go{background:var(--act);color:var(--ink);border:0}
+/* Aufgabe */
+.pan{background:var(--pan);border-radius:14px;padding:18px;margin-bottom:14px}
+.prog{display:flex;gap:4px;flex:1}.prog i{flex:1;height:8px;border-radius:2px;background:var(--pan2)}.prog i.r{background:var(--ok)}.prog i.w{background:var(--no)}.prog i.n{background:var(--mu)}
+.tag{display:inline-flex;gap:8px;align-items:center;color:var(--c);font:600 1rem Petch,sans-serif;margin-bottom:8px}
+.q{font-size:1.2rem;line-height:1.5;font-weight:500;max-width:none}
+.show{margin:14px 0;padding:14px 10px;background:var(--pan2);border-radius:8px;text-align:center;font-size:1.3rem;overflow-x:auto}
+pre.show{text-align:left;font:500 1rem/1.55 ui-monospace,Menlo,Consolas,monospace;padding:14px 16px;white-space:pre}
+.opts{display:grid;gap:9px;grid-template-columns:1fr 1fr;margin-top:14px}.opts.w{grid-template-columns:1fr}
+.opt{border:1.5px solid var(--lin);background:var(--pan2);border-radius:10px;padding:13px 14px;min-height:58px;text-align:left;font-size:1.08rem;font-weight:500;overflow-x:auto}
+.opt.r{border-color:var(--ok);box-shadow:inset 5px 0 0 var(--ok)}.opt.w{border-color:var(--no);box-shadow:inset 5px 0 0 var(--no)}.opt:disabled{color:inherit;cursor:default}
+.ans{display:flex;gap:8px;align-items:center;margin-top:14px}
+.ans input{flex:1;min-width:0;height:58px;border-radius:10px;border:2px solid var(--lin);background:var(--bg);padding:0 14px;font:600 1.4rem Petch,sans-serif}
+.ans input.r{border-color:var(--ok)}.ans input.w{border-color:var(--no)}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}.pad button{height:52px;border-radius:9px;border:1.5px solid var(--lin);background:var(--pan2);font:600 1.3rem Petch,sans-serif;padding:0}
+.pad.ltr{grid-template-columns:repeat(9,1fr)}.pad.ltr button{height:42px;font-size:1.05rem}
+.res{border-left:5px solid var(--ok);padding:2px 0 2px 14px;margin:16px 0}.res.w{border-color:var(--no)}.res b{font-family:Petch,sans-serif;font-size:1.12rem}.res p{margin:.35em 0;overflow-x:auto}
+.th{overflow-x:auto}.th .katex{font-size:1.08em}
+.stat{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0}.stat div{min-width:80px}.stat b{display:block;font:700 1.7rem/1.1 Petch,sans-serif}
+.lst{display:grid;gap:8px;margin-top:10px}
+.bar{height:10px;border-radius:3px;background:var(--pan2);overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--act))}
+label.f{display:block;margin:14px 0 6px;font-weight:600}
+input.t{width:100%;height:50px;border-radius:10px;border:1.5px solid var(--lin);background:var(--bg);padding:0 14px}
+canvas{display:block;width:100%;border-radius:8px;background:var(--pan2);touch-action:none}
+.sl{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin:12px 0}.sl input{width:100%;accent-color:var(--act);height:30px}.sl output{font:600 1.1rem Petch,sans-serif;min-width:3.6em;text-align:right}
+.big{font:700 3rem/1 Petch,sans-serif}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:9;width:max-content;max-width:90vw}
+@media(min-width:700px){.pse{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.el .sy{font-size:2rem}.el .nm{font-size:.75rem}.pan{padding:24px}#app{padding-left:24px;padding-right:24px}}
+@media(max-width:420px){.opts:not(.k){grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.el::before{transition:height .6s ease-out}}
