@@ -32,6 +32,14 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
 - **Kleine Intelligenz (Regeln im Gerät, kein Internet, kein Sprachmodell):** Das Tier merkt sich, was zuletzt schwer war, wünscht sich jeden Tag eine Fertigkeit, die noch nicht sitzt (zwei Aufgaben dazu kommen in die Tagesrunde), fragt nach dem Lieblingsfach, hilft in Aufgaben (streicht eine falsche Antwort oder gibt den Merksatz, kostet Kraft und zählt als halbe Antwort) und führt ein Tagebuch. Sein Charakter entsteht aus dem Verhalten des Kindes.
 - **Förderung:** Jede Fertigkeit hat einen Stand (neu, braucht Hilfe, übt noch, sitzt sicher ab 80 % der letzten Aufgaben). Schwache Fertigkeiten kommen zuerst, sichere nur noch zum Auffrischen, das schwächste Fach bekommt bis zu zwei Aufgaben mehr. Eltern sehen das in der Lernkarte. Abschaltbar im Elternbereich.
 - **Alltag:** Eltern legen kleine Aufgaben zu Hause fest. Das Kind tippt sie an, die Eltern bestätigen mit einer kleinen Rechnung, dafür gibt es ein Leckerli für das Tier. Das geht ohne Home Assistant; mit Home Assistant bringen getauschte Sterne zusätzlich Leckerli.
+- **Einstellbar im Elternbereich:** Stärke der Förderung (aus, sanft, normal, stark), Schlafenszeit des Tieres, Tierstimme und Töne.
+- **Kennenlern-Runde:** 12 Aufgaben beim ersten Start, zwei je Fach. Das Ergebnis ist der Startwert für Schwierigkeit und Förderung, bis genug Runden gespielt sind.
+- **Mehrere Tiere:** Ab der Stufe „Jugendlich“ darf ein zweites Tier dazukommen, ab „Erwachsen“ ein drittes. Das Tier, das gerade nicht dran ist, ruht im Zoo.
+- **Zoo:** Das Begleittier kommt mit in den 3D-Zoo. Steht das Gehege seiner Art im Zoo, bleibt es länger froh.
+- **Wochenbrief:** Im Elternbereich stehen vier Sätze zur Woche (Fleiß, Stärke, wo Übung hilft, Alltag), zum Teilen oder Kopieren.
+- **Lernweg:** Eigene Seite für das Kind. Je Fach ein Weg aus Kreisen, einer je Fertigkeit: golden heißt sitzt sicher, farbig heißt in Arbeit, orange umrandet heißt hier hilft Üben. Ein Tipp auf einen Kreis startet fünf Aufgaben genau dazu. Das zählt nicht als Tagesrunde, bringt aber Münzen und lässt das Tier mitlernen.
+- **Aussehen:** eigene runde Schrift (Fredoka und Nunito, in der Datei eingebettet), Himmel und Hügel als Hintergrund, dicke Knöpfe, Bedürfnisse als Ringe, Wochenweg, neue Sieger-Seite. Der Elternbereich liegt jetzt oben rechts hinter 👪.
+- **Datenschutz:** Kurzfassung im Elternbereich, Entwurf in `DATENSCHUTZ.md`, Vorlage für das Impressum in `IMPRESSUM-VORLAGE.md`.
 
 ## Spielstand & Geräte (iPad, Android)
 
@@ -50,6 +58,12 @@ GitHub-Sicherung, Home Assistant (Sterne, Münzen melden) und die „schöne Sti
 Installation sind sie unsichtbar und tun nichts; das Spiel spricht dann mit keinem fremden Server. Sie erscheinen im
 Elternbereich, sobald auf dem Gerät schon etwas davon eingerichtet ist, oder einmalig mit `?familie=1` hinter der Adresse
 (`?familie=0` blendet sie wieder aus). Namen, Adressen und Token stehen nur auf dem Gerät, nicht im Programm.
+
+Mit Home Assistant bringt jeder zu Hause verdiente Stern ein Leckerli für das Begleittier. Gibt es dort je Kind eine
+To-do-Liste mit dem Namen `todo.aufgaben_{person}` (zum Beispiel `todo.aufgaben_lina`), erscheinen deren offene Einträge als
+Alltags-Aufgaben in der App; was in Home Assistant abgehakt wird, zählt in der App als erledigt, und umgekehrt. Ein anderer
+Listenname lässt sich im Elternbereich eintragen, ein leeres Feld schaltet das Lesen ab. Damit die Aufgaben jeden Tag neu
+erscheinen, öffnet eine Automation in Home Assistant die abgehakten Einträge nachts wieder.
 
 ## Technik & Erweitern
 
@@ -70,6 +84,7 @@ gewerblich benutzt werden (Stand der Prüfung: 21.12.2026):
 - **Tierfotos**: 80 Fotos von Flickr (über Open Images V7), alle unter CC BY 2.0.
   Titel, Namen und Links: [photos/CREDITS.md](photos/CREDITS.md).
 - **3D-Technik**: [three.js](https://threejs.org) und meshoptimizer (MIT).
+- **Schriften**: Fredoka und Nunito (SIL Open Font License 1.1), eingebettet.
   Lizenztexte: [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 
 In der App steht dasselbe im Elternbereich unter „Quellen und Lizenzen“.
