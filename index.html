@@ -9271,7 +9271,7 @@ function quizMini(id, title, hint, rounds, make, coinsOf){ const {c,info}=miniFr
     area.appendChild(row); info.textContent="⭐ "+score+" / "+(round-1); };
   next(); }
 /* Text einer Antwort zum Vorlesen: ohne Bilder; reine Bild-Antworten bleiben stumm */
-function miniOptSay(o){ if(o.say!==undefined) return o.say||null; const x=strip(String(o.label).replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/<br>|&nbsp;/g," ")).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/&amp;/g,"und").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;|&#39;/g,"").replace(/\s+/g," ").trim(); return /[\p{L}\p{N}]/u.test(x)?x:null; }
+function miniOptSay(o){ if(o.say!==undefined) return o.say||null; const x=strip(String(o.label).replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/<br>|&nbsp;/g," ")).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/&amp;/g,"und").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,"").replace(/&#39;/g,"'").replace(/\s+/g," ").trim(); return /[\p{L}\p{N}]/u.test(x)?x:null; }
 function miniOptSpk(bt, text, lang){ if(!text) return; const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(text,lang||"de-DE",true); }); bt.appendChild(k); }
 const albumOr=()=>{ const P=prof(); const own=ANIMALS.filter(a=>P.album&&P.album[a.e]); return own.length>=8?own:ANIMALS; };
 const deA=a=>a.n;
