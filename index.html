@@ -9114,7 +9114,8 @@ const MINI={
       if(g<=1){ a=RNDG.int(1,9); b=RNDG.int(1,10-a); op="+"; r=a+b; } else if(g===2){ a=RNDG.int(10,60); b=RNDG.int(2,30); op=RNDG.pick(["+","−"]); if(op==="−"&&b>a)[a,b]=[b,a]; r=op==="+"?a+b:a-b; } else { a=RNDG.int(2,10); b=RNDG.int(2,10); op="×"; r=a*b; if(g>=5&&RNDG.chance(.5)){ a=RNDG.int(11,25); op="×"; r=a*b; } }
       const opts=RNDG.shuf(uniq([r,r+1,r-1,r+(op==="×"?a:10),r+2]).filter(x=>x>=0).slice(0,4));
       area.innerHTML=`<div class="show"><div class="bigtxt">${a} ${op} ${b}</div></div>`; const row=el("div","choices c2");
-      opts.forEach(o=>{ const bt=el("button","opt",String(o)); bt.style.borderRadius="50%"; bt.style.aspectRatio="1/1"; bt.style.maxWidth="140px"; bt.style.margin="auto"; bt.style.background="radial-gradient(circle at 30% 30%,#fff,#dbeaff)";
+      { const segs=[[`${a} ${op} ${b}`,"de-DE"]]; if(ST.settings.autoread==="an" && ST.settings.readAnswers!=="aus"){ segs.push(["Antworten:","de-DE"]); opts.forEach(o=>segs.push([String(o),"de-DE"])); } speakSeq(segs); }
+      opts.forEach(o=>{ const bt=el("button","opt",String(o)); miniOptSpk(bt, String(o), "de-DE"); bt.style.borderRadius="50%"; bt.style.aspectRatio="1/1"; bt.style.maxWidth="140px"; bt.style.margin="auto"; bt.style.background="radial-gradient(circle at 30% 30%,#fff,#dbeaff)";
         bt.onclick=()=>{ if(o===r){ score++; SFX.ok(); } else SFX.bad(); info.textContent="🫧 "+score+" / "+round; setTimeout(next,300); }; row.appendChild(bt); });
       area.appendChild(row); };
     info.textContent="🫧 0 / 0"; next(); }
@@ -9368,13 +9369,20 @@ GAMES.push(
 /* gemeinsames Quiz-Gerüst: 10 Runden, Antwort antippen, Punkte zählen */
 function quizMini(id, title, hint, rounds, make, coinsOf){ const {c,info}=miniFrame(title); let score=0, round=0; c.appendChild(el("p","hint",hint)); const area=el("div",""); c.appendChild(area);
   const next=()=>{ if(round>=rounds){ miniEnd(id,score,(coinsOf||(s=>Math.max(2,Math.ceil(s*0.8))))(score)); return; } round++; const Q=make(round); area.innerHTML="";
-    area.appendChild(el("div","show",Q.show)); if(Q.say) speakSeq(Q.say); const row=el("div","choices "+(Q.cols||"c2")); let done=false;
-    Q.opts.forEach(o=>{ const bt=el("button","opt",o.label); if(o.style) bt.style.cssText+=o.style;
+    area.appendChild(el("div","show",Q.show)); const row=el("div","choices "+(Q.cols||"c2")); let done=false;
+    /* Antworten vorlesen wie in den Aufgaben: nach der Frage (Schalter "Antworten mit vorlesen") und mit 🔊 an jeder Antwort */
+    const ol=Q.optLang||"de-DE", osay=Q.opts.map(o=>miniOptSay(o));
+    const segs=(Q.say||[]).slice(); if(ST.settings.autoread==="an" && ST.settings.readAnswers!=="aus" && osay.filter(Boolean).length>1){ segs.push(["Antworten:","de-DE"]); osay.forEach(x=>{ if(x) segs.push([x,ol]); }); }
+    if(segs.length) speakSeq(segs);
+    Q.opts.forEach((o,oi)=>{ const bt=el("button","opt",o.label); if(o.style) bt.style.cssText+=o.style; miniOptSpk(bt, osay[oi], ol);
       bt.onclick=()=>{ if(done) return; done=true; if(o.ok){ score++; SFX.ok(); bt.style.background="#e3f5e9"; bt.style.borderColor="#2E7D4F"; if(Q.okSay) speakSeq(Q.okSay); }
         else { SFX.bad(); bt.style.background="#fde8e7"; row.querySelectorAll(".opt").forEach((b,i)=>{ if(Q.opts[i].ok){ b.style.background="#e3f5e9"; b.style.borderColor="#2E7D4F"; } }); if(Q.badSay) speakSeq(Q.badSay); }
         info.textContent="⭐ "+score+" / "+round; setTimeout(next, o.ok?700:(Q.badSay?2200:1300)); }; row.appendChild(bt); });
     area.appendChild(row); info.textContent="⭐ "+score+" / "+(round-1); };
   next(); }
+/* Text einer Antwort zum Vorlesen: ohne Bilder; reine Bild-Antworten bleiben stumm */
+function miniOptSay(o){ if(o.say!==undefined) return o.say||null; const x=strip(String(o.label).replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/<br>|&nbsp;/g," ")).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/&amp;/g,"und").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,"").replace(/&#39;/g,"'").replace(/\s+/g," ").trim(); return /[\p{L}\p{N}]/u.test(x)?x:null; }
+function miniOptSpk(bt, text, lang){ if(!text) return; const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(text,lang||"de-DE",true); }); bt.appendChild(k); }
 const albumOr=()=>{ const P=prof(); const own=ANIMALS.filter(a=>P.album&&P.album[a.e]); return own.length>=8?own:ANIMALS; };
 const deA=a=>a.n;
 Object.assign(MINI,{
@@ -9451,7 +9459,7 @@ Object.assign(MINI,{
   french(){ const pool=FR_VOC.filter(v=>v.th==="animaux"); const list=RNDG.sample(pool,Math.min(10,pool.length));
     quizMini("french","🇫🇷 Tiere auf Französisch","Hör zu und tippe das richtige Tier an! Danach kommt es auch umgekehrt.",list.length,r=>{ const v=list[r-1]; const others=RNDG.sample(pool.filter(x=>x!==v&&x.e!==v.e),3);
       if(r%2){ return {show:`<div class="bigtxt">${esc(v.fr)}</div><button class="z3b" onclick="speak('${v.fr.replace(/'/g,"\\'")}','fr-FR',true)">🔊 Nochmal</button>`, say:[[v.fr,"fr-FR"]], cols:"c2", opts:RNDG.shuf([v,...others]).map(x=>({label:`<span style="font-size:2.6rem">${x.e}</span>`, ok:x===v})), okSay:[[v.fr,"fr-FR"],[v.de,"de-DE"]], badSay:[[v.fr,"fr-FR"],["heißt "+v.de,"de-DE"]]}; }
-      return {show:`<div style="font-size:5rem">${v.e}</div><div class="hint">${esc(v.de)}</div>`, say:[["Wie heißt das auf Französisch?","de-DE"]], cols:"c2", opts:RNDG.shuf([v,...others]).map(x=>({label:esc(x.fr), ok:x===v})), okSay:[[v.fr,"fr-FR"]], badSay:[["Richtig ist:","de-DE"],[v.fr,"fr-FR"]]}; }); }
+      return {show:`<div style="font-size:5rem">${v.e}</div><div class="hint">${esc(v.de)}</div>`, say:[["Wie heißt das auf Französisch?","de-DE"]], optLang:"fr-FR", cols:"c2", opts:RNDG.shuf([v,...others]).map(x=>({label:esc(x.fr), ok:x===v})), okSay:[[v.fr,"fr-FR"]], badSay:[["Richtig ist:","de-DE"],[v.fr,"fr-FR"]]}; }); }
 });
 /* ================================================================
    12c) TIERWISSEN-SPIELE: echte Fotos erkennen, Tierklassen, Steckbrief-Quiz
