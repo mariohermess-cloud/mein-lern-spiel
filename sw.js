@@ -1,9 +1,10 @@
 /* Offline-Modul für den Lern-Zoo.
    Seite: erst aus dem Netz (damit Updates sofort ankommen), ohne Netz aus dem Speicher.
    Symbole und Manifest: aus dem Speicher. */
-const CACHE = "lernzoo-v9";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
+const CACHE = "lernzoo-v10";   // "lz-tts-…" = gespeicherte Vorlese-Sätze, bleiben erhalten
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/icon.svg",
-  "./fragen/sachkunde.js", "./fragen/deutsch.js", "./fragen/franzoesisch.js", "./fragen/luxemburgisch.js", "./fragen/mathe.js", "./fragen/denken.js"];
+  "./fragen/sachkunde.js", "./fragen/deutsch.js", "./fragen/franzoesisch.js", "./fragen/luxemburgisch.js", "./fragen/mathe.js", "./fragen/denken.js",
+  "./malen/malen.js", "./malen/zahlen.js", "./malen/ausmalen.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

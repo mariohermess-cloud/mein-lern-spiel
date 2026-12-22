@@ -32,6 +32,12 @@ Tondateien und keine Emoji-Bilder. Die Emojis zeichnet das Gerät, die Töne erz
 den Stimmen des Geräts oder, wenn im Elternbereich geladen, mit der computererzeugten Stimme aus `tts/`. Die Schriften stammen von Google Fonts (fonts.google.com), jeweils der Teil mit den lateinischen
 Zeichen, unverändert.
 
+## Bilder der Malspiele
+
+`malen/ausmalen.js` („Tiere ausmalen“) ist für den Lern-Zoo selbst gezeichnet (`tools/malen/ausmalen.mjs`).
+`malen/zahlen.js` („Malen nach Zahlen“) ist aus 14 Mint-Figuren (CC0 1.0, siehe oben) berechnet: Papagei, Katze, Pinguin, Koala,
+Panda, Hahn, Flamingo, Schwein, Pferd, Kuh, Schwan, Hund, Tiger, Eule. Hintergrund, Augen und Nasen sind selbst gezeichnet.
+
 ## MIT-Lizenz
 
 Der folgende Text gilt für diese Bestandteile:

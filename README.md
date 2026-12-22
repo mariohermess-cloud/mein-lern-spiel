@@ -20,8 +20,12 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch und **Denken & Alltag**.
   sind eigene; sie üben verstehen, planen, lösen und prüfen. Eine 15er-Tagesrunde enthält aus jeder der drei Gruppen eine Aufgabe.
 - **Schwierigkeit passt sich an**: Klasse + Zeitpunkt im Schuljahr + wie gut die Fertigkeit zuletzt klappte.
   Falsch gelöste Aufgaben kommen als Wiederholung zurück.
-- **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Avatar-Shop, 4 Mini-Spiele
+- **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Avatar-Shop, 19 Mini-Spiele
   (je Tagesrunde ein Ticket), Freitags-Boss.
+- **Mini-Spiele freischalten**: Neue Kinder starten mit 5 Spielen, die anderen schalten sie einmalig mit Münzen frei (40 bis 80 🪙,
+  ein Ticket gibt es dazu). Ältere Spielstände behalten alle Spiele, die sie schon hatten. Eltern können alles öffnen.
+- **Malspiele** (Ordner `malen/`): „Malen nach Zahlen“ (14 Tiere; ab Klasse 2 steht am Farbtopf eine Rechenaufgabe, das Ergebnis
+  steht im Bild) und „Tiere ausmalen“ (12 Tiere). Drei Stufen, voreingestellt nach Klasse. Die Bilder erzeugen die Skripte in `tools/malen/`.
 - **Elternbereich** (mit kleiner Rechenaufgabe geschützt): mehrere Kinder-Profile, Auswertung pro Fach
   und Fertigkeit, Einstellungen, Sicherung.
 
