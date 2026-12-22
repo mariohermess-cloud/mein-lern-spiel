@@ -235,6 +235,19 @@ svg text{font-family:inherit;}
 .shopitem small{display:block;font-size:.8rem;font-weight:800;}
 .shopitem.owned{border-color:var(--ok);}
 .shopitem.worn{background:#e6f6ec;}
+/* Etappen: solange sie laufen, sind Eingabe und Antworten der Aufgabe ausgeblendet */
+.etan>.keypad,.etan>.numline,.etan>.choices,.etan>.numbox,.etan>.pethelp,.etan .numin{display:none!important;}.szene{margin:4px auto 10px!important;}
+.etbox{margin:14px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}.etrow{border-left:6px solid #ffc145;padding:4px 0 6px 12px;text-align:left;}.etrow.ok{border-color:var(--ok);}.etrow.ge{border-color:#b8c2d8;}.etrow small{color:var(--muted);font-weight:700;}.ettext{font-size:1.2rem;line-height:1.5;font-weight:600;}
+.etfeld{display:inline-block;min-width:2.6em;text-align:center;border:3px solid #ffc145;border-radius:12px;padding:0 8px;background:#fffbea;}.etpad{margin-top:10px!important;}.ethin{min-height:1.4em;margin-top:6px;}.etbtn{margin:8px auto 0;display:block;}
+/* Fürs Leben */
+.bigbtn.lebtor{background:#0b8a83;color:#fff;box-shadow:0 6px 0 #07605b;margin:0 0 20px;}.bigbtn.lebtor small{color:#e2f5f3;}.lebk .softbtn,.overlay .softbtn{margin-top:14px;}.beweg>small{display:block;}.beb{display:block;margin:0 auto;}.notcard{margin-top:12px;}
+.lebgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}.lebkachel{border:2px solid var(--line,#c9d3e8);border-radius:18px;background:#fff;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);font:inherit;}.lebkachel i,.lebzeile i{font-style:normal;font-size:2rem;}.lebkachel small,.lebzeile small{color:var(--muted);}.leblist{display:grid;gap:8px;}.lebzeile{display:grid;grid-template-columns:44px 1fr;align-items:center;text-align:left;border:2px solid var(--line,#c9d3e8);border-radius:16px;background:#fff;padding:8px 12px;color:var(--ink);font:inherit;}.lebzeile i{grid-row:1/3;}.lebkopf{display:flex;align-items:center;gap:10px;}.lebkopf h2{margin:0;}.lebknopf{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.beweg,.foklauf,.noth{text-align:center;}.beb{width:170px;height:170px;object-fit:contain;animation:beb 1.2s ease-in-out infinite alternate;}@keyframes beb{to{transform:translateY(-12px) scale(1.04);}}.beuhr{--v:100;width:104px;height:104px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center;background:radial-gradient(#fff 62%,transparent 64%),conic-gradient(#0b8a83 calc(var(--v)*1%),#dbe4f2 0);}.beuhr b{font-size:2.2rem;}.atem{width:120px;height:120px;border-radius:50%;background:#9fdcd6;margin:36px auto;animation:atem 10s ease-in-out infinite;}@keyframes atem{0%,100%{transform:scale(.7);}40%{transform:scale(1.35);}}
+.tell svg{display:block;width:100%;max-width:360px;margin:0 auto;}.tellf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px;}.tellb{border:2px solid var(--line,#c9d3e8);border-radius:14px;background:#fff;padding:6px 2px;color:var(--ink);font:inherit;font-size:.9rem;}.tellb i{display:block;font-style:normal;font-size:1.8rem;}.tellb.on{border-color:#0b8a83;background:#e2f5f3;}.tellh{min-height:2.6em;font-size:1.05rem;}
+.notz{background:#fff3d6;border-radius:12px;padding:8px 12px;font-weight:700;}.notd{font-size:2.4rem;font-weight:800;letter-spacing:.12em;min-height:1.4em;}.zif i{font-style:normal;color:var(--muted);margin:0 2px;}.zif i.da{color:var(--ok);}.zif{font-size:1.7rem;letter-spacing:0;overflow-wrap:anywhere;}.notp{grid-template-columns:repeat(3,1fr)!important;max-width:300px;margin:0 auto!important;}.notf,.noti{max-width:85%;border-radius:18px;padding:10px 14px;margin:10px 0;text-align:left;}.notf{background:#e4ecfb;}.noti{background:#dff3d8;margin-left:auto;}.notw{display:grid;gap:8px;}.notl{display:block;font-weight:700;margin-top:10px;}.notcard{border:3px solid #0b8a83;border-radius:18px;padding:16px;display:grid;gap:6px;font-size:1.25rem;}.notcard .nr{font-size:1.6rem;letter-spacing:.05em;}
+.pfl{font-size:5.5rem;line-height:1.2;}.vsatz{font-size:1.2rem;font-weight:700;}.vkr{display:flex;gap:6px;justify-content:space-between;max-width:360px;}.vkr i{font-style:normal;flex:1;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#e8edf7;color:var(--muted);font-weight:700;font-size:.85rem;}.vkr i.on{background:var(--ok);color:#fff;}.vkr i.jetzt{outline:3px solid #ffc145;}.feier,.augen{z-index:9999;}.feier ul{text-align:left;}
+.rzeile{border:2px solid #ffc145;border-radius:16px;padding:10px;margin:10px 0;background:#fffdf4;}.rzaus{font-size:1.5rem;font-weight:700;min-height:1.5em;overflow-wrap:anywhere;}.rzerg{font-size:1.2rem;font-weight:700;color:#0b6b66;min-height:1.5em;}.rzk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}.rzk button{height:48px;border-radius:12px;border:2px solid var(--line,#c9d3e8);background:#fff;font:inherit;font-size:1.25rem;font-weight:700;color:var(--ink);}
+@media(prefers-reduced-motion:reduce){.beb,.atem{animation:none;}}
 /* Landkarten */
 .karte{display:block;width:100%;max-width:420px;max-height:40vh;margin:0 auto;background:#cfe8f5;border-radius:16px;touch-action:manipulation;}
 .karte .kl{fill:#fffdf5;stroke:#8a94ad;stroke-width:calc(.9px*var(--z));stroke-linejoin:round;}.karte .kx{fill:#ffe9b8;stroke:#c98a1b;}.karte .kh{fill:#f59b2d;stroke:#8a4f00;}
@@ -706,7 +719,7 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 .chore.s1{background:var(--gold2);box-shadow:inset 0 0 0 2.5px var(--sun);} .chore.s2{background:#dff7e8;box-shadow:inset 0 0 0 2.5px var(--grass);}
 
 /* Lernweg */
-.lwtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px;}
+.lwtabs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px;}
 .lwtab{border:none;border-radius:20px;padding:8px 2px 7px;background:#fff;box-shadow:0 4px 0 rgba(27,36,64,.10);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600;font-size:.74rem;color:var(--ink);min-width:0;}
 .lwtab .ring{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.45rem;position:relative;isolation:isolate;background:conic-gradient(var(--c) calc(var(--v)*1%),#dbe3f3 0);}
 .lwtab .ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff;z-index:-1;}
@@ -841,6 +854,8 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
   <section class="screen" id="scr-shop"></section>
   <section class="screen" id="scr-parents"></section>
   <section class="screen" id="scr-mini"></section>
+  <section class="screen" id="scr-globus"></section>
+  <section class="screen" id="scr-leben"></section>
 </div>
 <footer class="navbar" id="navbar">
   <button data-scr="home" class="active"><span class="em">🏠</span>Heute</button>
@@ -5098,7 +5113,15 @@ three/build/three.module.js:
 <script src="fragen/denken.js"></script>
 <script src="karten/daten.js"></script>
 <script src="karten/karten.js"></script>
+<script src="karten/staedte.js"></script>
+<script src="karten/szenen.js"></script>
 <script src="fragen/karten.js"></script>
+<script src="fragen/praxis.js"></script>
+<script src="fragen/alltag.js"></script>
+<script src="schule/etappen.js"></script>
+<script src="schule/rechner.js"></script>
+<script src="schule/leben.js"></script>
+<script src="schule/pause.js"></script>
 <script src="fragen/schulplan.js"></script>
 <script src="schule/silben.js"></script>
 <script src="fragen/lesewerkstatt.js"></script>
@@ -7259,8 +7282,8 @@ function lzOthers(R,pool,right,n,f){ const s=new Set([right]), out=[]; R.shuf(po
 SK.forEach(s=>{ const g=s.gen; s.gen=function(R,c){ for(let i=0;i<30;i++){ const t=g.call(s,R,c); if(t) return t; } return null; }; });
 
 const SKI = Object.fromEntries(SK.map(s=>[s.id,s]));
-const SUBJ = {ma:{n:"Mathe",hex:"#1c9a55",e:"🔢"}, de:{n:"Deutsch",hex:"#2a73e0",e:"📖"}, fr:{n:"Französisch",hex:"#e0651f",e:"🥐"}, sa:{n:"Sachkunde",hex:"#8f4fd6",e:"🌍"}, lb:{n:"Lëtzebuergesch",hex:"#0f95c4",e:"🇱🇺"}, lo:{n:"Denken & Alltag",hex:"#d63f78",e:"🧠"}};
-const QUOTA = {1:{ma:4,de:4,sa:2,fr:1,lb:1,lo:3},2:{ma:4,de:3,sa:2,fr:2,lb:1,lo:3},3:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3},4:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3},5:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3},6:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3}};
+const SUBJ = {ma:{n:"Mathe",hex:"#1c9a55",e:"🔢"}, de:{n:"Deutsch",hex:"#2a73e0",e:"📖"}, fr:{n:"Französisch",hex:"#e0651f",e:"🥐"}, sa:{n:"Sachkunde",hex:"#8f4fd6",e:"🌍"}, le:{n:"Fürs Leben",hex:"#0b8a83",e:"🌱"}, lb:{n:"Lëtzebuergesch",hex:"#0f95c4",e:"🇱🇺"}, lo:{n:"Denken & Alltag",hex:"#d63f78",e:"🧠"}};
+const QUOTA = {1:{ma:4,de:4,sa:1,fr:1,lb:1,lo:2,le:2},2:{ma:4,de:3,sa:1,fr:2,lb:1,lo:2,le:2},3:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},4:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},5:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},6:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2}};
 function skillsFor(sub, g){ return SK.filter(s=>s.sub===sub && g>=s.g[0] && g<=s.g[1]); }
 function lvFor(P, id, date){ const p=schoolProgress(date); let lv=p<.3?0:p<.65?1:2; const st=P.skill[id];
   if(st && st.h && st.h.length>=4){ const avg=st.h.reduce((a,b)=>a+b,0)/st.h.length; if(avg>=.85) lv++; else if(avg<.5) lv--; }
@@ -7626,6 +7649,8 @@ function renderTask(t){
   if(t.sub==="lo" && SKILL_TIPS[t.skill] && !RUN.cur.exam){ const tp=el("button","softbtn lotipp","💡 Tipp"); tp.onclick=()=>{ const x=el("div","soltip","💡 "+SKILL_TIPS[t.skill]); tp.replaceWith(x); if(ST.settings.sound==="an") speak(strip(SKILL_TIPS[t.skill]),"de-DE",true); }; card.appendChild(tp); }
   card.appendChild(el("div","feedback","")); A.fb=card.querySelector(".feedback");
   const ph=RUN.cur.exam?null:petHelpBtn(t,A,card); if(ph) A.fb.insertAdjacentElement("beforebegin",ph);
+  const eb=RUN.cur.exam||RUN.boss?null:etappenBtn(t,A,card); if(eb) A.fb.insertAdjacentElement("beforebegin",eb);
+  if(!RUN.cur.exam&&!RUN.boss&&rzErlaubt(t,RUN.P)) rechenBtn(t,A,card);
   padBtn(t,card); readAid(t,card);
   if(ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(taskSpeech(t)); }, 250); }
 function makeAttempt(t){
@@ -7640,7 +7665,7 @@ function makeAttempt(t){
     good(){ if(A.done) return; A.done=true; SFX.ok(); vibrate(25); const m=A.miss;
       A.fb.className="feedback "+(m?missClass(Math.min(m,3),true):"ok"); A.fb.innerHTML="✓ "+(m?(m===1?"Geschafft – mit nur 1 Fehler!":"Geschafft – mit "+m+" Fehlern!"):PRAISE[Math.floor(Math.random()*PRAISE.length)]);
       record(t, m, true); flyCoin(m===0?2:1); const pl=petLine(t,m,true); if(pl){ A.fb.innerHTML+=pl; const gg=card.querySelector(".guideline .g"); if(gg) gg.classList.add("joy"); } const ph=card.querySelector(".pethelp"); if(ph) ph.remove();
-      const box=m && t.kind!=="blitz" && t.kind!=="multi" && t.kind!=="unit" ? solutionBox(t) : null;
+      const box=(m||t.alltag) && t.kind!=="blitz" && t.kind!=="multi" && t.kind!=="unit" ? solutionBox(t) : null;
       if(box){ A.fb.insertAdjacentElement("afterend", box); const b=el("button","bigbtn blue","Weiter ▶"); b.onclick=()=>{ if(RUN && RUN.task===t){ RUN.cur.i++; save(); nextTask(); } }; box.insertAdjacentElement("afterend", b);
         if(ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(solutionSpeech(t,solutionParts(t))); }, 600);
         setTimeout(()=>{ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} }, 50); return; }
@@ -7661,7 +7686,8 @@ function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; cons
 function flyCoin(n){ SFX.coin(); const b=$("gcoins").getBoundingClientRect(); const f=el("div","coinfly","🪙".repeat(n)); f.style.left=(b.left)+"px"; f.style.top=(b.top+30)+"px"; document.body.appendChild(f); setTimeout(()=>f.remove(),1000); $("gcoins").textContent="🪙 "+RUN.P.coins; }
 $("btnquit").onclick=()=>{ if(!RUN) return; if(RUN.cur.mode==="skill"){ const pk=RUN.cur.pk; stopSpeech(); RUN.P.cur=null; save(); RUN=null; document.body.classList.remove("ingame"); if(pk){ renderHome(); showScreen("home"); } else { renderPath(); showScreen("path"); } return; }
   RUN.cur.ms+=Date.now()-RUN.tStart; save(); stopSpeech(); RUN=null; document.body.classList.remove("ingame"); renderHome(); showScreen("home"); toast("Pausiert – du kannst später weitermachen."); };
-function streakOf(P){ const set=new Set(P.played||[]); let d=todayStr(), n=0; if(!set.has(d)) d=addDays(d,-1); while(set.has(d)){ n++; d=addDays(d,-1); } return n; }
+/* Serie mit Ruhetagen: zwei freie Tage pro Woche brechen sie nicht. Niemand soll spielen müssen, nur damit eine Zahl nicht verschwindet. */
+function streakOf(P){ const set=new Set(P.played||[]); let d=todayStr(), n=0, W=[]; if(!set.has(d)) d=addDays(d,-1); for(let i=0;i<800;i++){ const da=set.has(d); W.push(da?0:1); if(W.length>7) W.shift(); if(W.reduce((a,b)=>a+b,0)>2) break; if(da) n++; d=addDays(d,-1); } return n; }
 function finishRound(){
   const P=ensureRewards(RUN.P), c=RUN.cur; const n=c.plan.length, ok=c.res.filter(r=>r&&r.ok).length; const pts=c.res.reduce((a,r)=>a+taskPoints(r),0); const frac=pts/n;
   const fewMiss=c.res.filter(r=>r&&!r.ok&&r.solved).length, shown=c.res.filter(r=>r&&r.m!=null&&!r.solved).length;
@@ -7677,7 +7703,7 @@ function finishRound(){
   const petBox=(c.mode==="start"?placeDone(P,c):"")+petRoundEnd(P,c,firstToday); const lvAfter=levelOf(P);
   if(!skl) P.tickets=(P.tickets||0)+1;
   // neues Tier fürs Album
-  let newA=null, gold=false; if(!skl && (!prev.stars || c.mode==="boss")){ const missing=ANIMALS.filter(a=>!P.album[a.e]); newA=missing.length?RNDG.pick(missing):RNDG.pick(ANIMALS); P.album[newA.e]=(P.album[newA.e]||0)+1; if(c.mode==="boss"){ gold=true; P.gold=P.gold||{}; P.gold[newA.e]=1; } }
+  let newA=null, gold=false; if(!skl && (!prev.stars || c.mode==="boss")){ const TAG=ANIMALS.filter(a=>!a.w), missing=TAG.filter(a=>!P.album[a.e]); newA=missing.length?RNDG.pick(missing):RNDG.pick(TAG); P.album[newA.e]=(P.album[newA.e]||0)+1; if(c.mode==="boss"){ gold=true; P.gold=P.gold||{}; P.gold[newA.e]=1; } }
   const schMsg=skl?(c.exam?examDone(P,c,ok,n):orderCount(P,c)):"", pk=c.pk?packs(P).find(k=>k.id===c.pk):null;
   P.cur=null; save(); RUN=null; document.body.classList.remove("ingame");
   const scr=$("scr-done"); scr.innerHTML="";
@@ -7737,7 +7763,7 @@ RENDER.num=(t,A,card)=>{ showBlock(t,card); let buf="", neg=false;
     else { box.classList.add("err"); A.bad(()=>{ buf=fmtNum(Math.abs(t.ans)).replace(/\./g,""); neg=t.ans<0; set(); box.style.borderColor="var(--ok)"; }); if(!A.done) setTimeout(()=>{ buf=""; neg=false; set(); },600); } };
   const press=k=>{ if(A.done) return; SFX.pop(); if(k==="⌫") buf=buf.slice(0,-1); else if(k===","){ if(!buf.includes(",")) buf=(buf||"0")+","; } else if(k==="±") neg=!neg; else if(k==="OK") return check(); else if(buf.length<9) buf+=k; set(); };
   keys.forEach(k=>{ const b=el("button",k==="OK"?"ok":(k==="⌫"||k===","||k==="±")?"muted":"", k); if(!k){ b.style.visibility="hidden"; } b.onclick=()=>press(k); if(k==="OK") b.style.gridColumn="span 2"; kp.appendChild(b); });
-  card.appendChild(kp);
+  card.appendChild(kp); A.setZahl=v=>{ if(A.done) return; neg=v<0; buf=fmtNum(Math.abs(v)).replace(/\./g,""); set(); box.scrollIntoView({behavior:"smooth",block:"nearest"}); };
   RENDER._key=e=>{ if(!RUN||RUN.task!==t) return; if(/^[0-9]$/.test(e.key)) press(e.key); else if(e.key==="Backspace") press("⌫"); else if(e.key==="Enter") press("OK"); else if(e.key===","||e.key===".") t.dec&&press(","); else if(e.key==="-") t.neg&&press("±"); }; };
 document.addEventListener("keydown",e=>{ RENDER._key && RENDER._key(e); });
 RENDER.letters=(t,A,card)=>{
@@ -7862,7 +7888,7 @@ function weekKey(d){ const ds=d||todayStr(); return addDays(ds, -((parseYmd(ds).
 /* einmalige Ergänzung älterer Spielstände */
 function ensureRewards(P){ if(!P) return P;
   if(P.xp==null){ const spent=(P.acc||[]).reduce((a,e)=>{ const s=SHOP.find(x=>x[0]===e); return a+(s?s[2]:0); },0); P.xp=(P.coins||0)+spent; }
-  const fresh=!P.st; P.st=Object.assign({rounds:0, perfect:0, boss:0, mini:0, chests:0, feeds:0, quests:0, built:0, ok:{ma:0,de:0,fr:0,sa:0,lb:0}}, P.st||{}); P.st.ok.lo=P.st.ok.lo||0;
+  const fresh=!P.st; P.st=Object.assign({rounds:0, perfect:0, boss:0, mini:0, chests:0, feeds:0, quests:0, built:0, ok:{ma:0,de:0,fr:0,sa:0,lb:0}}, P.st||{}); P.st.ok.lo=P.st.ok.lo||0; P.st.ok.le=P.st.ok.le||0;
   if(fresh){ const ds=Object.keys(P.days||{}); P.st.rounds=ds.filter(k=>!k.includes(":")).length; P.st.boss=ds.filter(k=>k.endsWith(":boss")).length; P.st.perfect=ds.filter(k=>!k.includes(":") && P.days[k].stars===3).length; }
   P.badges=P.badges||{}; P.zoo=P.zoo||{}; P.food=P.food==null?3:P.food;
   if(P.vBase==null){ const ev=+ST.settings.voucherEvery||150; P.vBase=Math.floor(P.xp/ev)*ev; P.vUsed=0; }
@@ -7878,10 +7904,10 @@ const BADGES=[
   ["r10","🎒","Fleißig","10 Tagesrunden geschafft",P=>P.st.rounds>=10,15],
   ["r50","📚","Lern-Profi","50 Tagesrunden geschafft",P=>P.st.rounds>=50,40],
   ["r100","🏛️","Hundert!","100 Tagesrunden geschafft",P=>P.st.rounds>=100,80],
-  ["s3","🔥","Dranbleiber","3 Tage in Folge gespielt",P=>streakOf(P)>=3,10],
-  ["s7","🔥","Wochen-Serie","7 Tage in Folge gespielt",P=>streakOf(P)>=7,25],
-  ["s14","☄️","Feuer-Serie","14 Tage in Folge gespielt",P=>streakOf(P)>=14,50],
-  ["s30","🌋","Monats-Serie","30 Tage in Folge gespielt",P=>streakOf(P)>=30,100],
+  ["s3","🔥","Dranbleiber","3 Lerntage in einer Serie, Ruhetage sind erlaubt",P=>streakOf(P)>=3,10],
+  ["s7","🔥","Wochen-Serie","7 Lerntage in einer Serie, Ruhetage sind erlaubt",P=>streakOf(P)>=7,25],
+  ["s14","☄️","Feuer-Serie","14 Lerntage in einer Serie, Ruhetage sind erlaubt",P=>streakOf(P)>=14,50],
+  ["s30","🌋","Monats-Serie","30 Lerntage in einer Serie, Ruhetage sind erlaubt",P=>streakOf(P)>=30,100],
   ["p1","⭐","Drei Sterne","Eine Runde mit 3 Sternen",P=>P.st.perfect>=1,10],
   ["p10","🌟","Sternensammler","10 Runden mit 3 Sternen",P=>P.st.perfect>=10,40],
   ["ma100","🔢","Rechen-Fuchs","100 Mathe-Aufgaben richtig",P=>P.st.ok.ma>=100,20],
@@ -7892,13 +7918,15 @@ const BADGES=[
   ["fr250","🗼","Très bien!","250 Französisch-Aufgaben richtig",P=>P.st.ok.fr>=250,60],
   ["lb30","🇱🇺","Moien!","30 Luxemburgisch-Aufgaben richtig",P=>P.st.ok.lb>=30,20],
   ["sa50","🌍","Welt-Entdecker","50 Sachkunde-Aufgaben richtig",P=>P.st.ok.sa>=50,20],
+  ["le30","🌱","Lebens-Lerner","30 Aufgaben aus „Fürs Leben“ richtig",P=>P.st.ok.le>=30,20],
+  ["le150","🌳","Fit fürs Leben","150 Aufgaben aus „Fürs Leben“ richtig",P=>P.st.ok.le>=150,60],
   ["lo30","🧠","Kluger Kopf","30 Denken-&amp;-Alltag-Aufgaben richtig",P=>P.st.ok.lo>=30,20],
   ["lo200","🕵️","Meister-Detektiv","200 Denken-&amp;-Alltag-Aufgaben richtig",P=>P.st.ok.lo>=200,60],
   ["b1","👑","Boss-Besieger","Einen Freitags-Boss besiegt",P=>P.st.boss>=1,15],
   ["b5","🏆","Boss-Jäger","5 Freitags-Bosse besiegt",P=>P.st.boss>=5,50],
   ["a10","📒","Tiersammler","10 Tiere im Album",P=>Object.keys(P.album||{}).length>=10,10],
   ["a30","🗂️","Tier-Experte","30 Tiere im Album",P=>Object.keys(P.album||{}).length>=30,30],
-  ["aAll","🦄","Alle Tiere!","Jedes Tier im Album",P=>ANIMALS.every(a=>P.album&&P.album[a.e]),150],
+  ["aAll","🦄","Alle Tiere!","Jedes Tier im Album",P=>ANIMALS.every(a=>a.w||P.album&&P.album[a.e]),150],
   ["g3","✨","Goldrausch","3 goldene Tiere",P=>Object.keys(P.gold||{}).length>=3,30],
   ["z1","🏗️","Zoo-Gründer","Das erste Gehege gebaut",P=>P.st.built>=1,10],
   ["z5","🏞️","Zoo-Architekt","5 Gehege gebaut",P=>P.st.built>=5,40],
@@ -7929,7 +7957,7 @@ function openChest(P){ if(!chestReady(P)) return null; P.chest=todayStr(); P.st.
   else if(r<.7){ const n=RNDG.int(16,30); earn(P,n); res=`💰 ${n} Münzen – Glückstreffer!`; }
   else if(r<.85){ P.tickets=(P.tickets||0)+1; res="🎟️ ein Spiel-Ticket"; }
   else if(r<.95){ P.food+=3; res="🍎 3× Futter für dein Tier"; }
-  else { const missing=ANIMALS.filter(a=>!P.album[a.e]); const a=missing.length?RNDG.pick(missing):RNDG.pick(ANIMALS); P.album[a.e]=(P.album[a.e]||0)+1; res=`${a.e} ein neues Tier: ${a.n}!`; }
+  else { const TAG=ANIMALS.filter(a=>!a.w), missing=TAG.filter(a=>!P.album[a.e]); const a=missing.length?RNDG.pick(missing):RNDG.pick(TAG); P.album[a.e]=(P.album[a.e]||0)+1; res=`${a.e} ein neues Tier: ${a.n}!`; }
   save(); checkBadges(P); return res; }
 
 /* ---------- Wochen-Aufgaben (aus der Statistik der Woche) ---------- */
@@ -7940,6 +7968,7 @@ const QUEST_T=[
   ["de","Löse {n} Deutsch-Aufgaben richtig",[15,25,35],P=>P.st.ok.de],
   ["fr","Löse {n} Französisch-Aufgaben richtig",[8,12,15],P=>P.st.ok.fr],
   ["sa","Löse {n} Sachkunde-Aufgaben richtig",[8,12],P=>P.st.ok.sa],
+  ["le","Löse {n} Aufgaben aus „Fürs Leben“ richtig",[8,12],P=>P.st.ok.le],
   ["lo","Löse {n} Denken-&amp;-Alltag-Aufgaben richtig",[8,12],P=>P.st.ok.lo],
   ["mini","Spiele {n} Mini-Spiele",[2,3],P=>P.st.mini],
   ["feeds","Füttere dein Tier {n}×",[3,5],P=>P.st.feeds],
@@ -7987,7 +8016,7 @@ function buildHab(P,h){ if(P.zoo[h.id]) return; if(P.coins<h.p){ toast("Dir fehl
 const PET_FACE={"🐶":"🐕","🐱":"🐈","🐰":"🐇","🐯":"🐅"};
 const petKey=e=>PET_FACE[e]||e;
 const PET_STAGES=[[0,"Baby","🍼",.74],[40,"Kind","🧸",.84],[200,"Jugendlich","🎒",.92],[600,"Erwachsen","💞",1],[1500,"Meister","🎓",1.06]];
-const TALENTS={ma:["Rechen-Kraft","#1c9a55"],de:["Wort-Schatz","#2a73e0"],fr:["Sprach-Flügel","#e0651f"],sa:["Natur-Spürnase","#8f4fd6"],lb:["Heimat-Herz","#0f95c4"],lo:["Tüftler-Kopf","#d63f78"]};
+const TALENTS={ma:["Rechen-Kraft","#1c9a55"],de:["Wort-Schatz","#2a73e0"],fr:["Sprach-Flügel","#e0651f"],sa:["Natur-Spürnase","#8f4fd6"],le:["Lebens-Mut","#0b8a83"],lb:["Heimat-Herz","#0f95c4"],lo:["Tüftler-Kopf","#d63f78"]};
 const CHARS={mut:["mutig","🦁"],ausd:["ausdauernd","🧗"],flei:["fleißig","🐝"],neug:["neugierig","🔍"],spiel:["verspielt","🎈"],hilf:["hilfsbereit","🤝"],sorg:["fürsorglich","💗"]};
 const FINDS=["🪶","🐚","🌰","🍀","💎","🧸","🎀","🔔","🌸","🍄","⭐","🪨","🎈","🧩","🪁","🌈","🦋","🍯","🧦","🥇","🎵","🕯️","🧲","🗝️"];
 const PET_NAMES=["Flocke","Bruno","Mia","Krümel","Luna","Pfote","Momo","Nala","Tapsi","Fips","Lotte","Keks","Wuschel","Pünktchen"];
@@ -7997,7 +8026,7 @@ const cap100=v=>Math.max(0,Math.min(100,v));
 /* ---------- Zustand ---------- */
 function petOf(P){ const p=P&&P.pet; if(!p) return null;
   if(p.sat==null){ p.sat=70; p.joy=70; p.fit=85; p.cln=80; p.t=Date.now(); const f=p.feeds||0; if(p.xp==null) p.xp=f>=30?480:f>=15?140:f>=5?20:0; /* altes Haustier behält seine Stufe */ }
-  p.tal=p.tal||{}; p.ch=p.ch||{}; p.mem=p.mem||{}; p.finds=p.finds||[]; p.log=p.log||[]; p.xp=p.xp||0; if(P.treats==null) P.treats=0;
+  p.tal=p.tal||{}; if(p.tal.le==null) p.tal.le=Math.min(...Object.keys(TALENTS).filter(k=>k!=="le").map(k=>p.tal[k]||0)); /* neues Fach: das Tier behält seine Sterne */ p.ch=p.ch||{}; p.mem=p.mem||{}; p.finds=p.finds||[]; p.log=p.log||[]; p.xp=p.xp||0; if(P.treats==null) P.treats=0;
   const now=Date.now(), h=Math.min(72,Math.max(0,(now-(p.t||now))/3600000));
   if(h>.02){ p.t=now; p.sat=Math.max(12,p.sat-3.2*h); const home=petHome(P,p); p.joy=Math.max(home?30:15,p.joy-(home?1:1.6)*h); p.cln=Math.max(15,p.cln-1.1*h); p.fit=Math.min(100,p.fit+7*h); }
   return p; }
@@ -8105,7 +8134,7 @@ function petThoughts(P){ const p=petOf(P), out=[]; if(!p) return out; const t=to
   if(p.mem.chore&&p.mem.choreD===t) add(58,`Du hast heute „${p.mem.chore.replace(/^\S+\s/,"")}“ geschafft. Darauf kannst du stolz sein!`);
   if(p.cln<30) add(66,"Ich fühle mich ganz struppig. Pflegst du mich?",["🫧 Pflegen",()=>{ petAct(P,"wash"); renderHome(); }]);
   if(p.joy<35) add(64,"Mir ist ein bisschen langweilig. Spielst du kurz mit mir?",["🎾 Spielen",()=>{ petAct(P,"play"); renderHome(); }]);
-  const st=streakOf(P); if(st>=3) add(40,`Wir sind schon ${st} Tage in Folge dabei. Das schaffen nur echte Freunde!`);
+  const st=streakOf(P); if(st>=3) add(40,`Wir haben schon ${st} Lerntage in unserer Serie. Ruhetage dürfen auch sein!`);
   if(playedToday) add(50,"Heute haben wir schon zusammen gelernt. Ich bin stolz auf uns!"); else add(52,(h>=5&&h<11?"Guten Morgen":h>=17&&h<21?"Guten Abend":"Hallo")+`, ${nm}! Wollen wir zusammen die Tagesrunde machen?`,["▶ Tagesrunde",go]);
   if(!p.pick||p.pick.d!==t) add(playedToday?20:45,"Womit fangen wir heute an? Such dir ein Fach aus, davon kommt dann eine Aufgabe mehr.",["pick"]);
   const low=Object.keys(TALENTS).sort((a,b)=>(p.tal[a]||0)-(p.tal[b]||0))[0], top=Object.keys(TALENTS).sort((a,b)=>(p.tal[b]||0)-(p.tal[a]||0))[0];
@@ -8164,7 +8193,7 @@ function pet3dStart(host, P){ const p=P.pet, key=petKey(p.e), def=M3[key]; if(!d
       me.raf=requestAnimationFrame(loop); }).catch(()=>{}); }, 120); }
 function petSky(){ const h=new Date().getHours(); return h<6?"night":h<10?"morning":h<17?"day":h<20?"evening":"night"; }
 function petFlower(p){ const ks=Object.keys(TALENTS); let s=`<svg viewBox="-110 -110 220 220" class="flower" role="img" aria-label="Talente">`;
-  ks.forEach((k,i)=>{ const a=i*60-90, lv=talLv(p,k), len=42+lv*4.8; s+=`<g transform="rotate(${a})"><ellipse cx="${len/2+8}" cy="0" rx="${len/2}" ry="${16+lv*.7}" fill="${TALENTS[k][1]}" fill-opacity="${(.3+lv*.07).toFixed(2)}" stroke="${TALENTS[k][1]}" stroke-width="2.5"/></g>`;
+  ks.forEach((k,i)=>{ const a=i*360/ks.length-90, lv=talLv(p,k), len=42+lv*4.8; s+=`<g transform="rotate(${a})"><ellipse cx="${len/2+8}" cy="0" rx="${len/2}" ry="${16+lv*.7}" fill="${TALENTS[k][1]}" fill-opacity="${(.3+lv*.07).toFixed(2)}" stroke="${TALENTS[k][1]}" stroke-width="2.5"/></g>`;
     const rx=Math.cos(a*Math.PI/180)*(len+20), ry=Math.sin(a*Math.PI/180)*(len+20); s+=`<text x="${rx.toFixed(1)}" y="${(ry+6).toFixed(1)}" text-anchor="middle" font-size="17">${SUBJ[k].e}</text>`; });
   return s+`<circle r="17" fill="#FFD23F" stroke="#B8860B" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#5a4300">${petStars(p)}</text></svg>`; }
 function needBar(icon,label,v,fn){ const b=el("button","need"+(v<35?" low":""),`<span class="ni">${icon}</span><span class="nl">${label}</span><span class="nb"><i style="width:${Math.round(v)}%"></i></span>`); b.style.setProperty("--v",Math.round(v)); b.onclick=fn; b.setAttribute("aria-label",label+" "+Math.round(v)+" Prozent"); return b; }
@@ -9221,7 +9250,7 @@ function careSummary(P, hid){ const C=careDay(P); const own=ANIMALS.filter(a=>P.
    11) BILDSCHIRME: Start/Profile, Heute+Kalender, Album, Shop
    ================================================================ */
 let CALM=null; // angezeigter Kalendermonat "YYYY-MM"
-function showScreen(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id==="scr-"+id));
+function showScreen(id){ if(id!=="leben") lebStop(); if(id!=="globus"&&window.GLOB){ GLOB.ende(); window.GLOB=null; } document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id==="scr-"+id));
   document.querySelectorAll("#navbar button").forEach(b=>b.classList.toggle("active", b.dataset.scr===id)); window.scrollTo(0,0); RENDER._key=null; }
 document.querySelectorAll("#navbar button").forEach(b=>b.onclick=()=>{ const s=b.dataset.scr; ({home:renderHome,path:renderPath,album:renderAlbum,zoo:renderZoo,games:renderGames,shop:renderShop,parents:renderParents})[s](); showScreen(s); });
 function avatarHtml(P, big){ return `<div class="avatar${big?" big":""}">${P.avatar||"🦊"}${P.wear?`<span class="acc">${P.wear}</span>`:""}</div>`; }
@@ -9267,9 +9296,10 @@ function renderHome(){ const P=ensureRewards(prof()); if(!P){ renderStart(); sho
   const sh=schoolHome(P); if(sh) scr.appendChild(sh);
   { /* Wochenweg */ const wk=el("div","card"); const mon=addDays(today, -((parseYmd(today).getDay()+6)%7)); let row='<div class="weekpath">';
     for(let i=0;i<7;i++){ const d=addDays(mon,i); const done=P.days[d]; row+=`<div class="wp ${done?"done":d===today?"now":d<today?"miss":""}"><i>${done?"⭐":d===today?((P.pet&&P.pet.e)||"🐾"):""}</i>${WD_SHORT[i]}</div>`; }
-    const stn=streakOf(P); wk.innerHTML=`<h2>🗓️ Meine Woche${stn>1?` <small class="hint" style="font-size:.9rem">· 🔥 ${stn} Tage in Folge</small>`:""}</h2>${row}</div>`+(P.review&&P.review.length?`<p class="hint" style="margin:10px 0 0">🔁 ${P.review.length} Aufgabe${P.review.length>1?"n":""} zum Wiederholen ${P.review.length>1?"kommen":"kommt"} in den nächsten Runden wieder.</p>`:"");
+    const stn=streakOf(P); wk.innerHTML=`<h2>🗓️ Meine Woche${stn>1?` <small class="hint" style="font-size:.9rem">· 🔥 ${stn} Lerntage, Ruhetage erlaubt</small>`:""}</h2>${row}</div>`+(P.review&&P.review.length?`<p class="hint" style="margin:10px 0 0">🔁 ${P.review.length} Aufgabe${P.review.length>1?"n":""} zum Wiederholen ${P.review.length>1?"kommen":"kommt"} in den nächsten Runden wieder.</p>`:"");
     scr.appendChild(wk); }
-  const chc=choreCard(P); if(chc) scr.appendChild(chc);
+  { const lb=el("button","bigbtn lebtor","🌱 Fürs Leben<small>Fit, sicher, selbstständig</small>"); lb.onclick=renderLeben; if(P.fokus&&P.fokus.bis){ const fb=el("button","bigbtn green",P.fokus.bis<Date.now()?"🌻 Fokuszeit geschafft! Blume abholen":"🌱 Deine Fokuszeit läuft"); fb.onclick=fokus; scr.appendChild(fb); } scr.appendChild(lb); }
+  const chc=choreCard(P); if(chc) scr.appendChild(chc); scr.appendChild(vorsatzCard(P));
   homeRewards(P, scr);
   haStarCard(P, scr);
   const ob=openBosses(P).filter(x=>x!==today);
@@ -9305,7 +9335,8 @@ function renderPath(){ const P=ensureRewards(prof()); if(!P) return; const scr=$
     b.style.setProperty("--c",SUBJ[k].hex); b.style.setProperty("--v",list.length?Math.round(sure/list.length*100):0); b.setAttribute("aria-label",`${SUBJ[k].n}: ${sure} von ${list.length} sicher`); b.onclick=()=>{ PATHSUB=k; renderPath(); }; tabs.appendChild(b); }); scr.appendChild(tabs);
   const sj=SUBJ[PATHSUB], list=pathSkills(P,PATHSUB), ms=list.map(s=>mast(P,s.id)), sure=ms.filter(m=>m.st==="sicher").length, next=pathNext(P,PATHSUB);
   const hd=el("div","lwhead",`<h2>${sj.e} ${sj.n}</h2><p>${sure} von ${list.length} Fertigkeiten sitzen sicher. Tippe auf einen Kreis und übe genau das.</p><div class="xpbar"><div style="width:${list.length?Math.round(sure/list.length*100):0}%"></div></div>`); hd.style.setProperty("--c",sj.hex); scr.appendChild(hd);
-  if(PATHSUB==="sa"){ const kb=el("button","bigbtn blue","🗺️ Landkarte entdecken<small>Antippen und zuhören</small>"); kb.onclick=()=>kartenEntdecker(P); scr.appendChild(kb); }
+  if(PATHSUB==="sa"){ const kb=el("button","bigbtn blue","🗺️ Landkarte entdecken<small>Antippen und zuhören</small>"); kb.onclick=()=>kartenEntdecker(P); const gb=el("button","bigbtn gold","🌍 Globus-Reise<small>Drehen, Länder erkennen, Tiere gewinnen</small>"); gb.onclick=()=>globusZoo(P); scr.appendChild(gb); scr.appendChild(kb); }
+  if(PATHSUB==="le"){ const lb=el("button","bigbtn gold","🌱 Fürs Leben öffnen<small>Bewegen, Teller bauen, Notruf üben, Fokuszeit</small>"); lb.onclick=renderLeben; scr.appendChild(lb); }
   if(PATHSUB==="ma"){ const kb=el("button","bigbtn gold",`⚡ Kopfrechen-Runde<small>60 Sekunden${P.kopf&&P.kopf.best?` · Rekord ${P.kopf.best} ${MEDAL[P.kopf.med||0]}`:""}</small>`); kb.onclick=()=>mentalStart(P); scr.appendChild(kb); }
   const path=el("div","lwpath"); path.style.setProperty("--c",sj.hex);
   list.forEach((sk,i)=>{ const m=ms[i]; const row=el("div","lwrow r"+(i%4)); const nb=el("button","lwnode "+m.st+(sk.id===next?" next":""), (m.st==="sicher"?PATH_STAR:String(i+1))+(sk.id===next?`<span class="pp">${(P.pet&&P.pet.e)||"👉"}</span>`:"")+(m.n?`<span class="dots">${pathDots(P,sk.id,5)}</span>`:""));
@@ -9328,7 +9359,7 @@ function pathSheet(P,sk){ const m=mast(P,sk.id), sj=SUBJ[sk.sub]; const ov=el("d
 
 /* ---- Album ---- */
 function renderAlbum(){ const P=prof(); if(!P) return; const scr=$("scr-album"); scr.innerHTML=""; scr.appendChild(topBar(P));
-  const have=ANIMALS.filter(a=>P.album[a.e]).length; const c=el("div","card"); c.innerHTML=`<h2>📒 Mein Tier-Album</h2><p class="hint">${have} von ${ANIMALS.length} Tieren gesammelt. Für jede neue Tagesrunde gibt es ein Tier, für den Freitags-Boss ein goldenes. Tippe ein Tier an!</p>`;
+  const have=ANIMALS.filter(a=>P.album[a.e]).length; const c=el("div","card"); c.innerHTML=`<h2>📒 Mein Tier-Album</h2><p class="hint">${have} von ${ANIMALS.length} Tieren gesammelt. Für jede neue Tagesrunde gibt es ein Tier, für den Freitags-Boss ein goldenes. Tippe ein Tier an! Zwanzig Tiere aus aller Welt gewinnst du beim Globus.</p>`;
   const g=el("div","albumgrid"); ANIMALS.forEach((a,i)=>{ const own=P.album[a.e]; const d=el("button","acard"+(own?"":" locked")+(P.gold&&P.gold[a.e]?" gold":""), own?`${a.e}<small>${a.n}</small>`:`?<small>Nr. ${i+1}</small>`);
     d.onclick=()=>{ if(own){ albumCard(a); } else toast("Dieses Tier hast du noch nicht. Spiel weiter!"); }; g.appendChild(d); });
   c.appendChild(g); scr.appendChild(c); }
@@ -9372,7 +9403,7 @@ function unlockSheet(o){ const P=prof(), ov=el("div","overlay"), c=el("div","car
   else { const b=el("button","bigbtn gold","▶ Zur Tagesrunde"); b.onclick=()=>{ ov.remove(); document.body.classList.remove("ingame"); renderHome(); showScreen("home"); }; c.appendChild(b); }
   const x=el("button","bigbtn ghost","Zurück"); x.style.color="var(--muted)"; x.onclick=()=>ov.remove(); c.appendChild(x); ov.onclick=e=>{ if(e.target===ov) ov.remove(); }; ov.appendChild(c); document.body.appendChild(ov); }
 function renderGames(){ const P=prof(); if(!P) return; refreshBadge(); const scr=$("scr-games"); scr.innerHTML=""; scr.appendChild(topBar(P));
-  const c=el("div","card"); c.innerHTML=`<h2>🎮 Mini-Spiele</h2><p>Du hast <b>🎟️ ${P.tickets||0}</b> Spiel-Ticket(s). Jede geschaffte Tagesrunde schenkt dir ein Ticket.</p>`;
+  const c=el("div","card"); c.innerHTML=`<h2>🎮 Mini-Spiele</h2><p>Du hast <b>🎟️ ${P.tickets||0}</b> Spiel-Ticket(s). Jede geschaffte Tagesrunde schenkt dir ein Ticket.</p>`; const gl=el("button","bigbtn gold","🌍 Globus-Reise<small>Ohne Ticket, so oft du willst</small>"); gl.onclick=()=>globusZoo(P); scr.appendChild(gl);
   const g=el("div","gamegrid"); GAMES.filter(G=>gameOpen(P,G.id)).forEach(G=>{ const rec=G.rec?G.rec(P):miniRec(P,G.id)?"Rekord: "+miniRec(P,G.id):""; const b=el("button","gamecard",`<span class="em">${G.e}</span>${G.n}${rec?`<br><small>${rec}</small>`:""}`); b.style.background=G.c; b.dataset.g=G.id;
     if(G.own){ b.onclick=()=>MINI[G.id](); g.appendChild(b); return; }   // Spiel mit eigener Auswahl: nimmt das Ticket selbst
     b.disabled=!(P.tickets>0); if(!(P.tickets>0)) b.style.opacity=.5;
@@ -9516,6 +9547,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   // Einstellungen
   const sc=el("div","card"); sc.innerHTML="<h2>⚙️ Einstellungen</h2>";
   const segRow=(label,key,vals)=>{ const r=el("div","setrow",`<span>${label}</span>`); const s=el("div","segbtns"); vals.forEach(([v,l])=>{ const b=el("button",String(ST.settings[key])===String(v)?"on":"",l); b.onclick=()=>{ ST.settings[key]=v; save(); renderParents(); }; s.appendChild(b); }); r.appendChild(s); sc.appendChild(r); };
+  if(ST.settings.tagLimit==null) ST.settings.tagLimit="auto"; if(ST.settings.rechner==null) ST.settings.rechner="sach"; segRow("Zeit am Tag","tagLimit",[["auto","30/45 Min."],[20,"20"],[30,"30"],[45,"45"],[60,"60"],["aus","Aus"]]); segRow("Rechenzeile (rechnet Formeln aus)","rechner",[["aus","Aus"],["sach","Sachaufgaben ab Kl. 3"],["immer","Immer"]]);
   segRow("Neue Mini-Spiele","gameLock",[["an","Mit Münzen freischalten"],["aus","Alle offen"]]); segRow("Ton & Vorlesen","sound",[["an","An"],["aus","Aus"]]); segRow("Aufgaben automatisch vorlesen","autoread",[["an","An"],["aus","Aus"]]); segRow("Antworten mit vorlesen","readAnswers",[["an","An"],["aus","Aus"]]); segRow("3D-Zoo Qualität","q3d",[["auto","Automatisch"],["spar","Sparsam"],["schoen","Schön"]]); segRow("3D-Tiere","m3d",[["modell","Echte Modelle"],["einfach","Einfache Formen"]]); segRow("Aufgaben pro Tagesrunde","roundLen",[[10,"10"],[15,"15"],[20,"20"],[25,"25"]]);
     // Stimmen
   const vc=el("div","card"); const allV=loadVoices(); vc.innerHTML=`<h2>🗣️ Stimmen</h2><p class="hint">Das Spiel nimmt automatisch die beste installierte Stimme (Premium vor Erweitert vor Standard). Hier kannst du selbst wählen und probehören. Gefunden: <b>${allV.length}</b> Stimmen auf diesem Gerät.</p>`;
@@ -9794,5 +9826,9 @@ Object.assign(MINI,{
 });
 </script>
 <script src="malen/malen.js"></script>
+<script src="karten/globus-daten.js"></script>
+<script src="karten/landtiere.js"></script>
+<script src="karten/globus.js"></script>
+<script src="karten/zootiere.js"></script>
 </body>
 </html>

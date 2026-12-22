@@ -202,3 +202,15 @@ WE("bch","Rw","Rechnungswesen und Betrieb","Comptabilité et gestion",[10,13],{s
 10|13|Was zeigt die Gewinn- und Verlustrechnung?|Erträge und Aufwendungen eines Jahres|alle Schulden|nur den Kassenstand|die Mitarbeiterliste|
 10|13|Was ist eine Abschreibung?|der Wertverlust einer Anlage, verteilt über die Jahre|ein Preisnachlass|eine Schuld|eine Kündigung|
 10|13|Was ist Liquidität?|die Fähigkeit, Rechnungen pünktlich zu bezahlen|der Gewinn|der Aktienkurs|die Zahl der Kunden|`))]])});
+
+/* ---------- Städte auf der Karte: erst ganz Europa, dann die Welt ---------- */
+const stadtFrage=(typ,R,c,pool)=>{ const S=R.pick(pool), L=LAENDER[S.l], p=stadtP(typ,S), d=s=>{ const q=stadtP(typ,s); return Math.hypot(q[0]-p[0],q[1]-p[1]); }, near=pool.filter(s=>s!==S).sort((a,b)=>d(a)-d(b)).slice(0,9), W=R.shuf(near), ex=[`${flagge(S.l)} ${S.n} liegt in ${L.von}. ${S.x}`], t=R();
+ const box=typ==="welt"?[Math.max(0,Math.min(360,p[0]-220)),Math.max(0,Math.min(122,p[1]-125)),440,250].map(Math.round):p[0]<20||p[1]<70?null:[10,60,510,470], svg=karteSvg(typ,{box,hl:t<.3?[]:S.l,dots:[{p,star:true}],alt:"Landkarte mit einem Stern"});
+ if(t<.3){ const O=uniq(W.map(s=>LAENDER[s.l].n)).filter(x=>x!==L.n); return mc(R,`In welchem Land liegt ${S.n}?`,L.n,O,{svg,ex}); }
+ return mc(R,"Welche Stadt ist beim Stern?",S.n,W.map(s=>s.n),{svg,ex}); };
+WE("ste","Ct","Städte in Europa","Villes d'Europe",[7,13],{s:"ge",
+ th:()=>"Merke dir zuerst die Hauptstädte der Nachbarn, dann die großen Städte an Küsten und Flüssen. Ein Bild hilft: Rom hat das Kolosseum, Kopenhagen die Kleine Meerjungfrau.",
+ gen:(R,c)=>stadtFrage("europa",R,c,staedteAuf("europa",c.y>=9?3:c.y>=8||c.lv>1?2:1))});
+WE("stw","Cw","Städte der Welt","Villes du monde",[7,13],{s:"ge",
+ th:()=>"Große Städte liegen oft an Küsten, Flüssen oder Handelswegen. Achtung: Die bekannteste Stadt ist nicht immer die Hauptstadt.",
+ gen:(R,c)=>stadtFrage("welt",R,c,staedteAuf("welt",c.y>=10?3:c.y>=8?2:1).filter(s=>LAENDER[s.l].k!=="Europa"))});

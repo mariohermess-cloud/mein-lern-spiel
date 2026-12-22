@@ -107,5 +107,8 @@ function karteSvg(typ,o){ o=o||{}; const m=KARTEN[typ], H=[].concat(o.hl||[]), b
   H.forEach(id=>{ const c=m.c[id]; if(c&&c[2]<13*z) s+=`<circle class="kr" cx="${c[0]}" cy="${c[1]}" r="${11*z}"/>`; });
   const tx=(x,y,t,c,a)=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a||"middle"}">${e(t)}</text>`;
   (o.names||[]).forEach(id=>{ const c=(o.pos&&o.pos[id])||m.c[id]; if(c) s+=tx(c[0],c[1]+4*z,LAENDER[id].n,"kn"); });
-  (o.dots||[]).forEach(d=>{ const [x,y]=m.o[d.o]; s+=d.star?`<path class="ks" transform="translate(${x} ${y}) scale(${.62*z*1.5})" d="M0-11 3-3.6 11-3.4 4.8 1.6 6.9 9.3 0 4.9-6.9 9.3-4.8 1.6-11-3.4-3-3.6Z"/>`:`<circle class="kp" cx="${x}" cy="${y}" r="${3.6*z*1.2}"/>`; if(d.t){ const l=d.l; s+=tx(x+(l?-9:9)*z*1.2,y+4*z,d.t,"kn",l?"end":"start"); } });
+  (o.dots||[]).forEach(d=>{ const [x,y]=d.p||m.o[d.o]; s+=d.star?`<path class="ks" transform="translate(${x} ${y}) scale(${.62*z*1.5})" d="M0-11 3-3.6 11-3.4 4.8 1.6 6.9 9.3 0 4.9-6.9 9.3-4.8 1.6-11-3.4-3-3.6Z"/>`:`<circle class="kp" cx="${x}" cy="${y}" r="${3.6*z*1.2}"/>`; if(d.t){ const l=d.l; s+=tx(x+(l?-9:9)*z*1.2,y+4*z,d.t,"kn",l?"end":"start"); } });
   if(o.extra) s+=o.extra; return s+"</svg>"; }
+/* Stadt als Punkt auf Europa- oder Weltkarte */
+const stadtP=(typ,s)=>typ==="europa"?s.e:s.w;
+const staedteAuf=(typ,stufe)=>typeof STAEDTE==="undefined"?[]:STAEDTE.filter(s=>stadtP(typ,s)&&s.s<=stufe&&(typ!=="europa"||["Europa"].includes(LAENDER[s.l].k)||["Istanbul","Moskau","Sankt Petersburg","Ankara"].includes(s.n)));
