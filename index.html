@@ -4708,6 +4708,13 @@ three/build/three.module.js:
 */
 
 </script>
+<!-- Fragen-Pakete: zusätzliche Aufgaben (siehe Abschnitt 7c). Fehlt eine Datei, läuft die App mit den übrigen Aufgaben weiter. -->
+<script src="fragen/sachkunde.js"></script>
+<script src="fragen/deutsch.js"></script>
+<script src="fragen/franzoesisch.js"></script>
+<script src="fragen/luxemburgisch.js"></script>
+<script src="fragen/mathe.js"></script>
+<script src="fragen/denken.js"></script>
 <script>
 "use strict";
 /* ================================================================
@@ -5329,7 +5336,7 @@ Kaz|Katze|🐈|1
 Päerd|Pferd|🐎|1
 Kou|Kuh|🐄|1
 Schof|Schaf|🐑|1
-Mous|Maus|🐁|1
+Maus|Maus|🐁|1
 Vull|Vogel|🐦|1
 Fësch|Fisch|🐟|1
 Schwäin|Schwein|🐖|2
@@ -5360,7 +5367,7 @@ Brout|Brot|🍞|2
 Kéis|Käse|🧀|3
 Mëllech|Milch|🥛|2
 Waasser|Wasser|💧|2
-Äppel|Apfel|🍎|2
+Apel|Apfel|🍎|2
 Ee|Ei|🥚|3
 Gromperen|Kartoffeln|🥔|3
 Kuch|Kuchen|🍰|3
@@ -5881,7 +5888,7 @@ function numQ(R, o){
   if(form==="choice"){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg); return {kind:"choice", q:o.q, show:o.show, opts:ds.map(v=>f(v)+(o.unit?" "+o.unit:"")), ans:f(o.ans)+(o.unit?" "+o.unit:""), say:o.say, expl:o.expl, src:o.show, nans:o.ans, calc:o.calc}; }
   const truth=R.chance(.5); let shown=o.ans;
   if(!truth){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg).filter(v=>v!==o.ans); shown=ds[0]; }
-  return {kind:"tf", q:"Stimmt das?", show:(o.show?o.show+"<br>":"")+'<div class="midtxt">'+o.stmt(f(shown)+(o.unit?" "+o.unit:""))+'</div>', ans:shown===o.ans, say:o.say, expl:o.expl||("Richtig ist: "+f(o.ans)+(o.unit?" "+o.unit:"")), src:o.show, nans:o.ans, calc:o.calc}; }
+  return {kind:"tf", q:"Stimmt das?", q0:o.q, show:(o.show?o.show+"<br>":"")+'<div class="midtxt">'+o.stmt(f(shown)+(o.unit?" "+o.unit:""))+'</div>', ans:shown===o.ans, say:o.say, expl:o.expl||("Richtig ist: "+f(o.ans)+(o.unit?" "+o.unit:"")), src:o.show, nans:o.ans, calc:o.calc}; }
 function choiceQ(R, q, right, wrongs, extra){ const opts=R.shuf(uniq([right,...wrongs]).slice(0,4)); return Object.assign({kind:"choice", q, opts, ans:right}, extra||{}); }
 function frac(n,d){ return `<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-weight:800;"><span>${n}</span><span style="border-top:3px solid currentColor;padding:0 4px;">${d}</span></span>`; }
 const OPS={"+":(a,b)=>a+b,"−":(a,b)=>a-b,"×":(a,b)=>a*b,":":(a,b)=>a/b};
@@ -6757,6 +6764,22 @@ skill({id:"pet_wissen", sub:"sa", name:"Was braucht mein Tier?", g:[1,6], gen(R,
   if(k===2) return mk(`Wie nennt man das Baby von ${x.name} (${x.a.n})?`, z.baby, others.map(e=>ZINFO[e].baby), `Das Baby heißt: ${z.baby}.`);
   const cr=CARES[z.care]; return mk(`${x.name} soll sich wohlfühlen. Welche Pflege passt zu diesem Tier (${x.a.n})?`, cr[1], Object.keys(CARES).filter(q=>q!==z.care).map(q=>CARES[q][1]), `${cr[1]}: ${cr[2]}`); }});
 
+/* ================================================================
+   7c) FRAGEN-PAKETE: zusätzliche Aufgaben aus dem Ordner fragen/ (eigene Dateien,
+   damit die Sammlung wachsen kann, ohne diese Seite zu ändern).
+   Ein Paket meldet sich mit LZ_MORE.push(function(){ … }) an und benutzt darin
+   skill({...}) für neue Fertigkeiten oder more(id, gewicht, fn, vonKlasse, bisKlasse)
+   für eine weitere Aufgaben-Form in einer vorhandenen Fertigkeit.
+   ================================================================ */
+const MORE={}, TIPS_MORE={};   // TIPS_MORE[id] = Merksatz für eine neue Fertigkeit
+function more(id, w, fn, g0, g1){ const sk=SK.find(s=>s.id===id); if(!sk) return;
+  if(!MORE[id]){ const base=sk.gen; MORE[id]=[[base,3,1,6]];
+    sk.gen=function(R,c){ const L=MORE[id].filter(x=>c.g>=x[2] && c.g<=x[3]); let tot=0; L.forEach(x=>tot+=x[1]); let r=R()*tot; for(const x of L){ r-=x[1]; if(r<0) return x[0].call(sk,R,c); } return base.call(sk,R,c); }; }
+  MORE[id].push([fn,w,g0||sk.g[0],g1||sk.g[1]]); }
+/* Zeilen "a|b|c" in Listen zerlegen */
+function rows(txt){ return txt.trim().split("\n").map(l=>l.split("|")); }
+(window.LZ_MORE||[]).forEach(f=>{ try{ f(); }catch(e){ console.error("Fragen-Paket", e); } });
+
 const SKI = Object.fromEntries(SK.map(s=>[s.id,s]));
 const SUBJ = {ma:{n:"Mathe",hex:"#2E7D4F",e:"🔢"}, de:{n:"Deutsch",hex:"#2F6DB3",e:"📖"}, fr:{n:"Französisch",hex:"#C25B1E",e:"🥐"}, sa:{n:"Sachkunde",hex:"#8E4A9E",e:"🌍"}, lb:{n:"Lëtzebuergesch",hex:"#0097C9",e:"🇱🇺"}, lo:{n:"Denken & Alltag",hex:"#B03A6B",e:"🧠"}};
 const QUOTA = {1:{ma:4,de:4,sa:2,fr:1,lb:1,lo:3},2:{ma:4,de:3,sa:2,fr:2,lb:1,lo:3},3:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3},4:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3},5:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3},6:{ma:4,de:3,fr:2,sa:2,lb:1,lo:3}};
@@ -6800,6 +6823,71 @@ function validTask(t){ if(!t||!t.kind) return false;
   if(t.kind==="letters" && !t.word) return false;
   if(t.kind==="unit" && (!t.qs||!t.qs.length||!t.qs.every(validTask))) return false;
   return true; }
+
+/* ================================================================
+   8b) NIE DOPPELT: Die App merkt sich je Kind jede gestellte Frage.
+   Dieselbe Aufgabe = gleiche Frage, gleiches Material, gleiche Lösung – egal, ob getippt,
+   ausgewählt oder als „Stimmt das?“ gefragt wird. Sortier- und Verbinde-Aufgaben zählen
+   als neu, wenn die meisten ihrer Kärtchen neu sind.
+   P.seen  = Kette aus Fingerabdrücken (je 4 Zeichen) in der Reihenfolge des Auftretens
+   P.tpl   = wann welche Aufgaben-Form zuletzt dran war (sorgt für Abwechslung)
+   ST.settings.repeat: "nie" (Voreinstellung) = ist eine Fertigkeit durchgespielt, kommt eine
+     verwandte Fertigkeit; "alt" = dann die am längsten zurückliegende Frage; "egal" = aus.
+   ST.settings.revSame: "an" = falsch gelöste Aufgabe kommt wortgleich wieder (sonst neue Frage zum selben Thema).
+   ================================================================ */
+const B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const SEEN_MAX=60000, FRESH_PARTS=.6;
+function fp4(key){ const h=hashStr(key)>>>8; return B64[h>>>18&63]+B64[h>>>12&63]+B64[h>>>6&63]+B64[h&63]; }
+function taskKey(t){ const S=x=>strip(x==null?"":x), raw=x=>/<svg/.test(String(x))?String(x):S(x);
+  if(t.key) return "k|"+t.key;
+  if(t.nans!=null) return "n|"+S(t.q0||t.q)+"|"+S(t.src)+"|"+t.nans;
+  switch(t.kind){
+    case "choice": return "c|"+S(t.q)+"|"+S(t.show)+"|"+raw(t.ans);
+    case "tf": return "t|"+S(t.q)+"|"+S(t.show);
+    case "num": return "n|"+S(t.q)+"|"+S(t.show)+"|"+t.ans;
+    case "order": return "o|"+S(t.q)+"|"+t.items.map(S).join("~");
+    case "letters": return "l|"+t.word+"|"+S(t.q);
+    case "multi": case "unit": return "x|"+S(t.text);
+    case "sort": return "s|"+S(t.q)+"|"+t.items.map(i=>S(i.t)).sort().join("~");
+    case "match": return "m|"+t.pairs.map(p=>S(p[0])+"="+S(p[1])).sort().join("~");
+    case "blitz": return "b|"+t.stmts.map(x=>S(x[0])).sort().join("~"); }
+  return "z|"+t.kind+"|"+hashStr(JSON.stringify(t,(k,v)=>typeof v==="function"?undefined:v)); }
+function taskParts(t){ if(t.parts) return t.parts.map(p=>"p|"+p);
+  if(t.kind==="sort") return t.items.map(i=>"s|"+strip(t.q)+"|"+strip(i.t));
+  if(t.kind==="match") return t.pairs.map(p=>"m|"+strip(p[0])+"="+strip(p[1]));
+  if(t.kind==="blitz") return t.stmts.map(x=>"b|"+strip(x[0]));
+  return null; }
+function taskKeys(t){ const ps=taskParts(t); return ps&&ps.length?[taskKey(t),...ps]:[taskKey(t)]; }
+/* Form der Aufgabe: Fertigkeit + Darstellung + Wortlaut ohne Zahlen und ohne das hervorgehobene Wort */
+function taskTpl(t){ return t.tpl || ((t.skill||"")+":"+t.kind+":"+strip(String(t.q0||t.q||"").replace(/<b>.*?<\/b>/g,"…")).replace(/[\d.,]+/g,"#").slice(0,48)); }
+let SEENC=null;
+function seenMap(P){ const s=P.seen||""; if(!SEENC||SEENC.id!==P.id||SEENC.len!==s.length){ const m=new Map(); for(let i=0;i<s.length;i+=4) m.set(s.substr(i,4), i>>2); SEENC={id:P.id,len:s.length,m}; } return SEENC.m; }
+function seenAdd(P, keys, again){ const m=seenMap(P); let s=P.seen||""; keys.forEach(k=>{ const f=fp4(k); if(again||!m.has(f)){ m.set(f,s.length>>2); s+=f; } });
+  if(s.length>SEEN_MAX*4){ s=s.slice(-SEEN_MAX*4+4000); SEENC=null; } P.seen=s; if(SEENC) SEENC.len=s.length; P.seenN=(P.seenN||0)+1; }
+/* 1 = neu · zwischen 0 und 1 = teils neu · unter 0 = schon gestellt (je älter, desto näher an 0) */
+function freshOf(P, t){ const m=seenMap(P), n=m.size+1; const one=k=>{ const i=m.get(fp4(k)); return i==null?1:-(i+1)/n; };
+  const ps=taskParts(t); if(!ps||!ps.length) return one(taskKey(t));
+  const v=ps.map(one), neu=v.filter(x=>x>0).length/v.length; if(neu>=FRESH_PARTS && one(taskKey(t))>0) return 1;
+  return neu>0?neu*.5:v.reduce((a,b)=>a+b,0)/v.length; }
+function tplMark(P, t){ const T=P.tpl||(P.tpl={}); P.tplN=(P.tplN||0)+1; T[fp4(taskTpl(t))]=P.tplN;
+  const ks=Object.keys(T); if(ks.length>900){ ks.sort((a,b)=>T[a]-T[b]).slice(0,300).forEach(k=>delete T[k]); } }
+/* Liefert für einen Platz im Tagesplan eine Aufgabe, die dieses Kind noch nie hatte.
+   mark=true: die Aufgabe wird jetzt gezeigt und gemerkt (bleibt beim Weiterspielen dieselbe). */
+function freshTask(item, g, P, mark){
+  const plain=!P || item.sh || ST.settings.repeat==="egal" || (item.rev && ST.settings.revSame==="an");
+  if(plain){ const t=genTask(item,g); if(mark && P && !item.sh){ item.sh=1; seenAdd(P,taskKeys(t),true); tplMark(P,t); } return t; }
+  const R=makeRng((item.seed^0x2545F491)>>>0), sk0=SKI[item.s], cands=[]; let best=null;
+  const tryOne=(sid,seed)=>{ const t=genTask({s:sid,seed,lv:item.lv,rev:item.rev},g); const c={t,f:freshOf(P,t),sid,seed}; if(!best||c.f>best.f) best=c; if(c.f>=1) cands.push(c); };
+  tryOne(item.s,item.seed);
+  for(let k=0;k<36 && cands.length<4;k++) tryOne(item.s,R.int(1,2147483646));
+  if(!cands.length && ST.settings.repeat!=="alt"){ // Fertigkeit durchgespielt: verwandte Fertigkeit aus demselben Fach
+    const sibs=R.shuf(skillsFor(sk0.sub,g).filter(s=>s.id!==sk0.id && (!sk0.grp||s.grp===sk0.grp)));
+    for(const s of sibs){ for(let k=0;k<6 && !cands.length;k++) tryOne(s.id,R.int(1,2147483646)); if(cands.length) break; } }
+  let pick=best;
+  if(cands.length){ const T=P.tpl||{}; pick=cands[0]; let age=T[fp4(taskTpl(pick.t))]||0; cands.forEach(c=>{ const a=T[fp4(taskTpl(c.t))]||0; if(a<age){ age=a; pick=c; } }); }
+  if(mark){ if(pick.sid!==item.s){ item.s0=item.s; item.s=pick.sid; } if(pick.seed!==item.seed){ item.seed0=item.seed; item.seed=pick.seed; }
+    item.sh=1; if(pick.f<1) item.rep=1; seenAdd(P,taskKeys(pick.t),pick.f<1); tplMark(P,pick.t); }
+  return pick.t; }
 
 /* ================================================================
    9) RUNDE SPIELEN
@@ -6972,7 +7060,7 @@ function answerHTML(t){
   if(t.kind==="sort") return t.bins.map((b,i)=>`${b.l}: ${t.items.filter(it=>it.b===i).map(it=>it.t).join(", ")||"–"}`).join("<br>");
   if(t.kind==="match") return t.pairs.map(p=>`${p[0]} = ${p[1]}`).join("<br>");
   return ""; }
-function solutionParts(t){ const steps=t.steps||mathSteps(t)||[]; const ans=answerHTML(t); const tip=SKILL_TIPS[t.skill]||"";
+function solutionParts(t){ const steps=t.steps||mathSteps(t)||[]; const ans=answerHTML(t); const tip=SKILL_TIPS[t.skill]||TIPS_MORE[t.skill]||"";
   const expl=t.expl && !(steps.length && /^Richtig ist/.test(strip(t.expl))) && !steps.some(s=>strip(s)===strip(t.expl)) ? t.expl : ""; return {steps, ans, expl, tip}; }
 function solutionBox(t){ const S=solutionParts(t); if(!S.steps.length && !S.ans && !S.expl) return null;
   const box=el("div","solution");
@@ -7017,10 +7105,10 @@ $("btnsound").onclick=()=>{ ST.settings.sound=ST.settings.sound==="an"?"aus":"an
   else { toast("🔊 Ton an"); if(RUN && RUN.task && !(RUN.A&&RUN.A.done)) speakSeq(taskSpeech(RUN.task)); } };
 function nextTask(){
   const c=RUN.cur; if(c.i>=c.plan.length) return finishRound();
-  drawProgress(); const t=genTask(c.plan[c.i], RUN.P.grade); RUN.task=t; renderTask(t); havPrefetchNext(); }
+  drawProgress(); const t=freshTask(c.plan[c.i], RUN.P.grade, RUN.P, true); RUN.task=t; renderTask(t); havPrefetchNext(); }
 /* schöne Stimme: aktuelle und die nächsten 2 Aufgaben schon im Hintergrund holen (genTask ist über den Seed fest) */
 function havPrefetchNext(){ if(!havOn() || ST.settings.autoread!=="an") return; const c=RUN&&RUN.cur; if(!c) return; havPrefetch(taskSpeech(RUN.task));
-  setTimeout(()=>{ if(!RUN||RUN.cur!==c) return; for(let k=1;k<=2;k++){ const it=c.plan[c.i+k]; if(!it) break; try{ havPrefetch(taskSpeech(genTask(it, RUN.P.grade))); }catch(e){} } }, 1200); }
+  setTimeout(()=>{ if(!RUN||RUN.cur!==c) return; for(let k=1;k<=2;k++){ const it=c.plan[c.i+k]; if(!it) break; try{ havPrefetch(taskSpeech(freshTask(it, RUN.P.grade, RUN.P, false))); }catch(e){} } }, 1200); }
 function optSpeakable(o){ const h=String(o); if(/<svg|border-top|background:#|colorDot/.test(h)) return null; let x=strip(h.replace(/<br>/g,", ")); if(x==="<") return "kleiner als"; if(x===">") return "größer als"; if(x==="=") return "gleich"; if(/^\p{Extended_Pictographic}/u.test(x)) return null; return x||null; }
 function optLang(t,o){ if(t.optLang) return t.optLang; if(t.sub==="fr" && !/bedeutet|Wie heißt|Welche Zahl|Welches Tier/.test(strip(t.q)) && /[a-zàâçéèêëîïôûù']{2}/i.test(o)) return "fr-FR"; return "de-DE"; }
 function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o=>[optSpeakable(o), o]).filter(x=>x[0]); if(!list.length) return segs;
@@ -7076,7 +7164,7 @@ function makeAttempt(t){
 /* ok = beim ersten Versuch richtig (für Lernstand und Wiederholungen); m = Anzahl Fehler; solved = selbst gelöst */
 function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; const ok=miss===0 && solved; const gain=ok?2:1; c.res[c.i]={ok, m:miss, solved, sub:t.sub, s:t.skill}; c.coins+=gain; earn(P,gain); if(ok && P.st.ok[t.sub]!=null) P.st.ok[t.sub]++;
   const st=P.skill[t.skill]||(P.skill[t.skill]={n:0,ok:0,h:[]}); st.n++; if(ok) st.ok++; st.h.push(ok?(RUN.A&&RUN.A.hint?.5:1):0); if(st.h.length>8) st.h.shift(); st.last=c.date;
-  P.review=P.review||[]; const idx=P.review.findIndex(r=>r.seed===it.seed && r.s===it.s);
+  P.review=P.review||[]; const idx=P.review.findIndex(r=>r.seed===(it.seed0||it.seed) && r.s===(it.s0||it.s));
   if(ok && idx>=0) P.review.splice(idx,1);
   else if(!ok){ if(idx>=0){ P.review[idx].tries=(P.review[idx].tries||0)+1; if(P.review[idx].tries>=3) P.review.splice(idx,1); } else { P.review.push({s:it.s, seed:it.seed, lv:it.lv, tries:0}); if(P.review.length>30) P.review.shift(); } }
   petLearn(P,t,miss,solved,it); drawProgress(); save(); }
