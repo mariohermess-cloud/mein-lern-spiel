@@ -57,9 +57,11 @@ Installation sind sie unsichtbar und tun nichts; das Spiel spricht dann mit kein
 Elternbereich, sobald auf dem Gerät schon etwas davon eingerichtet ist, oder einmalig mit `?familie=1` hinter der Adresse
 (`?familie=0` blendet sie wieder aus). Namen, Adressen und Token stehen nur auf dem Gerät, nicht im Programm.
 
-Mit Home Assistant bringt jeder zu Hause verdiente Stern ein Leckerli für das Begleittier. Wer im Elternbereich zusätzlich eine
-To-do-Liste einträgt (zum Beispiel `todo.aufgaben_{person}`), bekommt deren offene Einträge als Alltags-Aufgaben in die App;
-was in Home Assistant abgehakt wird, zählt in der App als erledigt, und umgekehrt.
+Mit Home Assistant bringt jeder zu Hause verdiente Stern ein Leckerli für das Begleittier. Gibt es dort je Kind eine
+To-do-Liste mit dem Namen `todo.aufgaben_{person}` (zum Beispiel `todo.aufgaben_lina`), erscheinen deren offene Einträge als
+Alltags-Aufgaben in der App; was in Home Assistant abgehakt wird, zählt in der App als erledigt, und umgekehrt. Ein anderer
+Listenname lässt sich im Elternbereich eintragen, ein leeres Feld schaltet das Lesen ab. Damit die Aufgaben jeden Tag neu
+erscheinen, öffnet eine Automation in Home Assistant die abgehakten Einträge nachts wieder.
 
 ## Technik & Erweitern
 
