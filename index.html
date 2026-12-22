@@ -746,6 +746,9 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 .gamegrid{gap:14px;}
 .gamecard{border-radius:24px;padding:20px 10px;font-family:var(--disp);font-weight:600;font-size:1.15rem;box-shadow:inset 0 -7px 0 rgba(0,0,0,.2),0 12px 20px rgba(27,36,64,.16);background-image:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0) 55%);text-shadow:0 2px 0 rgba(0,0,0,.14);transition:transform .08s;}
 .gamecard:active{transform:translateY(4px);}
+.lockbar{display:block;position:relative;height:28px;border-radius:99px;background:#dfe6f5;overflow:hidden;margin:10px auto 0;max-width:320px;font-size:1rem;text-shadow:none;color:var(--ink);}
+.lockbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#ffd75e,var(--sun));border-radius:99px;} .lockbar b{position:relative;display:block;line-height:28px;text-align:center;font-weight:600;}
+.gamecard.zu{background:#eef3fc;background-image:none;color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 3px var(--gc),0 6px 0 rgba(27,36,64,.12);} .gamecard.zu .em{filter:grayscale(.75) opacity(.75);} .gamecard.zu.kann{background:#fff8dc;} .gamecard.zu.kann .em{filter:none;}
 .gamecard .em{font-size:3.2rem;filter:drop-shadow(0 4px 3px rgba(0,0,0,.22));text-shadow:none;}
 .bdg{border:none;border-radius:20px;background:#eef2fa;box-shadow:inset 0 0 0 2.5px #dbe3f3;font-family:var(--disp);font-weight:500;}
 .bdg.own{background:linear-gradient(180deg,#fff7d6,#ffe07a);box-shadow:0 4px 0 var(--sun2);}
@@ -5116,12 +5119,14 @@ function schoolProgress(s){ const d=parseYmd(s); const m=d.getMonth(); // 0=Jan
    2) ZUSTAND: Profile, Speicher (localStorage), Migration v1
    ================================================================ */
 const STORE="lernspiel_v2";
+/* Mini-Spiele: diese sind für neue Kinder von Anfang an offen, die anderen werden mit Münzen freigeschaltet (Abschnitt 12) */
+const START_GAMES=["memory","whack","numbers","bubbles","shadow"];
 let ST = loadState();
 function newProfile(name, grade, avatar){
   return {id:"p"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36), name:name||"", grade:grade||3, avatar:avatar||"🦊",
-    acc:[], wear:"", bg:"", coins:0, tickets:0, album:{}, days:{}, played:[], skill:{}, review:[], cur:null, boss:{}, mini:{},
+    acc:[], wear:"", bg:"", coins:0, tickets:0, album:{}, days:{}, played:[], skill:{}, review:[], cur:null, boss:{}, mini:{}, games:START_GAMES.slice(),
     created:Date.now(), updated:Date.now(), timeMs:0}; }
-function defState(){ return {v:2, active:null, profiles:{}, settings:{sound:"an", autoread:"an", readAnswers:"an", q3d:"auto", m3d:"modell", roundLen:15, voices:{}, rateFr:.85, rateDe:.95}, sync:{token:"", gist:"", auto:true, last:0}}; }
+function defState(){ return {v:2, active:null, profiles:{}, settings:{sound:"an", autoread:"an", readAnswers:"an", q3d:"auto", m3d:"modell", roundLen:15, voices:{}, rateFr:.85, rateDe:.95, gameLock:"an"}, sync:{token:"", gist:"", auto:true, last:0}}; }
 function loadState(){
   let s=null; try{ s=JSON.parse(localStorage.getItem(STORE)); }catch(e){}
   if(s && s.profiles){ const d=defState(); s.settings=Object.assign(d.settings, s.settings||{}); s.sync=Object.assign(d.sync, s.sync||{}); return s; }
@@ -9075,14 +9080,37 @@ function renderShop(){ const P=prof(); if(!P) return; const scr=$("scr-shop"); s
     g.appendChild(b); });
   c.appendChild(g); scr.appendChild(c); }
 /* ================================================================
-   12) MINI-SPIELE (kosten je 1 Ticket aus einer Tagesrunde)
+   12) MINI-SPIELE (kosten je 1 Ticket aus einer Tagesrunde; einmalig mit Münzen freischalten)
    ================================================================ */
 const GAMES=[{id:"memory",n:"Tier-Paare",e:"🧠",c:"#2F6DB3"},{id:"whack",n:"Futter-Jagd",e:"🥕",c:"#C25B1E"},{id:"numbers",n:"Zahlen-Sprint",e:"🔢",c:"#2E7D4F"},{id:"bubbles",n:"Blasen-Rechnen",e:"🫧",c:"#8E4A9E"}];
+/* Preis in Münzen und ein Satz für die Freischalt-Karte. Ein neues Spiel ohne Eintrag hier ist einfach offen. */
+const GAME_P={letters:[40,"Baue Tiernamen aus gemischten Buchstaben."],sounds:[40,"Hör ein Geräusch und finde das Tier dazu."],habitat:[40,"Bring jedes Tier in sein richtiges Zuhause."],
+  clock:[50,"Lies die Uhr, so schnell du kannst."],line:[50,"Lass den Frosch zur richtigen Zahl springen."],friends:[50,"Finde zwei Zahlen, die zusammengehören."],pattern:[50,"Welches Tier kommt als Nächstes?"],french:[50,"Lerne die Tiere auf Französisch kennen."],
+  money:[60,"Bezahle an der Zoo-Kasse genau passend."],photo:[60,"Erkenne die Tiere auf echten Fotos."],klasse:[60,"Säugetier, Vogel oder Fisch? Ordne die Tiere zu."],expert:[80,"Ein Quiz für alle, die viel über Tiere wissen."],
+  ausmalen:[60,"Male große Tierbilder aus, mit allen Farben, die du magst."],zahlen:[80,"Jede Zahl ist eine Farbe. Am Ende erscheint ein tolles Tierbild!"]};
+/* Spielstände von vor dem Freischalten hatten alle diese Spiele offen. Sie behalten sie. */
+const OLD_GAMES=["memory","whack","numbers","bubbles","letters","sounds","shadow","habitat","clock","money","line","friends","pattern","french","photo","klasse","expert"];
+function gamesOf(P){ return P.games||(P.games=OLD_GAMES.slice()); }
+function lockOn(){ return ST.settings.gameLock!=="aus"; }
+function gameOpen(P,id){ return !lockOn() || !GAME_P[id] || gamesOf(P).includes(id); }
+/* Karte zum Freischalten: zeigt Preis und Fortschritt, kauft erst nach dem zweiten Tippen */
+function unlockSheet(o){ const P=prof(), ov=el("div","overlay"), c=el("div","card lwsheet"), have=P.coins||0, miss=o.p-have;
+  c.innerHTML=`<div class="big">${o.e}</div><h2 style="text-align:center">${esc(o.n)}</h2><p style="text-align:center">${o.d}</p><div class="lockbar"><i style="width:${Math.min(100,Math.round(have/o.p*100))}%"></i><b>🪙 ${Math.min(have,o.p)} / ${o.p}</b></div><p class="hint" style="text-align:center">${miss>0?`Dir fehlen noch <b>${miss} Münzen</b>. Münzen bekommst du beim Lernen.`:"Einmal freischalten, dann gehört es für immer dir."}</p>`;
+  if(miss<=0){ const b=el("button","bigbtn gold",`🔓 Für ${o.p} Münzen freischalten`); b.onclick=()=>{ const Q=prof(); ov.remove(); if((Q.coins||0)<o.p) return; Q.coins-=o.p; o.ok(Q); save(); SFX.win(); confetti(26); o.then(); }; c.appendChild(b); }
+  else { const b=el("button","bigbtn gold","▶ Zur Tagesrunde"); b.onclick=()=>{ ov.remove(); document.body.classList.remove("ingame"); renderHome(); showScreen("home"); }; c.appendChild(b); }
+  const x=el("button","bigbtn ghost","Zurück"); x.style.color="var(--muted)"; x.onclick=()=>ov.remove(); c.appendChild(x); ov.onclick=e=>{ if(e.target===ov) ov.remove(); }; ov.appendChild(c); document.body.appendChild(ov); }
 function renderGames(){ const P=prof(); if(!P) return; refreshBadge(); const scr=$("scr-games"); scr.innerHTML=""; scr.appendChild(topBar(P));
   const c=el("div","card"); c.innerHTML=`<h2>🎮 Mini-Spiele</h2><p>Du hast <b>🎟️ ${P.tickets||0}</b> Spiel-Ticket(s). Jede geschaffte Tagesrunde schenkt dir ein Ticket.</p>`;
-  const g=el("div","gamegrid"); GAMES.forEach(G=>{ const b=el("button","gamecard",`<span class="em">${G.e}</span>${G.n}${miniRec(P,G.id)?`<br><small>Rekord: ${miniRec(P,G.id)}</small>`:""}`); b.style.background=G.c; b.disabled=!(P.tickets>0); if(!(P.tickets>0)) b.style.opacity=.5;
+  const g=el("div","gamegrid"); GAMES.filter(G=>gameOpen(P,G.id)).forEach(G=>{ const rec=G.rec?G.rec(P):miniRec(P,G.id)?"Rekord: "+miniRec(P,G.id):""; const b=el("button","gamecard",`<span class="em">${G.e}</span>${G.n}${rec?`<br><small>${rec}</small>`:""}`); b.style.background=G.c; b.dataset.g=G.id;
+    if(G.own){ b.onclick=()=>MINI[G.id](); g.appendChild(b); return; }   // Spiel mit eigener Auswahl: nimmt das Ticket selbst
+    b.disabled=!(P.tickets>0); if(!(P.tickets>0)) b.style.opacity=.5;
     b.onclick=()=>{ if(!(P.tickets>0)){ toast("Schaffe zuerst eine Tagesrunde!"); return; } P.tickets--; save(); refreshBadge(); MINI[G.id](); }; g.appendChild(b); });
-  c.appendChild(g); scr.appendChild(c); }
+  c.appendChild(g); scr.appendChild(c);
+  const zu=GAMES.filter(G=>!gameOpen(P,G.id)).sort((a,b)=>GAME_P[a.id][0]-GAME_P[b.id][0]); if(!zu.length) return;
+  const k=el("div","card"); k.innerHTML=`<h2>🔒 Zum Freischalten</h2><p>Mit deinen Münzen kannst du neue Spiele freischalten. Zu jedem neuen Spiel gibt es ein 🎟️ dazu.</p>`; const g2=el("div","gamegrid");
+  zu.forEach(G=>{ const p=GAME_P[G.id][0], pc=Math.min(100,Math.round((P.coins||0)/p*100)); const b=el("button","gamecard zu"+(pc>=100?" kann":""),`<span class="em">${G.e}</span>${G.n}<span class="lockbar"><i style="width:${pc}%"></i><b>${pc>=100?"🔓":"🔒"} 🪙 ${p}</b></span>`); b.style.setProperty("--gc",G.c); b.dataset.g=G.id;
+    b.onclick=()=>unlockSheet({e:G.e,n:G.n,d:GAME_P[G.id][1],p,ok:Q=>{ gamesOf(Q).push(G.id); Q.tickets=(Q.tickets||0)+1; },then:()=>{ renderGames(); toast(`🔓 ${G.n} ist jetzt offen! +1 🎟️`,2800); }}); g2.appendChild(b); });
+  k.appendChild(g2); scr.appendChild(k); }
 /* Zeit-Spiele speichern Millisekunden; alte Paare-Rekorde waren Zugzahlen und werden verworfen */
 const TIMED={memory:1, numbers:1};
 function miniRec(P,id){ const r=P.mini&&P.mini[id]; if(r==null) return ""; if(TIMED[id]) return r<1000?"":(r/1000).toFixed(1)+" s"; return r+" Punkte"; }
@@ -9144,6 +9172,7 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
   <details><summary>🦁 3D-Tiere</summary><div class="hint">
    <p><b>Mint</b> (${A("https://mint.gg/free-3d-models","mint.gg/free-3d-models")}), ${CC0}, gemeinfrei: alle Säugetiere und Vögel, die nicht weiter unten stehen, dazu Krokodil, Krebs, Kugelfisch, Qualle, Dodo, die Dinosaurier und der Drache.</p>
    <p><b>Selbst gemacht</b>: Der Clownfisch wurde für den Lern-Zoo per Programm erzeugt, Form und Haut.</p>
+   <p><b>Malspiele</b>: Die Bilder von „Tiere ausmalen“ sind für den Lern-Zoo selbst gezeichnet. Die Bilder von „Malen nach Zahlen“ sind aus 14 der Mint-Figuren (${CC0}) berechnet, Hintergrund und Augen sind selbst gezeichnet.</p>
    <p><b>vinish.dev</b>, ${BY4}: „Lion“, „African Elephant“, „Giraffe“, „Rhinoceros“, „Hippopotamus“, „Camel“ und „Red Fox“ by vinish.dev (${A("https://vinish.dev/free-3d-models/","vinish.dev/free-3d-models")}). Geändert: auf einheitliche Größe gebracht, die Renn-Bewegung entfernt, den Löwen vereinfacht, kleiner gespeichert.</p>
    <p><b>PolyWorld</b> (PolyAnimal und PolyAqua) von Henry Luo (${A("https://github.com/henry-luo/polyworld","github.com/henry-luo/polyworld")}), MIT-Lizenz, Copyright (c) 2026 Henry Luo: Frosch, Schildkröte, Schlange, Eidechse, Schnecke, Raupe, Schmetterling, Biene, Marienkäfer, Ameise, Grille, Spinne, Skorpion, Robbe, Wal, Delfin, Hai, Oktopus, Tintenfisch und Hummer. Geändert: gedreht, auf einheitliche Größe gebracht, Bewegungen umbenannt und gekürzt, kleiner gespeichert.</p>
    <p>Darin mit Namensnennung (${BY4}): Der <b>Schmetterling</b> trägt eine Flügelzeichnung nach einem Foto des Natural History Museum, London (© The Trustees of the Natural History Museum, London, Beleg BMNHE_1061754_22424, ${A("https://www.gbif.org/occurrence/1291201013","GBIF")}), von Henry Luo zugeschnitten, gespiegelt und in den Farben angepasst. Die Körperform der <b>Ameise</b> folgt Antscan-Daten von Julian Katzke, Francisco Hita Garcia, Philipp D. Lösel, Tomáš Faragó, Evan P. Economo, Thomas van de Kamp, Fumika Azuma, Marcus Zuber, Elias Hamann und Chandan Sarkar (2025), Beleg CASENT0709272 (${A("https://doi.org/10.35097/5gvb8gfcw0fm74z6","doi.org/10.35097/5gvb8gfcw0fm74z6")}), von Henry Luo zu einem beweglichen Modell umgebaut. Der Tintenfisch nutzt Maße und Texturen von Nachat (${CC0}).</p>
@@ -9211,7 +9240,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
   // Einstellungen
   const sc=el("div","card"); sc.innerHTML="<h2>⚙️ Einstellungen</h2>";
   const segRow=(label,key,vals)=>{ const r=el("div","setrow",`<span>${label}</span>`); const s=el("div","segbtns"); vals.forEach(([v,l])=>{ const b=el("button",String(ST.settings[key])===String(v)?"on":"",l); b.onclick=()=>{ ST.settings[key]=v; save(); renderParents(); }; s.appendChild(b); }); r.appendChild(s); sc.appendChild(r); };
-  segRow("Ton & Vorlesen","sound",[["an","An"],["aus","Aus"]]); segRow("Aufgaben automatisch vorlesen","autoread",[["an","An"],["aus","Aus"]]); segRow("Antworten mit vorlesen","readAnswers",[["an","An"],["aus","Aus"]]); segRow("3D-Zoo Qualität","q3d",[["auto","Automatisch"],["spar","Sparsam"],["schoen","Schön"]]); segRow("3D-Tiere","m3d",[["modell","Echte Modelle"],["einfach","Einfache Formen"]]); segRow("Aufgaben pro Tagesrunde","roundLen",[[10,"10"],[15,"15"],[20,"20"],[25,"25"]]);
+  segRow("Neue Mini-Spiele","gameLock",[["an","Mit Münzen freischalten"],["aus","Alle offen"]]); segRow("Ton & Vorlesen","sound",[["an","An"],["aus","Aus"]]); segRow("Aufgaben automatisch vorlesen","autoread",[["an","An"],["aus","Aus"]]); segRow("Antworten mit vorlesen","readAnswers",[["an","An"],["aus","Aus"]]); segRow("3D-Zoo Qualität","q3d",[["auto","Automatisch"],["spar","Sparsam"],["schoen","Schön"]]); segRow("3D-Tiere","m3d",[["modell","Echte Modelle"],["einfach","Einfache Formen"]]); segRow("Aufgaben pro Tagesrunde","roundLen",[[10,"10"],[15,"15"],[20,"20"],[25,"25"]]);
     // Stimmen
   const vc=el("div","card"); const allV=loadVoices(); vc.innerHTML=`<h2>🗣️ Stimmen</h2><p class="hint">Das Spiel nimmt automatisch die beste installierte Stimme (Premium vor Erweitert vor Standard). Hier kannst du selbst wählen und probehören. Gefunden: <b>${allV.length}</b> Stimmen auf diesem Gerät.</p>`;
   if(lvSupported()){ // Schöne Stimme auf dem Gerät (für alle)
@@ -9326,6 +9355,8 @@ function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.u
   out.album=Object.assign({}, L.album); Object.entries(Rm.album||{}).forEach(([k,v])=>out.album[k]=Math.max(out.album[k]||0,v));
   out.gold=Object.assign({}, L.gold||{}, Rm.gold||{}); out.acc=uniq((L.acc||[]).concat(Rm.acc||[]));
   out.mini=Object.assign({}, L.mini||{}); Object.entries(Rm.mini||{}).forEach(([k,v])=>{ out.mini[k]=out.mini[k]==null?v:(k==="whack"||k==="bubbles"?Math.max(out.mini[k],v):Math.min(out.mini[k],v)); });
+  out.games=uniq(gamesOf(L).concat(gamesOf(Rm))); out.malPics=uniq((L.malPics||[]).concat(Rm.malPics||[]));
+  out.art=Object.assign({}, L.art||{}); Object.entries(Rm.art||{}).forEach(([k,v])=>{ if(!out.art[k] || (v.t||0)>(out.art[k].t||0)) out.art[k]=v; });
   return out; }
 function mergeIn(profiles){ Object.values(profiles||{}).forEach(Rm=>{ if(Rm&&Rm.id) ST.profiles[Rm.id]=mergeProfile(ST.profiles[Rm.id], Rm); }); }
 function ghReq(path, method, body){ return fetch("https://api.github.com"+path,{method:method||"GET", headers:{"Authorization":"Bearer "+ST.sync.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}, body:body?JSON.stringify(body):undefined}).then(async r=>{ if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,120)); return r.json(); }); }
@@ -9486,5 +9517,6 @@ Object.assign(MINI,{
         opts:RNDG.shuf([ok,...wrong]).map(x=>({label:esc(x), ok:x===ok})), okSay:[[`Richtig! ${why}`,"de-DE"]], badSay:[[why,"de-DE"]]}; }); }
 });
 </script>
+<script src="malen/malen.js"></script>
 </body>
 </html>
