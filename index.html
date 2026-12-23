@@ -817,6 +817,14 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 .z3.inside>.z3top,.z3.inside>.z3bar,.z3.inside>.z3hint,.z3.inside>.z3panel,.z3.inside>.z3home{display:none!important;} .z3in{position:absolute;inset:0;pointer-events:none;} .z3in button{pointer-events:auto;}
 .z3steps{position:absolute;top:calc(72px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;max-width:560px;margin:0 auto;} .z3st{flex:1;min-width:0;background:rgba(255,255,255,.72);border-radius:16px;padding:7px 9px 8px;font-family:var(--disp);font-weight:600;font-size:.86rem;color:var(--ink);opacity:.8;} .z3st span{margin-right:5px;} .z3st i{display:block;height:8px;border-radius:9px;background:rgba(27,36,64,.14);margin-top:6px;overflow:hidden;} .z3st b{display:block;height:100%;border-radius:9px;background:var(--grass);transition:width .15s;} .z3st.on{background:#fff;opacity:1;box-shadow:0 4px 0 rgba(0,0,0,.2);} .z3st.ok{opacity:1;} .z3st.ok span{color:#178a43;}
 .z3say{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;background:#fff;border-radius:22px;padding:12px 16px;font-weight:700;font-size:1rem;line-height:1.35;color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.2);} .z3say .z3b{margin-top:9px;width:100%;color:#fff;} body.install .toast{bottom:auto;top:calc(136px + env(safe-area-inset-top));}
+/* Nahaufnahme im 3D-Zoo: Karte kleiner, damit man das Tier sieht; auf breiten Bildschirmen steht sie links daneben */
+.z3.nah>.z3home,.z3.nah>.z3hint{display:none;} .z3.nah>.z3panel{max-height:40vh;} @supports (height:1dvh){ .z3.nah>.z3panel{max-height:40dvh;} }
+@media (min-width:760px){ .z3.nah>.z3panel{right:auto;width:min(400px,46vw);bottom:calc(96px + env(safe-area-inset-bottom));max-height:calc(100% - 180px);} .z3.nah .z3card.hasphoto{display:block;} }
+/* Bühne des Begleittiers: echte Landschaft aus seinem Gehege (umwelt/buehne) */
+.pethero.echt .skyfx{background:var(--buehne) center 62%/cover no-repeat;} .pethero.echt .skyfx>i,.pethero.echt.sky-day .skyfx::after{display:none;}
+.pethero.echt .skyfx::before{content:none;} .pethero.echt .skyfx::after{left:0;width:100%;bottom:0;height:100%;border-radius:0;filter:none;background:linear-gradient(rgba(255,170,110,.34),rgba(255,220,160,.12));mix-blend-mode:normal;}
+.pethero.echt.sky-evening .skyfx::after{background:linear-gradient(rgba(106,62,150,.42),rgba(255,130,60,.32));} .pethero.echt.sky-night .skyfx::after{background:radial-gradient(circle at 82% 20%,#fff9dd 0 17px,rgba(255,249,221,.35) 19px,transparent 60px),linear-gradient(rgba(8,16,54,.82),rgba(14,24,62,.62));filter:none;}
+.pethero.echt.sky-night .pet3d{filter:brightness(.72) saturate(.85);} .pethero.echt.sky-evening .pet3d{filter:brightness(.93) sepia(.14);}
 /* ===== ENDE DESIGN 3 ===== */
 
 /* ---- Schule: Pakete, Lehrplan, Lesehilfe, Schmierblatt ---- */
@@ -8176,16 +8184,16 @@ function pet3dStart(host, P){ const p=P.pet, key=petKey(p.e), def=M3[key]; if(!d
   setTimeout(()=>{ if(pet3dStart.tok!==tok||!document.body.contains(host)||Z3||!load3D()) return; const T=window.THREE;
     modelLoad(def[0]).then(g=>{ if(pet3dStart.tok!==tok||!document.body.contains(host)||Z3||PET3) return; const low=zooLow(), w=host.clientWidth||300, h=host.clientHeight||220;
       const cv=document.createElement("canvas"); cv.className="pet3d"; host.appendChild(cv);
-      const ren=new T.WebGLRenderer({canvas:cv, antialias:!low, alpha:true, powerPreference:"low-power"}); ren.setPixelRatio(Math.min(window.devicePixelRatio||1, low?1:1.6)); ren.setSize(w,h,false); ren.outputColorSpace=T.SRGBColorSpace;
-      const sc=new T.Scene(); sc.add(new T.HemisphereLight("#ffffff","#b0a080",1.7)); const dl=new T.DirectionalLight("#fff4dc",1.7); dl.position.set(3,6,5); sc.add(dl);
+      const ren=new T.WebGLRenderer({canvas:cv, antialias:!low, alpha:true, powerPreference:"low-power"}); ren.setPixelRatio(Math.min(window.devicePixelRatio||1, low?1:2)); ren.setSize(w,h,false); ren.outputColorSpace=T.SRGBColorSpace;
+      const sc=new T.Scene(); sc.add(new T.HemisphereLight("#ffffff","#b0a080",low?1.7:2.4)); const dl=new T.DirectionalLight("#fff4dc",low?1.7:2.7); dl.position.set(3,6,5); sc.add(dl);
       const A=buildModelAnimal(key,g); A.root.userData.floatY=0; sc.add(A.root);
       A.root.updateMatrixWorld(true); const bx=new T.Box3().setFromObject(A.P.body,true), sz=bx.getSize(new T.Vector3()), ce=bx.getCenter(new T.Vector3()), d=Math.max(3.05*sz.y,(.75*sz.z+sz.x)/(w/h*.45))||2, ly=bx.min.y+.15*d;
       const cam=new T.PerspectiveCamera(30,w/h,.05,80); cam.position.set(ce.x+d*.33, ly+d*.12, ce.z+d*.93); cam.lookAt(ce.x,ly,ce.z);
-      PET3={ren, cv, key, raf:0, s0:petStage(p)[3]}; const me=PET3; host.classList.add("has3d"); let last=performance.now(), t=0; playAct(A,"idle");
+      if(!low) furShow(A,true); PET3={ren, cv, key, raf:0, s0:petStage(p)[3]}; const me=PET3; host.classList.add("has3d"); let last=performance.now(), t=0; playAct(A,"idle");
       const loop=now=>{ if(PET3!==me) return; if(!document.body.contains(cv)||!cv.offsetParent||Z3){ pet3dStop(); return; } me.raf=requestAnimationFrame(loop);
         const dt=Math.min(.05,(now-last)/1000); last=now; t+=dt; const sl=petAsleep(), s0=me.s0; const hp=PET_HOP&&now-PET_HOP.t<1400?PET_HOP:null, k=hp?(now-hp.t)/1400:0;
         if(A.mixer){ playAct(A, hp&&hp.k==="eat"&&A.acts.eat?"eat":hp&&hp.k!=="eat"&&A.acts.walk?"walk":A.acts.idle?"idle":Object.keys(A.acts)[0]); A.mixer.update(dt*(sl?.3:1)); }
-        if(A.bend){ A.bend.uT.value+=dt*(hp?8:3); A.bend.uA.value+=((hp&&hp.k!=="eat"?1:A.pose?0:.15)-A.bend.uA.value)*Math.min(1,dt*5); if(A.pose){ if(A.phase0==null) A.phase0=1; A.state=hp?(hp.k==="eat"?"eat":"play"):sl?"sleep":"look"; A.tp=sl&&!hp?1:0; A.timer=t; zbIdle(A,dt); zbApply(A,dt,t); } }
+        if(A.bend){ A.bend.uT.value+=dt*(hp?8:3)*(A.gait==="walk"||A.gait==="biped"?.17:1); A.bend.uA.value+=((hp&&hp.k!=="eat"?1:A.pose?0:.15)-A.bend.uA.value)*Math.min(1,dt*5); if(A.pose){ if(A.phase0==null) A.phase0=1; A.state=hp?(hp.k==="eat"?"eat":"play"):sl?"sleep":"look"; A.tp=sl&&!hp?1:0; A.timer=t; zbIdle(A,dt); zbApply(A,dt,t); } }
         A.root.scale.setScalar(s0); A.root.rotation.y=.35+Math.sin(t*.45)*(sl?.05:.4)+(hp&&hp.k!=="eat"?Math.sin(k*Math.PI*2)*.8:0);
         A.root.position.y=(hp?Math.abs(Math.sin(k*Math.PI*(hp.k==="play"?3:2)))*sz.y*.14:0);
         A.P.body.scale.y=1+Math.sin(t*(sl?1.1:2))*.018; A.P.body.rotation.x=A.pose?0:hp&&hp.k==="eat"&&!A.acts.eat?.16+Math.sin(t*9)*.06:sl?.06:0;
@@ -8197,12 +8205,14 @@ function petFlower(p){ const ks=Object.keys(TALENTS); let s=`<svg viewBox="-110 
     const rx=Math.cos(a*Math.PI/180)*(len+20), ry=Math.sin(a*Math.PI/180)*(len+20); s+=`<text x="${rx.toFixed(1)}" y="${(ry+6).toFixed(1)}" text-anchor="middle" font-size="17">${SUBJ[k].e}</text>`; });
   return s+`<circle r="17" fill="#FFD23F" stroke="#B8860B" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#5a4300">${petStars(p)}</text></svg>`; }
 function needBar(icon,label,v,fn){ const b=el("button","need"+(v<35?" low":""),`<span class="ni">${icon}</span><span class="nl">${label}</span><span class="nb"><i style="width:${Math.round(v)}%"></i></span>`); b.style.setProperty("--v",Math.round(v)); b.onclick=fn; b.setAttribute("aria-label",label+" "+Math.round(v)+" Prozent"); return b; }
+/* Foto-Landschaft hinter dem Begleittier; erst zeigen, wenn das Bild da ist */
+function petBuehne(c,hab){ if(!hab||ST.settings.m3d!=="modell") return; const u="umwelt/buehne/"+hab.id+".webp", ok=()=>{ c.style.setProperty("--buehne",`url("${u}")`); c.classList.add("echt"); }; if(petBuehne.da===u){ ok(); return; } const i=new Image(); i.onload=()=>{ petBuehne.da=u; ok(); }; i.src=u; }
 /* große Bühne auf der Startseite */
 function petHero(P, startBtns){ const p=petOf(P); const c=el("div","card pethero sky-"+petSky());
   c.innerHTML=`<div class="skyfx"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><i class="hill"></i></div>`;
   if(!p){ const st=el("div","petstage"); st.innerHTML=`<div class="petemo egg">🥚</div>`; c.appendChild(st); c.appendChild(el("div","petbub",`<div class="pbtxt">Hier wartet jemand auf dich! Such dir ein Tier aus, das mit dir lernt und wächst.</div>`));
     const b=el("button","bigbtn gold","🐾 Begleittier aussuchen"); b.onclick=()=>petAdoptDialog(P); c.appendChild(b); startBtns.forEach(x=>c.appendChild(x)); return c; }
-  const stg=petStage(p), md=petMood(p), hab=HABITATS.find(h=>h.id===habitatOf(petKey(p.e))); c.style.setProperty("--hab", hab?hab.c:"#3f9d68");
+  const stg=petStage(p), md=petMood(p), hab=HABITATS.find(h=>h.id===habitatOf(petKey(p.e))); c.style.setProperty("--hab", hab?hab.c:"#3f9d68"); petBuehne(c,hab);
   const st=el("div","petstage"); st.innerHTML=`<div class="petemo mood-${md[2]}" style="font-size:${(5.4*stg[3]).toFixed(2)}rem">${p.e}</div><span class="moodtag">${md[0]}</span>`; st.onclick=()=>{ petAct(P,"pet"); const m=c.querySelector(".moodtag"); if(m) m.textContent=petMood(p)[0]; }; c.appendChild(st);
   const nm=el("button","petname",`<b>${esc(p.name)}</b><span>${stg[2]} ${stg[1]} · ${md[1]}${petStars(p)?` · 🌼 ${petStars(p)}`:""}</span>`); nm.onclick=()=>{ ZOOTAB="pet"; renderZoo(); showScreen("zoo"); }; c.appendChild(nm);
   const bub=el("div","petbub"); c.appendChild(bub); petBubble(P,bub);
@@ -8501,7 +8511,7 @@ const M3={"🐕":["dog",0.75,0,"walk"],
  "🐹":["hamster",0.4,0],
  "🦙":["llama",1.7,0,"walk"],
  "🦉":["owl",0.6,0],
- "🦊":["fox",0.6,0],
+ "🦊":["fox",0.75,0,"walk"],
  "🦔":["hedgehog",0.35,0],
  "🐿️":["chipmunk",0.4,0],
  "🦌":["deer",1.7,0,"walk"],
@@ -8519,7 +8529,7 @@ const M3={"🐕":["dog",0.75,0,"walk"],
  "🦫":["beaver",0.55,0],
  "🦦":["otter",0.45,0,"walk"],
  "🐊":["crocodile",0.6,0],
- "🦛":["hippo",1.2,0],
+ "🦛":["hippo",1.5,0,"walk"],
  "🐃":["buffalo",1.5,0,"walk"],
  "🐌":["snail",1.0,0],
  "🐛":["caterpillar",1.1,0],
@@ -8530,14 +8540,14 @@ const M3={"🐕":["dog",0.75,0,"walk"],
  "🦗":["cricket",1.1,0],
  "🕷️":["spider",1.2,0],
  "🦂":["scorpion",1.1,0],
- "🦁":["lion",1.3,0],
+ "🦁":["lion",1.5,0,"walk"],
  "🐆":["leopard",1.0,0,"walk"],
  "🦓":["zebra",1.5,0,"walk"],
- "🦒":["giraffe",3.2,0],
- "🐘":["elephant",2.6,0],
- "🦏":["rhino",1.7,0],
+ "🦒":["giraffe",3.4,0,"walk"],
+ "🐘":["elephant",2.9,0,"walk"],
+ "🦏":["rhino",1.8,0,"walk"],
  "🦬":["bison",1.8,0,"walk"],
- "🐪":["camel",2.2,0],
+ "🐪":["camel",2.2,0,"walk"],
  "🐅":["tiger",1.1,0,"walk"],
  "🐒":["monkey",0.8,0],
  "🦍":["gorilla",1.6,0,"walk"],
@@ -8576,12 +8586,16 @@ const M3={"🐕":["dog",0.75,0,"walk"],
    Eintrag: [Datei, Größe in Metern, (nur Kopf-Modelle:) [Körper, Bauch, Schwanz, Beine] oder 0, (ohne eigene Animation:) Biegung]
    Biegung: "fish" = Schwanz schlägt seitlich, "fluke" = Schwanz schlägt auf und ab, "walk" = vier Beine laufen, "jelly" = Schirm pumpt und Fangarme wehen */
 const MODEL3={ cache:{}, loader:null };
-function modelLoad(id){ const T=window.THREE, ck=id+((!Z3||Z3.low)?"":"+"); if(MODEL3.cache[ck]) return MODEL3.cache[ck];
+/* Diese Tiere gibt es zusätzlich in fein (models/hd: doppelt so viele Dreiecke, 1024er Bilder, Glanz für Augen und Nase). Geladen wird die feine Fassung nur auf starken Geräten. */
+const HD3=new Set("badger bat bear beaver bison blackbird blowfish boar buffalo camel cat chicken chipmunk cow crab crocodile deer dodo dog dolphin dove dragon duck eagle elephant flamingo fox giraffe goat gorilla hamster hedgehog hippo horse jellyfish kangaroo koala leopard lion llama manatee monkey mouse narwhal octopus orangutan orca otter owl panda parrot peacock penguin pig polarbear rabbit raccoon rhino rooster sauropod seahorse seal sealion seaturtle shark sheep skunk sloth spermwhale squid swan tiger trex turkey whale whaleshark wolf zebra".split(" "));
+const TINT3={elephant:"#b3a596", rhino:"#c9bcae"};
+const modelLow=()=>Z3?Z3.low:zooLow();
+function modelLoad(id){ const T=window.THREE, hq=!modelLow(), hd=hq&&HD3.has(id), ck=id+(hq?"+":""); if(MODEL3.cache[ck]) return MODEL3.cache[ck];
   if(!MODEL3.loader){ MODEL3.loader=new T.GLTFLoader(); MODEL3.loader.setMeshoptDecoder(T.MeshoptDecoder); }
-  const p=new Promise((res,rej)=>{ const to=setTimeout(()=>rej(new Error("timeout")),20000); MODEL3.loader.load("models/"+id+".glb",g=>{ clearTimeout(to);
-      g.scene.traverse(m=>{ if(m.isMesh){ m.material=[].concat(m.material).map(o=>{ const low=!Z3||Z3.low, par={color:o.color, map:o.map||null, vertexColors:!!o.vertexColors, side:o.side, transparent:o.transparent, opacity:o.opacity, alphaTest:o.alphaTest};
-          if(!low){ par.normalMap=o.normalMap||null; par.roughness=Math.max(.45,o.roughness==null?.8:o.roughness); par.metalness=0; }
-          const n=low?new T.MeshLambertMaterial(par):new T.MeshStandardMaterial(par);
+  const p=new Promise((res,rej)=>{ const to=setTimeout(()=>rej(new Error("timeout")),20000); MODEL3.loader.load("models/"+(hd?"hd/":"")+id+".glb",g=>{ clearTimeout(to); g.id=id; g.hd=hd;
+      g.scene.traverse(m=>{ if(m.isMesh){ m.material=[].concat(m.material).map(o=>{ const low=!hq, par={color:o.color, map:o.map||null, vertexColors:!!o.vertexColors, side:o.side, transparent:o.transparent, opacity:o.opacity, alphaTest:o.alphaTest};
+          if(!low){ par.normalMap=o.normalMap||null; par.roughness=Math.max(.45,o.roughness==null?.8:o.roughness); par.metalness=0; if(hd&&o.roughnessMap){ par.roughnessMap=o.roughnessMap; par.roughness=1; par.aoMap=o.aoMap||null; } }
+          const n=low?new T.MeshLambertMaterial(par):new T.MeshStandardMaterial(par); if(TINT3[id]) n.color.set(TINT3[id]);
           if(n.normalMap&&o.normalScale) n.normalScale.copy(o.normalScale); if(n.map) n.map.colorSpace=T.SRGBColorSpace; return n; }); if(m.material.length===1) m.material=m.material[0]; m.frustumCulled=false; } });
       g.skinned=false; g.scene.traverse(m=>{ if(m.isSkinnedMesh) g.skinned=true; }); res(g); },undefined,e=>{ clearTimeout(to); rej(e); }); });
   MODEL3.cache[ck]=p; p.catch(()=>{ delete MODEL3.cache[ck]; }); return p; }
@@ -8590,21 +8604,30 @@ function modelLoad(id){ const T=window.THREE, ck=id+((!Z3||Z3.low)?"":"+"); if(M
    POSE3: [Bauchhöhe, Hals-Drehpunkt Höhe, Hals-Drehpunkt vorn (−1..1), Kopf beim Schlafen, Kopf beim Fressen, Art]; Werte als Anteil der Körperhöhe bzw. halben Länge.
    Art: "h" Huftier (legt sich vorn zuerst, steht hinten zuerst auf), "r" Raubtier und Co. (kann sitzen, spielt), "v" Vogel, "k" kauert sich hin, "w" klappt die Flügel ein, "s" im Wasser */
 const POSE3={dog:[.27,.62,.35,.75,.95,"r"],cat:[.26,.62,.3,.7,.8,"r"],pig:[.23,.5,.35,.45,.5,"h"],cow:[.33,.62,.42,.6,.95,"h"],horse:[.38,.6,.3,.65,1.15,"h"],goat:[.35,.6,.35,.6,1.0,"h"],sheep:[.27,.55,.4,.6,.8,"h"],llama:[.33,.5,.35,.35,1.0,"h"],
-  fox:[.42,.7,.3,.8,.9,"r"],wolf:[.38,.68,.3,.75,.85,"r"],badger:[.2,.5,.35,.5,.4,"r"],boar:[.33,.5,.35,.4,.45,"h"],raccoon:[.25,.6,.4,.6,.6,"r"],deer:[.31,.45,.25,.3,.8,"h"],skunk:[.2,.5,.35,.5,.5,"r"],bear:[.25,.55,.35,.55,.6,"r"],hedgehog:[.12,.5,.4,.3,.25,"k"],
-  buffalo:[.28,.6,.4,.45,.7,"h"],hippo:[.2,.5,.35,.35,.35,"h"],otter:[.14,.5,.4,.55,.5,"r"],lion:[.48,.7,.3,.6,.75,"r"],leopard:[.38,.7,.35,.65,.8,"r"],tiger:[.38,.68,.35,.65,.8,"r"],zebra:[.4,.6,.3,.65,1.1,"h"],giraffe:[.33,.5,.2,.2,.75,"h"],elephant:[.38,.65,.4,.2,.2,"h"],camel:[.48,.55,.3,.3,.9,"h"],rhino:[.34,.6,.4,.4,.5,"h"],bison:[.33,.55,.35,.4,.55,"h"],
+  fox:[.33,.66,.3,.8,.9,"r"],wolf:[.38,.68,.3,.75,.85,"r"],badger:[.2,.5,.35,.5,.4,"r"],boar:[.33,.5,.35,.4,.45,"h"],raccoon:[.25,.6,.4,.6,.6,"r"],deer:[.31,.52,.25,.3,.95,"h"],skunk:[.2,.5,.35,.5,.5,"r"],bear:[.25,.55,.35,.55,.6,"r"],hedgehog:[.12,.5,.4,.3,.25,"k"],
+  buffalo:[.28,.6,.4,.45,.7,"h"],hippo:[.19,.55,.3,.35,.35,"h"],otter:[.14,.5,.4,.55,.5,"r"],lion:[.36,.66,.35,.6,.75,"r"],leopard:[.38,.7,.35,.65,.8,"r"],tiger:[.38,.68,.35,.65,.8,"r"],zebra:[.4,.6,.3,.65,1.1,"h"],giraffe:[.34,.55,0,.2,.75,"h"],elephant:[.33,.65,.35,.2,.2,"h"],camel:[.49,.6,.15,.3,.9,"h"],rhino:[.28,.6,.35,.4,.5,"h"],bison:[.33,.55,.35,.4,.55,"h"],
   gorilla:[.26,.65,.2,.4,.5,"r"],polarbear:[.27,.55,.35,.55,.6,"r"],
   chicken:[.28,.55,.2,.5,1.2,"v"],rooster:[.3,.55,.2,.45,1.1,"v"],turkey:[.28,.55,.2,.4,.9,"v"],duck:[.2,.5,.25,.5,.9,"v"],dodo:[.33,.55,.2,.5,.9,"v"],flamingo:[.42,.6,.1,.2,.9,"v"],blackbird:[.22,.6,.25,.5,.9,"v"],parrot:[.24,.65,.25,.4,.7,"v"],owl:[.16,.7,.1,.3,.5,"v"],dove:[.1,.6,.25,.45,.8,"v"],peacock:[.15,.55,.1,.05,.06,"v"],
   rabbit:[0,.6,.3,.2,.3,"k"],mouse:[0,.5,.35,.3,.3,"k"],hamster:[0,.5,.3,.3,.35,"k"],chipmunk:[.05,.55,.3,.35,.4,"k"],beaver:[0,.55,.3,.35,.4,"k"],koala:[0,.65,.2,.35,.35,"k"],panda:[0,.7,.2,.4,.35,"k"],sloth:[0,.6,.3,.2,.2,"k"],monkey:[0,.7,.2,.45,.4,"k"],orangutan:[0,.7,.1,.4,.35,"k"],penguin:[0,.75,.1,.35,.4,"k"],kangaroo:[0,.65,.2,.3,.45,"k"],swan:[0,.5,.4,.3,.6,"k"],crocodile:[.06,.5,.4,0,0,"k"],
-  sauropod:[.36,.5,.3,.3,.7,"h"],trex:[.33,.6,.2,.35,.5,"v"],dragon:[.12,.6,.3,.35,.4,"k"],eagle:[.2,.6,.3,.3,.5,"w"],bat:[.1,.6,.3,.2,.2,"w"],seal:[0,.12,.3,.12,.15,"k"],crab:[.08,.5,.5,0,0,"k"],lobster:[.03,.1,.5,0,0,"k"]};
+  sauropod:[.36,.5,.3,.3,.7,"h"],trex:[.33,.6,.2,.35,.5,"v"],dragon:[.12,.6,.3,.35,.4,"k"],eagle:[.2,.6,.3,.3,.5,"w"],bat:[.1,.6,.3,.2,.2,"w"],seal:[0,.4,.3,.25,.2,"k"],crab:[.08,.5,.5,0,0,"k"],lobster:[.03,.1,.5,0,0,"k"]};
 const POSE0=[0,.5,.4,0,0,"s"];
+/* Fell-Länge (Anteil der Höhe), Dichte, wie stark es nach hinten unten liegt */
+const FUR_N=12, FUR3={sheep:[.04,62,.3,.05],bear:[.03,80],polarbear:[.032,75],wolf:[.034,85],dog:[.034,75],cat:[.022,110],fox:[.03,95],lion:[.022,95],tiger:[.02,100],leopard:[.016,120],panda:[.032,85],gorilla:[.028,85],orangutan:[.045,75,1.5],monkey:[.03,95],koala:[.035,90,.6],rabbit:[.03,100],hamster:[.035,100,.7],mouse:[.022,120],chipmunk:[.028,110],beaver:[.03,95],otter:[.024,110],raccoon:[.032,90],badger:[.035,85],skunk:[.04,85],boar:[.03,75],bison:[.035,70],llama:[.034,75,.7],sloth:[.045,75,1.4],camel:[.018,90],goat:[.022,90],deer:[.012,130],seal:[.008,170],kangaroo:[.016,115],cow:[.007,170],horse:[.006,190]};
+const LEG3="uniform vec4 uL; uniform float uA2; vec2 leg3(float t,float a){ float p=fract(t); if(p<.62) return vec2(mix(a,-a,p/.62),0.); float s=(p-.62)/.38; return vec2(mix(-a,a,s*s*(3.-2.*s)),sin(s*3.1416)*1.05); }\n";
+/* Wo stehen die Beine? Aus den untersten Punkten des Modells: Mitte vorn, Mitte hinten */
+function legFind(g,U,kind,po,H,Z){ U.uA2={value:0}; if(kind!=="walk"&&kind!=="biped") return; const T=window.THREE, v=new T.Vector3(), B=Math.max(.16,po[0])*H; let f=[0,0], b=[0,0];
+  g.scene.traverse(m=>{ if(!m.isMesh) return; const p=m.geometry.attributes.position; for(let i=0;i<p.count;i+=3){ v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld); if(v.y>B*.4) continue; const q=v.z>0?f:b; q[0]+=v.z; q[1]++; } });
+  const L=U.uL.value; L.set(f[1]?f[0]/f[1]:.5*Z, b[1]?b[0]/b[1]:-.5*Z, B*1.12, kind==="walk"?.4:.5); }
 function bendModel(g, kind, id){ if(g.bend) return g.bend; const T=window.THREE, po=POSE3[id]||POSE0; g.scene.updateMatrixWorld(true);
   const bx=new T.Box3().setFromObject(g.scene), H=bx.max.y-bx.min.y, Z=Math.max(.05,(bx.max.z-bx.min.z)/2);
   /* uP: Beine vorn/hinten eingeklappt, Kopf gesenkt, Kopf gedreht · uQ: Atem, Schwanz, Körperbiegung, – · uK: Bauch, Drehpunkt y, z, halbe Länge */
   const v4=(x,y,z,w)=>({x,y,z,w,set(a,b,c,d){ this.x=a; this.y=b; this.z=c; this.w=d; }});
-  const U=g.bend={uT:{value:0}, uA:{value:0}, uH:{value:H}, uP:{value:v4(0,0,0,0)}, uQ:{value:v4(0,0,0,0)}, uK:{value:v4(po[0]*H, po[1]*H, po[2]*Z, Z)}};
+  const U=g.bend={uT:{value:0}, uA:{value:0}, uH:{value:H}, uP:{value:v4(0,0,0,0)}, uQ:{value:v4(0,0,0,0)}, uK:{value:v4(po[0]*H, po[1]*H, po[2]*Z, Z)}, uL:{value:v4(.5*Z,-.5*Z,.3*H,.42)}, uF:{value:v4(0,60,0,0)}};
+  legFind(g,U,kind,po,H,Z);
   const walk={fish:"float f=clamp(.5-q.z,0.,1.); q.x+=sin(uT*1.3+q.z*5.)*(.012+.085*f*f);", fluke:"float f=clamp(.5-q.z,0.,1.); q.y+=sin(uT+q.z*4.)*(.01+.085*f*f);",
-    walk:"float f=1.-smoothstep(.0,max(.3*uH,uK.x*1.45),q.y); float w=uT+(q.x*q.z>0.?0.:3.1416); q.z+=sin(w)*f*uA*.13*uH; q.y+=max(0.,cos(w))*f*uA*.05*uH; q.y+=abs(sin(uT))*uA*.012*uH*(1.-f);",
-    biped:"float f=1.-smoothstep(.0,max(.16*uH,uK.x*1.25),q.y); float w=uT+(q.x>0.?0.:3.1416); q.z+=sin(w)*f*uA*.12*uH; q.y+=max(0.,cos(w))*f*uA*.06*uH;",
+    /* Beine mit Hüfte und Knie: Fuß steht 62 % der Zeit am Boden und schiebt nach hinten, dann hebt er ab und schwingt vor. Schritt: vier Takte, Trab: über Kreuz. */
+    walk:LEG3+"float fr=step(uL.x*.5+uL.y*.5,q.z), pz=mix(uL.y,uL.x,fr), sp=max(.05,abs(uL.x-uL.y)); float o=(q.x>0.?0.:.5)+fr*mix(.25,.5,uA2); vec2 lg=leg3(uT+o,uL.w); float l=max(0.,uL.z-q.y), l2=max(0.,uL.z*.5-q.y); float g=uA*smoothstep(0.,.035*uH,abs(q.x))*(1.-smoothstep(.42,.62,abs(q.z-pz)/sp)); q.z+=g*(sin(lg.x)*l-sin(lg.y)*l2*mix(.75,1.15,1.-fr)); q.y+=g*(l*(1.-cos(lg.x))+l2*(1.-cos(lg.y))); float bw=1.-smoothstep(0.,uL.z,l); q.y+=uA*bw*(sin(uT*12.566)*.008+.004)*uH; q.x+=uA*bw*sin(uT*6.283)*.010*uH; q.y+=uA*bw*smoothstep(uK.z,uK.w,q.z)*sin(uT*12.566+.9)*.022*uH;",
+    biped:LEG3+"float o=q.x>0.?0.:.5; vec2 lg=leg3(uT+o,uL.w); float l=max(0.,uL.z-q.y), l2=max(0.,uL.z*.5-q.y); float g=uA*smoothstep(0.,.02*uH,abs(q.x)); q.z+=g*(sin(lg.x)*l-sin(lg.y)*l2); q.y+=g*(l*(1.-cos(lg.x))+l2*(1.-cos(lg.y))); float bw=1.-smoothstep(0.,uL.z,l); q.y+=uA*bw*abs(sin(uT*6.283))*.014*uH; q.z+=uA*bw*smoothstep(uK.y,uH,q.y)*sin(uT*12.566)*.035*uH;",
     jelly:"float f=clamp(1.-q.y/uH,0.,1.); q.xz*=1.+sin(uT*.8-f*2.5)*.09*smoothstep(.02,.4,f); q.y+=sin(uT*.8)*.03*uH*(1.-f); q.x+=sin(uT*.55+q.y*7.)*.05*uH*f*f; q.z+=cos(uT*.47+q.y*6.)*.05*uH*f*f;"}[kind]||"";
   const wing=po[5]==="w"?"float ax=abs(q.x), wx=max(0.,ax-.18*uH), fo=max(uP.x,uP.y); q.y+=sin(uT*1.1)*wx*.55*(1.-fo); q.x=sign(q.x)*(ax-wx*.72*fo); q.y-=wx*.18*fo; q.z-=wx*.25*fo;":"";
   const pose=po===POSE0?"":wing+`
@@ -8616,9 +8639,14 @@ function bendModel(g, kind, id){ if(g.bend) return g.bend; const T=window.THREE,
     q.y=q.y<B?q.y*mix(1.,.22,L):q.y-B*.78*L; q.z+=leg*L*B*(zr>0.?.55:.35); q.x*=1.+leg*L*.45;
     ${po[0]<.13&&po[5]!=="v"?"q.y*=1.-.24*L; q.xz*=1.+.07*L;":""}
     q.x*=1.+(1.-leg)*(L*.04+uQ.x*.025); q.y+=uQ.x*.01*uH*(1.-leg)*smoothstep(0.,.5*uH,q.y); q.y=max(q.y,mix(-1.,.012*uH,step(.02,L)));`;
-  const code=walk+pose;
-  g.bendFix=(o,N,I,dep)=>{ const c=dep?new T.MeshDepthMaterial({depthPacking:3201}):o.clone(); c.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,U,{uN:N,uI:I}); sh.vertexShader="uniform float uT,uA,uH; uniform vec4 uP,uQ,uK; uniform mat4 uN,uI;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n{ vec3 q=(uN*vec4(transformed,1.)).xyz; "+code+" transformed=(uI*vec4(q,1.)).xyz; }"); }; c.customProgramCacheKey=()=>"bend-"+kind+(po===POSE0?"0":po[5]+(po[0]<.13))+(dep?"d":""); return c; };
-  g.scene.traverse(m=>{ if(!m.isMesh) return; const N={value:m.matrixWorld.clone()}, I={value:m.matrixWorld.clone().invert()};
+  const code=walk.replace(LEG3,"")+pose, vor=walk.startsWith(LEG3)?LEG3:"";
+  /* Fell: zwölf dünne Hüllen übereinander, jede zeigt nur noch die Haare, die so lang sind. Augen, Nase und Hufe (glatt) bleiben frei. */
+  g.furFix=(o,N,I,fu)=>{ const c=o.clone(); c.normalMap=null; c.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,U,{uN:N,uI:I}); sh.vertexShader=vor+"uniform float uT,uA,uH; uniform vec4 uP,uQ,uK; uniform mat4 uN,uI; varying float vK; varying vec3 vFp;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+{ vK=(float(gl_InstanceID)+1.)/${FUR_N}.; vec3 q=(uN*vec4(transformed,1.)).xyz; vFp=q; vec3 fn=normalize(mat3(uN)*normal); float fl=${fu[0].toFixed(4)}*mix(.4,1.,smoothstep(.06,.36,q.y/uH)); q+=(fn*vK+vec3(sin(uT*.0+q.y*23.)*.12,-.55,-.4)*vK*vK*${(fu[2]||1).toFixed(2)})*fl; ${code} transformed=(uI*vec4(q,1.)).xyz; }`);
+      sh.fragmentShader="varying float vK; varying vec3 vFp;\nfloat fh(vec3 p){ p=fract(p*vec3(.1031,.11369,.13787)); p+=dot(p,p.yzx+19.19); return fract((p.x+p.y)*p.z); }\n"+sh.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+{ vec3 fc=vFp*${fu[1].toFixed(1)}, fi=floor(fc), fd=fract(fc)-.5; float fr=fh(fi+7.); ${fu[3]?`if(dot(diffuseColor.rgb,vec3(.333))<${fu[3]}&&vK>.15) discard;`:""} if(fr*.85+.15<vK||length(fd+(fr-.5)*.3)>.72-.5*vK) discard; diffuseColor.rgb*=mix(.72,1.18,vK)*(.86+.28*fh(fi+31.)); }`).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\n #ifdef USE_ROUGHNESSMAP\n if(roughnessFactor<.42) discard;\n roughnessFactor=1.;\n #endif"); }; c.customProgramCacheKey=()=>"fur-"+kind+po[5]+(po[0]<.13)+fu.join(); return c; };
+  g.bendFix=(o,N,I,dep)=>{ const c=dep?new T.MeshDepthMaterial({depthPacking:3201}):o.clone(); c.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,U,{uN:N,uI:I}); sh.vertexShader=vor+"uniform float uT,uA,uH; uniform vec4 uP,uQ,uK; uniform mat4 uN,uI;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n{ vec3 q=(uN*vec4(transformed,1.)).xyz; "+code+" transformed=(uI*vec4(q,1.)).xyz; }"); }; c.customProgramCacheKey=()=>"bend-"+kind+(po===POSE0?"0":po[5]+(po[0]<.13))+(dep?"d":""); return c; };
+  g.scene.traverse(m=>{ if(!m.isMesh) return; const N={value:m.matrixWorld.clone()}, I={value:m.matrixWorld.clone().invert()}; if(g.hd&&FUR3[id]&&!Array.isArray(m.material)) (g.fur=g.fur||new Map()).set(m.geometry,g.furFix(m.material,N,I,FUR3[id]));
     m.material=Array.isArray(m.material)?m.material.map(o=>g.bendFix(o,N,I)):g.bendFix(m.material,N,I); (g.bendDepth=g.bendDepth||[]).push(g.bendFix(null,N,I,true)); });
   return U; }
 /* Vögel mit angelegten Flügeln laufen und hüpfen am Boden, statt mit geschlossenen Flügeln zu schweben */
@@ -8636,12 +8664,17 @@ function buildModelAnimal(e, g){ const T=window.THREE, def=M3[e], h=def[1], sp=a
     if(ct){ const tl=new T.Group(); tl.position.set(0,.5*s,-.48*s); tl.add(mesh("sph",[.12],ct,0,0,-.08*s,s,s,1.6*s)); body.add(tl); P.tail=tl; }
     const hd=new T.Group(); hd.position.set(0,.62*s,.34*s); inst.scale.setScalar(.72*s); inst.position.y=-.1*s; hd.add(inst); body.add(hd); P.head=hd; root.add(shadowBlob(.5*s)); }
   else { inst.scale.setScalar(h); body.add(inst); if(!FLY3(e)) root.add(shadowBlob(Math.min(1.5,foot*h*.32+.1))); else { P.shadow=shadowBlob(Math.min(1,foot*h*.4)); root.add(P.shadow); } }
+  if(g.fur&&!def[2]) inst.traverse(m=>{ if(m.isMesh&&g.fur.has(m.geometry)) (P.furSrc=P.furSrc||[]).push([m,g.fur.get(m.geometry)]); });
   let mixer=null, acts={}; if(g.animations&&g.animations.length){ mixer=new T.AnimationMixer(inst); g.animations.forEach(c=>{ acts[c.name]=mixer.clipAction(c); }); }
   const under=(HAB3[Z3&&Z3.hid]||{}).under; const swim=under && !["🦀","🦞"].includes(e);
   if(FLY3(e)) root.userData.floatY=1.4+Math.random()*1.2; else if(swim) root.userData.floatY=.8+Math.random()*2;
   if(swim) P.swim=1;
   if(Z3&&!Z3.low&&!under){ let k=0; inst.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; if(bend&&g.bendDepth[k]) m.customDepthMaterial=g.bendDepth[k]; k++; } }); }
-  return {root, P, sp, mixer, acts, h, fly:FLY3(e), swim, bend, pose, foot:foot*h, gait:gaitOf(e)}; }
+  const ht=def[2]?h:Math.max(.05,(box.max.y-box.min.y)*h); if(e==="🦥"&&Z3&&Z3.U) root.add(window.UMWELT.ast(Z3.U,foot*h,ht*.97));
+  return {root, P, sp, mixer, acts, h, ht, fly:FLY3(e), swim, bend, pose:e==="🦥"?null:pose, foot:foot*h, gait:gaitOf(e)}; }
+/* Fell nur bei Tieren zeigen, die nah an der Kamera sind (höchstens drei zugleich) */
+function furShow(A,on){ const P=A.P; if(!P||!P.furSrc||(!on&&!P.fur)||P.furOn===on) return; P.furOn=on; if(!P.fur){ const T=window.THREE, M=new T.Object3D().matrix; P.fur=P.furSrc.map(([m,mat])=>{ const f=new T.InstancedMesh(m.geometry,mat,FUR_N); for(let i=0;i<FUR_N;i++) f.setMatrixAt(i,M); f.position.copy(m.position); f.quaternion.copy(m.quaternion); f.scale.copy(m.scale); f.frustumCulled=false; f.raycast=()=>{}; f.receiveShadow=m.receiveShadow; m.parent.add(f); return f; }); } P.fur.forEach(f=>f.visible=on); }
+function furTick(L,cam){ if(Z3.low){ L.forEach(A=>furShow(A,false)); return; } const c=cam.position; const q=L.filter(A=>A.P&&A.P.furSrc).map(A=>[Math.hypot(A.root.position.x-c.x,A.root.position.y+A.h*.5-c.y,A.root.position.z-c.z)/(2.2+A.h*2.4),A]).sort((a,b)=>a[0]-b[0]); q.forEach(([d,A],i)=>furShow(A,i<3&&d<(A.P.furOn?1.15:1))); }
 function playAct(A, name, fade){ if(!A.mixer) return false; const a=A.acts[name]; if(!a) return false; if(A.cur===a) return true;
   a.reset(); a.setLoop(name==="jump"?window.THREE.LoopOnce:2201, name==="jump"?1:Infinity); a.clampWhenFinished=name==="jump"; a.enabled=true; a.setEffectiveWeight(1); a.play();
   if(A.cur) A.cur.crossFadeTo(a, fade||.25, false); A.cur=a; return true; }
@@ -8649,7 +8682,7 @@ function tickModel(A, dt, t, moving){ const r=A.root, P=A.P, body=P.body, ph=A.p
   if(A.mixer){ const want=A.hopT>0&&A.acts.jump?"jump":A.swim&&A.acts.swim?"swim":moving&&A.acts.walk?"walk":A.state==="eat"&&A.acts.eat?"eat":A.acts.idle?"idle":(A.acts.swim?"swim":Object.keys(A.acts)[0]);
     playAct(A,want); A.mixer.update(dt*(1-.8*A.rest)*(moving?A.run||1:1)); }
   const animated=!!(A.gait||(A.mixer&&(A.acts.walk||A.acts.swim))), hopper=!animated&&HOP3.includes(A.a.e);
-  if(A.bend){ const U=A.bend; U.uT.value+=dt*(A.swim?(moving?5:2.4)*(1-.6*A.rest):(A.fly?13:8*(A.run||1)/Math.max(.6,Math.sqrt(h)))); U.uA.value+=((moving?1:0)-U.uA.value)*Math.min(1,dt*6); zbApply(A,dt,t); }
+  if(A.bend){ const U=A.bend; const lk=!A.swim&&!A.fly&&(A.gait==="walk"||A.gait==="biped"); U.uA2.value+=((A.run>1?1:0)-U.uA2.value)*Math.min(1,dt*3); if(lk){ const ho=U.uL.value; U.uT.value+=moving?dt*Math.min(3.2,A.speed*(A.run||1)*.62/(2*Math.sin(ho.w)*ho.z*h*(A.rs||1))):0; } else U.uT.value+=dt*(A.swim?(moving?5:2.4)*(1-.6*A.rest):(A.fly?13:8*(A.run||1)/Math.max(.6,Math.sqrt(h)))); U.uA.value+=((moving?1:0)-U.uA.value)*Math.min(1,dt*6); zbApply(A,dt,t); }
   /* Bewegung für Modelle ohne eigene Lauf-Animation: watscheln, wippen, hüpfen (beim Absprung gestreckt, bei der Landung gestaucht) */
   let bob=0; body.rotation.set(0,0,0); body.scale.set(1,1,1);
   if(A.fly){ const w=1-A.rest; bob=Math.sin(t*2+A.phase0)*.25*w; body.rotation.z=(Math.sin(t*1.3+A.phase0)*.12-(A.po?A.po.cv*.5:0))*w; if(!animated&&A.sp.t==="bug"){ const fl=1+Math.sin(t*28)*.12*w; P.model.scale.x=(P.model.userData.sx||(P.model.userData.sx=P.model.scale.x))*fl; } }
@@ -8846,7 +8879,7 @@ const DECOR=[
  ["fence","🪵","Zaun",8], ["tree","🌳","Baum",10], ["pine","🌲","Tanne",10], ["bush","🌿","Busch",5], ["flowers","🌼","Blumen",4], ["hay","🌾","Heuballen",6],
  ["barn","🛖","Stall",40], ["trough","🪣","Futtertrog",8], ["pond","💧","Teich",20], ["rock","🪨","Felsen",6], ["palm","🌴","Palme",12], ["cactus","🌵","Kaktus",8],
  ["ice","🧊","Eisscholle",10], ["coral","🪸","Koralle",10], ["mush","🍄","Pilz",4], ["house","🏠","Tierhaus",25], ["bench","🪑","Bank",8], ["lamp","💡","Laterne",8]];
-function buildDecor(k){ const T=window.THREE, g=new T.Group();
+function buildDecor(k){ const T=window.THREE, g=new T.Group(); if(Z3&&Z3.U&&window.UMWELT.deko(Z3.U,k,g)) return g;
   if(k==="fence"){ for(let i=0;i<3;i++) g.add(mesh("box",[.1,.7,.1],"#8a5a2b",-1+i,.35,0)); [0.25,.55].forEach(y=>g.add(mesh("box",[2.1,.08,.06],"#a0703a",0,y,0))); }
   else if(k==="tree"){ g.add(mesh("cyl",[.12,.18,1.2],"#7a4a24",0,.6,0)); g.add(mesh("ico",[.75],"#3f9b45",0,1.55,0)); g.add(mesh("ico",[.5],"#4fb055",.35,1.3,.2)); }
   else if(k==="pine"){ g.add(mesh("cyl",[.1,.14,.6],"#6a4020",0,.3,0)); [0,1,2].forEach(i=>g.add(mesh("cone",[.75-i*.2,.8],"#2e7d4f",0,.8+i*.45,0))); }
@@ -8902,6 +8935,7 @@ function zbNext(A){ const L=Z3.animals, n=L.length, rest=L.filter(B=>B!==A&&["li
   const q=[["walk",30],["eat",17],["look",10]]; if(k==="r") q.push(["sit",11],["play",9]); if(k==="k") q.push(["play",7]); if(k==="h") q.push(["shake",5],["play",3]); if(k==="v"||k==="r") q.push(["shake",5]);
   if(can){ q.push(["lie",15],["sleep",10]); if(zbFits(A)&&Z3.home.slots.some(s=>!s.A)) q.push(["home",17]); }
   let x=Math.random()*q.reduce((a,b)=>a+b[1],0), st="walk"; for(const [s,w] of q){ x-=w; if(x<=0){ st=s; break; } }
+  if(A.a.e==="🦥") st=["look","eat","sleep"][Math.floor(Math.random()*3)];   // hängt am Ast und bleibt dort
   if(st==="home"){ zbHome(A); return; }
   if(st==="walk"){ const a=Math.random()*6.283, r=zbR(1,7.4); zbGo(A,Math.cos(a)*r,Math.sin(a)*r); return; }
   if(st==="play"){ if(k==="r"){ zbSet(A,"play",1.5); A.sub="bow"; } else { zbSet(A,"play",.1); A.sub="run"; } return; }
@@ -8925,6 +8959,7 @@ function zbStep(A,dt){ const r=A.root, room=Z3.room; if(A.phase0==null) A.phase0
   else if(A.state==="turn"){ const da=zbAng(A.face()-r.rotation.y); r.rotation.y+=Math.max(-2.2*dt,Math.min(2.2*dt,da*Math.min(1,dt*5))); moving=Math.abs(da)>.12; if(!moving||A.timer<=0){ const f=A.then; A.then=null; if(f) f(); else zbSet(A,"idle",1); } }
   else if(A.state==="play"&&A.sub==="bow"&&A.timer<=0){ A.sub="run"; }
   else if(A.state==="play"&&A.sub==="run"){ const a=Math.random()*6.283, q=room?1.5:zbR(3,7); zbGo(A,Math.cos(a)*q,Math.sin(a)*q,()=>{ zbSet(A,Math.random()<.5?"sit":"look",3); },true); }
+  else if(A.timer<=0&&!room&&Z3.foc&&Z3.foc.A===A&&!A.swim&&!A.fly){ if(A.state==="lie"||A.state==="sleep") A.timer=5; else { const k=(A.pose||POSE0)[5], q=["look","eat","look"]; if(k==="r") q.push("sit"); zbSet(A,q[Math.floor(Math.random()*q.length)],zbR(4,7)); } }
   else if(A.timer<=0&&!room) zbNext(A);
   else if(A.timer<=0&&room) zbSet(A,A.stay||"look",zbR(3,8));
   zbIdle(A,dt); return moving; }
@@ -8955,7 +8990,7 @@ function shadeHex(hex,f){ const m=shade(hex,f).match(/\d+/g).map(Number); return
 /* Behausung aufstellen. Der frühere Stall-Kasten vom Bauernhof wird dabei ersetzt, gekaufte Deko bleibt stehen. */
 function homeAdd(S,hid){ const d=HOME3[hid]||HOME3.hof; if(!S.h){ const i=hid==="hof"?S.d.findIndex(x=>x[0]==="barn"&&Math.abs(x[1]+4)<.01&&Math.abs(x[2]+4)<.01):-1; if(i>=0) S.d.splice(i,1); S.h=[...d.at,Math.atan2(-d.at[0],-d.at[1])];
     /* was im Eingang oder in der Behausung steht, rückt zur Seite */ const a=S.h[2], fx=d.at[0]+Math.sin(a)*d.D*.7, fz=d.at[1]+Math.cos(a)*d.D*.7, m=d.W*.5+.9; S.d.forEach(x=>{ const vx=x[1]-fx, vz=x[2]-fz; if(x[0]==="pond"||Math.hypot(vx,vz)>=m&&Math.hypot(x[1]-d.at[0],x[2]-d.at[1])>=m) return; const side=vx*Math.cos(a)-vz*Math.sin(a)<0?-1:1, q=d.W*.5+1.5; x[1]=Math.max(-8,Math.min(8,round(d.at[0]+Math.cos(a)*q*side+Math.sin(a)*.4,2))); x[2]=Math.max(-8,Math.min(8,round(d.at[1]-Math.sin(a)*q*side+Math.cos(a)*.4,2))); }); }
-  const g=buildHome(hid); g.position.set(S.h[0],0,S.h[1]); g.rotation.y=S.h[2]; g.userData.home=1; g.userData.decor=S.h.decor||["home",...S.h]; if(!Z3.low&&!(HAB3[hid]||{}).under) g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } });
+  const g=buildHome(hid); if(Z3.U) window.UMWELT.kleide(Z3.U,g,d); g.position.set(S.h[0],0,S.h[1]); g.rotation.y=S.h[2]; g.userData.home=1; g.userData.decor=S.h.decor||["home",...S.h]; if(!Z3.low&&!(HAB3[hid]||{}).under) g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } });
   Z3.sc.add(g); Z3.home={g,...d,R:Math.max(d.W,d.D)*.52,maxH:d.H-.15,maxL:d.W*.62,slots:[-1,0,1].map(i=>({x:i*(d.W/2-.75),z:.12+(i?0:.14),A:null}))}; }
 
 /* ================================================================
@@ -8981,27 +9016,28 @@ function plankTex(col,S,vert){ const T=window.THREE, c=document.createElement("c
   const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; return t; }
 function rockTex(col,S){ const T=window.THREE, c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d"); x.fillStyle=col; x.fillRect(0,0,S,S); for(let i=0;i<90;i++){ x.globalAlpha=.35; x.fillStyle=shade(col,(Math.random()-.5)*.45); const a=Math.random()*S,b=Math.random()*S,r=S*zbR(.03,.13); x.beginPath(); for(let k=0;k<6;k++){ const q=k*1.05+Math.random()*.4; x.lineTo(a+Math.cos(q)*r,b+Math.sin(q)*r*.7); } x.fill(); } const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; return t; }
 /* Werkzeuge */
-function toolMesh(k,R){ const g=new window.THREE.Group(), stick=(l,c)=>{ const m=mesh("cyl",[.035,.04,1.7],c,0,.95,.42); m.rotation.x=.5; g.add(m); };
+function toolMesh(k,R){ const g=new window.THREE.Group(); if(Z3.U&&k!=="stroh"){ const m=window.UMWELT.stell(Z3.U,k,2.2,0,.04,0,0); m.rotation.x=.55; g.add(m); g.visible=false; return g; } const stick=(l,c)=>{ const m=mesh("cyl",[.035,.04,1.7],c,0,.95,.42); m.rotation.x=.5; g.add(m); };
   if(k==="gabel"){ stick(1.7,"#b07a3e"); g.add(mesh("box",[.5,.05,.06],"#6f7885",0,.16,.02)); [-.21,-.07,.07,.21].forEach(x=>{ const m=mesh("box",[.035,.035,.46],"#8d97a5",x,.09,-.2); m.rotation.x=.18; g.add(m); }); }
   else if(k==="besen"){ stick(1.7,"#c98a45"); g.add(mesh("box",[.78,.1,.16],"#8a5a2b",0,.2,0)); g.add(mesh("box",[.76,.18,.13],"#e0b040",0,.09,0)); }
   else if(R.th.n==="Eishöhle"||R.th.n==="Grotte"){ g.add(mesh("cyl",[.24,.18,.34],"#4a90d9",0,.35,0)); g.add(mesh("sph",[.21],R.bed,0,.5,0,1,.5,1)); } else { for(let i=0;i<16;i++){ const m=mesh("box",[.6,.035,.035],shadeHex(R.bed,i%2?.15:-.12),(Math.random()-.5)*.3,.25+Math.random()*.28,(Math.random()-.5)*.35); m.rotation.set(0,Math.random()*3,(Math.random()-.5)*.6); g.add(m); } }
   g.visible=false; return g; }
 function pileMesh(R,s){ const g=new window.THREE.Group(); for(let i=0;i<5;i++) g.add(mesh("sph",[.2],shadeHex(R.th.dc,(i%3-1)*.12),Math.cos(i*1.4)*.14*(i?1:0),.1+(i?0:.1),Math.sin(i*1.4)*.13*(i?1:0),1.1,.7,1)); for(let i=0;i<(R.th.n==="Eishöhle"||R.th.n==="Grotte"?0:6);i++){ const m=mesh("box",[.34,.02,.03],shadeHex(R.bed,-.15),(Math.random()-.5)*.4,.16+Math.random()*.1,(Math.random()-.5)*.4); m.rotation.set(Math.random()*.5,Math.random()*3,Math.random()*.4); g.add(m); } g.scale.setScalar(s||1); return g; }
-function roomOpen(){ const T=window.THREE, P=Z3.P, hid=Z3.hid, th=ROOM3[hid]||ROOM3.hof, hd=HOME3[hid]||HOME3.hof, L=HAB3[hid]||HAB3.hof, low=Z3.low, asp=Z3.cam.aspect, por=asp<.85; if(Z3.room) return;
+function roomOpen(){ const T=window.THREE, P=Z3.P, hid=Z3.hid, th=ROOM3[hid]||ROOM3.hof, hd=HOME3[hid]||HOME3.hof, L=HAB3[hid]||HAB3.hof, low=Z3.low, asp=Z3.cam.aspect, por=asp<.85; if(Z3.room) return; camFree();
   const W=por?5:7.4, D=por?6.2:5, H=3, sc=new T.Scene(), R=Z3.room={sc,th,bed:hd.bed,W,D,H,por,step:0,piles:[],load:null,tool:null,fx:[],t:0,dirty:!stallDone(P,hid),animals:[]}; $("z3panel").style.display="none"; Z3.ov.classList.add("inside"); document.body.classList.add("install");
   const rocky=hd.t==="dome"; sc.background=new T.Color(L.under?"#123b63":rocky?"#2a2622":"#33261a"); if(L.under) sc.fog=new T.Fog("#1f5f9c",9,26);
   sc.add(new T.HemisphereLight(L.under?"#cfeaff":hid==="polar"?"#f2f8ff":"#fff6e6",L.under?"#335577":hid==="polar"?"#8fa6b8":"#9a7a55",low?1.5:1.7)); const dl=new T.DirectionalLight(L.under?"#cfeaff":hid==="polar"?"#ffffff":"#fff0d0",low?1.1:2); dl.position.set(-3,7,5); sc.add(dl);
   if(!low&&!L.under){ dl.castShadow=true; const c=dl.shadow.camera; c.left=c.bottom=-5; c.right=c.top=5; c.near=1; c.far=16; dl.shadow.mapSize.set(1024,1024); dl.shadow.bias=-.0006; dl.shadow.normalBias=.03; }
-  const S=low?256:512, wt=rocky?rockTex(th.wl,S):plankTex(th.wl,S,true), ft=rocky?rockTex(th.fl,S):plankTex(th.fl,S,false), lam=o=>new T.MeshLambertMaterial(o), add=(geo,mat,x,y,z,rx,ry)=>{ const m=new T.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,0); m.receiveShadow=!low; sc.add(m); return m; };
-  R.floor=add(new T.PlaneGeometry(W,D),lam({map:ft}),0,0,0,-Math.PI/2); add(new T.PlaneGeometry(W,H),lam({map:wt}),0,H/2,-D/2); add(new T.PlaneGeometry(D,H),lam({map:wt}),-W/2,H/2,0,0,Math.PI/2); add(new T.PlaneGeometry(D,H),lam({map:wt}),W/2,H/2,0,0,-Math.PI/2);
+  const S=low?256:512, UI=Z3.U?window.UMWELT.innen(Z3.U,rocky,{...th,bed0:hd.bed}):null, wt=UI?null:rocky?rockTex(th.wl,S):plankTex(th.wl,S,true), ft=UI?null:rocky?rockTex(th.fl,S):plankTex(th.fl,S,false), lam=o=>new T.MeshLambertMaterial(o), add=(geo,mat,x,y,z,rx,ry)=>{ const m=new T.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,0); m.receiveShadow=!low; sc.add(m); return m; };
+  if(UI) R.bed=UI.bett; const wm=()=>UI?UI.wand:lam({map:wt}); if(UI&&Z3.sc.environment){ sc.environment=Z3.sc.environment; sc.environmentIntensity=.45; sc.children[0].intensity=.95; }
+  R.floor=add(new T.PlaneGeometry(W,D),UI?UI.boden:lam({map:ft}),0,0,0,-Math.PI/2); add(new T.PlaneGeometry(W,H),wm(),0,H/2,-D/2); add(new T.PlaneGeometry(D,H),wm(),-W/2,H/2,0,0,Math.PI/2); add(new T.PlaneGeometry(D,H),wm(),W/2,H/2,0,0,-Math.PI/2);
   const wood=shadeHex(th.wl,-.25); if(!rocky){ [-1,1].forEach(s=>sc.add(mesh("box",[.18,H,.18],wood,s*(W/2-.09),H/2,-D/2+.09))); sc.add(mesh("box",[W,.2,.2],wood,0,H-.1,-D/2+.1)); } else for(let i=0;i<9;i++) sc.add(mesh("dode",[zbR(.3,.6)],shadeHex(th.wl,(i%3-1)*.12),(i%2?1:-1)*(W/2-.05),zbR(.1,H),-D/2+.4+i*D/12));
-  /* Fenster mit Himmel */ sc.add(mesh("box",[1.5,1.05,.08],rocky?shadeHex(th.wl,.15):"#f3ead8",por?-1.1:-1.9,1.95,-D/2+.04)); const sky=add(new T.PlaneGeometry(1.28,.84),new T.MeshBasicMaterial({color:L.under?"#4fb0e8":petAsleep()?"#24356b":L.sky}),por?-1.1:-1.9,1.95,-D/2+.09); if(!rocky){ sc.add(mesh("box",[.06,.84,.05],"#f3ead8",sky.position.x,1.95,-D/2+.1)); sc.add(mesh("box",[1.28,.06,.05],"#f3ead8",sky.position.x,1.95,-D/2+.1)); }
+  /* Fenster mit Himmel */ sc.add(mesh("box",[1.5,1.05,.08],rocky?shadeHex(th.wl,.15):"#f3ead8",por?-1.1:-1.9,1.95,-D/2+.04)); const sky=add(new T.PlaneGeometry(1.28,.84),new T.MeshBasicMaterial(UI&&UI.fenster&&!petAsleep()?{map:UI.fenster,toneMapped:false}:{color:L.under?"#4fb0e8":petAsleep()?"#24356b":L.sky}),por?-1.1:-1.9,1.95,-D/2+.09); if(!rocky){ sc.add(mesh("box",[.06,.84,.05],"#f3ead8",sky.position.x,1.95,-D/2+.1)); sc.add(mesh("box",[1.28,.06,.05],"#f3ead8",sky.position.x,1.95,-D/2+.1)); }
   /* Futterraufe und Laterne */ if(!L.under&&hid!=="polar"){ const rk=new T.Group(); for(let i=0;i<6;i++) rk.add(mesh("box",[.04,.6,.04],wood,-.6+i*.24,.05,.15)); rk.add(mesh("box",[1.35,.4,.24],R.bed,0,.12,0)); rk.position.set(por?1.2:2,1.15,-D/2+.2); sc.add(rk); } if(!L.under){ sc.add(mesh("cyl",[.09,.09,.22],"#ffe9a0",0.15,2.5,-D/2+.4)); sc.add(mesh("cone",[.16,.12],"#3a3f4a",.15,2.66,-D/2+.4)); }
   /* Boden: Einstreu-Schicht und Schmutz-Schicht, beide werden mit dem Finger verändert */
-  const layer=(y,o)=>{ const c=document.createElement("canvas"); c.width=256; c.height=Math.round(256*D/W); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; const m=new T.Mesh(new T.PlaneGeometry(W,D),lam({map:t,transparent:true,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=y; m.receiveShadow=!low; m.renderOrder=o; sc.add(m); return {c,x:c.getContext("2d"),t}; };
-  R.bedL=layer(.012,1); R.dirtL=layer(.02,2); R.nx=por?9:12; R.nz=por?11:8; R.cells=new Uint8Array(R.nx*R.nz);
+  const layer=(y,o,streu)=>{ const c=document.createElement("canvas"); c.width=256; c.height=Math.round(256*D/W); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; const m=new T.Mesh(new T.PlaneGeometry(W,D),streu&&UI?UI.streu(t):lam({map:t,transparent:true,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=y; m.receiveShadow=!low; m.renderOrder=o; sc.add(m); return {c,x:c.getContext("2d"),t}; };
+  R.bedL=layer(.012,1,true); R.dirtL=layer(.02,2); R.nx=por?9:12; R.nz=por?11:8; R.cells=new Uint8Array(R.nx*R.nz);
   const N=low?170:340, sm=lam({color:"#ffffff"}); R.straw=new T.InstancedMesh(L.under||hid==="polar"?new T.IcosahedronGeometry(.065,0):new T.BoxGeometry(.4,.022,.035),sm,N); R.straw.count=0; R.strawN=N; R.straw.frustumCulled=false; R.straw.castShadow=false; R.straw.receiveShadow=!low; sc.add(R.straw); R.o3=new T.Object3D();
-  /* Karre */ const kb=new T.Group(); [[0,.42,0,.95,.08,1.15],[-.46,.6,0,.07,.42,1.15],[.46,.6,0,.07,.42,1.15],[0,.6,-.56,.95,.42,.07],[0,.6,.56,.95,.42,.07]].forEach(([x,y,z,a,b,c])=>kb.add(mesh("box",[a,b,c],"#2f7d5b",x,y,z))); const wh=mesh("cyl",[.24,.24,.1],"#33373f",0,.24,-.72); wh.rotation.z=Math.PI/2; kb.add(wh); [-.36,.36].forEach(x=>{ const m=mesh("box",[.06,.06,1],"#b07a3e",x,.66,.95); m.rotation.x=-.12; kb.add(m); kb.add(mesh("box",[.06,.42,.06],"#33373f",x,.21,.45)); }); R.heap=new T.Group(); kb.add(R.heap); kb.position.set(W/2-.75,0,D/2-1.15); kb.rotation.y=-.35; kb.scale.setScalar(.92); sc.add(kb); R.barrow=kb;
+  /* Karre */ const kb=new T.Group(); if(UI) kb.add(window.UMWELT.stell(Z3.U,"karre",.86,0,0,.1,Math.PI)); else { [[0,.42,0,.95,.08,1.15],[-.46,.6,0,.07,.42,1.15],[.46,.6,0,.07,.42,1.15],[0,.6,-.56,.95,.42,.07],[0,.6,.56,.95,.42,.07]].forEach(([x,y,z,a,b,c])=>kb.add(mesh("box",[a,b,c],"#2f7d5b",x,y,z))); const wh=mesh("cyl",[.24,.24,.1],"#33373f",0,.24,-.72); wh.rotation.z=Math.PI/2; kb.add(wh); [-.36,.36].forEach(x=>{ const m=mesh("box",[.06,.06,1],"#b07a3e",x,.66,.95); m.rotation.x=-.12; kb.add(m); kb.add(mesh("box",[.06,.42,.06],"#33373f",x,.21,.45)); }); } R.heap=new T.Group(); kb.add(R.heap); kb.position.set(W/2-.75,0,D/2-1.15); kb.rotation.y=-.35; kb.scale.setScalar(.92); sc.add(kb); R.barrow=kb;
   R.tools={gabel:toolMesh("gabel",R),besen:toolMesh("besen",R),stroh:toolMesh("stroh",R)}; Object.values(R.tools).forEach(g=>sc.add(g)); if(!low&&!L.under) [kb,...Object.values(R.tools)].forEach(g=>g.traverse(m=>{ if(m.isMesh) m.castShadow=true; }));
   /* Bewohner: zuerst das Begleittier, dann wer gerade drin liegt, dann weitere, die durch die Tür passen */
   const score=A=>(petHere(P,A.a)?4:0)+(A.inHome?2:0)+Math.random(); const cand=Z3.animals.filter(A=>L.under?(A.h*((A.foot/A.h)||1))<1.9:zbFits(A)&&A.h<1.75).map(A=>[score(A),A]).sort((a,b)=>b[0]-a[0]).slice(0,por?3:4).map(x=>x[1]);
@@ -9041,7 +9077,7 @@ function roomTick(dt,t){ const R=Z3.room, c=Z3.cam; R.t+=dt; const tl=R.tool; if
     if(f.k==="away"){ R.barrow.position.x+=dt*(1.5+f.t*5); if(f.t>1.1){ R.barrow.visible=false; return false; } return true; }
     if(f.k==="dust"){ if(!f.g){ f.g=emojiSprite(R.step===2?"✨":"💨",.32); f.g.position.set(f.x,.3,f.z); R.sc.add(f.g); } f.g.position.y+=dt*.6; f.g.material.opacity=Math.max(0,1-f.t/.6); if(f.t>.6){ R.sc.remove(f.g); f.g.material.dispose(); return false; } return true; } return false; });
   R.animals.forEach(A=>{ if(A.phase0==null) A.phase0=A.phase; const mv=zbStep(A,dt); if(tl&&A.state!=="walk"&&!(A.alert>0)){ const a=zbAng(Math.atan2(tl.position.x-A.root.position.x,tl.position.z-A.root.position.z)-A.root.rotation.y); A.tyw=Math.max(-.85,Math.min(.85,a)); A.thd=0; } A.phase+=dt*(mv?9:2.2); zbMove(A,dt,t,mv); });
-  tickFx(dt);
+  tickFx(dt); if(Z3.U) furTick(R.animals,c);
   const a=c.aspect, half=Math.tan(c.fov*Math.PI/360), el=R.por?.98:.74, d=Math.max((R.W/2+.15)/(half*a),(R.por?4.6:3.3)/half)+(R.por?1.2:.6); c.position.set(Math.sin(R.t*.25)*.12,.35+Math.sin(el)*d,Math.cos(el)*d); c.lookAt(0,R.por?.35:.6,R.por?-.1:0); }
 function roomClose(){ const R=Z3&&Z3.room; if(!R) return; try{ speechSynthesis.cancel(); }catch(e){} Z3.room=null; Z3.ov.classList.remove("inside"); document.body.classList.remove("install"); $("z3in").remove(); const H=Z3.home;
   R.animals.forEach((A,i)=>{ A.room=false; A.root.scale.multiplyScalar(1/(A.rs||1)); A.rs=1; A.stay=null; A.then=null; A.target=null; Z3.sc.add(A.root); if(A.bubble) A.bubble.visible=true; const s=zbFits(A)&&H.slots[i]; A.root.userData.floatY=A.back.fy;
@@ -9061,8 +9097,17 @@ function zoo3dOpen(P, hid, inside){ if(!webglOk()){ toast("Dieses Gerät kann le
 /* Direkt nach innen gehen, sobald genug Tiere geladen sind */
 function roomWhenReady(hid){ const t0=performance.now(), me=Z3; const go=()=>{ if(Z3!==me||!Z3.alive||Z3.room) return; const want=Math.min(5,ANIMALS.filter(a=>Z3.P.album[a.e]&&habitatOf(a.e)===hid).length); if(Z3.animals.length>=want||performance.now()-t0>7000) roomOpen(); else setTimeout(go,150); }; setTimeout(go,150); }
 function zoo3dClose(){ document.body.classList.remove("install"); if(!Z3) { document.querySelectorAll(".z3").forEach(x=>x.remove()); document.body.classList.remove("ingame"); return; }
-  cancelAnimationFrame(Z3.raf); Z3.alive=false; try{ Z3.ren.dispose(); Z3.ren.forceContextLoss&&Z3.ren.forceContextLoss(); }catch(e){} Z3.ov.remove(); document.body.classList.remove("ingame"); window.removeEventListener("resize",Z3.onRes); Z3=null; renderZoo(); }
-function zooLow(){ const n=navigator.hardwareConcurrency||4, m=navigator.deviceMemory||4; return ST.settings.q3d==="spar" || (ST.settings.q3d!=="schoen" && (n<=4 || m<=3)); }
+  cancelAnimationFrame(Z3.raf); Z3.alive=false; lsSet(Z3TRY,null); if(Z3.U) Z3.U.ende(); try{ Z3.ren.dispose(); Z3.ren.forceContextLoss&&Z3.ren.forceContextLoss(); }catch(e){} Z3.ov.remove(); document.body.classList.remove("ingame"); window.removeEventListener("resize",Z3.onRes); Z3=null; renderZoo(); }
+/* Starkes Gerät? iPhone und iPad melden immer nur wenige Kerne, sind aber schnell genug (ab iOS 15). Ist die schöne Ansicht hier schon einmal abgestürzt, bleibt es bei der sparsamen. */
+const Z3TRY="lz3d-versuch", Z3SPAR="lz3d-spar";
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } } function lsSet(k,v){ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){} }
+function zooLow(){ if(ST.settings.q3d==="spar") return true; if(ST.settings.q3d==="schoen") return false; if(lsGet(Z3SPAR)) return true; const u=navigator.userAgent, ap=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1); if(ap){ const v=/(?:OS|Version)[ \/](\d+)/.exec(u); return !!v&&+v[1]<15&&/iPhone OS|CPU OS/.test(u); }
+  return (navigator.hardwareConcurrency||4)<=4 || (navigator.deviceMemory||4)<=3; }
+/* Merkt sich, dass die schöne Ansicht gerade startet. Lädt die Seite danach neu, ohne dass sie ordentlich zu Ende ging, war sie zu schwer für das Gerät. */
+if(lsGet(Z3TRY)){ lsSet(Z3TRY,null); lsSet(Z3SPAR,"1"); }
+window.addEventListener("pagehide",()=>lsSet(Z3TRY,null));
+function zooWatch(cv,P,hid){ const me=Z3; if(!me.low&&ST.settings.q3d!=="schoen"){ lsSet(Z3TRY,"1"); setTimeout(()=>lsSet(Z3TRY,null),15000); }
+  cv.addEventListener("webglcontextlost",e=>{ e.preventDefault(); if(Z3!==me||!me.alive) return; lsSet(Z3TRY,null); if(me.low) return; lsSet(Z3SPAR,"1"); setTimeout(()=>{ if(Z3===me){ zoo3dClose(); toast("Der Zoo wechselt in die sparsame Ansicht."); if(ST.settings.q3d!=="schoen") zoo3dOpen(P,hid); } },50); }); }
 function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id===hid), L=HAB3[hid]||HAB3.hof; const low=zooLow();
   Z3={P, hid, ov, low, alive:true, animals:[], decor:[], sel:null, mode:"look", t0:performance.now(), slowFrames:0, frames:0};
   P.zoo3d=P.zoo3d||{}; const S=P.zoo3d[hid]=P.zoo3d[hid]||{a:{}, d:L.d.map(x=>x.slice())};
@@ -9074,16 +9119,22 @@ function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id==
   const pr=Math.min(window.devicePixelRatio||1, low?1:1.75); ren.setPixelRatio(pr); ren.outputColorSpace=T.SRGBColorSpace; Z3.ren=ren;
   if(!low){ ren.toneMapping=7; ren.toneMappingExposure=1.12; if(!L.under) ren.shadowMap.enabled=true; }
   const sc=new T.Scene(); sc.background=skyTex(L); sc.fog=new T.Fog(L.under?"#2f7fd0":L.sky, L.under?8:18, L.under?26:40); Z3.sc=sc;
+  const cam=new T.PerspectiveCamera(50,1,.1,120); Z3.cam=cam; Z3.orb={az:.6, el:.75, r:13};
+  /* echte Umgebung aus umwelt/umwelt.js; fehlt das Paket, bleibt die einfache gemalte */
+  const U=Z3.U=window.UMWELT&&window.UMWELT.start({hid,sc,cam},low)||null; if(U){ if(!L.under) sc.fog=null; Z3.orb={az:U.L.blick||.6, el:.3, r:11}; }
   sc.add(new T.HemisphereLight("#ffffff", L.under?"#335577":"#6a8a50", L.under?1.1:1.25)); const dl=new T.DirectionalLight("#ffffff", L.under?.7:1.1); dl.position.set(6,11,5); sc.add(dl); Z3.sun=dl;
+  if(U&&!L.under) dl.position.copy(U.sonne).multiplyScalar(14);
   if(!low){ dl.color.set(L.under?"#cfeaff":"#fff3dc"); dl.intensity=L.under?1.3:2.4;
     if(!L.under){ dl.castShadow=true; const c=dl.shadow.camera; c.left=c.bottom=-10; c.right=c.top=10; c.near=1; c.far=30; dl.shadow.mapSize.set(1024,1024); dl.shadow.bias=-.0006; dl.shadow.normalBias=.03; dl.shadow.radius=3; } }
-  const cam=new T.PerspectiveCamera(50,1,.1,80); Z3.cam=cam; Z3.orb={az:.6, el:.75, r:13};
+  if(U){ if(!low){ sc.children.forEach(o=>{ if(o.isHemisphereLight) o.intensity=L.under?.6:.35; }); dl.intensity=L.under?1.6:2.7; dl.color.set(U.L.licht||(L.under?"#cfeaff":"#fff1d6")); } }
+  else {
   const ground=new T.Mesh(new T.CircleGeometry(9,40), new T.MeshLambertMaterial({map:groundTex(L,hid,5)})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; sc.add(ground); Z3.ground=ground;
   const far=new T.Mesh(new T.CircleGeometry(60,32), new T.MeshLambertMaterial({map:groundTex(L,hid,30)})); far.rotation.x=-Math.PI/2; far.position.y=-.04; sc.add(far);
   if(!low&&!L.under&&!["polar"].includes(hid)) sc.add(grassTufts(L,hid));
   const rim=mesh("tor",[9,.25],L.under?"#c8b888":"#8a6a4a",0,0,0); rim.rotation.x=Math.PI/2; sc.add(rim);
+  }
   if(L.under) for(let i=0;i<(low?10:22);i++){ const b=mesh("sph",[.06+Math.random()*.08],"#cfe8ff",(Math.random()-.5)*14,Math.random()*5,(Math.random()-.5)*14); b.userData.bub=1; sc.add(b); (Z3.bubbles=Z3.bubbles||[]).push(b); }
-  homeAdd(S,hid); S.d.forEach(d=>addDecor(d)); homeSign(); $("z3home").onclick=()=>roomOpen(); const owned=ANIMALS.filter(a=>P.album[a.e] && habitatOf(a.e)===hid);
+  homeAdd(S,hid); S.d.forEach(d=>addDecor(d)); if(U){ U.sperren(Z3.home,Z3.decor); U.wachse(); } homeSign(); $("z3home").onclick=()=>roomOpen(); const owned=ANIMALS.filter(a=>P.album[a.e] && habitatOf(a.e)===hid);
   const posOf=(a,i)=>{ let pos=S.a[a.e]; if(!pos){ const ang=i*2.4, r=2+((i*1.7)%5); pos=[Math.cos(ang)*r, Math.sin(ang)*r, ang]; S.a[a.e]=pos; } return pos; };
   owned.forEach((a,i)=>{ const pos=posOf(a,i); const def=M3[a.e];
     if(!def || ST.settings.m3d==="einfach"){ addAnimal(a,pos); return; }
@@ -9092,13 +9143,13 @@ function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id==
   save();
   if(!owned.length) $("z3hint").textContent="Noch keine Tiere für dieses Gehege im Album. Spiel Tagesrunden und sammle passende Tiere!";
   const res=()=>{ const w=ov.clientWidth, hh=ov.clientHeight; ren.setSize(w,hh,false); cam.aspect=w/hh; cam.updateProjectionMatrix(); }; Z3.onRes=res; window.addEventListener("resize",res); res();
-  setupInput(cv);
+  setupInput(cv); zooWatch(cv,P,hid);
   $("z3x").onclick=zoo3dClose;
-  const setMode=m=>{ Z3.mode=m; $("z3look").classList.toggle("on",m==="look"); $("z3edit").classList.toggle("on",m==="edit"); $("z3hint").textContent=m==="edit"?"Ziehe Tiere und Deko mit dem Finger an einen neuen Platz. Halte Deko gedrückt zum Drehen.":"Tippe ein Tier an! Mit einem Finger drehen, mit zwei Fingern zoomen."; $("z3panel").style.display="none"; };
-  $("z3look").onclick=()=>setMode("look"); $("z3edit").onclick=()=>setMode("edit"); $("z3shop").onclick=()=>shopPanel();
+  const setMode=m=>{ camFree(); Z3.mode=m; $("z3look").classList.toggle("on",m==="look"); $("z3edit").classList.toggle("on",m==="edit"); $("z3hint").textContent=m==="edit"?"Ziehe Tiere und Deko mit dem Finger an einen neuen Platz. Halte Deko gedrückt zum Drehen.":"Tippe ein Tier an! Mit einem Finger drehen, mit zwei Fingern zoomen."; $("z3panel").style.display="none"; };
+  $("z3look").onclick=()=>setMode("look"); $("z3edit").onclick=()=>setMode("edit"); $("z3shop").onclick=()=>{ camFree(); shopPanel(); };
   let last=performance.now(); const minDt=low?1000/30:0;
   const loop=now=>{ if(!Z3||!Z3.alive) return; Z3.raf=requestAnimationFrame(loop); if(document.hidden) return; const dt=now-last; if(dt<minDt-2) return; last=now; tick(Math.min(dt,100)/1000, now/1000);
-    ren.render(Z3.room?Z3.room.sc:sc,cam); Z3.frames++; if(!Z3.low && Z3.frames>30 && Z3.frames<200 && dt>45){ if(++Z3.slowFrames>40){ Z3.low=true; if(Z3.sun) Z3.sun.castShadow=false; ren.setPixelRatio(1); res(); } } };
+    ren.render(Z3.room?Z3.room.sc:sc,cam); Z3.frames++; if(!Z3.low && Z3.frames>30 && Z3.frames<200 && dt>45){ if(++Z3.slowFrames>40){ Z3.low=true; if(Z3.sun) Z3.sun.castShadow=false; if(Z3.U) Z3.U.sparen(); ren.setPixelRatio(1); res(); } } };
   Z3.raf=requestAnimationFrame(loop); }
 /* Himmel mit Farbverlauf und Boden mit gemalter Gras-, Sand- oder Schnee-Struktur (ohne Bilddateien) */
 function shade(hex,f){ const n=parseInt(hex.slice(1),16), c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)))); return `rgb(${c.join()})`; }
@@ -9123,10 +9174,20 @@ function addAnimal(a,pos,built){ const b=built||buildAnimal(a.e); const r=b.root
   st.phase0=st.phase; r.userData.anim=st; Z3.animals.push(st); if(!a.visitor&&Math.random()<.3){ const k=(Math.random()<.55)?"sleep":"lie"; zbSet(st,k,zbR(8,26)); } return st; }
 function tick(dt, t){ if(Z3.room){ roomTick(dt,t); return; }
   Z3.animals.forEach(A=>{ if(A===Z3.dragging) return; const moving=zbStep(A,dt); A.phase+=dt*(moving?9*(A.run>1?1.5:1):2.2); zbMove(A,dt,t,moving); });
+  if(Z3.U) Z3.U.tick(dt,t);
   if(Z3.sign){ const g=Z3.home.g.position; Z3.sign.position.set(g.x,Z3.home.H+1.75+Math.sin(t*2)*.08,g.z); }
   tickFx(dt);
   if(Z3.bubbles) Z3.bubbles.forEach(b=>{ b.position.y+=dt*.6; if(b.position.y>6) b.position.y=0; });
-  const o=Z3.orb, c=Z3.cam; c.position.set(Math.sin(o.az)*Math.cos(o.el)*o.r, Math.sin(o.el)*o.r+.5, Math.cos(o.az)*Math.cos(o.el)*o.r); c.lookAt(0,.8,0); }
+  camTick(dt); if(Z3.U){ furTick(Z3.animals,Z3.cam); Z3.U.treten(Z3.animals,Z3.foc&&Z3.foc.A); } }
+/* Kamera kreist um die Mitte oder um ein angetipptes Tier (Nahaufnahme) und gleitet weich dorthin */
+function camTick(dt){ const o=Z3.orb, c=Z3.cam, F=Z3.foc; let x=0,y=.8,z=0,r=o.r,el=o.el,side=0; if(!Z3.U){ c.position.set(Math.sin(o.az)*Math.cos(o.el)*o.r, Math.sin(o.el)*o.r+.5, Math.cos(o.az)*Math.cos(o.el)*o.r); c.lookAt(0,.8,0); return; }
+  if(F){ const A=F.A, br=Z3.ov.clientWidth>=760; r=F.r*(br?1.1:Math.max(1,1.05/Math.max(.6,c.aspect))); el=F.el; side=br?r*c.aspect*.13:0; x=A.root.position.x; z=A.root.position.z; y=A.root.position.y+(A.ht||A.h)*.45*(1-.4*(A.po?A.po.p:0))-(br?r*.04:r*.2); }
+  const s=Z3.camS||(Z3.camS={x,y,z,r,el,az:o.az,side:0}), k=1-Math.exp(-dt*(Z3.foc||Z3.focOut>0?3.4:14)); if(Z3.focOut>0) Z3.focOut-=dt; s.x+=(x-s.x)*k; s.y+=(y-s.y)*k; s.side+=(side-s.side)*k; s.z+=(z-s.z)*k; s.r+=(r-s.r)*k; s.el+=(el-s.el)*k; s.az+=(o.az-s.az)*(1-Math.exp(-dt*(F&&!F.drag?3:18)));
+  const sx=-Math.cos(s.az)*s.side, sz=Math.sin(s.az)*s.side; c.position.set(s.x+sx+Math.sin(s.az)*Math.cos(s.el)*s.r, Math.max(.22,s.y+Math.sin(s.el)*s.r), s.z+sz+Math.cos(s.az)*Math.cos(s.el)*s.r); c.lookAt(s.x+sx,s.y,s.z+sz); }
+function camFocus(A){ if(!Z3||!Z3.U||Z3.room) return; const p=A.root.position, sz=Math.max(A.ht||A.h,(A.foot||A.h)*.8), r=Math.max(1.15,sz*((A.ht||A.h)<(A.foot||A.h)*.35&&!A.swim&&!A.fly?1.7:2.5)); if(!Z3.foc) Z3.orb0={az:Z3.orb.az,el:Z3.orb.el,r:Z3.orb.r};
+  /* von schräg vorn, aber nicht durch Stall, Büsche oder andere Tiere hindurch */ let best=-1e9, baz=Z3.orb.az; for(let i=-6;i<=6;i++){ const d=i*.26, az=A.root.rotation.y+d+(d>=0?.45:-.45), cx=p.x+Math.sin(az)*r, cz=p.z+Math.cos(az)*r; let v=-Math.abs(d)*.8; const nah=(x,z,q,w)=>{ for(const t of [.35,.7,1]){ const e=Math.hypot(p.x+(cx-p.x)*t-x,p.z+(cz-p.z)*t-z); if(e<q) v-=w*(1-e/q); } }; nah(Z3.home.g.position.x,Z3.home.g.position.z,Z3.home.R+.5,9); Z3.decor.forEach(g=>{ if(!g.userData.flat) nah(g.position.x,g.position.z,1.1,3); }); Z3.animals.forEach(B=>{ if(B!==A) nah(B.root.position.x,B.root.position.z,(B.foot||B.h)*.6,3); }); if(Math.hypot(cx,cz)>9) v-=(Math.hypot(cx,cz)-9)*1.2; if(v>best){ best=v; baz=az; } }
+  const o=Z3.orb; o.az+=zbAng(baz-o.az); Z3.foc={A,r,el:(A.ht||A.h)<.35?.4:.2}; Z3.ov.classList.add("nah"); Z3.focOut=0; if(A.state==="walk"){ A.goHome=false; A.target=null; A.then=null; zbLeave(A); zbSet(A,"idle",6); } A.alert=5; }
+function camFree(){ if(!Z3||!Z3.foc) return; Z3.foc=null; Z3.ov.classList.remove("nah"); Z3.focOut=1.6; if(Z3.orb0) Object.assign(Z3.orb,{el:Z3.orb0.el,r:Z3.orb0.r}); }
 /* Körper eines Tieres bewegen: echtes Modell oder Figur aus einfachen Formen */
 function zbMove(A,dt,t,moving){ const r=A.root, P=A.P, sp=A.sp, ph=A.phase; if(A.model){ tickModel(A,dt,t,moving); return; }
     A.rest=(A.rest||0)+(((A.state==="lie"||A.state==="sleep")?1:0)-(A.rest||0))*Math.min(1,dt*2);
@@ -9149,18 +9210,18 @@ function setupInput(cv){ const T=window.THREE, ray=new T.Raycaster(), v2=new T.V
   const pick=(x,y)=>{ ndc(x,y); const objs=Z3.mode==="del"?Z3.decor:Z3.room?Z3.room.animals.map(a=>a.root):[...Z3.animals.map(a=>a.root), Z3.home.g, ...(Z3.mode==="edit"?Z3.decor:[])]; const hs=ray.intersectObjects(objs,true); if(!hs.length) return null; let o=hs[0].object; while(o && !o.userData.anim && !o.userData.decor) o=o.parent; return o; };
   const ground=(x,y)=>{ ndc(x,y); return ray.ray.intersectPlane(plane,hit)?hit:null; };
   cv.addEventListener("pointerdown",e=>{ cv.setPointerCapture(e.pointerId); if(Z3.room){ roomPointer("down",e,ground,hit,plane,pick); return; } pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=0; downAt=performance.now();
-    if(pts.size===2){ const [a,b]=[...pts.values()]; startD=Math.hypot(a.x-b.x,a.y-b.y); startR=Z3.orb.r; drag=null; clearTimeout(holdT); return; }
+    if(pts.size===2){ const [a,b]=[...pts.values()]; startD=Math.hypot(a.x-b.x,a.y-b.y); startR=Z3.foc?Z3.foc.r:Z3.orb.r; drag=null; clearTimeout(holdT); return; }
     if(Z3.mode==="edit"){ const o=pick(e.clientX,e.clientY); if(o){ drag=o; if(o.userData.anim) Z3.dragging=o.userData.anim; holdT=setTimeout(()=>{ if(drag && drag.userData.decor && moved<6){ drag.rotation.y+=Math.PI/4; drag.userData.decor[3]=drag.rotation.y; saveLayout(); SFX.pop&&SFX.pop(); } },550); } } });
   cv.addEventListener("pointermove",e=>{ if(Z3.room){ roomPointer("move",e,ground,hit,plane,pick); return; } const p=pts.get(e.pointerId); if(!p) return; const dx=e.clientX-p.x, dy=e.clientY-p.y; moved+=Math.abs(dx)+Math.abs(dy); p.x=e.clientX; p.y=e.clientY;
-    if(pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(startD>0) Z3.orb.r=Math.max(5,Math.min(22,startR*startD/d)); return; }
+    if(pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(startD>0){ if(Z3.foc) Z3.foc.r=Math.max(1,Math.min(9,startR*startD/d)); else Z3.orb.r=Math.max(4,Math.min(Z3.U?15:22,startR*startD/d)); } return; }
     if(drag){ const g=ground(e.clientX,e.clientY); if(g){ const r=Math.hypot(g.x,g.z); const k=r>8.2?8.2/r:1; drag.position.x=g.x*k; drag.position.z=g.z*k; } return; }
-    Z3.orb.az-=dx*.008; Z3.orb.el=Math.max(.18,Math.min(1.35,Z3.orb.el+dy*.006)); });
+    Z3.orb.az-=dx*.008; if(Z3.foc){ Z3.foc.drag=1; Z3.foc.el=Math.max(.03,Math.min(1.2,Z3.foc.el+dy*.006)); } else Z3.orb.el=Math.max(Z3.U?.05:.18,Math.min(1.35,Z3.orb.el+dy*.006)); });
   const up=e=>{ pts.delete(e.pointerId); if(Z3.room){ roomPointer("up",e,ground,hit,plane,pick); return; } clearTimeout(holdT);
     if(drag){ if(drag.userData.anim){ const A=drag.userData.anim; Z3.P.zoo3d[Z3.hid].a[A.a.e]=[drag.position.x, drag.position.z, drag.rotation.y]; zbLeave(A); A.goHome=false; A.then=null; zbSet(A,"idle",2); Z3.dragging=null; } else { drag.userData.decor[1]=drag.position.x; drag.userData.decor[2]=drag.position.z; } saveLayout(); drag=null; return; }
-    if(moved<8 && performance.now()-downAt<500 && pts.size===0){ const o=pick(e.clientX,e.clientY); if(Z3.mode==="del"){ if(o && o.userData.decor){ Z3.sc.remove(o); Z3.decor=Z3.decor.filter(x=>x!==o); saveLayout(); SFX.pop&&SFX.pop(); toast("Entfernt."); } Z3.mode="edit"; $("z3hint").textContent="Ziehe Tiere und Deko mit dem Finger an einen neuen Platz."; return; } if(o && o.userData.anim){ zooTapAnimal(o.userData.anim); } else if(o && o.userData.home && Z3.mode==="look") roomOpen(); } };
+    if(moved<8 && performance.now()-downAt<500 && pts.size===0){ const o=pick(e.clientX,e.clientY); if(Z3.mode==="del"){ if(o && o.userData.decor){ Z3.sc.remove(o); Z3.decor=Z3.decor.filter(x=>x!==o); saveLayout(); SFX.pop&&SFX.pop(); toast("Entfernt."); } Z3.mode="edit"; $("z3hint").textContent="Ziehe Tiere und Deko mit dem Finger an einen neuen Platz."; return; } if(o && o.userData.anim){ camFocus(o.userData.anim); zooTapAnimal(o.userData.anim); } else if(o && o.userData.home && Z3.mode==="look") roomOpen(); else if(Z3.foc){ camFree(); $("z3panel").style.display="none"; Z3.selA=null; } } };
   cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
-  cv.addEventListener("wheel",e=>{ e.preventDefault(); Z3.orb.r=Math.max(5,Math.min(22,Z3.orb.r*(e.deltaY>0?1.1:.9))); },{passive:false}); }
-function saveLayout(){ const S=Z3.P.zoo3d[Z3.hid]; S.d=Z3.decor.map(g=>g.userData.decor); if(Z3.home){ const h=Z3.home.g.userData.decor.slice(1); if(S.h&&(h[0]!==S.h[0]||h[1]!==S.h[1]||h[2]!==S.h[2])) Z3.animals.forEach(A=>{ if(A.slot||A.inHome||A.goHome){ zbLeave(A); A.goHome=false; A.target=null; zbSet(A,"idle",zbR(.3,1.5)); } }); S.h=h; } save(); }
+  cv.addEventListener("wheel",e=>{ e.preventDefault(); const f=e.deltaY>0?1.1:.9; if(Z3.foc) Z3.foc.r=Math.max(1,Math.min(9,Z3.foc.r*f)); else Z3.orb.r=Math.max(4,Math.min(Z3.U?15:22,Z3.orb.r*f)); },{passive:false}); }
+function saveLayout(){ const S=Z3.P.zoo3d[Z3.hid]; S.d=Z3.decor.map(g=>g.userData.decor); if(Z3.home){ const h=Z3.home.g.userData.decor.slice(1); if(S.h&&(h[0]!==S.h[0]||h[1]!==S.h[1]||h[2]!==S.h[2])) Z3.animals.forEach(A=>{ if(A.slot||A.inHome||A.goHome){ zbLeave(A); A.goHome=false; A.target=null; zbSet(A,"idle",zbR(.3,1.5)); } }); S.h=h; } if(Z3.U){ Z3.U.sperren(Z3.home,Z3.decor); Z3.U.grasNeu(); } save(); }
 function shopPanel(){ const pn=$("z3panel"); if(pn.style.display!=="none"){ pn.style.display="none"; return; } pn.style.display=""; pn.innerHTML=`<b>🛒 Deko kaufen</b> <small class="hint">Das neue Teil erscheint in der Mitte. Im Modus „Einrichten“ kannst du es verschieben.</small><div class="z3shop"></div>`;
   const g=pn.querySelector(".z3shop"); DECOR.forEach(([k,e,n,p])=>{ const b=el("button","z3item",`<span>${e}</span>${n}<small>${p} 🪙</small>`); b.onclick=()=>{ const P=Z3.P; if(P.coins<p){ toast("Dir fehlen noch "+(p-P.coins)+" Münzen."); return; } P.coins-=p; const d=[k,(Math.random()-.5)*2,(Math.random()-.5)*2,0]; addDecor(d); saveLayout(); $("z3coins").textContent="🪙 "+P.coins; SFX.win&&SFX.win(); toast(e+" "+n+" gekauft!"); }; g.appendChild(b); });
   const rm=el("button","z3item","<span>🗑️</span>Deko entfernen<small>im Einrichten-Modus antippen</small>"); rm.onclick=()=>{ pn.style.display="none"; Z3.mode="del"; $("z3hint").textContent="Tippe die Deko an, die weg soll (kein Geld zurück)."; Z3.delOnce=true; }; g.appendChild(rm); }
@@ -9181,8 +9242,8 @@ function zfx(A, e, n, opt){ opt=opt||{}; for(let i=0;i<(n||1);i++){ const s=emoj
 function tickFx(dt){ if(Z3.fx) Z3.fx=Z3.fx.filter(f=>{ f.t+=dt; if(f.t<f.d){ f.s.visible=false; return true; } f.s.visible=true; f.s.position.y+=f.vy*dt; f.s.material.opacity=Math.max(0,1-(f.t-f.d)/f.life); if(f.t-f.d>f.life){ f.s.removeFromParent(); f.s.material.dispose(); return false; } return true; });
   /* kleine Gedanken-Blase über Tieren, die heute noch nichts bekommen haben (keine Strafe, nur ein Hinweis) */
   if(Z3.room) return; Z3.animals.forEach(A=>{ const need=A.state==="sleep"&&A.rest>.8?"💤":zooNeed(Z3.P,A.a);
-    if(A.bubbleE!==need){ if(A.bubble){ Z3.sc.remove(A.bubble); A.bubble=null; } A.bubbleE=need; if(need){ A.bubble=emojiSprite(need, need==="💖"?.42:.5); A.bubble.material.opacity=need==="💖"?1:.85; Z3.sc.add(A.bubble); } }
-    if(A.bubble){ const r=A.root.position; A.bubble.position.set(r.x, topOf(A)+Math.sin(performance.now()/500+A.phase)*.06, r.z); } }); }
+    if(A.bubbleE!==need){ if(A.bubble){ Z3.sc.remove(A.bubble); A.bubble=null; } A.bubbleE=need; if(need){ A.bubble=emojiSprite(need, (need==="💖"?.42:.5)*(Z3.U?.72:1)); A.bubble.material.opacity=need==="💖"?1:.85; Z3.sc.add(A.bubble); } }
+    if(A.bubble){ const r=A.root.position; A.bubble.visible=!(Z3.foc&&Z3.foc.A===A); A.bubble.position.set(r.x, topOf(A)+Math.sin(performance.now()/500+A.phase)*.06, r.z); } }); }
 /* Ist dieses Zootier das eigene Begleittier? Zu Besuch oder zu Hause im Gehege seiner Art (dann ist es dasselbe Tier). */
 function petHere(P,a){ const p=petOf(P); return p&&(a.visitor||petKey(p.e)===a.e)?p:null; }
 /* Welche Blase schwebt über dem Tier? Beim Begleittier zählt sein echter Hunger, nicht der Futterplan vom Zoo. */
@@ -9202,7 +9263,7 @@ function visitorCard(A, hello){ const P=Z3.P, p=petOf(P), pn=$("z3panel"); if(!p
    <div class="z3stat">🍎 Satt ${pc(p.sat)} · 🎾 Froh ${pc(p.joy)} · ⚡ Fit ${pc(p.fit)} · 🫧 Gepflegt ${pc(p.cln)}</div>
    <div class="z3fact">💬 ${A.a.visitor?"Ich besuche heute meine Freunde. Hier kannst du dich genauso um mich kümmern wie zu Hause.":"Hier im Gehege bin ich zu Hause. Schön, dass du mich besuchst!"}</div></div>`; pn.scrollTop=0;
   const again=fx=>{ A.hopT=.6; if(fx) zfx(A,fx,3); visitorCard(A); };
-  $("z3cx").onclick=()=>{ pn.style.display="none"; Z3.selA=null; };
+  $("z3cx").onclick=()=>{ pn.style.display="none"; Z3.selA=null; camFree(); };
   $("z3pfeed").onclick=()=>visitorFeed(A,again);
   $("z3pplay").onclick=()=>{ const j=p.joy; petAct(P,"play"); again(p.joy>j?"🎾":null); };
   $("z3pwash").onclick=()=>{ const c=p.cln; petAct(P,"wash"); if(!A.a.visitor){ careDay(P).cared[A.a.e]=1; save(); } again(p.cln>c?"✨":null); };
@@ -9222,7 +9283,7 @@ function animalCard(A, fact, bonus){ const P=Z3.P, a=A.a, z=ZINFO[a.e], C=careDa
    <div class="z3fact">💡 ${esc(fact)} <button class="z3b" id="z3say">🔊</button> <button class="z3b" id="z3next">Noch ein Fakt ➜</button></div>${bonus||""}
    ${z?`<div class="z3info"><div>🍽️ <b>Frisst:</b> ${esc(z.eat)}</div>${zExtra(a.e)}<div>🏠 <b>Lebt:</b> ${esc(z.home)}</div><div>🍼 <b>Baby:</b> ${esc(z.baby)}</div><div>🔊 <b>Macht:</b> ${esc(z.sound)}</div><div>📏 <b>Größe:</b> ${esc(z.size)}</div><div>⏳ <b>Wird:</b> ${esc(z.age)} alt</div></div>`:""}</div>`;
   pn.scrollTop=0;
-  $("z3cx").onclick=()=>{ pn.style.display="none"; Z3.selA=null; };
+  $("z3cx").onclick=()=>{ pn.style.display="none"; Z3.selA=null; camFree(); };
   $("z3say").onclick=()=>speak(`${a.n}. ${fact}`,null,true);
   $("z3next").onclick=()=>zooTapAnimal(A,true);
   if(!z) return;
@@ -9473,15 +9534,20 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
   const nameOf=e=>{ const a=ANIMALS.find(x=>x.e===e); return a?a.n:e; };
   const photos=Object.keys(PHOTOS).map(e=>{ const p=PHOTOS[e], s=PHOTO_SRC[p.f]||{}; return `<li><b>${esc(nameOf(e))}</b>: „${esc(s.ti||p.f)}“ von ${esc(p.by)}, ${s.u?A("https://www.flickr.com/photos/"+encodeURI(s.u),"Flickr"):"Flickr"}, ${BY2}</li>`; }).join("");
   c.innerHTML=`<h2>ℹ️ Quellen und Lizenzen</h2>
-  <p class="hint">Aufgaben, Texte, Spielideen, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht. Die 3D-Tiere, die Tierfotos, die beiden Schriften und die 3D-Technik stammen von anderen und dürfen frei benutzt werden, auch gewerblich. Bei einigen muss man den Namen nennen. Das geschieht hier.</p>
+  <p class="hint">Aufgaben, Texte, Spielideen, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht. Die 3D-Tiere, die Landschaften im 3D-Zoo, die Tierfotos, die beiden Schriften und die 3D-Technik stammen von anderen und dürfen frei benutzt werden, auch gewerblich. Bei einigen muss man den Namen nennen. Das geschieht hier.</p>
+  <details><summary>🏞️ Landschaften im 3D-Zoo</summary><div class="hint">
+   <p><b>Poly Haven</b> (${A("https://polyhaven.com","polyhaven.com")}), ${CC0}, gemeinfrei: die Rundum-Landschaften und die Fotos von Gras, Laub, Erde, Sand, Schnee, Holz, Stroh, Stein und Rinde. Geändert: verkleinert und auf den Boden gelegt.</p>
+   <p><b>Mint</b> (${A("https://mint.gg/free-3d-models","mint.gg/free-3d-models")}), ${CC0}, gemeinfrei: Zaun, Felsen, Blumen, Pilze, Palmen, Kakteen, Korallen, Trog, Bank, Laterne, Schubkarre und andere Dinge im Gehege.</p>
+   <p><b>Selbst gemacht</b>: Bäume, Büsche, Gras, Wasser, Eis, Schmetterlinge, Fischschwarm, Ställe und die Unterwasserwelt entstehen im Programm.</p>
+  </div></details>
   <details><summary>🦁 3D-Tiere</summary><div class="hint">
-   <p><b>Mint</b> (${A("https://mint.gg/free-3d-models","mint.gg/free-3d-models")}), ${CC0}, gemeinfrei: alle Säugetiere und Vögel, die nicht weiter unten stehen, dazu Krokodil, Krebs, Kugelfisch, Qualle, Dodo, die Dinosaurier und der Drache.</p>
+   <p><b>Mint</b> (${A("https://mint.gg/free-3d-models","mint.gg/free-3d-models")}), ${CC0}, gemeinfrei: alle Säugetiere und Vögel, dazu Hai, Walhai, Oktopus, Tintenfisch, Seepferdchen, Meeresschildkröte, Krokodil, Krebs, Kugelfisch, Qualle, Dodo, die Dinosaurier und der Drache. Fell und Bewegungen hat der Lern-Zoo selbst dazugemacht.</p>
    <p><b>Selbst gemacht</b>: Der Clownfisch wurde für den Lern-Zoo per Programm erzeugt, Form und Haut.</p>
    <p><b>Malspiele</b>: Die Bilder von „Tiere ausmalen“ sind für den Lern-Zoo selbst gezeichnet. Die Bilder von „Malen nach Zahlen“ sind aus 14 der Mint-Figuren (${CC0}) berechnet, Hintergrund und Augen sind selbst gezeichnet.</p>
    <p><b>3D-Tierpuzzle, Kisten-Rettung, Tiere sortieren und Tier-Kullern</b> benutzen dieselben 3D-Tiere wie der Zoo. Geändert: Für das Puzzle werden sie in Teile zerschnitten, sonst als Bild oder ohne Bewegung gezeigt. Kisten, Blumenbeete und Regeln sind selbst gemacht.</p>
-   <p><b>vinish.dev</b>, ${BY4}: „Lion“, „African Elephant“, „Giraffe“, „Rhinoceros“, „Hippopotamus“, „Camel“ und „Red Fox“ by vinish.dev (${A("https://vinish.dev/free-3d-models/","vinish.dev/free-3d-models")}). Geändert: auf einheitliche Größe gebracht, die Renn-Bewegung entfernt, den Löwen vereinfacht, kleiner gespeichert.</p>
-   <p><b>PolyWorld</b> (PolyAnimal und PolyAqua) von Henry Luo (${A("https://github.com/henry-luo/polyworld","github.com/henry-luo/polyworld")}), MIT-Lizenz, Copyright (c) 2026 Henry Luo: Frosch, Schildkröte, Schlange, Eidechse, Schnecke, Raupe, Schmetterling, Biene, Marienkäfer, Ameise, Grille, Spinne, Skorpion, Robbe, Wal, Delfin, Hai, Oktopus, Tintenfisch und Hummer, dazu die Tiere vom Globus: Komodowaran, Jemenchamäleon, Kragenechse, Grüner Leguan, Taggecko, Spornschildkröte, Rotaugenlaubfrosch, Goldener Pfeilgiftfrosch, Monarchfalter, Atlasspinner, Skarabäus, Nashornkäfer, Goliathkäfer, Orca, Narwal, Seekuh, Meeresschildkröte, Seelöwe, Walhai, Seepferdchen und Pottwal. Geändert: gedreht, auf einheitliche Größe gebracht, Bewegungen umbenannt und gekürzt, kleiner gespeichert.</p>
-   <p>Darin mit Namensnennung (${BY4}): Die <b>Meeresschildkröte</b> ist „Sea Turtle“ von Eloi (${A("https://sketchfab.com/3d-models/sea-turtle-23dcb315dea44f5082b020b04710bd31","Sketchfab")}), über Aquaria, von Henry Luo ausgerichtet, vereinfacht und mit Schwimmbewegung versehen. Der <b>Monarchfalter</b> trägt eine Flügelzeichnung nach einem Foto des Natural History Museum, London (© The Trustees of the Natural History Museum, London, Beleg BMNHE_1084121_53282, ${A("https://www.gbif.org/occurrence/1291182366","GBIF")}). Der <b>Schmetterling</b> trägt eine Flügelzeichnung nach einem Foto des Natural History Museum, London (© The Trustees of the Natural History Museum, London, Beleg BMNHE_1061754_22424, ${A("https://www.gbif.org/occurrence/1291201013","GBIF")}), von Henry Luo zugeschnitten, gespiegelt und in den Farben angepasst. Die Körperform der <b>Ameise</b> folgt Antscan-Daten von Julian Katzke, Francisco Hita Garcia, Philipp D. Lösel, Tomáš Faragó, Evan P. Economo, Thomas van de Kamp, Fumika Azuma, Marcus Zuber, Elias Hamann und Chandan Sarkar (2025), Beleg CASENT0709272 (${A("https://doi.org/10.35097/5gvb8gfcw0fm74z6","doi.org/10.35097/5gvb8gfcw0fm74z6")}), von Henry Luo zu einem beweglichen Modell umgebaut. Der Tintenfisch nutzt Maße und Texturen von Nachat (${CC0}).</p>
+   <p><b>vinish.dev</b>, ${BY4}, nur noch in den kleinen Tierbildern vom Globus: „Lion“, „African Elephant“, „Giraffe“, „Rhinoceros“, „Hippopotamus“, „Camel“ und „Red Fox“ by vinish.dev (${A("https://vinish.dev/free-3d-models/","vinish.dev/free-3d-models")}). Geändert: auf einheitliche Größe gebracht, die Renn-Bewegung entfernt, den Löwen vereinfacht, kleiner gespeichert, als Bild berechnet.</p>
+   <p><b>PolyWorld</b> (PolyAnimal und PolyAqua) von Henry Luo (${A("https://github.com/henry-luo/polyworld","github.com/henry-luo/polyworld")}), MIT-Lizenz, Copyright (c) 2026 Henry Luo: Frosch, Schildkröte, Schlange, Eidechse, Schnecke, Raupe, Schmetterling, Biene, Marienkäfer, Ameise, Grille, Spinne, Skorpion und Hummer, dazu die Tiere vom Globus: Komodowaran, Jemenchamäleon, Kragenechse, Grüner Leguan, Taggecko, Spornschildkröte, Rotaugenlaubfrosch, Goldener Pfeilgiftfrosch, Monarchfalter, Atlasspinner, Skarabäus, Nashornkäfer und Goliathkäfer. In den kleinen Tierbildern vom Globus auch Robbe, Wal, Delfin, Hai, Oktopus, Tintenfisch, Orca, Narwal, Seekuh, Meeresschildkröte, Seelöwe, Walhai, Seepferdchen und Pottwal. Geändert: gedreht, auf einheitliche Größe gebracht, Bewegungen umbenannt und gekürzt, kleiner gespeichert.</p>
+   <p>Darin mit Namensnennung (${BY4}): Die <b>Meeresschildkröte</b> auf dem Tierbild ist „Sea Turtle“ von Eloi (${A("https://sketchfab.com/3d-models/sea-turtle-23dcb315dea44f5082b020b04710bd31","Sketchfab")}), über Aquaria, von Henry Luo ausgerichtet, vereinfacht und mit Schwimmbewegung versehen. Der <b>Monarchfalter</b> trägt eine Flügelzeichnung nach einem Foto des Natural History Museum, London (© The Trustees of the Natural History Museum, London, Beleg BMNHE_1084121_53282, ${A("https://www.gbif.org/occurrence/1291182366","GBIF")}). Der <b>Schmetterling</b> trägt eine Flügelzeichnung nach einem Foto des Natural History Museum, London (© The Trustees of the Natural History Museum, London, Beleg BMNHE_1061754_22424, ${A("https://www.gbif.org/occurrence/1291201013","GBIF")}), von Henry Luo zugeschnitten, gespiegelt und in den Farben angepasst. Die Körperform der <b>Ameise</b> folgt Antscan-Daten von Julian Katzke, Francisco Hita Garcia, Philipp D. Lösel, Tomáš Faragó, Evan P. Economo, Thomas van de Kamp, Fumika Azuma, Marcus Zuber, Elias Hamann und Chandan Sarkar (2025), Beleg CASENT0709272 (${A("https://doi.org/10.35097/5gvb8gfcw0fm74z6","doi.org/10.35097/5gvb8gfcw0fm74z6")}), von Henry Luo zu einem beweglichen Modell umgebaut. Der Tintenfisch nutzt Maße und Texturen von Nachat (${CC0}).</p>
   </div></details>
   <details><summary>🗺️ Landkarten und Globus</summary><div class="hint"><p>Die Umrisse der Länder stammen von <b>Natural Earth</b> (${A("https://www.naturalearthdata.com","naturalearthdata.com")}), gemeinfrei, über das Paket world-atlas (ISC-Lizenz). Geändert: vereinfacht und neu gezeichnet. Städte, Texte und Fragen sind selbst geschrieben. Grenzen sind vereinfacht und keine politische Aussage. Die kleinen Tierbilder sind aus den 3D-Tieren berechnet, für sie gilt dieselbe Nennung.</p></div></details>
   <details><summary>📷 Tierfotos (${Object.keys(PHOTOS).length})</summary><div class="hint">
@@ -9834,6 +9900,7 @@ Object.assign(MINI,{
 <script src="karten/landtiere.js"></script>
 <script src="karten/globus.js"></script>
 <script src="karten/zootiere.js"></script>
+<script src="umwelt/umwelt.js"></script>
 <script src="spiele/spiele.js"></script>
 <script src="spiele/puzzle3d.js"></script>
 <script src="spiele/kisten.js"></script>

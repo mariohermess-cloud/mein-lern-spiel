@@ -7,9 +7,12 @@ unter „Quellen und Lizenzen“.
 |---|---|---|---|---|
 | three.js r187 | in `index.html` eingebettet | three.js authors | MIT | Urheber- und Lizenzhinweis mitgeben |
 | meshoptimizer (Entpacker, Teil des three.js-Pakets) | in `index.html` eingebettet | Arseny Kapoulkine | MIT | Urheber- und Lizenzhinweis mitgeben |
-| PolyWorld (PolyAnimal, PolyAqua), 41 Modelle | `models/` | Henry Luo | MIT, vier Teile CC BY 4.0 | Hinweis mitgeben, Namen nennen |
-| vinish.dev, 7 Modelle | `models/` | vinish.dev | CC BY 4.0 | Namen nennen, Änderungen angeben |
-| Mint, 57 Modelle | `models/` | Mint (mint.gg) | CC0 1.0 | keine |
+| PolyWorld (PolyAnimal, PolyAqua), 27 Modelle, dazu 14 nur noch als Bild | `models/`, `karten/tiere/` | Henry Luo | MIT, vier Teile CC BY 4.0 | Hinweis mitgeben, Namen nennen |
+| vinish.dev, 7 Modelle, nur noch als Bild | `karten/tiere/` | vinish.dev | CC BY 4.0 | Namen nennen, Änderungen angeben |
+| Mint, 78 Modelle | `models/`, feine Fassung in `models/hd/` | Mint (mint.gg) | CC0 1.0 | keine |
+| Mint, 42 Dinge fürs Gehege | `umwelt/dinge/` | Mint (mint.gg), einige ursprünglich von Poly Haven | CC0 1.0 | keine |
+| 10 Rundum-Landschaften und 15 Bodenfotos | `umwelt/himmel/`, `umwelt/boden/` | Poly Haven | CC0 1.0 | keine |
+| 11 Hintergründe der Startseite | `umwelt/buehne/` | aus der 3D-Ansicht des Lern-Zoo berechnet | wie die Teile, alle CC0 oder eigene | keine |
 | Clownfisch, 1 Modell | `models/`, erzeugt mit `tools/make-clownfish.mjs` | eigenes Modell des Lern-Zoo | gehört zur App | keine |
 | Schrift Fredoka (lateinische Zeichen) | in `index.html` eingebettet | The Fredoka Project Authors | SIL Open Font License 1.1 | Urheber- und Lizenzhinweis mitgeben, Schrift nicht einzeln verkaufen |
 | Schrift Nunito (lateinische Zeichen) | in `index.html` eingebettet | The Nunito Project Authors | SIL Open Font License 1.1 | Urheber- und Lizenzhinweis mitgeben, Schrift nicht einzeln verkaufen |
@@ -27,7 +30,7 @@ unter „Quellen und Lizenzen“.
 | Schrift IBM Plex Sans (lateinische Zeichen) | `labor/fonts/` | IBM Corp. | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `labor/fonts/`) |
 
 Einzelheiten zu jedem Modell stehen in [models/CREDITS.md](models/CREDITS.md), zu jedem Foto in
-[photos/CREDITS.md](photos/CREDITS.md), zur Vorlesestimme in [tts/CREDITS.md](tts/CREDITS.md).
+[photos/CREDITS.md](photos/CREDITS.md), zur Umgebung in [umwelt/CREDITS.md](umwelt/CREDITS.md), zur Vorlesestimme in [tts/CREDITS.md](tts/CREDITS.md).
 
 Lizenztexte der Creative-Commons-Lizenzen:
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/legalcode ·
