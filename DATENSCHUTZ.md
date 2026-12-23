@@ -23,7 +23,8 @@ Stand: 23.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 
 - Die Texterkennung läuft vollständig auf dem Gerät. Programm und Sprachmodelle kommen aus der App selbst (`schule/ocr/`), es wird kein fremder Server gefragt.
 - Foto und erkannter Text werden nicht gespeichert und nicht verschickt. Gespeichert werden nur die Lernwörter, Themen und der Zahlenraum, die ein Erwachsener bestätigt.
-- Wer den Spielstand selbst mit dem eigenen GitHub-Gist abgleicht, gleicht auch diese Lernwörter und Themen mit ab.
+- Karteikarten aus Fotos: Auch hier liest das Gerät selbst (`schule/leser/`). Die Fotos werden nicht gespeichert und nicht verschickt. Gespeichert werden Wörter, Übersetzungen und Beispielsätze, die ein Erwachsener bestätigt.
+- Wer den Spielstand selbst mit dem eigenen GitHub-Gist abgleicht, gleicht auch diese Lernwörter, Themen und Karteikarten mit ab.
 
 ## Vorlesen
 

@@ -25,6 +25,7 @@ unter „Quellen und Lizenzen“.
 | ONNX Runtime Web 1.31.1 | `tts/ort/` | Microsoft Corporation | MIT | Copyright und Lizenztext beilegen |
 | Tesseract.js 7.0.0 und tesseract.js-core 7.0.0 (Texterkennung) | `schule/ocr/` | naptha und Mitwirkende, Kern von Google und Mitwirkenden | Apache License 2.0 | Lizenztext beilegen (liegt in `schule/ocr/`) |
 | Sprachmodelle Deutsch und Französisch für Tesseract | `schule/ocr/*.traineddata.gz` | Tesseract-Projekt, Pakete `@tesseract.js-data` | Pakete laut npm MIT, Modelle des Tesseract-Projekts Apache License 2.0 | Lizenztext beilegen |
+| PP-OCRv5: PP-OCRv5_mobile_det und latin_PP-OCRv5_mobile_rec (Lesen von Vokabelblättern) | `schule/leser/finden.onnx`, `lesen.onnx`, `zeichen.txt` | PaddlePaddle Authors | Apache License 2.0 | Lizenztext beilegen (liegt in `schule/leser/`) |
 | KaTeX 0.16 (Formeln) | `labor/katex/` | Khan Academy und Mitwirkende | MIT, Schriften OFL 1.1 | Lizenztext beilegen (liegt in `labor/katex/`) |
 | Schrift Chakra Petch (lateinische Zeichen) | `labor/fonts/` | The Chakra Petch Project Authors | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `labor/fonts/`) |
 | Schrift IBM Plex Sans (lateinische Zeichen) | `labor/fonts/` | IBM Corp. | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `labor/fonts/`) |
