@@ -44,6 +44,8 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch, **Fürs Leben** und **De
 - **Kennenlern-Runde:** 12 Aufgaben beim ersten Start, zwei je Fach. Das Ergebnis ist der Startwert für Schwierigkeit und Förderung, bis genug Runden gespielt sind.
 - **Mehrere Tiere:** Ab der Stufe „Jugendlich“ darf ein zweites Tier dazukommen, ab „Erwachsen“ ein drittes. Das Tier, das gerade nicht dran ist, ruht im Zoo.
 - **Zoo:** Das Begleittier kommt mit in den 3D-Zoo. Steht das Gehege seiner Art im Zoo, bleibt es länger froh.
+- **Echte Umgebung im 3D-Zoo** (`umwelt/umwelt.js`, Ordner `umwelt/`): Jedes Gehege hat eine Rundum-Landschaft, einen fotografierten Boden, wehendes Gras, eigene Bäume und Dinge; das Meer ist eine Unterwasserwelt. Die Tabelle `LAND` legt je Gehege Sonne, Boden, Gras und Bewuchs fest. Fehlt die Datei, zeichnet der Zoo die frühere einfache Landschaft. Antippen eines Tieres holt es mit `camFocus` nah heran.
+- **Feine Tiere:** 78 Mint-Tiere gibt es zusätzlich fein in `models/hd/` (`HD3`). Fell (`FUR3`) zeigen nur Tiere nah an der Kamera. Laufende Tiere heben die Beine mit Hüfte und Knie (`LEG3`), der Takt passt zur Geschwindigkeit. Welche Fassung lädt, entscheidet `zooLow()`; stürzt die schöne Ansicht ab, merkt sich das Gerät die sparsame (`lz3d-spar`).
 - **Lebendige Tiere:** Die Tiere im 3D-Zoo laufen nicht nur herum. Sie fressen, schauen sich um, setzen oder legen sich hin, schlafen, spielen und gehen in ihre Behausung. Figuren ohne Skelett werden dafür beim Zeichnen gebeugt (`POSE3`, Abschnitt 13c). Insekten, Reptilien, Fische, Adler, Fledermaus, Drache und Faultier können das nur eingeschränkt.
 - **Stall ausmisten:** Jedes Gehege hat eine Behausung, die man von innen sieht (Abschnitt 13d): Mist zur Schubkarre ziehen, fegen, frisch einstreuen. Danach legen sich die Tiere hinein. Einmal am Tag gibt es je Gehege 5 Münzen, einen Abzug gibt es nie.
 - **Wochenbrief:** Im Elternbereich stehen vier Sätze zur Woche (Fleiß, Stärke, wo Übung hilft, Alltag), zum Teilen oder Kopieren.
@@ -152,9 +154,11 @@ unter „Immer neue Fragen“ ändern. Alle Aufgaben sind selbst geschrieben, ni
 Aufgaben, Texte, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht. Was von anderen stammt, darf auch
 gewerblich benutzt werden (Stand der Prüfung: 23.12.2026):
 
-- **3D-Tiere**: **Mint** (CC0, gemeinfrei), **vinish.dev** (CC BY 4.0) und **PolyWorld** von Henry Luo
-  (MIT, vier Teile CC BY 4.0). Der Clownfisch ist ein eigenes Modell (`tools/make-clownfish.mjs`).
+- **3D-Tiere**: **Mint** (CC0, gemeinfrei) und **PolyWorld** von Henry Luo (MIT, vier Teile CC BY 4.0);
+  in den kleinen Tierbildern vom Globus auch **vinish.dev** (CC BY 4.0). Der Clownfisch ist ein eigenes Modell (`tools/make-clownfish.mjs`).
   Einzelheiten: [models/CREDITS.md](models/CREDITS.md).
+- **Landschaften im 3D-Zoo** (Ordner `umwelt/`): **Poly Haven** und **Mint** (beide CC0, gemeinfrei); Bäume, Gras, Wasser und
+  Unterwasserwelt entstehen im Programm. Einzelheiten: [umwelt/CREDITS.md](umwelt/CREDITS.md).
 - **Landkarten**: Natural Earth (gemeinfrei) über world-atlas (ISC).
 - **Tierfotos**: 80 Fotos von Flickr (über Open Images V7), alle unter CC BY 2.0.
   Titel, Namen und Links: [photos/CREDITS.md](photos/CREDITS.md).

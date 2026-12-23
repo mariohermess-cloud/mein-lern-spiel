@@ -1,6 +1,6 @@
 # 3D-Tiere im Lern-Zoo: Herkunft und Lizenzen
 
-Stand der Prüfung: 21.12.2026. Alle Modelle dürfen auch gewerblich benutzt werden. Kein Modell verlangt, eigene Werke
+Stand der Prüfung: 23.12.2026. Alle Modelle dürfen auch gewerblich benutzt werden. Kein Modell verlangt, eigene Werke
 unter derselben Lizenz weiterzugeben. Namensnennung ist nötig bei vinish.dev und bei vier Teilen aus PolyWorld (CC BY 4.0)
 sowie bei den MIT-Bausteinen (PolyWorld); sie steht hier und in der App unter Eltern, „Quellen und Lizenzen“.
 
@@ -15,7 +15,7 @@ Laut Anbieter sind die Modelle mit dem KI-Werkzeug „Mint Modeler“ erzeugt un
 
 bear (grizzly-bear), tiger (bengal-tiger), panda (giant-panda), wolf (gray-wolf), gorilla, polarbear (polar-bear),
 koala, leopard, monkey (capuchin-monkey), orangutan, sloth (two-toed-sloth), kangaroo (red-kangaroo), raccoon,
-deer (red-deer-stag), boar (wild-boar), badger (european-badger), skunk (striped-skunk),
+boar (wild-boar), badger (european-badger), skunk (striped-skunk),
 hedgehog (european-hedgehog), chipmunk (red-squirrel), beaver (north-american-beaver), otter (river-otter),
 bison (american-bison), penguin (adelie-penguin), duck (mallard-duck), peacock, rooster, turkey (wild-turkey),
 blackbird (common-raven), crocodile, llama
@@ -31,7 +31,15 @@ jellyfish (lions-mane-jellyfish), dog (golden-retriever-dog), cat (calico-cat), 
 cow (holstein-cow), pig (pink-pig), sheep (woolly-sheep), goat (farm-goat), horse (brown-horse), chicken (brown-hen),
 mouse (field-mouse), zebra (plains-zebra), sauropod (diplodocus), trex (tyrannosaurus-rex)
 
-## vinish.dev – CC BY 4.0
+Seit dem 23.12.2026 auch (Ersatz für vinish.dev, PolyAqua und den früheren Hirsch):
+deer (sika-deer), fox (red-fox), elephant (african-elephant), giraffe (reticulated-giraffe), lion (african-lion), rhino (rhinoceros), hippo (hippopotamus), camel (dromedary-camel), seal (harbor-seal), dolphin (bottlenose-dolphin), orca (orca), whale (humpback-whale), spermwhale (sperm-whale), narwhal (narwhal), manatee (manatee), shark (great-white-shark), whaleshark (whale-shark), seaturtle (green-sea-turtle), octopus (common-octopus), squid (humboldt-squid), seahorse (yellow-seahorse), sealion (sea-lion)
+
+`models/hd/` enthält dieselben Mint-Modelle noch einmal feiner: 14 000 Dreiecke, Texturen 1024 px, dazu Rauheit und
+Schattierung (512 px). Sie werden nur auf starken Geräten geladen. Fell, Laufbewegung und Haltung entstehen im Programm.
+
+## vinish.dev – CC BY 4.0 (nur noch in den Bildern)
+Die Modelle liegen seit dem 23.12.2026 nicht mehr in diesem Ordner. Die daraus berechneten Bilder in `karten/tiere/` gibt es noch,
+deshalb bleibt die Namensnennung.
 Quelle: https://vinish.dev/free-3d-models/wildlife, Lizenz: Creative Commons Attribution 4.0
 (https://creativecommons.org/licenses/by/4.0/). Namensnennung: „Lion“, „African Elephant“, „Giraffe“,
 „Rhinoceros“, „Hippopotamus“, „Camel“ und „Red Fox“ by vinish.dev.
@@ -50,14 +58,14 @@ Rauheits-Texturen entfernt, mit meshopt/WebP komprimiert.
   lizard (Zauneidechse), snail (Weinbergschnecke), caterpillar (Raupe des Schwalbenschwanzes),
   butterfly (Tagpfauenauge), bee (Honigbiene), ladybug (Asiatischer Marienkäfer), ant (Rote Waldameise),
   cricket (Bunter Grashüpfer), spider (Wespenspinne), scorpion (Wüsten-Skorpion)
-- PolyAqua: seal (Seehund), whale (Buckelwal), dolphin (Großer Tümmler), shark (Weißer Hai), octopus,
-  squid (Großflossen-Riffkalmar, Maße und Texturen von Nachat, CC0 1.0), lobster (Amerikanischer Hummer)
+- PolyAqua: lobster (Amerikanischer Hummer). Nur noch in den Bildern in `karten/tiere/`: seal (Seehund), whale (Buckelwal), dolphin (Großer Tümmler), shark (Weißer Hai), octopus,
+  squid (Großflossen-Riffkalmar, Maße und Texturen von Nachat, CC0 1.0)
 
 Seit dem 23.12.2026 dazu, für das Globus-Spiel:
 - PolyAnimal: komodo (Komodowaran), chameleon (Jemenchamäleon), frilled (Kragenechse), iguana (Grüner Leguan), gecko (Taggecko),
   tortoise (Spornschildkröte), treefrog (Rotaugenlaubfrosch), poisonfrog (Goldener Pfeilgiftfrosch), monarch (Monarchfalter),
   atlasmoth (Atlasspinner), scarab (Skarabäus), rhinobeetle (Japanischer Nashornkäfer), goliath (Goliathkäfer)
-- PolyAqua: orca, narwhal (Narwal), manatee (Seekuh), seaturtle (Grüne Meeresschildkröte), sealion (Seelöwe), whaleshark (Walhai),
+- PolyAqua, nur noch in den Bildern in `karten/tiere/`: orca, narwhal (Narwal), manatee (Seekuh), seaturtle (Grüne Meeresschildkröte), sealion (Seelöwe), whaleshark (Walhai),
   seahorse (Seepferdchen), spermwhale (Pottwal)
 Umgewandelt mit `tools/convert-polyworld.mjs`. Die Bilder in `karten/tiere/` sind aus den Modellen dieses Ordners berechnet.
 
