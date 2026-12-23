@@ -134,17 +134,14 @@ function kkDecks(P){ const own=kkOwn(P), S=new Set(own.flatMap(d=>d.c.map(c=>kNo
 const kkBox=(P,l,f)=>(P.lw||{})[lwKey(l,f)];
 function kkStand(P,d){ let sure=0,neu=0,due=0; d.c.forEach(c=>{ const x=kkBox(P,d.l,c[0]); if(!x) neu++; else { if(x[0]>=3) sure++; if(x[1]<=todayStr()) due++; } }); return {n:d.c.length,sure,neu,due}; }
 function kkDueAll(P){ const s=new Set(); kkDecks(P).forEach(d=>d.c.forEach(c=>{ const x=kkBox(P,d.l,c[0]); if(x&&x[1]<=todayStr()) s.add(lwKey(d.l,c[0])); })); return s.size; }
-/* Knopf für Startseite und Lernweg */
-function kkTor(P){ const n=kkDueAll(P), b=el("button","bigbtn kktor",`🃏 Karteikarten<small>${n?`${n} ${n===1?"Karte ist":"Karten sind"} heute dran`:kkOwn(P).length?"Vokabeln von deinen Blättern üben":"Französische Wörter lernen"}</small>`); b.onclick=()=>{ renderKarten(); }; return b; }
-
 /* ---------- Übersicht ---------- */
 const KK_MOD=[["karte","🔄 Umdrehen"],["wahl","👆 Auswählen"],["text","✍️ Schreiben"]];
 let KS=null;   // laufende Übung
 function renderKarten(){ const P=ensureRewards(prof()); if(!P) return; KS=null; document.body.classList.remove("ingame"); const scr=$("scr-karten"); scr.innerHTML=""; scr.appendChild(topBar(P)); const all=kkDecks(P), own=all.filter(d=>!d.app), app=all.filter(d=>d.app), due=kkDueAll(P);
-  const h=el("div","card"); h.innerHTML=`<h2>🃏 Karteikarten</h2><p>Eine Karte, die du weißt, wandert ein Fach weiter und kommt später wieder. Nach drei Fächern sitzt sie.</p>`; const g=el("button","bigbtn gold",due?`▶ Heute üben<small>${due} ${due===1?"Karte ist":"Karten sind"} dran</small>`:"▶ Neue Karten lernen"); g.onclick=()=>kkStart(P,null); h.appendChild(g); scr.appendChild(h);
+  const h=el("div","card"); scr.appendChild(pageHead("🃏 Karteikarten",null,heim)); h.innerHTML="<p>Drehe die Karte um. Was du dreimal weißt, das sitzt.</p>"; const g=el("button","bigbtn gold",due?`▶ Heute üben<small>${due} ${due===1?"Karte ist":"Karten sind"} dran</small>`:"▶ Neue Karten lernen"); g.onclick=()=>kkStart(P,null); h.appendChild(g); scr.appendChild(h);
   const liste=(t,L)=>{ if(!L.length) return; const c=el("div","card"); c.appendChild(el("h2","",t)); const G=el("div","kkgrid"); L.forEach(d=>{ const s=kkStand(P,d), b=el("button","kkdeck",`<span class="kkb">${kkBild((d.c.find(c=>kkBild(c[0]))||[""])[0])||"🃏"}</span><b>${esc(d.t)}</b><small>${s.sure===s.n?"⭐ alle sitzen":`${s.sure} von ${s.n} sitzen`}${s.due?` · ${s.due} dran`:""}</small><i class="kkbar"><i style="width:${Math.round(s.sure/s.n*100)}%"></i></i>`); b.onclick=()=>kkSheet(P,d); G.appendChild(b); }); c.appendChild(G); scr.appendChild(c); };
   liste("📄 Von deinen Blättern",own); liste("🦉 Aus der App",app);
-  const n=el("button","bigbtn blue","📸 Neues Vokabelblatt<small>Foto machen, zusammen mit einem Erwachsenen</small>"); n.onclick=()=>{ KK_NACH=Date.now(); renderParents(); showScreen("parents"); kkNach(); }; scr.appendChild(n); showScreen("karten"); }
+  const n=el("button","bigbtn blue","📸 Neues Vokabelblatt<small>Foto machen, zusammen mit einem Erwachsenen</small>"); n.onclick=()=>{ KK_NACH=Date.now(); ELP="schule"; AKK.add("e-kk"); renderParents(); showScreen("parents"); kkNach(); }; scr.appendChild(n); showScreen("karten"); }
 function kkSheet(P,d){ const ov=el("div","overlay"), c=el("div","card kksheet"), s=kkStand(P,d), M=P.kkm||(P.kkm={m:"karte",r:"fd"}); const zu=()=>{ stopSpeech(); ov.remove(); };
   const draw=()=>{ c.innerHTML=`<h2>${esc(d.t)}</h2><p>${s.n} Karten · ${s.sure} sitzen · ${s.neu} neu</p>`; const seg=(L,k)=>{ const g=el("div","segbtns"); L.forEach(([v,n])=>{ const b=el("button",M[k]===v?"on":"",n); b.setAttribute("aria-pressed",M[k]===v); b.onclick=()=>{ M[k]=v; save(); draw(); }; g.appendChild(b); }); c.appendChild(g); };
     seg(KK_MOD,"m"); if(M.m!=="text"){ const L=LANGN[d.l]||"Fremdsprache"; c.appendChild(el("div","kkab")); seg([["fd",`${L} ➜ Deutsch`],["df",`Deutsch ➜ ${L}`]],"r"); }
