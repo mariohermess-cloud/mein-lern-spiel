@@ -20,7 +20,7 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch, **Fürs Leben** und **De
   sind eigene; sie üben verstehen, planen, lösen und prüfen. Eine 15er-Tagesrunde enthält aus jeder der drei Gruppen eine Aufgabe.
 - **Schwierigkeit passt sich an**: Klasse + Zeitpunkt im Schuljahr + wie gut die Fertigkeit zuletzt klappte.
   Falsch gelöste Aufgaben kommen als Wiederholung zurück.
-- **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Avatar-Shop, 24 Mini-Spiele
+- **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Verkleiden, 24 Mini-Spiele
   (je Tagesrunde ein Ticket), Freitags-Boss.
 - **Mini-Spiele freischalten**: Neue Kinder starten mit 5 Spielen, die anderen schalten sie einmalig mit Münzen frei (40 bis 80 🪙,
   ein Ticket gibt es dazu). Ältere Spielstände behalten alle Spiele, die sie schon hatten. Eltern können alles öffnen.
@@ -49,7 +49,7 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch, **Fürs Leben** und **De
 - **Lebendige Tiere:** Die Tiere im 3D-Zoo laufen nicht nur herum. Sie fressen, schauen sich um, setzen oder legen sich hin, schlafen, spielen und gehen in ihre Behausung. Figuren ohne Skelett werden dafür beim Zeichnen gebeugt (`POSE3`, Abschnitt 13c). Insekten, Reptilien, Fische, Adler, Fledermaus, Drache und Faultier können das nur eingeschränkt.
 - **Stall ausmisten:** Jedes Gehege hat eine Behausung, die man von innen sieht (Abschnitt 13d): Mist zur Schubkarre ziehen, fegen, frisch einstreuen. Danach legen sich die Tiere hinein. Einmal am Tag gibt es je Gehege 5 Münzen, einen Abzug gibt es nie.
 - **Wochenbrief:** Im Elternbereich stehen vier Sätze zur Woche (Fleiß, Stärke, wo Übung hilft, Alltag), zum Teilen oder Kopieren.
-- **Lernweg:** Eigene Seite für das Kind. Je Fach ein Weg aus Kreisen, einer je Fertigkeit: golden heißt sitzt sicher, farbig heißt in Arbeit, orange umrandet heißt hier hilft Üben. Ein Tipp auf einen Kreis startet fünf Aufgaben genau dazu. Das zählt nicht als Tagesrunde, bringt aber Münzen und lässt das Tier mitlernen.
+- **Üben (Lernweg):** Eigene Seite für das Kind. Je Fach ein Weg aus Kreisen, einer je Fertigkeit: golden heißt sitzt sicher, farbig heißt in Arbeit, orange umrandet heißt hier hilft Üben. Ein Tipp auf einen Kreis startet fünf Aufgaben genau dazu. Das zählt nicht als Tagesrunde, bringt aber Münzen und lässt das Tier mitlernen.
 - **Aussehen:** eigene runde Schrift (Fredoka und Nunito, in der Datei eingebettet), Himmel und Hügel als Hintergrund, dicke Knöpfe, Bedürfnisse als Ringe, Wochenweg, neue Sieger-Seite. Der Elternbereich liegt jetzt oben rechts hinter 👪.
 - **Datenschutz:** Kurzfassung im Elternbereich, Entwurf in `DATENSCHUTZ.md`, Vorlage für das Impressum in `IMPRESSUM-VORLAGE.md`.
 
@@ -64,18 +64,36 @@ Der Spielstand liegt im Browser (`localStorage`). Damit er auf mehreren Geräten
 
 Hinweis: Diese Repo ist öffentlich, darum wird der Spielstand bewusst nicht hier, sondern im privaten Gist gespeichert.
 
+### Home Assistant (freiwillig)
+
+Jede Familie mit Home Assistant kann es im Elternbereich unter „Home Assistant“ verbinden: Adresse eintragen, auf der Seite von
+Home Assistant anmelden, fertig. Es braucht **keinen CORS-Eintrag, keinen Neustart und keinen langlebigen Token**. Technisch ist das die
+normale OAuth-Anmeldung von Home Assistant (`client_id` ist die Adresse der App) und danach die WebSocket-Schnittstelle. Alles steht in `app/zuhause.js`.
+
+- **Sterne:** Zähler `counter.sterne_<kind>` (zu Hause vergeben) und `counter.lern_zoo_tausch_<kind>` (schon getauscht). Ein Administrator lässt
+  sie von der App anlegen. Der Tausch läuft über `script.lernspiel_sterne_tauschen`, wenn es das gibt, sonst direkt über die Zähler.
+- **Lernstand:** `input_number.lernspiel_munzen_<kind>` und `input_text.lernspiel_info_<kind>`. Ist eine Webhook-Adresse eingetragen, geht die
+  Meldung stattdessen an diese Automation.
+- **Aufgaben:** Je Kind wählbare To-do-Liste, ohne Auswahl gilt `todo.aufgaben_<kind>`. Abhaken zählt in beide Richtungen.
+- **Nachricht:** Eingelöste Gutscheine gehen auf Wunsch an ein Handy mit der Home-Assistant-App.
+- Ältere Einrichtungen mit Token und Webhook laufen weiter (unter „Für Fortgeschrittene“).
+
 ### Familien-Extras
 
-GitHub-Sicherung, Home Assistant (Sterne, Münzen melden) und die „schöne Stimme“ sind Extras für zu Hause. In einer frischen
-Installation sind sie unsichtbar und tun nichts; das Spiel spricht dann mit keinem fremden Server. Sie erscheinen im
-Elternbereich, sobald auf dem Gerät schon etwas davon eingerichtet ist, oder einmalig mit `?familie=1` hinter der Adresse
-(`?familie=0` blendet sie wieder aus). Namen, Adressen und Token stehen nur auf dem Gerät, nicht im Programm.
+GitHub-Sicherung und die Stimme über Home Assistant sind in einer frischen Installation unsichtbar. Sie erscheinen im Elternbereich, sobald
+auf dem Gerät schon etwas davon eingerichtet ist, oder einmalig mit `?familie=1` hinter der Adresse (`?familie=0` blendet sie wieder aus).
+Nur die Stimme braucht in Home Assistant noch den CORS-Eintrag. Zugangsdaten stehen nur auf dem Gerät, nicht im Programm und nicht in der Sicherungsdatei.
 
-Mit Home Assistant bringt jeder zu Hause verdiente Stern ein Leckerli für das Begleittier. Gibt es dort je Kind eine
-To-do-Liste mit dem Namen `todo.aufgaben_{person}` (zum Beispiel `todo.aufgaben_lina`), erscheinen deren offene Einträge als
-Alltags-Aufgaben in der App; was in Home Assistant abgehakt wird, zählt in der App als erledigt, und umgekehrt. Ein anderer
-Listenname lässt sich im Elternbereich eintragen, ein leeres Feld schaltet das Lesen ab. Damit die Aufgaben jeden Tag neu
-erscheinen, öffnet eine Automation in Home Assistant die abgehakten Einträge nachts wieder.
+## Aufbau der Oberfläche
+
+Regel für jede Seite: Das Wichtigste steht oben und ist auf einem iPhone (390 × 664) ohne Scrollen zu sehen, es gibt je Seite einen gelben
+Knopf, alles Weitere liegt einen Tipp tiefer. Der Ordner `app/` enthält die Seiten:
+
+- `hilfe.js`: Erklärtexte zum Vorlesen (Fragezeichen und Hinweis beim ersten Besuch), Seitenkopf, aufklappbare Bereiche, Zurück-Taste.
+- `seiten.js`: Erster Start, Heute, Üben, Zoo, Sammlung, Spiele. `eltern.js`: Elternbereich als Übersicht mit Unterseiten.
+- `zuhause.js`: Home Assistant. `app.css`: Aufbau und Größen.
+
+Neue Einstellungen gehören auf eine Unterseite in `EL_SEITEN`, neue Kinder-Funktionen möglichst auf eine bestehende Seite.
 
 ## Technik & Erweitern
 

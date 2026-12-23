@@ -30,11 +30,11 @@ Stand: 23.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 
 - Die App nutzt die Sprachausgabe des Geräts. Manche Browser verwenden dafür Online-Stimmen ihres Herstellers. Dann wird der vorgelesene Text an diesen Hersteller übertragen. Eine auf dem Gerät installierte Stimme vermeidet das.
 
-## Familien-Extras (nur wenn selbst eingerichtet)
+## Verbindungen (nur wenn selbst eingerichtet)
 
-- Home Assistant: Die App sendet Münzen, Level, Serie, Name und Laune des Begleittiers an das eigene Home Assistant und liest dort Sterne und, falls eingetragen, eine To-do-Liste.
+- Home Assistant: Die App tauscht nur mit dem eigenen Home Assistant der Familie Daten aus. Sie sendet Kennung oder Name des Kindes, Münzen, Level, Serie, eingelöste Gutscheine sowie Name und Laune des Begleittiers und liest dort Sterne und, falls ausgewählt, eine To-do-Liste. Angemeldet wird auf der Seite von Home Assistant, die App erfährt das Passwort nicht. Sie speichert einen Erneuerungsschlüssel auf dem Gerät, den „Verbindung trennen“ ungültig macht.
 - GitHub-Gist: Die App legt den Spielstand in einem geheimen Gist des eigenen GitHub-Kontos ab.
-- Zugangsdaten (Adresse, Token) liegen nur auf dem Gerät und nie im öffentlichen Programmcode.
+- Zugangsdaten (Adresse, Schlüssel) liegen nur auf dem Gerät. Sie stehen weder im öffentlichen Programmcode noch in der Sicherungsdatei.
 
 ## Löschen
 
