@@ -20,12 +20,16 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch, **Fürs Leben** und **De
   sind eigene; sie üben verstehen, planen, lösen und prüfen. Eine 15er-Tagesrunde enthält aus jeder der drei Gruppen eine Aufgabe.
 - **Schwierigkeit passt sich an**: Klasse + Zeitpunkt im Schuljahr + wie gut die Fertigkeit zuletzt klappte.
   Falsch gelöste Aufgaben kommen als Wiederholung zurück.
-- **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Avatar-Shop, 19 Mini-Spiele
+- **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Avatar-Shop, 24 Mini-Spiele
   (je Tagesrunde ein Ticket), Freitags-Boss.
 - **Mini-Spiele freischalten**: Neue Kinder starten mit 5 Spielen, die anderen schalten sie einmalig mit Münzen frei (40 bis 80 🪙,
   ein Ticket gibt es dazu). Ältere Spielstände behalten alle Spiele, die sie schon hatten. Eltern können alles öffnen.
 - **Malspiele** (Ordner `malen/`): „Malen nach Zahlen“ (14 Tiere; ab Klasse 2 steht am Farbtopf eine Rechenaufgabe, das Ergebnis
   steht im Bild) und „Tiere ausmalen“ (12 Tiere). Drei Stufen, voreingestellt nach Klasse. Die Bilder erzeugen die Skripte in `tools/malen/`.
+- **3D-Puzzle und Trendspiele** (Ordner `spiele/`): „3D-Tierpuzzle“ (38 Tiere, werden im Gerät zerschnitten; offen sind 6 Start-Tiere und alles,
+  was im Album ist), „Kisten-Rettung“ (3D, Kisten in Pfeilrichtung), „Tiere sortieren“, „Blumenwiese“ (Blöcke legen) und „Tier-Kullern“
+  (Gleiches verschmilzt). Drei Stufen, voreingestellt nach Klasse. `spiele.js` ist das gemeinsame Gerüst; ein weiteres Spiel meldet sich dort mit
+  `SPIELE.neu({...})` an und bekommt seinen Preis in `GAME_P` (`index.html`).
 - **Elternbereich** (mit kleiner Rechenaufgabe geschützt): mehrere Kinder-Profile, Auswertung pro Fach
   und Fertigkeit, Einstellungen, Sicherung.
 

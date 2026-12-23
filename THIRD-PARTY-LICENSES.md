@@ -39,6 +39,13 @@ Tondateien und keine Emoji-Bilder. Die Emojis zeichnet das Gerät, die Töne erz
 den Stimmen des Geräts oder, wenn im Elternbereich geladen, mit der computererzeugten Stimme aus `tts/`. Die Schriften stammen von Google Fonts (fonts.google.com), jeweils der Teil mit den lateinischen
 Zeichen, unverändert.
 
+## 3D-Puzzle und Trendspiele (`spiele/`)
+
+Programm, Regeln, Kisten und Blumenbeete sind für den Lern-Zoo selbst gemacht; aufgegriffen sind nur allgemeine Spielideen. Die Tiere sind
+dieselben wie im Zoo (Quellen und Lizenzen in `models/CREDITS.md`), für das 3D-Tierpuzzle beim Spielen in Teile zerschnitten. Die Bilder in
+`spiele/bilder/` sind aus diesen Modellen berechnet: Krebs, Hund, Drache, Papagei, Diplodocus und T-Rex von Mint (CC0 1.0), Schildkröte von
+PolyWorld (MIT, Copyright (c) 2026 Henry Luo).
+
 ## Bilder der Malspiele
 
 `malen/ausmalen.js` („Tiere ausmalen“) ist für den Lern-Zoo selbst gezeichnet (`tools/malen/ausmalen.mjs`).
