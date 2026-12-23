@@ -1,11 +1,13 @@
 # Datenschutz im Lern-Zoo (Entwurf)
 
-Stand: 22.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist keine geprüfte Datenschutzerklärung und keine Rechtsberatung. Vor dem Verkauf sollte ihn eine fachkundige Person prüfen und um die Angaben des Anbieters ergänzen.
+Stand: 23.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist keine geprüfte Datenschutzerklärung und keine Rechtsberatung. Vor dem Verkauf sollte ihn eine fachkundige Person prüfen und um die Angaben des Anbieters ergänzen.
 
 ## Was die App speichert
 
 - Namen der Kinder (frei wählbar, darf leer bleiben), Klasse, Lernstand, Münzen, Begleittier, Alltags-Aufgaben und Einstellungen.
 - Im Labor (7e bis 1re): Name (darf leer bleiben), Klasse, Zweig, Einstellungen und Lernstand, getrennt vom Lern-Zoo.
+- Welche Länder und Tiere ein Kind auf dem Globus kennt, sein Vorsatz, die Fokuszeiten und die Nutzungsdauer des Tages (für den Feierabend).
+- Notfall-Karte (freiwillig): Adresse und Telefonnummer der Eltern. Sie liegen in einem eigenen Speicher (`lernspiel_notfall`), gehören nicht zum Spielstand und werden weder gesichert noch an Home Assistant oder GitHub geschickt.
 - Alles liegt nur im Speicher des Browsers auf dem Gerät (`localStorage`). Es gibt kein Konto und keine Anmeldung.
 
 ## Was die App nicht tut
@@ -35,7 +37,7 @@ Stand: 22.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 
 ## Löschen
 
-- Ein Profil lässt sich im Elternbereich löschen. Wer die Webseiten-Daten im Browser löscht, löscht alles.
+- Ein Profil lässt sich im Elternbereich löschen. Die Notfall-Karte hat einen eigenen Löschknopf und gilt für alle Profile des Geräts. Wer die Webseiten-Daten im Browser löscht, löscht alles.
 
 ## Noch zu ergänzen (Anbieter)
 
