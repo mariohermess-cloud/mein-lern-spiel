@@ -838,6 +838,22 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 .lesegross .bubble>span,.lesegross .opt,.lesegross .readbox,.lesegross .midtxt{letter-spacing:.06em;word-spacing:.22em;line-height:1.75;} .lesegross .bubble>span{font-size:1.35rem;} .lesegross .readbox{font-size:1.35rem;} .lesegross .opt{font-size:1.6rem;} .lesegross .opt.small{font-size:1.3rem;}
 .padbtn{margin-top:14px;} .pad{margin-top:10px;} .pad canvas{display:block;width:100%;border:2.5px solid var(--edge);border-radius:16px;background:#fff repeating-linear-gradient(0deg,transparent 0 21px,#e3eaf6 21px 22px);touch-action:none;} .padbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;} .padbar .on{background:#e9f3ff;border-color:var(--blue);}
 .howto .howq{font-size:1.12rem;line-height:1.5;} .kopftop{display:flex;justify-content:space-between;font-size:1.3rem;} .kopf .numbox.good{border-color:var(--ok);color:var(--ok);} .kopf .keypad.kp3{grid-template-columns:repeat(3,1fr);}
+/* ---- Karteikarten ---- */
+.kktor{background-color:#ffe9f2;box-shadow:0 6px 0 #f0b8cf,0 12px 18px rgba(27,36,64,.10);}
+.kkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;} .kkdeck{display:flex;flex-direction:column;align-items:center;gap:4px;border:2.5px solid var(--edge);border-bottom-width:6px;border-radius:20px;background:#fff;color:var(--ink);padding:12px 10px;font-family:var(--body);text-align:center;} .kkdeck b{font-family:var(--disp);font-weight:600;font-size:1.05rem;line-height:1.2;overflow-wrap:anywhere;} .kkdeck small{color:var(--muted);font-weight:700;font-size:.86rem;margin-top:auto;} .kkbar{display:block;width:100%;height:9px;border-radius:6px;background:#e4eaf6;overflow:hidden;margin-top:4px;} .kkbar i{display:block;height:100%;background:var(--grass);border-radius:6px;}
+.kkb{font-size:2.1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;flex:none;} .kkb svg{width:46px;height:46px;} .kfarb{display:inline-block;width:.95em;height:.95em;border-radius:50%;border:3px solid rgba(27,36,64,.35);} .kzahl{font-family:var(--disp);font-weight:600;color:#2a73e0;}
+.kksheet .segbtns{margin-top:8px;} .kklist{margin-top:14px;text-align:left;} .kkzeile{display:flex;align-items:center;gap:12px;width:100%;border:none;border-top:1px solid var(--line);background:none;color:var(--ink);padding:8px 2px;font:inherit;text-align:left;line-height:1.35;} .kkzeile>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere;} .kkfach{display:flex;gap:4px;flex:none;} .kkfach i{width:12px;height:12px;border-radius:50%;background:#e0e6f3;} .kkfach i.on{background:var(--grass);}
+.kkprog{background:rgba(255,255,255,.7);border-radius:10px;height:16px;overflow:hidden;} .kkprog i{display:block;height:100%;background:var(--grass);border-radius:10px;transition:width .3s;}
+.kkbox{max-width:560px;margin:0 auto;} .kkarte{perspective:1200px;height:min(330px,46vh);cursor:pointer;} .kkinnen{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,1.3,.6,1);} .kkarte.um .kkinnen{transform:rotateY(180deg);}
+.kkside{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border:3px solid var(--edge);border-bottom-width:8px;border-radius:28px;padding:34px 18px 18px;text-align:center;color:var(--ink);} .kkside.hinten{transform:rotateY(180deg);background:#fffbea;} .kkside.allein{position:relative;inset:auto;min-height:180px;padding-bottom:22px;}
+.kkbild{font-size:5rem;line-height:1;} .kkbild svg{width:116px;height:116px;display:block;} .kkwort{font-family:var(--disp);font-weight:600;font-size:2.3rem;line-height:1.15;overflow-wrap:anywhere;} .kkwort.lang1{font-size:1.9rem;} .kkwort.lang2{font-size:1.5rem;} .kksatz{font-size:1.15rem;font-weight:600;line-height:1.4;color:var(--muted);margin:0;}
+.kkecke{position:absolute;left:18px;top:12px;font-size:.86rem;font-weight:700;color:var(--muted);} .kkneu{position:absolute;right:16px;top:10px;background:#ffc21a;border-radius:999px;padding:3px 11px;font-size:.86rem;font-weight:800;} .kkspk{border:none;border-radius:50%;width:58px;height:58px;font-size:1.6rem;background:#e6f0ff;box-shadow:0 4px 0 #bcd3f5;}
+.kkact{margin-top:14px;text-align:center;} .kkact.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px;} .kkact.zwei .bigbtn{margin-top:0;padding-left:8px;padding-right:8px;order:2;} .kkact.zwei .kknein{order:1;background-color:#ffe3c2;box-shadow:0 6px 0 #edb878;}
+.kkopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;} .kkopts .opt{overflow-wrap:anywhere;} .kkfb{font-weight:800;font-size:1.15rem;color:#a8480a;margin:12px 0 4px;min-height:1.3em;} .kkfb.ok{color:#16733f;}
+.kkform{margin-top:12px;} .kkform .txtin{font-size:1.5rem;text-align:center;} .kkakz{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;} .kkakz button{min-width:44px;height:44px;border:2px solid var(--edge);border-bottom-width:4px;border-radius:12px;background:#fff;color:var(--ink);font-size:1.25rem;font-weight:700;} .kkform .kkfb{margin:6px 0 0;text-align:center;} .kkform .bigbtn{margin-top:4px;} .kkform .softbtn{display:block;margin:12px auto 0;}
+.kkreihe{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;} .kkedit{max-width:760px!important;} .kkgruppe{border-top:3px solid var(--line);margin-top:18px;padding-top:14px;} .kktitel{font-size:1.2rem;} .kkgruppe .segbtns{margin:8px 0;}
+.kkrow{display:flex;gap:10px;align-items:flex-start;padding:12px 8px;border-top:1px solid var(--line);border-radius:14px;} .kkrow>input{width:26px;height:26px;margin-top:10px;flex:none;} .kkrow.low{background:#fff1dd;outline:3px solid #e08a2c;outline-offset:-2px;margin:8px 0;} .kkrow.aus .txtin{opacity:.45;} .kkfeld{flex:1;min-width:0;display:grid;gap:6px;} .kkpaar{display:flex;flex-wrap:wrap;gap:6px;} .kkpaar .txtin{flex:1 1 150px;width:auto;} .kkfeld .txtin{font-size:1rem;padding:8px 10px;} .kklupe{flex:none;width:44px;border:2px solid var(--edge);border-radius:12px;background:#fff;} .kkfoto{width:100%;border-radius:10px;border:2px solid var(--edge);}
+@media(prefers-reduced-motion:reduce){ .kkinnen{transition:none;} }
 </style>
 </head>
 <body>
@@ -864,6 +880,7 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
   <section class="screen" id="scr-mini"></section>
   <section class="screen" id="scr-globus"></section>
   <section class="screen" id="scr-leben"></section>
+  <section class="screen" id="scr-karten"></section>
 </div>
 <footer class="navbar" id="navbar">
   <button data-scr="home" class="active"><span class="em">🏠</span>Heute</button>
@@ -5134,6 +5151,8 @@ three/build/three.module.js:
 <script src="schule/silben.js"></script>
 <script src="fragen/lesewerkstatt.js"></script>
 <script src="schule/schule.js"></script>
+<script src="schule/leser/blatt.js"></script>
+<script src="schule/karten.js"></script>
 <script>
 "use strict";
 /* ================================================================
@@ -9356,6 +9375,7 @@ function renderHome(){ const P=ensureRewards(prof()); if(!P){ renderStart(); sho
   if(fri){ const bossDone=P.days[today+":boss"]; const bb=el("button","bigbtn red", bossDone?"👑 Boss besiegt – nochmal kämpfen":"👑 Freitags-Boss: Wochenaufgaben-Kampf"); bb.disabled=!td && !bossDone; if(!td && !bossDone) bb.textContent="👑 Freitags-Boss (nach der Tagesrunde)"; bb.onclick=()=>startRound(today,"boss", P.cur&&P.cur.mode==="boss"&&P.cur.date===today); btns.push(bb); }
   scr.appendChild(petHero(P,btns));
   const sh=schoolHome(P); if(sh) scr.appendChild(sh);
+  scr.appendChild(kkTor(P));
   { /* Wochenweg */ const wk=el("div","card"); const mon=addDays(today, -((parseYmd(today).getDay()+6)%7)); let row='<div class="weekpath">';
     for(let i=0;i<7;i++){ const d=addDays(mon,i); const done=P.days[d]; row+=`<div class="wp ${done?"done":d===today?"now":d<today?"miss":""}"><i>${done?"⭐":d===today?((P.pet&&P.pet.e)||"🐾"):""}</i>${WD_SHORT[i]}</div>`; }
     const stn=streakOf(P); wk.innerHTML=`<h2>🗓️ Meine Woche${stn>1?` <small class="hint" style="font-size:.9rem">· 🔥 ${stn} Lerntage, Ruhetage erlaubt</small>`:""}</h2>${row}</div>`+(P.review&&P.review.length?`<p class="hint" style="margin:10px 0 0">🔁 ${P.review.length} Aufgabe${P.review.length>1?"n":""} zum Wiederholen ${P.review.length>1?"kommen":"kommt"} in den nächsten Runden wieder.</p>`:"");
@@ -9398,6 +9418,7 @@ function renderPath(){ const P=ensureRewards(prof()); if(!P) return; const scr=$
   const sj=SUBJ[PATHSUB], list=pathSkills(P,PATHSUB), ms=list.map(s=>mast(P,s.id)), sure=ms.filter(m=>m.st==="sicher").length, next=pathNext(P,PATHSUB);
   const hd=el("div","lwhead",`<h2>${sj.e} ${sj.n}</h2><p>${sure} von ${list.length} Fertigkeiten sitzen sicher. Tippe auf einen Kreis und übe genau das.</p><div class="xpbar"><div style="width:${list.length?Math.round(sure/list.length*100):0}%"></div></div>`); hd.style.setProperty("--c",sj.hex); scr.appendChild(hd);
   if(PATHSUB==="sa"){ const kb=el("button","bigbtn blue","🗺️ Landkarte entdecken<small>Antippen und zuhören</small>"); kb.onclick=()=>kartenEntdecker(P); const gb=el("button","bigbtn gold","🌍 Globus-Reise<small>Drehen, Länder erkennen, Tiere gewinnen</small>"); gb.onclick=()=>globusZoo(P); scr.appendChild(gb); scr.appendChild(kb); }
+  if(PATHSUB==="fr") scr.appendChild(kkTor(P));
   if(PATHSUB==="le"){ const lb=el("button","bigbtn gold","🌱 Fürs Leben öffnen<small>Bewegen, Teller bauen, Notruf üben, Fokuszeit</small>"); lb.onclick=renderLeben; scr.appendChild(lb); }
   if(PATHSUB==="ma"){ const kb=el("button","bigbtn gold",`⚡ Kopfrechen-Runde<small>60 Sekunden${P.kopf&&P.kopf.best?` · Rekord ${P.kopf.best} ${MEDAL[P.kopf.med||0]}`:""}</small>`); kb.onclick=()=>mentalStart(P); scr.appendChild(kb); }
   const path=el("div","lwpath"); path.style.setProperty("--c",sj.hex);
@@ -9564,6 +9585,7 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
    <p>Kyutai bittet darum, die Stimmen nicht zu benutzen, um Menschen nachzuahmen oder erzeugte Aufnahmen als echt auszugeben.</p>
    <p><b>ONNX Runtime Web</b> (Rechenprogramm für das Sprachmodell, ${A("https://onnxruntime.ai","onnxruntime.ai")}), Copyright (c) Microsoft Corporation, MIT-Lizenz, Text siehe oben bei den Programm-Bausteinen.</p>
    <p><b>Tesseract.js und tesseract.js-core 7.0.0</b> (Texterkennung für Seiten aus der Schule, ${A("https://github.com/naptha/tesseract.js","github.com/naptha/tesseract.js")}) mit den Sprachmodellen Deutsch und Französisch des Tesseract-Projekts, Apache-Lizenz 2.0. Der Lizenztext liegt der App im Ordner <code>schule/ocr</code> bei.</p>
+   <p><b>PP-OCRv5</b> (Lesen von Vokabelblättern für die Karteikarten: Zeilen finden und lateinische Schrift lesen, ${A("https://github.com/PaddlePaddle/PaddleOCR","github.com/PaddlePaddle/PaddleOCR")}), Copyright (c) PaddlePaddle Authors, Apache-Lizenz 2.0, Modelle unverändert. Der Lizenztext liegt im Ordner <code>schule/leser</code> bei. Gerechnet wird mit ONNX Runtime Web (siehe oben).</p>
    <p><b>KaTeX 0.16</b> (Formeln im Labor, ${A("https://katex.org","katex.org")}), Copyright (c) 2013-2020 Khan Academy and other contributors, MIT-Lizenz. Der Lizenztext liegt im Ordner <code>labor/katex</code> bei.</p>
   </div></details>
   <details><summary>🔤 Schriften</summary><div class="hint">
@@ -9590,7 +9612,7 @@ function freshCard(P){ const c=el("div","card"); const n=P?Math.floor((P.seen||"
 function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=prof();
   if(!PARENT_OK){ const a=RNDG.int(12,49), b=RNDG.int(12,49); const c=el("div","card"); c.innerHTML=`<h2>👪 Elternbereich</h2><p>Bitte löse die Aufgabe, um den Elternbereich zu öffnen:</p><div class="bigtxt" style="text-align:center">${a} + ${b} = ?</div>`;
     const inp=el("input","txtin"); inp.type="number"; inp.inputMode="numeric"; inp.style.fontSize="1.4rem"; inp.style.textAlign="center"; c.appendChild(inp);
-    const go=el("button","bigbtn blue","Öffnen"); go.onclick=()=>{ if(+inp.value===a+b){ PARENT_OK=true; renderParents(); } else toast("Leider falsch."); }; c.appendChild(go); scr.appendChild(c); return; }
+    const go=el("button","bigbtn blue","Öffnen"); go.onclick=()=>{ if(+inp.value===a+b){ PARENT_OK=true; renderParents(); kkNach(); } else toast("Leider falsch."); }; c.appendChild(go); scr.appendChild(c); return; }
   // Profile
   const pc=el("div","card"); pc.innerHTML="<h2>👪 Profile</h2>";
   Object.values(ST.profiles).forEach(Q=>{ const r=el("div","profrow"+(Q.id===ST.active?" on":"")); r.innerHTML=`${avatarHtml(Q)}<div style="flex:1"><input class="txtin" value="${esc(Q.name)}" placeholder="Name" style="margin-bottom:6px"><div class="segbtns"></div></div>`;
@@ -9600,7 +9622,7 @@ function renderParents(){ const scr=$("scr-parents"); scr.innerHTML=""; const P=
     const act=el("button","softbtn","Aktiv"); act.onclick=()=>{ ST.active=Q.id; save(); renderParents(); };
     const btns=el("div",""); btns.style.display="flex"; btns.style.flexDirection="column"; btns.style.gap="6px"; if(Q.id!==ST.active) btns.appendChild(act); btns.appendChild(del); r.appendChild(btns); pc.appendChild(r); });
   const add=el("button","softbtn","+ Kind hinzufügen"); add.onclick=()=>{ renderStart(false); showScreen("start"); }; pc.appendChild(add); pc.appendChild(laborLink("Für Große ab der 7e: Labor")); scr.appendChild(pc);
-  if(P){ scr.appendChild(schoolCard(P)); scr.appendChild(ordersCard(P)); scr.appendChild(planCard(P)); }
+  if(P){ scr.appendChild(schoolCard(P)); scr.appendChild(kkCard(P)); scr.appendChild(ordersCard(P)); scr.appendChild(planCard(P)); }
   if(P){ // Auswertung
     const ac=el("div","card"); const since=addDays(todayStr(),-30); const days=Object.entries(P.days).filter(([k])=>!k.includes(":")&&k>=since);
     const tasks=days.reduce((a,[,d])=>a+d.n*(d.plays||1),0); const per={}; Object.entries(P.skill).forEach(([id,s])=>{ const sk=SKI[id]; if(!sk) return; const o=per[sk.sub]||(per[sk.sub]={n:0,ok:0}); o.n+=s.n; o.ok+=s.ok; });
@@ -9734,6 +9756,7 @@ function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.u
   out.gold=Object.assign({}, L.gold||{}, Rm.gold||{}); out.acc=uniq((L.acc||[]).concat(Rm.acc||[]));
   out.mini=Object.assign({}, L.mini||{}); Object.entries(Rm.mini||{}).forEach(([k,v])=>{ out.mini[k]=out.mini[k]==null?v:(k==="whack"||k==="bubbles"?Math.max(out.mini[k],v):Math.min(out.mini[k],v)); });
   out.games=uniq(gamesOf(L).concat(gamesOf(Rm))); out.malPics=uniq((L.malPics||[]).concat(Rm.malPics||[]));
+  Object.assign(out, kkMerge(L,Rm));
   out.art=Object.assign({}, L.art||{}); Object.entries(Rm.art||{}).forEach(([k,v])=>{ if(!out.art[k] || (v.t||0)>(out.art[k].t||0)) out.art[k]=v; });
   return out; }
 function mergeIn(profiles){ Object.values(profiles||{}).forEach(Rm=>{ if(Rm&&Rm.id) ST.profiles[Rm.id]=mergeProfile(ST.profiles[Rm.id], Rm); }); }

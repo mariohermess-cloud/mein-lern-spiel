@@ -100,6 +100,17 @@ Lizenz: MIT.
 - `fragen/schulplan.js` ergänzt Themen aus dem Lehrplan, die gefehlt haben: Symmetrie, Netze, Einheiten, Technik,
   früher und heute, Feste, Zusammenleben, Medien.
 
+### Karteikarten (`schule/karten.js`, `schule/leser/`)
+
+- Übung mit Karten: umdrehen, auswählen oder schreiben, in beide Richtungen, mit französischer Stimme. Wiederholt wird mit der Lernkartei
+  (`P.lw`): Gewusstes kommt nach 1, 3, 7 und 14 Tagen wieder, nach drei Fächern sitzt ein Wort.
+- 96 Wörter Grundwortschatz gehören zur App (`KK_APP`), Sätze und Zeichnungen sind selbst gemacht. **Inhalte aus Schulheften gehören nicht ins
+  Repository.** Sie kommen als Foto oder als Karten-Datei nur auf das Gerät der Familie (`P.kk`).
+- **Karten aus Fotos**: `leser.js` findet die Textzeilen und liest sie mit PP-OCRv5 auf dem Gerät (ohne Server, ohne Schlüssel, ohne Kosten),
+  `blatt.js` ordnet Wort, Übersetzung und Beispielsatz einander zu. Unsicheres ist orange und steht neben dem Ausschnitt aus dem Foto.
+  Gespeichert wird erst, wenn ein Erwachsener bestätigt. Die Modelle (rund 13 MB, dazu das Rechenprogramm aus `tts/ort/`) lädt das Gerät beim ersten Foto.
+- Karten-Datei: `{"lernzoo":"karten","d":[{"t":"Titel","l":"fr","c":[["le chat","die Katze","Le chat dort."]]}]}`
+
 ### Labor: 7e bis 1re (`labor/`)
 
 Eigene Seite ohne Zoo für das Lycée, erreichbar von der Startseite und aus dem Elternbereich, direkt unter `labor/`.
