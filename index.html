@@ -9391,7 +9391,8 @@ const GAMES=[{id:"memory",n:"Tier-Paare",e:"🧠",c:"#2F6DB3"},{id:"whack",n:"Fu
 const GAME_P={letters:[40,"Baue Tiernamen aus gemischten Buchstaben."],sounds:[40,"Hör ein Geräusch und finde das Tier dazu."],habitat:[40,"Bring jedes Tier in sein richtiges Zuhause."],
   clock:[50,"Lies die Uhr, so schnell du kannst."],line:[50,"Lass den Frosch zur richtigen Zahl springen."],friends:[50,"Finde zwei Zahlen, die zusammengehören."],pattern:[50,"Welches Tier kommt als Nächstes?"],french:[50,"Lerne die Tiere auf Französisch kennen."],
   money:[60,"Bezahle an der Zoo-Kasse genau passend."],photo:[60,"Erkenne die Tiere auf echten Fotos."],klasse:[60,"Säugetier, Vogel oder Fisch? Ordne die Tiere zu."],expert:[80,"Ein Quiz für alle, die viel über Tiere wissen."],
-  ausmalen:[60,"Male große Tierbilder aus, mit allen Farben, die du magst."],zahlen:[80,"Jede Zahl ist eine Farbe. Am Ende erscheint ein tolles Tierbild!"]};
+  ausmalen:[60,"Male große Tierbilder aus, mit allen Farben, die du magst."],zahlen:[80,"Jede Zahl ist eine Farbe. Am Ende erscheint ein tolles Tierbild!"],
+  sortieren:[60,"Bring immer vier gleiche Tiere in einen Stall."],wiese:[60,"Leg Blumenbeete und lass volle Reihen aufblühen."],kullern:[70,"Aus zwei gleichen Tieren wird ein größeres. Schaffst du den Wal?"],kisten:[80,"Befreie ein Tier aus dem 3D-Kistenberg."],puzzle3d:[80,"Bau echte 3D-Tiere aus Teilen zusammen."]};
 /* Spielstände von vor dem Freischalten hatten alle diese Spiele offen. Sie behalten sie. */
 const OLD_GAMES=["memory","whack","numbers","bubbles","letters","sounds","shadow","habitat","clock","money","line","friends","pattern","french","photo","klasse","expert"];
 function gamesOf(P){ return P.games||(P.games=OLD_GAMES.slice()); }
@@ -9477,6 +9478,7 @@ function creditsCard(){ const c=el("div","card"); const A=(u,txt)=>`<a href="${u
    <p><b>Mint</b> (${A("https://mint.gg/free-3d-models","mint.gg/free-3d-models")}), ${CC0}, gemeinfrei: alle Säugetiere und Vögel, die nicht weiter unten stehen, dazu Krokodil, Krebs, Kugelfisch, Qualle, Dodo, die Dinosaurier und der Drache.</p>
    <p><b>Selbst gemacht</b>: Der Clownfisch wurde für den Lern-Zoo per Programm erzeugt, Form und Haut.</p>
    <p><b>Malspiele</b>: Die Bilder von „Tiere ausmalen“ sind für den Lern-Zoo selbst gezeichnet. Die Bilder von „Malen nach Zahlen“ sind aus 14 der Mint-Figuren (${CC0}) berechnet, Hintergrund und Augen sind selbst gezeichnet.</p>
+   <p><b>3D-Tierpuzzle, Kisten-Rettung, Tiere sortieren und Tier-Kullern</b> benutzen dieselben 3D-Tiere wie der Zoo. Geändert: Für das Puzzle werden sie in Teile zerschnitten, sonst als Bild oder ohne Bewegung gezeigt. Kisten, Blumenbeete und Regeln sind selbst gemacht.</p>
    <p><b>vinish.dev</b>, ${BY4}: „Lion“, „African Elephant“, „Giraffe“, „Rhinoceros“, „Hippopotamus“, „Camel“ und „Red Fox“ by vinish.dev (${A("https://vinish.dev/free-3d-models/","vinish.dev/free-3d-models")}). Geändert: auf einheitliche Größe gebracht, die Renn-Bewegung entfernt, den Löwen vereinfacht, kleiner gespeichert.</p>
    <p><b>PolyWorld</b> (PolyAnimal und PolyAqua) von Henry Luo (${A("https://github.com/henry-luo/polyworld","github.com/henry-luo/polyworld")}), MIT-Lizenz, Copyright (c) 2026 Henry Luo: Frosch, Schildkröte, Schlange, Eidechse, Schnecke, Raupe, Schmetterling, Biene, Marienkäfer, Ameise, Grille, Spinne, Skorpion, Robbe, Wal, Delfin, Hai, Oktopus, Tintenfisch und Hummer, dazu die Tiere vom Globus: Komodowaran, Jemenchamäleon, Kragenechse, Grüner Leguan, Taggecko, Spornschildkröte, Rotaugenlaubfrosch, Goldener Pfeilgiftfrosch, Monarchfalter, Atlasspinner, Skarabäus, Nashornkäfer, Goliathkäfer, Orca, Narwal, Seekuh, Meeresschildkröte, Seelöwe, Walhai, Seepferdchen und Pottwal. Geändert: gedreht, auf einheitliche Größe gebracht, Bewegungen umbenannt und gekürzt, kleiner gespeichert.</p>
    <p>Darin mit Namensnennung (${BY4}): Die <b>Meeresschildkröte</b> ist „Sea Turtle“ von Eloi (${A("https://sketchfab.com/3d-models/sea-turtle-23dcb315dea44f5082b020b04710bd31","Sketchfab")}), über Aquaria, von Henry Luo ausgerichtet, vereinfacht und mit Schwimmbewegung versehen. Der <b>Monarchfalter</b> trägt eine Flügelzeichnung nach einem Foto des Natural History Museum, London (© The Trustees of the Natural History Museum, London, Beleg BMNHE_1084121_53282, ${A("https://www.gbif.org/occurrence/1291182366","GBIF")}). Der <b>Schmetterling</b> trägt eine Flügelzeichnung nach einem Foto des Natural History Museum, London (© The Trustees of the Natural History Museum, London, Beleg BMNHE_1061754_22424, ${A("https://www.gbif.org/occurrence/1291201013","GBIF")}), von Henry Luo zugeschnitten, gespiegelt und in den Farben angepasst. Die Körperform der <b>Ameise</b> folgt Antscan-Daten von Julian Katzke, Francisco Hita Garcia, Philipp D. Lösel, Tomáš Faragó, Evan P. Economo, Thomas van de Kamp, Fumika Azuma, Marcus Zuber, Elias Hamann und Chandan Sarkar (2025), Beleg CASENT0709272 (${A("https://doi.org/10.35097/5gvb8gfcw0fm74z6","doi.org/10.35097/5gvb8gfcw0fm74z6")}), von Henry Luo zu einem beweglichen Modell umgebaut. Der Tintenfisch nutzt Maße und Texturen von Nachat (${CC0}).</p>
@@ -9832,5 +9834,11 @@ Object.assign(MINI,{
 <script src="karten/landtiere.js"></script>
 <script src="karten/globus.js"></script>
 <script src="karten/zootiere.js"></script>
+<script src="spiele/spiele.js"></script>
+<script src="spiele/puzzle3d.js"></script>
+<script src="spiele/kisten.js"></script>
+<script src="spiele/sortieren.js"></script>
+<script src="spiele/wiese.js"></script>
+<script src="spiele/kullern.js"></script>
 </body>
 </html>
