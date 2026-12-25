@@ -29,6 +29,7 @@ Stand: 23.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 ## Mikrofon (nur Klavierunterricht und Stimmhilfe)
 
 - Der Klavierunterricht hört über das Mikrofon zu, wenn „Echtes Klavier“ gewählt ist und der Browser die Erlaubnis hat, und nur während einer Übung. Der Ton wird auf dem Gerät ausgewertet, nicht aufgenommen, nicht gespeichert und nicht verschickt. Gespeichert werden Fortschritt, Einstellungen und die gemessene Tonhöhe je Taste (`klavier_v1`), nur auf diesem Gerät.
+- Noten vom Foto: Das Gerät liest die Noten selbst (`klavier/blatt/`). Das Foto wird nicht gespeichert und nicht verschickt. Gespeichert werden nur Töne, Name und Tempo des Stücks (`klavier_noten_v1`), nur auf diesem Gerät. Eine Datei entsteht nur, wenn man ein Stück ausdrücklich auf ein anderes Gerät bringt.
 - Die Stimmhilfe benutzt das Mikrofon erst, wenn ein Erwachsener es dort einschaltet, und nur solange die Seite offen ist. Der Ton wird auf dem Gerät ausgewertet, nicht gespeichert und nicht verschickt. Gespeichert werden nur die Messwerte je Taste (`stimmen_v1`).
 
 ## Vorlesen

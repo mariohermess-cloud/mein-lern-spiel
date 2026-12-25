@@ -160,6 +160,14 @@ Eigene Seite für Kinder ab Klasse 1 bis Erwachsene, erreichbar über die Kachel
 - `klang.js`: Klavierton aus Aufnahmen, Begleitband in 11 Stilen aus dem Programm, gestimmt auf das eingemessene Klavier. `noten.js`: Kurzschrift und Notenbild. `spiel.js`: Eingang (Mikrofon, Bildschirm, MIDI) und Übungen.
 - Münzen: Für die erste Klavierstunde am Tag legt die Seite 10 Münzen in `klavier_lohn`, die Startseite bucht sie (`klavierLohn` in `app/seiten.js`).
 - Neues Stück: Eintrag in `stuecke.js`, Schritt in `lehrplan.js`, dann `node tools/klavier/pruefen.mjs` (Takte, Silben, Harmonien, Fingersätze, Lehrplan, Tonerkennung mit künstlichem Klavier).
+- **Noten vom Foto** (`scan.js`, `eigene.js`, `blatt/`): Gedruckte Noten fotografieren, prüfen, verbessern, als eigenes Stück üben (Anhören, Lernen, Mit Band, Tempo). Alles läuft auf dem Gerät.
+  `blatt/linien.js` gleicht Schatten aus, findet die Notenlinien auch in gewölbten und schrägen Fotos und zieht jede Zeile gerade. `noten.onnx` (eigenes kleines Netz, 1,3 MB, ONNX Runtime Web aus `tts/ort/`)
+  erkennt 34 Zeichen, `zeichen.js` macht daraus Orte, `lesen.js` Takte: Tonhöhe aus Schlüssel, Tonart und Vorzeichen; Längen so, dass jeder Takt genau aufgeht. Was nicht sicher passt, wird orange.
+  `eigene.js` wandelt in die Kurzschrift um, sucht Begleitakkorde und speichert unter `klavier_noten_v1`. Weitergabe an ein anderes eigenes Gerät als Datei.
+  Nicht gelesen werden Handschrift, Fingersätze, Text, Wiederholungen, Verzierungen und Taktwechsel; zwei Stimmen in einer Hand werden zusammengefasst.
+  Gemessen (25.12.2026): 56 gesetzte Seiten, sauber und als nachgestelltes Foto: rund 99 % der Töne und 94 % der Takte ganz richtig. 15 echte Handyfotos einstimmiger Noten: rund 98 % der Töne auf 13 üblichen Blättern,
+  deutlich weniger bei sehr schräger Aufnahme und bei Wechseln in den C-Schlüssel. Echte Fotos von Klaviernoten mit zwei Zeilen wurden noch nicht gemessen.
+  Netz neu trainieren: `tools/klavier/netz/`. Prüfen: `node tools/klavier/noten-pruefen.mjs`. Bei neuem `noten.onnx` CACHE in `sw.js` hochzählen.
 - Grenzen: Die App hört Töne, sie sieht keine Hände. In der tiefen Lage und bei sehr lauter Begleitung überhört das Mikrofon eher einen Ton, dann einfach noch einmal spielen oder Kopfhörer nehmen.
   MIDI geht nur in Browsern mit Web MIDI (Chrome auf Android und Computer), nicht in Safari.
 

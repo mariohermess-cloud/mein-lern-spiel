@@ -189,3 +189,10 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
+
+## Noten vom Foto (`klavier/blatt/`)
+
+Programm und Erkennungsnetz `noten.onnx` sind für den Lern-Zoo selbst gemacht. Trainiert wurde ausschließlich mit zufällig erzeugten Notenblättern (`tools/klavier/netz/`), nicht mit fremden
+Noten, Fotos oder Datensätzen. Werkzeuge beim Erzeugen, nicht Teil der App: Verovio (LGPL 3.0) mit den Notenschriften Leipzig, Bravura, Gootville, Leland und Petaluma (SIL OFL 1.1), TensorFlow (Apache 2.0), OpenCV (Apache 2.0).
+Diese Lizenzen gelten für die Werkzeuge, nicht für die damit erzeugten Bilder. Zum Messen, nicht zum Trainieren und nicht in der App enthalten, dienten Seiten aus LilyPond und Fotos aus „Sheet Music Scanner test set“ von Greg Clarke
+(CC BY 4.0, https://huggingface.co/datasets/gregology/sheet-music-scanner-eval). Gerechnet wird mit ONNX Runtime Web (MIT, siehe oben).
