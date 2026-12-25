@@ -1,11 +1,9 @@
 /* Stimmhilfe: schwarzer Klavierlack, Elfenbein, Filzrot und Messing. Große Schrift, weil das Gerät beim Stimmen auf dem Klavier steht. */
-@font-face{font-family:Plex;font-weight:400;src:url(../labor/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Plex;font-weight:500;src:url(../labor/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Plex;font-weight:600;src:url(../labor/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;src:url(../schriften/hanken-grotesk.woff2) format("woff2");font-display:swap}
 :root{--lack:#15171b;--flaeche:#20242a;--flaeche2:#2b3038;--linie:#474e59;--ton:#f6f1e4;--leise:#b9bfc9;--aus:#5b636f;--messing:#e0b04c;--filz:#b0303a;--rot:#ff8d84;--blau:#8fbcff;--gut:#5fd394;--gus:#3a3427;--holz:#8a5a33;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--lack);color:var(--ton);font:400 1.0625rem/1.5 Plex,system-ui,sans-serif;touch-action:manipulation}
+body{margin:0;background:var(--lack);color:var(--ton);font:400 1.0625rem/1.5 "Hanken Grotesk",system-ui,sans-serif;touch-action:manipulation}
 #app{max-width:680px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 h1,h2,h3{font-weight:600;line-height:1.2;margin:0;text-wrap:balance}h1{font-size:1.3rem;flex:1}h2{font-size:1.15rem}h3{font-size:1rem;color:var(--leise)}p{margin:.5em 0}small{color:var(--leise)}
 button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--messing);outline-offset:2px}[hidden]{display:none!important}
@@ -24,7 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 /* Klaviatur */
 .tastatur svg,.ausschnitt svg{display:block;width:100%;height:auto}.tw{fill:var(--ton)}.ts{fill:#000;stroke:#454b55;stroke-width:.6}.tippbar{cursor:pointer}
 .tw.gut,.w.gut{fill:var(--gut)}.ts.gut{fill:#1f8a53}.tw.etwas,.w.etwas{fill:var(--messing)}.ts.etwas{fill:#a87613}.tw.weit,.w.weit{fill:#ef6a62}.ts.weit{fill:#b3312f}.tw.offen{fill:var(--ton)}.tw.da{fill:#8fd8b0}.ts.da{fill:#1f8a53}.tw.jetzt,.ts.jetzt{fill:var(--messing)}
-.ausschnitt{margin:8px auto;max-width:420px}.ausschnitt .ziel{fill:var(--messing)}.ausschnitt text{font:600 20px Plex,sans-serif;fill:#201703}
+.ausschnitt{margin:8px auto;max-width:420px}.ausschnitt .ziel{fill:var(--messing)}.ausschnitt text{font:600 20px "Hanken Grotesk",sans-serif;fill:#201703}
 /* Messlauf */
 .fort{height:6px;border-radius:3px;background:var(--flaeche2);overflow:hidden}.fort i{display:block;height:100%;background:var(--messing);transition:width .25s}
 .taste{display:flex;align-items:center;gap:12px;margin:8px 0}.taste>b{font-size:2.1rem;line-height:1.1;font-weight:600;min-width:1.6em}.taste>span{flex:1;color:var(--leise);line-height:1.3;font-size:.95rem}.taste sup,.taste sub{font-size:.55em}
@@ -35,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .wege{display:grid;gap:14px;margin-top:16px}.weg{background:var(--flaeche);border-radius:16px;padding:16px;display:flex;flex-direction:column}.weg p{flex:1}.weg.empf{box-shadow:inset 0 0 0 2px var(--messing)}.marke{color:var(--messing);font-weight:600;font-size:.93rem;margin-bottom:4px}
 /* Anleitung */
 .karte{background:var(--flaeche);border-radius:16px;padding:16px;margin-bottom:14px}summary{font-weight:600;font-size:1.15rem;cursor:pointer;min-height:32px}.liste{margin:8px 0 0}.liste dt{font-weight:600;margin-top:12px}.liste dd{margin:2px 0 0;color:var(--leise)}.folge{padding-left:1.4em;margin:8px 0 0}.folge li{margin:.6em 0}.folge li::marker{color:var(--messing);font-weight:600}.warn{background:#401d20}
-.bild{display:block;width:100%;height:auto}.bild text{font:600 17px Plex,sans-serif}.mitbild{max-width:320px;margin:8px auto}
+.bild{display:block;width:100%;height:auto}.bild text{font:600 17px "Hanken Grotesk",sans-serif}.mitbild{max-width:320px;margin:8px auto}
 /* Stimmen */
 .saitenwahl{display:flex;align-items:center;gap:4px}.saitenwahl span{font-size:.85rem;color:var(--leise);margin-right:2px}.saitenwahl .b{width:36px;min-height:44px;padding:0;border-color:transparent;background:none;color:var(--leise)}.saitenwahl .an{background:var(--flaeche2);color:var(--ton)}.saitenwahl button{width:36px;height:44px;border:0;border-radius:8px;background:none;color:var(--leise)}.saitenwahl button.an{background:var(--flaeche2);color:var(--ton);font-weight:600}
 .job{display:flex;gap:14px;align-items:center;margin:4px 0 10px}.jobbild{flex:none;width:88px}.job h2{margin-bottom:2px}.job p{margin:0;color:var(--leise);font-size:.97rem;line-height:1.35}
@@ -57,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .modell+.zweier{margin-top:10px}.b.an{border-color:var(--messing);box-shadow:inset 0 0 0 1px var(--messing)}.b:disabled{opacity:.45}
 .mspalten>*+*{margin-top:16px}.befunde{padding:0;margin:14px 0;list-style:none;counter-reset:b;display:grid;gap:12px}.befunde li{background:var(--flaeche);border-radius:14px;padding:14px 16px}.befunde b{font-weight:600;font-size:1.1rem}
 .antworten{display:grid;gap:10px;margin-top:16px}.antworten .b{text-align:left;min-height:56px}.mfrage .modell{margin-top:12px}.mfrage .gross{margin-top:16px}
-.mitbild.breit{max-width:420px}.bild g text{font:600 17px Plex,sans-serif;fill:var(--ton)}.modell .lu text{fill:var(--rot)}.wahl.eins{grid-template-columns:1fr!important}.mschritt>*+*{margin-top:12px}.mnav{margin-top:18px}.fort+.mspalten{margin-top:14px}
+.mitbild.breit{max-width:420px}.bild g text{font:600 17px "Hanken Grotesk",sans-serif;fill:var(--ton)}.modell .lu text{fill:var(--rot)}.wahl.eins{grid-template-columns:1fr!important}.mschritt>*+*{margin-top:12px}.mnav{margin-top:18px}.fort+.mspalten{margin-top:14px}
 /* Tablet: mehr nebeneinander */
 @media(min-width:700px) and (min-height:500px){ body{font-size:1.125rem} #app{max-width:1120px;padding-left:28px;padding-right:28px} h1{font-size:1.6rem} .gross{font-size:1.5rem}
   .wege{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))} .wahl{grid-template-columns:1fr 1fr} .s-sicht .haupt,.s-anleitung>.haupt,.s-start .haupt{max-width:420px}
@@ -65,7 +63,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
   .spalten{columns:2;column-gap:16px}.karte{break-inside:avoid}
   .mspalten{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}.mspalten>*+*{margin-top:0}.mfrage{max-width:640px;margin:0 auto}
   .s-messlauf .ausschnitt{max-width:560px}.s-messlauf .zweier{max-width:560px;margin:0 auto}.s-messlauf .taste{justify-content:center}.s-messlauf .taste>span{flex:none}
-  .werk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}.neben{display:block;background:var(--flaeche);border-radius:16px;padding:16px}.neben h3{margin:0 0 8px}.neben h3+div+h3{margin-top:18px}.merke .bild{max-width:260px;margin:14px auto 0}.verlauf svg{width:100%;display:block}.verlauf text{font:13px Plex,sans-serif;fill:var(--leise)}
+  .werk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}.neben{display:block;background:var(--flaeche);border-radius:16px;padding:16px}.neben h3{margin:0 0 8px}.neben h3+div+h3{margin-top:18px}.merke .bild{max-width:260px;margin:14px auto 0}.verlauf svg{width:100%;display:block}.verlauf text{font:13px "Hanken Grotesk",sans-serif;fill:var(--leise)}
   .s-stimmen .ausschnitt{max-width:400px}.jobbild{width:120px}.wert b{font-size:4rem}.strobo{height:36px}.skala{height:40px}.halt{top:118px}.halt i{width:16px;height:16px}.ansage{font-size:1.3rem} }
 @media(max-width:999px) and (min-width:700px){ .schritte{grid-template-columns:repeat(3,1fr)} .werk{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px} }
 /* Tablet quer: Tasten und Bild nebeneinander, damit alles ohne Scrollen passt */

@@ -86,11 +86,26 @@ Nur die Stimme braucht in Home Assistant noch den CORS-Eintrag. Zugangsdaten ste
 
 ## Aufbau der Oberfläche
 
-Regel für jede Seite: Das Wichtigste steht oben und ist auf einem iPhone (390 × 664) ohne Scrollen zu sehen, es gibt je Seite einen gelben
-Knopf, alles Weitere liegt einen Tipp tiefer. Der Ordner `app/` enthält die Seiten:
+Regel für jede Seite: Das Wichtigste steht oben und ist auf einem iPhone (390 × 664) ohne Scrollen zu sehen, es gibt je Seite einen farbigen
+Hauptknopf, alles Weitere liegt einen Tipp tiefer. Der Ordner `app/` enthält die Seiten:
 
+**Vier Gestaltungen nach Alter.** `app/stil.js` setzt `data-stil` am `<html>`, `app/stile.css` gestaltet danach:
+
+| Stil | Für wen | Aussehen |
+|---|---|---|
+| `a` Tierwelt | 1. und 2. Klasse | gemalte Wiese, niedliche Tiere (`tiere/suess`, `models/suess`), große Bilder, Bewegung und Klang |
+| `b` Expedition | 3. bis 6. Klasse | jeden Tag ein verstecktes Tier, naturgetreue Tiere, schlichte Zeichen, wenig Bewegung |
+| `c` Element | 7e bis 1re | dunkel, jedes Thema ein Element, keine Tiere (Ordner `labor/`) |
+| `d` Hell | Erwachsene, Elternbereich, „Wer lernt?“ | ruhig, fast ohne Bewegung, Ton zuerst aus |
+
+Im Elternbereich lässt sich je Kind zwischen Tierwelt und Expedition wechseln (`P.stil`). Erwachsene sind Profile mit `P.erw`.
+**„Wer lernt?“** (`app/personen.js`, auch über `index.html?wer=1`) ist die einzige Auswahl für alle, auch für Labor und Klavier. `?wer=<id>` öffnet eine Person,
+`?eltern=<Seite>` den Elternbereich, `labor/?p=<id>` und `klavier/?kind=<id>` bzw. `?labor=<id>` den passenden Stand.
+
+- `heute.js`: Startseite je Gestaltung, „Ich“, Familie. `lernen.js`: alles Lernen auf einer Seite mit Suche. `personen.js`: „Wer lernt?“ und neue Person.
+- Zeichen: `sym("name")` aus `symbole/symbole.js` (neu bauen mit `tools/symbole.mjs`), Bilder der Tierwelt in `symbole/3d/`, Schriften in `schriften/`.
 - `hilfe.js`: Erklärtexte zum Vorlesen (Fragezeichen und Hinweis beim ersten Besuch), Seitenkopf, aufklappbare Bereiche, Zurück-Taste.
-- `seiten.js`: Erster Start, Heute, Üben, Zoo, Sammlung, Spiele. `eltern.js`: Elternbereich als Übersicht mit Unterseiten.
+- `seiten.js`: Üben, Zoo, Sammlung, Spiele. `eltern.js`: Elternbereich als Übersicht mit Unterseiten.
 - `zuhause.js`: Home Assistant. `app.css`: Aufbau und Größen.
 - `ansicht.js`, `ansicht.css`: Handy und Tablet, siehe unten.
 
@@ -151,7 +166,8 @@ Eigene Seite für Erwachsene, erreichbar aus dem Elternbereich oder direkt unter
 
 ### Klavierunterricht (`klavier/`)
 
-Eigene Seite für Kinder ab Klasse 1 bis Erwachsene, erreichbar über die Kachel „Klavier“ auf „Heute“, aus dem Elternbereich oder direkt unter `klavier/`. Eigener Spielstand `klavier_v1`.
+Eigene Seite für Kinder ab Klasse 1 bis Erwachsene, erreichbar über „Heute“ und „Lernen“ oder direkt unter `klavier/`. **Kinder und Jugendliche sehen das Klavier erst, wenn ein Erwachsener es
+im Elternbereich unter „Klavier“ einschaltet** (`P.klavier`, im Labor `p.klavier`); ausgeschaltet bleibt der Stand gespeichert. Erwachsene haben es immer. Eigener Spielstand `klavier_v1`.
 
 - **Weg**: 8 Stufen mit 103 Schritten (`lehrplan.js`), 43 Stücke und 13 Technik-Übungen (`stuecke.js`). Die tägliche **Klavierstunde** mischt Neues, Wiederholung, Notenlesen, Rhythmus und Gehör.
   Alter (bis 9, 10 bis 13, 14 bis 17, erwachsen) ändert Sprache, Länge, Gestaltung und Startstücke. Ein Stück lernt man in drei Schritten: Anhören, Lernen (die App wartet auf den richtigen Ton), Mit Band im Takt.
@@ -173,7 +189,8 @@ Eigene Seite für Kinder ab Klasse 1 bis Erwachsene, erreichbar über die Kachel
 
 ### Labor: 7e bis 1re (`labor/`)
 
-Eigene Seite ohne Zoo für das Lycée, erreichbar von der Startseite und aus dem Elternbereich, direkt unter `labor/`.
+Eigene Seite ohne Zoo für das Lycée, erreichbar über „Wer lernt?“ oder direkt unter `labor/`. Vier Seiten: Heute (das eine Thema, das gerade am meisten bringt), Fächer (mit Suche), Labor, Stand.
+Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Thema>`) mit eigenem Stand.
 
 - Klassen 7e, 6e, 5e, 4e, 3e, 2e, 1re, Zweig **Classique (ESC)** oder **Général (ESG)**, Mathe normal oder vertieft,
   Mathe-Aufgaben auf Deutsch oder Französisch.
@@ -182,7 +199,7 @@ Eigene Seite ohne Zoo für das Lycée, erreichbar von der Startseite und aus dem
   (90 Sekunden), fünf Versuche mit Reglern und eine Auswertung.
 - **Etappen** (`etappen.js`): Der Rechenweg wird Zeile für Zeile selbst eingetippt. **Erst lernen**: Karten vor den Fragen.
 - **Mathe erleben** (`praxis.js`): 69 Arten von Aufgaben mit Bild aus Weltraum und Alltag, auch zu Logarithmus, Ableitung und Integral.
-- **Rechenzeile**: Im Zahlenfeld darf eine Formel stehen, zum Beispiel `(40+20)×10`. OK rechnet sie aus (`schule/rechner.js`, ohne `eval`).
+- **Rechenzeile**: Im Zahlenfeld darf eine Formel stehen, zum Beispiel `(40+20)×10`. „Prüfen“ rechnet sie zuerst aus (`schule/rechner.js`, ohne `eval`).
 - **Globus**, **Begleiter** (`begleiter.js`, freiwillig, höchstens dreimal füttern am Tag) und **Fokuszeit**.
 - `kern.js` (Werkzeuge, `topic({...})`), `mathe.js`, `natur.js`, `sprachen.js`, `welt.js`, `natur2.js`, `geo.js`, `mehr.js`, `leben.js` (Themen), `versuche.js`,
   `labor.js` (Oberfläche, Spielstand `labor_v1`).
