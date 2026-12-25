@@ -1,6 +1,6 @@
 # Fremde Bestandteile im Lern-Zoo und ihre Lizenzen
 
-Stand der Prüfung: 23.12.2026. Diese Datei gehört zu jeder Kopie der App. In der App steht dasselbe im Elternbereich
+Stand der Prüfung: 25.12.2026. Diese Datei gehört zu jeder Kopie der App. In der App steht dasselbe im Elternbereich
 unter „Quellen und Lizenzen“.
 
 | Bestandteil | Wo | Urheber | Lizenz | Pflicht |
@@ -10,6 +10,11 @@ unter „Quellen und Lizenzen“.
 | PolyWorld (PolyAnimal, PolyAqua), 27 Modelle, dazu 14 nur noch als Bild | `models/`, `karten/tiere/` | Henry Luo | MIT, vier Teile CC BY 4.0 | Hinweis mitgeben, Namen nennen |
 | vinish.dev, 7 Modelle, nur noch als Bild | `karten/tiere/` | vinish.dev | CC BY 4.0 | Namen nennen, Änderungen angeben |
 | Mint, 78 Modelle | `models/`, feine Fassung in `models/hd/` | Mint (mint.gg) | CC0 1.0 | keine |
+| Mint, 64 niedliche Tiere (Gestaltung „Tierwelt“) | `models/suess/` | Mint (mint.gg) | CC0 1.0 | keine |
+| 170 Tierbilder | `tiere/echt/`, `tiere/suess/` | aus den Modellen in `models/` berechnet | wie das jeweilige Modell | Namen wie beim Modell nennen |
+| 83 Zeichen aus Phosphor Icons 2.1.1 | `symbole/symbole.js`, erzeugt mit `tools/symbole.mjs` | Phosphor Icons | MIT | Urheber- und Lizenzhinweis mitgeben |
+| 70 Bilder aus Fluent Emoji 3D (Paket @lobehub/fluent-emoji-3d 1.1.0) | `symbole/3d/` | Microsoft Corporation, Paket von LobeHub | MIT | Urheber- und Lizenzhinweis mitgeben |
+| Gemalte Wiese | `symbole/wiese.svg` | eigene Zeichnung des Lern-Zoo | gehört zur App | keine |
 | Mint, 42 Dinge fürs Gehege | `umwelt/dinge/` | Mint (mint.gg), einige ursprünglich von Poly Haven | CC0 1.0 | keine |
 | 10 Rundum-Landschaften und 15 Bodenfotos | `umwelt/himmel/`, `umwelt/boden/` | Poly Haven | CC0 1.0 | keine |
 | 11 Hintergründe der Startseite | `umwelt/buehne/` | aus der 3D-Ansicht des Lern-Zoo berechnet | wie die Teile, alle CC0 oder eigene | keine |
@@ -27,11 +32,11 @@ unter „Quellen und Lizenzen“.
 | Sprachmodelle Deutsch und Französisch für Tesseract | `schule/ocr/*.traineddata.gz` | Tesseract-Projekt, Pakete `@tesseract.js-data` | Pakete laut npm MIT, Modelle des Tesseract-Projekts Apache License 2.0 | Lizenztext beilegen |
 | PP-OCRv5: PP-OCRv5_mobile_det und latin_PP-OCRv5_mobile_rec (Lesen von Vokabelblättern) | `schule/leser/finden.onnx`, `lesen.onnx`, `zeichen.txt` | PaddlePaddle Authors | Apache License 2.0 | Lizenztext beilegen (liegt in `schule/leser/`) |
 | KaTeX 0.16 (Formeln) | `labor/katex/` | Khan Academy und Mitwirkende | MIT, Schriften OFL 1.1 | Lizenztext beilegen (liegt in `labor/katex/`) |
-| Schrift Chakra Petch (lateinische Zeichen) | `labor/fonts/` | The Chakra Petch Project Authors | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `labor/fonts/`) |
+| Schriften Bricolage Grotesque, Atkinson Hyperlegible, Hanken Grotesk, Schibsted Grotesk (lateinische Zeichen) | `schriften/` | siehe Lizenztexte in `schriften/` | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `schriften/`) |
+| Schrift Lernzoo Fibel (geänderte Fassung von Andika, nur lateinische Zeichen, umbenannt) | `schriften/` | SIL International | SIL Open Font License 1.1, „Andika“ und „SIL“ sind geschützte Namen | Lizenztext beilegen, geänderte Fassung nicht „Andika“ nennen |
 | Salamander Grand Piano V3, 22 Klaviertöne | `klavier/klang/` | Alexander Holm | CC BY 3.0 | Namen und Lizenz nennen, Änderungen angeben (ausgewählt, gekürzt, einkanalig, MP3) |
 | Schrift Noto Music (wenige Notenzeichen) | `klavier/fonts/noten.woff2` | The Noto Project Authors | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `klavier/fonts/`) |
 | Schriften Fredoka und Nunito (lateinische Zeichen) | `klavier/fonts/` | wie oben | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `klavier/fonts/`) |
-| Schrift IBM Plex Sans (lateinische Zeichen) | `labor/fonts/` | IBM Corp. | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `labor/fonts/`) |
 
 Einzelheiten zu jedem Modell stehen in [models/CREDITS.md](models/CREDITS.md), zu jedem Foto in
 [photos/CREDITS.md](photos/CREDITS.md), zur Umgebung in [umwelt/CREDITS.md](umwelt/CREDITS.md), zur Vorlesestimme in [tts/CREDITS.md](tts/CREDITS.md).
@@ -41,8 +46,8 @@ CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/legalcode ·
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/legalcode ·
 CC BY 2.0 https://creativecommons.org/licenses/by/2.0/legalcode
 
-Schriften, Töne und Emojis: Die App bringt freie Schriften mit (Fredoka und Nunito, siehe unten, im Labor Chakra Petch und IBM Plex Sans), aber keine
-Tondateien und keine Emoji-Bilder. Die Emojis zeichnet das Gerät, die Töne erzeugt die App selbst, vorgelesen wird mit
+Schriften, Töne und Emojis: Die App bringt freie Schriften mit (siehe Tabelle) und für die Gestaltung der 1. und 2. Klasse 70 Emoji-Bilder aus Fluent Emoji 3D.
+Alle anderen Emojis zeichnet das Gerät, die Töne erzeugt die App selbst, vorgelesen wird mit
 den Stimmen des Geräts oder, wenn im Elternbereich geladen, mit der computererzeugten Stimme aus `tts/`. Die Schriften stammen von Google Fonts (fonts.google.com), jeweils der Teil mit den lateinischen
 Zeichen, unverändert.
 
@@ -73,6 +78,8 @@ Der folgende Text gilt für diese Bestandteile:
 - meshoptimizer: Copyright (c) 2016-2026 Arseny Kapoulkine
 - PolyWorld (PolyAnimal, PolyAqua): Copyright (c) 2026 Henry Luo
 - ONNX Runtime Web: Copyright (c) Microsoft Corporation
+- Phosphor Icons: Copyright (c) 2023 Phosphor Icons
+- Fluent Emoji: Copyright (c) Microsoft Corporation, Paket Copyright (c) LobeHub
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

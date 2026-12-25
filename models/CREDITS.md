@@ -47,6 +47,25 @@ Quelle: https://vinish.dev/free-3d-models/wildlife, Lizenz: Creative Commons Att
 
 lion, elephant, giraffe, rhino, hippo, camel, fox
 
+Seit dem 25.12.2026 die niedlichen Tiere für die 1. und 2. Klasse in `models/suess/` (Name der Datei, in Klammern der Name bei Mint),
+ebenfalls CC0 1.0 und mit `tools/convert-mint.mjs` umgewandelt:
+bear (cartoon-bear), beaver (cartoon-beaver), blowfish (cartoon-pufferfish), cat (cartoon-kitten), chameleon (cartoon-
+chameleon), chicken (cartoon-chicken), chipmunk (cartoon-squirrel), clownfish (cartoon-goldfish), cow (cartoon-cow),
+crab (cartoon-crab), crocodile (cartoon-crocodile), deer (cartoon-deer), dog (cartoon-dog), dolphin (cartoon-dolphin),
+dove (cartoon-bird), dragon (cute-baby-dragon), duck (cartoon-duckling), elephant (cartoon-elephant), fox (cartoon-fox),
+frog (cartoon-frog), giraffe (cartoon-giraffe), goat (cute-goat), hamster (cartoon-hamster), hedgehog (cartoon-
+hedgehog), hippo (cartoon-hippo), horse (cartoon-horse), jellyfish (cartoon-jellyfish), kangaroo (cartoon-kangaroo),
+koala (cartoon-koala), ladybug (cartoon-ladybug), leopard (cartoon-leopard), lion (cartoon-lion), lizard (cartoon-
+lizard), lobster (cartoon-lobster), monkey (cartoon-monkey), narwhal (cartoon-narwhal), octopus (cartoon-octopus), orca
+(cartoon-orca), otter (cartoon-otter), owl (cartoon-owl), panda (cartoon-panda), penguin (cartoon-penguin), pig
+(cartoon-pig), polarbear (cartoon-polar-bear), rabbit (cartoon-easter-bunny), raccoon (cartoon-raccoon), rhino (cartoon-
+rhino), sauropod (cartoon-brachiosaurus), seahorse (cartoon-seahorse), seal (cartoon-seal), sealion (cartoon-walrus),
+seaturtle (cartoon-sea-turtle), shark (cartoon-shark), skunk (cartoon-skunk), sloth (cartoon-sloth), snake (cartoon-
+snake), spider (cartoon-spider), tiger (cartoon-tiger), turkey (cartoon-turkey), turtle (cartoon-turtle), unicorn
+(cartoon-unicorn), whale (cartoon-whale), wolf (cartoon-wolf), zebra (cartoon-zebra)
+
+Die Bilder in `tiere/echt/` und `tiere/suess/` sind aus den Modellen dieses Ordners berechnet.
+
 ## PolyWorld (PolyAnimal und PolyAqua) – MIT, einzelne Teile CC BY 4.0
 Quelle: PolyWorld von Henry Luo, https://github.com/henry-luo/polyworld
 (https://github.com/henry-luo/polyanimal und https://github.com/henry-luo/polyaqua).

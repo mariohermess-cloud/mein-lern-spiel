@@ -12,7 +12,7 @@ function ansicht(){ const h=document.documentElement, w=innerWidth, t=w>=700&&Ma
   h.classList.remove("handy","hquer","tablet","quer"); h.classList.add(...neu.split(" ")); h.dataset.ansicht=neu; return true; }
 ansicht();
 /* Beim Drehen nur die Übersichtsseiten neu zeichnen. Aufgaben, Spiele und der Elternbereich behalten ihren Stand. */
-{ let warte=0; const pruef=()=>{ clearTimeout(warte); warte=setTimeout(()=>{ if(!ansicht()||document.body.classList.contains("ingame")||!prof()) return; const s=document.querySelector(".screen.active"), k=s&&s.id.slice(4), f={home:renderHome,path:renderPath,zoo:renderZoo,album:renderAlbum,games:renderGames,karten:renderKarten}[k]; if(!f) return; pet3dStop(); f(); },160); };
+{ let warte=0; const pruef=()=>{ clearTimeout(warte); warte=setTimeout(()=>{ if(!ansicht()||document.body.classList.contains("ingame")||!prof()) return; const s=document.querySelector(".screen.active"), k=s&&s.id.slice(4), f={home:renderHome,path:renderPath,zoo:renderZoo,album:renderAlbum,games:renderGames,karten:renderKarten,lernen:renderLernen,familie:renderFamilie,ich:renderIch,start:()=>renderStart(NEU?false:true)}[k]; if(!f) return; pet3dStop(); f(); },160); };
   addEventListener("resize",pruef); document.addEventListener("focusout",pruef); }
 /* Zwei Spalten: auf dem Tablet nebeneinander, sonst untereinander */
 function spalten(cls){ const d=el("div","spalten "+(cls||"")), a=el("div","sp1"), b=el("div","sp2"); d.append(a,b); return [d,a,b]; }
