@@ -14,7 +14,7 @@ function stilSetzen(id){ const P=prof(), s=/^(start|parents)$/.test(id||"")?"d":
 /* Ton: Bei Erwachsenen bleibt es still, bis sie den Ton unter „Ich“ einschalten */
 function laut(){ const P=prof(); return P&&P.erw?P.laut===true:ST.settings.sound==="an"; }
 function lautSetzen(an){ const P=prof(); if(P&&P.erw) P.laut=an; else ST.settings.sound=an?"an":"aus"; save(); }
-const kinder=()=>Object.values(ST.profiles).filter(P=>!P.erw), erwachsene=()=>Object.values(ST.profiles).filter(P=>P.erw);
+const kinder=()=>Object.values(ST.profiles).filter(P=>!P.erw&&!P.lyc), erwachsene=()=>Object.values(ST.profiles).filter(P=>P.erw);
 
 /* ---------- Tierbilder: niedlich (tiere/suess) in der Tierwelt, sonst naturgetreu (tiere/echt) ---------- */
 const SUESS=new Set("bear beaver blowfish cat chameleon chicken chipmunk clownfish cow crab crocodile deer dog dolphin dove dragon duck elephant fox frog giraffe goat hamster hedgehog hippo horse jellyfish kangaroo koala ladybug leopard lion lizard lobster monkey narwhal octopus orca otter owl panda penguin pig polarbear rabbit raccoon rhino sauropod seahorse seal sealion seaturtle shark skunk sloth snake spider tiger turkey turtle unicorn whale wolf zebra".split(" "));

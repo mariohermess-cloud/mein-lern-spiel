@@ -102,6 +102,9 @@ Im Elternbereich lässt sich je Kind zwischen Tierwelt und Expedition wechseln (
 **„Wer lernt?“** (`app/personen.js`, auch über `index.html?wer=1`) ist die einzige Auswahl für alle, auch für Labor und Klavier. `?wer=<id>` öffnet eine Person,
 `?eltern=<Seite>` den Elternbereich, `labor/?p=<id>` und `klavier/?kind=<id>` bzw. `?labor=<id>` den passenden Stand.
 
+- `schule/lycee.js` enthält Klassen (7e bis 1re), Zweige und Fachrichtungen des Lycée als eine Liste für alle Seiten. Ein neuer Eintrag in `LYCEE.zweige` oder `LYCEE.richtungen`
+  genügt, dann fragen „Person hinzufügen“, Elternbereich und Labor danach. Gespeichert wird am Labor-Profil: `p.y` Klasse, `p.st` Zweig, `p.r` Fachrichtung (freiwillig).
+  Wechselt ein Kind ins Lycée, bleibt sein Zoo-Profil mit Münzen und Tier erhalten (`P.lyc`, `P.lab` zeigt auf das Labor-Profil). Zurück in der Grundschule ruht das Labor-Profil (`p.weg`).
 - `heute.js`: Startseite je Gestaltung, „Ich“, Familie. `lernen.js`: alles Lernen auf einer Seite mit Suche. `personen.js`: „Wer lernt?“ und neue Person.
 - Zeichen: `sym("name")` aus `symbole/symbole.js` (neu bauen mit `tools/symbole.mjs`), Bilder der Tierwelt in `symbole/3d/`, Schriften in `schriften/`.
 - `hilfe.js`: Erklärtexte zum Vorlesen (Fragezeichen und Hinweis beim ersten Besuch), Seitenkopf, aufklappbare Bereiche, Zurück-Taste.
