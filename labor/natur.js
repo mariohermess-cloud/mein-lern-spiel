@@ -39,7 +39,7 @@ NA("kra","Fn","Kraft, Arbeit, Energie","Force et énergie",[9,13],{
   if(t===4) return num(`Wie groß ist die Bewegungsenergie von ${m} kg bei ${v} m/s?`,m*v*v/2,{unit:"J",ex:[`$\\frac12\\cdot${m}\\cdot${v}^2=${N(m*v*v/2)}\\,J$`]});
   const H=R.pick([5,20,45,80]); return num(`Eine Kugel fällt ohne Reibung aus ${H} m Höhe. Wie schnell ist sie unten? ($g=10\\,\\frac{m}{s^2}$)`,Math.sqrt(20*H),{unit:"m/s",ex:["$mgh=\\frac12mv^2\\Rightarrow v=\\sqrt{2gh}$",`$\\sqrt{2\\cdot10\\cdot${H}}=${Math.sqrt(20*H)}\\,\\frac ms$`]}); }});
 
-NA("wel","Lw","Wellen und Licht","Ondes et lumière",[11,13],{
+NA("wll","Lw","Wellen und Licht","Ondes et lumière",[11,13],{
  th:()=>"$c=\\lambda\\cdot f$. Licht: $c=3\\cdot10^8\\,\\frac ms$, Schall in Luft etwa $340\\,\\frac ms$. Brechung: $n_1\\sin\\alpha=n_2\\sin\\beta$.",
  gen(R,c){ const t=R.int(0,4);
   if(t===0){ const f=R.pick([85,170,340,680,1700]); return num(`Ein Ton hat ${f} Hz. Wie lang ist die Schallwelle in Luft? ($c=340\\,\\frac ms$)`,340/f,{unit:"m",ex:[`$\\lambda=\\frac cf=\\frac{340}{${f}}=${N(340/f)}\\,m$`]}); }

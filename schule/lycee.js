@@ -4,8 +4,14 @@
    und speichern am Labor-Profil p.st (Zweig) und p.r (Fachrichtung). */
 const LYCEE={
   kl:{7:"7e",8:"6e",9:"5e",10:"4e",11:"3e",12:"2e",13:"1re"},
-  zweige:[{id:"C",n:"Classique",u:"ESC, lycée classique",y:[7,13]},{id:"G",n:"Général",u:"ESG, lycée général",y:[7,13]}],
-  richtungen:[]   // {id:"…",n:"Name",u:"Untertitel",st:"G" oder ["G","B"],y:[10,13]}, freiwillig
+  zweige:[{id:"C",n:"Classique",u:"ESC, lycée classique",y:[7,13]},{id:"G",n:"Général",u:"ESG, lycée général",y:[7,13]},{id:"B",n:"Beruf",u:"Techniker (DT), Lehre (DAP, CCP)",y:[10,13]}],
+  /* freiwillig; fach = Fächer im Labor, die nur mit dieser Richtung im Lernplan stehen (labor/beruf.js) */
+  richtungen:[
+    {id:"el",n:"Elektro",u:"Elektriker, Techniker Elektrotechnik",st:["G","B"],y:[10,13],fach:["el"]},
+    {id:"if",n:"Informatik",u:"Informatiker, Techniker, Sektion GIN",st:["G","B"],y:[10,13],fach:["if"]},
+    {id:"bt",n:"Bau",u:"Maurer, Bauzeichner, Techniker Bau, Sektion GA3D",st:["G","B"],y:[10,13],fach:["bt"]},
+    {id:"mt",n:"Mechanik",u:"Mechaniker, Mechatroniker, Sektion GIG",st:["G","B"],y:[10,13],fach:["mt"]}
+  ]
 };
 const lycIn=(x,y)=>y>=x.y[0]&&y<=x.y[1];
 const lycZweige=y=>LYCEE.zweige.filter(z=>lycIn(z,y)), lycRichtungen=(y,st)=>LYCEE.richtungen.filter(r=>[].concat(r.st).includes(st)&&lycIn(r,y));
