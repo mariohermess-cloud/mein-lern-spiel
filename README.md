@@ -136,6 +136,17 @@ Lizenz: MIT.
   Gespeichert wird erst, wenn ein Erwachsener bestätigt. Die Modelle (rund 13 MB, dazu das Rechenprogramm aus `tts/ort/`) lädt das Gerät beim ersten Foto.
 - Karten-Datei: `{"lernzoo":"karten","d":[{"t":"Titel","l":"fr","c":[["le chat","die Katze","Le chat dort."]]}]}`
 
+### Klavier stimmen (`stimmen/`)
+
+Eigene Seite für Erwachsene, erreichbar aus dem Elternbereich oder direkt unter `stimmen/`. Ablauf: ansehen, messen, Weg wählen, Werkzeug und Griff, stimmen, nachmessen.
+
+- `klang.js`: Messung. Klaviersaiten sind steif, ihre Teiltöne liegen höher als beim Rechenmodell der Gitarren-Stimmgeräte. Die App misst das je Klavier (B),
+  berechnet daraus eine gespreizte Stimmkurve und hört im Bass auf höhere Teiltöne. `schwebung()` erkennt, ob zwei oder drei Saiten eines Tons zusammenpassen.
+- `plan.js`: Aus der Messung folgt der Weg: nur schiefe Töne, ganzes Klavier fein, auf eigener Höhe sauber oder in Stufen von höchstens 45 Cent auf 440 Hz. Zu hohe Saiten
+  kommen zuerst dran, nach jedem Durchgang wird neu gemessen.
+- `mikro.js` (Mikrofon, alle Sprachfilter aus), `anleitung.js` (Texte, eigene Zeichnungen), `stimmen.js` (Oberfläche, Spielstand `stimmen_v1`).
+- Prüfen: `node tools/stimmen/pruefen.mjs` rechnet mit künstlichen Klaviertönen. Bekannte Grenze: Die obersten Töne klingen sehr kurz, dort ist die Messung gröber.
+
 ### Labor: 7e bis 1re (`labor/`)
 
 Eigene Seite ohne Zoo für das Lycée, erreichbar von der Startseite und aus dem Elternbereich, direkt unter `labor/`.

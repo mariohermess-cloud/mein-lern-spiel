@@ -15,16 +15,18 @@ const EL_SEITEN={
   zoo:["🐾","Tier und Zoo","Schlafenszeit, 3D, Mini-Spiele",elZoo],
   daten:["💾","Sichern und umziehen","Anderes Gerät, zurücksetzen",elDaten],
   ha:["🏠","Home Assistant","Freiwillig: Sterne und Aufgaben von zu Hause",(P,scr)=>haSeite(scr)],
+  stimmen:["🎹","Klavier stimmen","Für Erwachsene: messen, was verstimmt ist, und selbst stimmen",(P,scr)=>{ const c=karteMit("🎹 Klavier stimmen"); c.appendChild(el("p","","Die App hört euer Klavier über das Mikrofon ab, zeigt bei jeder Taste, ob sie zu hoch oder zu tief ist, und führt euch Saite für Saite durch das Stimmen. Messen geht ohne Werkzeug.")); c.appendChild(el("p","hint","Nur für Erwachsene. Klaviersaiten stehen unter hoher Spannung und können reißen.")); const a=el("a","bigbtn blue","Stimmhilfe öffnen"); a.href="stimmen/index.html"; a.style.cssText="display:block;text-align:center;text-decoration:none"; c.appendChild(a); scr.appendChild(c); }],
   hilfe:["💡","So funktioniert es","Kurz erklärt, Tipps, häufige Fragen",elHilfe],
   recht:["🔒","Datenschutz und Quellen","Was gespeichert wird, Lizenzen",(P,scr)=>{ scr.append(privacyCard(),akk("Quellen und Lizenzen",ohneTitel(creditsCard()),"e-quellen")); }]
 };
-const EL_GRUPPEN=[["Euer Kind",["stand","schule","lohn","zeit"]],["Einstellungen",["kinder","ton","zoo","daten","ha"]],["Gut zu wissen",["hilfe","recht"]]];
+const EL_GRUPPEN=[["Euer Kind",["stand","schule","lohn","zeit"]],["Einstellungen",["kinder","ton","zoo","daten","ha"]],["Gut zu wissen",["stimmen","hilfe","recht"]]];
 function elGeh(k){ ELP=k; renderParents(); window.scrollTo(0,0); }
+const EL_OHNE=["kinder","daten","ha","stimmen","hilfe","recht"];   // geht auch ohne angelegtes Kind
 function renderParents(){ const scr=$("scr-parents"), P=prof(); scr.innerHTML=""; if(P) ensureRewards(P);
   if(!PARENT_OK){ scr.appendChild(pageHead("👪 Elternbereich",null,P?heim:()=>{ renderStart(); showScreen("start"); })); const a=RNDG.int(12,49), b=RNDG.int(12,49), c=karteMit(); c.innerHTML=`<p>Dieser Bereich ist für Erwachsene. Bitte kurz rechnen:</p><div class="bigtxt mitte">${a} + ${b} = ?</div>`;
     const i=el("input","txtin gross"); i.type="number"; i.inputMode="numeric"; i.setAttribute("aria-label",`${a} plus ${b}`); const go=el("button","bigbtn blue","Öffnen"); go.onclick=()=>{ if(+i.value===a+b){ PARENT_OK=true; renderParents(); window.scrollTo(0,0); kkNach(); } else toast("Das stimmt noch nicht."); }; i.onkeydown=e=>{ if(e.key==="Enter") go.click(); }; c.append(i,go); scr.appendChild(c); return; }
-  if(TABLET()){ const [sp,l,r]=spalten("elsp"+(ELP?" sub":"")); scr.appendChild(sp); elListe(P,l); const k=ELP||(P?"stand":"hilfe"), S=EL_SEITEN[k]; r.appendChild(pageHead(`${S[0]} ${S[1]}`,null,()=>elGeh(null))); if(P||["kinder","daten","ha","hilfe","recht"].includes(k)) S[3](P,r); return; }   // Liste und Seite; welche davon zu sehen ist, regelt ansicht.css
-  const S=ELP&&EL_SEITEN[ELP]; if(S){ scr.appendChild(pageHead(`${S[0]} ${S[1]}`,null,()=>elGeh(null))); if(P||["kinder","daten","ha","hilfe","recht"].includes(ELP)) S[3](P,scr); return; }
+  if(TABLET()){ const [sp,l,r]=spalten("elsp"+(ELP?" sub":"")); scr.appendChild(sp); elListe(P,l); const k=ELP||(P?"stand":"hilfe"), S=EL_SEITEN[k]; r.appendChild(pageHead(`${S[0]} ${S[1]}`,null,()=>elGeh(null))); if(P||EL_OHNE.includes(k)) S[3](P,r); return; }   // Liste und Seite; welche davon zu sehen ist, regelt ansicht.css
+  const S=ELP&&EL_SEITEN[ELP]; if(S){ scr.appendChild(pageHead(`${S[0]} ${S[1]}`,null,()=>elGeh(null))); if(P||EL_OHNE.includes(ELP)) S[3](P,scr); return; }
   ELP=null; elListe(P,scr); }
 function elListe(P,scr){ scr.appendChild(pageHead("👪 Elternbereich",null,P?heim:()=>{ renderStart(); showScreen("start"); })); elWartet(scr);
   const alle=Object.values(ST.profiles); if(alle.length>1){ const g=el("div","segbtns kwahl"); alle.forEach(q=>{ const b=el("button",q.id===ST.active?"on":"",`${q.avatar||"🦊"} ${esc(q.name||"Lern-Held")}`); b.onclick=()=>{ ST.active=q.id; save(); renderParents(); }; g.appendChild(b); }); scr.appendChild(g); }
