@@ -92,6 +92,13 @@ Knopf, alles Weitere liegt einen Tipp tiefer. Der Ordner `app/` enthält die Sei
 - `hilfe.js`: Erklärtexte zum Vorlesen (Fragezeichen und Hinweis beim ersten Besuch), Seitenkopf, aufklappbare Bereiche, Zurück-Taste.
 - `seiten.js`: Erster Start, Heute, Üben, Zoo, Sammlung, Spiele. `eltern.js`: Elternbereich als Übersicht mit Unterseiten.
 - `zuhause.js`: Home Assistant. `app.css`: Aufbau und Größen.
+- `ansicht.js`, `ansicht.css`: Handy und Tablet, siehe unten.
+
+**Handy und Tablet.** `app/ansicht.js` setzt am `<html>` die Klasse `handy`, `handy hquer`, `tablet` oder `tablet quer`
+und ordnet die Aufgaben (Frage links, Antwort rechts, wenn Platz ist). Tablet heißt: Fenster ab 700 px breit und kürzere Bildschirmseite
+ab 600 px. Beim Drehen werden nur Übersichtsseiten neu gezeichnet, nie eine laufende Aufgabe. Das Tablet zeigt mehr nebeneinander,
+das Handy nur das Wichtigste; was dort eingeklappt ist, bleibt einen Tipp entfernt. Für Neues: `TABLET()`, `QUER()`, `spalten()`.
+Das Labor regelt dasselbe mit Media-Queries am Ende von `labor/labor.css`.
 
 Neue Einstellungen gehören auf eine Unterseite in `EL_SEITEN`, neue Kinder-Funktionen möglichst auf eine bestehende Seite.
 
