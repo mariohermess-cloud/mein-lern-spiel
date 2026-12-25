@@ -75,7 +75,8 @@ function klavierText(P){ const q=klavierStand(P); if(!q) return "Deine erste Stu
 
 /* ================= Hell: Erwachsene ================= */
 const WISSEN=[["flg","Erste Hilfe","Gesundheit und Notfälle"],["flm","Geld im Alltag","Verträge, Zinsen, Steuern"],["fle","Ernährung und Kochen","Was satt macht und gut tut"],["flh","Haushalt und Reparieren","Strom, Wasser, Werkzeug"],["flf","Training und Fitness","Kraft, Ausdauer, Erholung"],["fld","Dranbleiben","Gewohnheiten und Miteinander"]];
-const laborErw=(P,t)=>{ location.href=`labor/index.html?erw=${encodeURIComponent(P.id)}${t?"&t="+t:""}`; };
+/* t = Thema im Labor oder "beruf" für die Fachrichtungen */
+const laborErw=(P,t)=>{ location.href=`labor/index.html?erw=${encodeURIComponent(P.id)}${t==="beruf"?"&beruf=1":t?"&t="+t:""}`; };
 function tastatur(n){ const k=100/n; let s=""; for(let i=0;i<n;i++) s+=`<rect x="${(i*k+.12).toFixed(2)}" y="-2" width="${(k-.24).toFixed(2)}" height="29" rx=".8" fill="#fbfaf5"/>`; for(let i=0;i<n-1;i++) if([0,1,3,4,5].includes(i%7)) s+=`<rect x="${((i+1)*k-k*.3).toFixed(2)}" y="-2" width="${(k*.6).toFixed(2)}" height="18" rx=".7" fill="#1a1c1e"/>`; return `<svg class="tasten" viewBox="0 0 100 27" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`; }
 function zeileD(n,t,f,z){ const b=el("button","zd",`${z?`<i>${sym(z)}</i>`:""}<b>${n}</b><span>${t}</span>${sym("caret-right",0,"pf")}`); b.onclick=f; return b; }
 function heuteD(P,scr){ const h=new Date().getHours(), [sp,l,r]=spalten("heute-d"); scr.append(el("header","dkopf",`<small>${niceDate(todayStr())}</small><h1>${h<5?"Gute Nacht":h<11?"Guten Morgen":h<18?"Guten Tag":"Guten Abend"}${P.name?", "+esc(P.name):""}</h1>`),sp);

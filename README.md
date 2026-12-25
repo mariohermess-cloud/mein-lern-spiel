@@ -193,11 +193,11 @@ im Elternbereich unter „Klavier“ einschaltet** (`P.klavier`, im Labor `p.kla
 ### Labor: 7e bis 1re (`labor/`)
 
 Eigene Seite ohne Zoo für das Lycée, erreichbar über „Wer lernt?“ oder direkt unter `labor/`. Vier Seiten: Heute (das eine Thema, das gerade am meisten bringt), Fächer (mit Suche), Labor, Stand.
-Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Thema>`) mit eigenem Stand.
+Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Thema>`) oder die Berufe (`&beruf=1`) mit eigenem Stand.
 
-- Klassen 7e, 6e, 5e, 4e, 3e, 2e, 1re, Zweig **Classique (ESC)** oder **Général (ESG)**, Mathe normal oder vertieft,
+- Klassen 7e, 6e, 5e, 4e, 3e, 2e, 1re, Zweig **Classique (ESC)**, **Général (ESG)** oder **Beruf (DT, DAP, CCP)** ab 4e, Mathe normal oder vertieft,
   Mathe-Aufgaben auf Deutsch oder Französisch.
-- 133 Themen in 21 Fächern (Latein, Spanisch und Italienisch zuerst aus), dargestellt als Periodensystem. Ein Element füllt sich, je besser das Thema sitzt.
+- 133 Themen in 21 Fächern und 36 Themen in vier Fachrichtungen (Latein, Spanisch und Italienisch zuerst aus), dargestellt als Periodensystem. Ein Element füllt sich, je besser das Thema sitzt.
 - Zu jedem Thema: kurze Erklärung, Beispiel mit Lösung, 8 Aufgaben. Dazu gemischte Runden mit Wiederholung, Sprint
   (90 Sekunden), fünf Versuche mit Reglern und eine Auswertung.
 - **Etappen** (`etappen.js`): Der Rechenweg wird Zeile für Zeile selbst eingetippt. **Erst lernen**: Karten vor den Fragen.
@@ -208,6 +208,17 @@ Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Them
   `labor.js` (Oberfläche, Spielstand `labor_v1`).
 - Die Mathe-Themen je Klasse folgen öffentlichen Programmen Luxemburger Lycées, die übrigen Fächer sind eine eigene
   Einschätzung. Die Zuordnung ist von keiner Lehrkraft geprüft, die Sektionen der oberen Klassen sind nicht einzeln abgebildet.
+
+### Fachrichtungen (`labor/beruf*.js`)
+
+- **Elektro, Informatik, Bau, Mechanik**: je 9 Themen vom Einstieg bis zum Abschlussniveau, alles auf Deutsch und Französisch (Schalter DE/FR, `p.LB`), dazu sechs Simulationen:
+  Stromkreis im Haus, Wechselschaltung, Netzwerk reparieren, Träger belasten, Wand dämmen, Getriebe.
+- Wer eine Richtung im Profil hat (`p.r`), sieht ihr Fach im Lernplan und bekommt mindestens drei Aufgaben daraus je gemischter Runde. Unter Labor, „Berufe“ kann jeder in alle Richtungen schauen.
+- `beruf.js`: Liste `BERUF`, Helfer `beruf(...)` (Thema), `bank2` (Fragen, zwei Zeilen je Frage: deutsch, französisch), `gr` (Rechenaufgabe mit Rundung), `Z` (Zeile im Rechenweg), `BZ` (Zeichnungen).
+  `beruf-elektro.js`, `beruf-informatik.js`, `beruf-bau.js`, `beruf-mechanik.js`: Inhalte. `beruf-versuche.js`: Simulationen.
+- Neue Richtung: Eintrag in `LYCEE.richtungen` (mit `fach`) und in `BERUF`, Name in `FACH` (`labor.js`), Farbe in `labor.css`, Zeichen mit `tools/symbole.mjs`, neue Datei in `labor/index.html` und `sw.js`.
+- Alle Aufgaben sind selbst geschrieben, Zahlen sind Übungswerte ohne Sicherheitsbeiwerte. Namen der Abschlüsse nach der amtlichen Berufsliste (Mémorial A 355 vom 1.8.2025, Annexe A) und den Broschüren von men.public.lu.
+  Sicherheitsregeln nach den Empfehlungen der Unfallversicherung AAA (Kapitel 3 Bau, Kapitel 14 Elektrizität). Die Modulpläne der Schulen lagen nicht vor; von Fachlehrkräften ist nichts geprüft.
 
 ### Karten und Globus (`karten/`)
 

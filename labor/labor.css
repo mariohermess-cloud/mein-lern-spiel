@@ -1,8 +1,8 @@
 /* Labor (7e bis 1re), Gestaltung „Element“: Jedes Thema ist ein Element, das sich füllt, je besser es sitzt. Farbe = Fachbereich.
    data-hell: helle Farben (Wahl unter „Ich“), data-erw: Erwachsene aus dem Lern-Zoo, Farben wie dort (Stil „Hell“). */
 @font-face{font-family:Schibsted;font-weight:400 900;src:url(../schriften/schibsted-grotesk.woff2) format("woff2");font-display:swap}
-:root{--bg:#0e1424;--pan:#1a2238;--pan2:#273150;--lin:#34405f;--tx:#eef1f8;--mu:#98a3bd;--ma:#ffbf47;--na:#3fd0b0;--sp:#ff7d8a;--we:#b69bff;--it:#a9d65c;--ok:#3fd0b0;--no:#ff8f8a;--act:#ffbf47;--ink:#1d1400;color-scheme:dark}
-:root[data-hell]{--bg:#eef1f7;--pan:#fff;--pan2:#e6eaf3;--lin:#c6cee0;--tx:#0e1424;--mu:#55607c;--ma:#f0a818;--na:#1fae92;--sp:#ee6170;--we:#9378ec;--it:#86b32f;--ok:#0d7d66;--no:#c22f3a;--act:#ffbf47;--ink:#1d1400;color-scheme:light}
+:root{--bg:#0e1424;--pan:#1a2238;--pan2:#273150;--lin:#34405f;--tx:#eef1f8;--mu:#98a3bd;--ma:#ffbf47;--na:#3fd0b0;--sp:#ff7d8a;--we:#b69bff;--it:#a9d65c;--fe:#6fb1ff;--fi:#f38ad0;--fb:#ff9a4d;--fm:#a9bad6;--ok:#3fd0b0;--no:#ff8f8a;--act:#ffbf47;--ink:#1d1400;color-scheme:dark}
+:root[data-hell]{--bg:#eef1f7;--pan:#fff;--pan2:#e6eaf3;--lin:#c6cee0;--tx:#0e1424;--mu:#55607c;--ma:#f0a818;--na:#1fae92;--sp:#ee6170;--we:#9378ec;--it:#86b32f;--fe:#3f8de8;--fi:#d95bb0;--fb:#e8792a;--fm:#6f86ad;--ok:#0d7d66;--no:#c22f3a;--act:#ffbf47;--ink:#1d1400;color-scheme:light}
 :root[data-erw]{--bg:#e6ece9;--pan:#f7faf8;--pan2:#dbe4e0;--lin:#b9c8c2;--tx:#132b26;--mu:#4d635d;--ok:#1d6b57;--no:#a4323b;--act:#d7b46a;--ink:#22190a}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -136,3 +136,14 @@ body:has(.tabs) #app{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   .heute{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}.hr{margin-top:0}
 }
 @media(max-height:499px) and (orientation:landscape){.gs{font-size:4.4rem;margin:0 0 2px}.gross{padding:10px 14px 12px}.gross p{margin:2px 0 8px}.dkl{min-height:46px;padding:9px}.gb{width:40px;gap:3px;top:12px}.gb i{height:8px}.tk h1{font-size:1.4rem}.top{margin-bottom:8px}.kacheln{grid-template-columns:repeat(3,1fr)}.kb{min-height:96px;padding:10px 12px}.woch{height:56px}.woch i{max-height:34px}.vier .el{min-height:58px}.pad{gap:5px;margin-top:2px}.pad button,.pad .rt{height:36px}.pad .go,.et .pad .go{height:42px}.ans input{height:44px}.rz{min-height:1.3em;margin-top:2px;font-size:1rem}.auf>.re .mu:empty{display:none}.auf .q{font-size:1.15rem}.tabs button{min-height:48px;font-size:.78rem}}
+
+/* Fachrichtungen: Sprache umschalten, Karten der Berufe, Zeichnungen (BZ) und Simulationen */
+.spr{display:flex;flex:none;background:var(--pan);border-radius:12px;padding:4px}.spr button{border:0;background:none;border-radius:9px;min-width:44px;height:38px;font-weight:600;color:var(--mu)}.spr .on{background:var(--act);color:var(--ink)}
+.berl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.berl .kb{min-height:150px}.berl .kb small+small{color:var(--tx);margin-top:4px}.zw2{margin:20px 0 10px}
+.bz{display:block;width:100%;max-width:460px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bz text{fill:currentColor;stroke:none;font:600 14px Schibsted,sans-serif}.bz .kl{font-size:11.5px;font-weight:500}.bz .f{stroke:var(--c)}.bz .f polygon{fill:color-mix(in srgb,var(--c) 26%,transparent)}
+.sim{margin:0 auto;max-width:560px}.sim .voll{fill:color-mix(in srgb,var(--c) 45%,transparent)}.sim .rot,.sim .rot .voll,.sim .voll.rot{stroke:var(--no)}.sim .rot .voll,.sim .voll.rot{fill:color-mix(in srgb,var(--no) 45%,transparent)}.sim .gelb,.sim .gelb .voll,.sim .voll.gelb{stroke:var(--act)}.sim .gelb .voll,.sim .voll.gelb{fill:color-mix(in srgb,var(--act) 45%,transparent)}
+.sim .duenn{stroke-width:1;opacity:.5}.sim .dick{stroke-width:4}.sim .mau{fill:color-mix(in srgb,var(--fb) 28%,transparent)}.sim .dae{fill:color-mix(in srgb,var(--act) 30%,transparent);stroke-dasharray:5 5}.sim .riss{stroke:var(--no);stroke-width:3}.sim.licht circle[r="15"]{fill:var(--act)}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.werte div{background:var(--pan2);border-radius:10px;padding:9px 11px}.werte small,.werte b{display:block;line-height:1.3}.werte .no b{color:var(--no)}.lage{border-left:4px solid var(--ok);padding-left:12px}.lage.no{border-color:var(--no)}.lage.mitte{border-color:var(--act)}.pan .b.gut{box-shadow:inset 4px 0 0 var(--ok)}.pan .b.schl{box-shadow:inset 4px 0 0 var(--no)}
+.schalt{margin-bottom:12px}.schalt .b{padding:9px 13px}.pan .go+.sl,.pan .go{margin-top:12px}
+@media(max-width:420px){.werte{gap:6px}.werte div{padding:8px 9px}.werte b{font-size:.98rem}.werte small{font-size:.8rem}}
+@media(min-width:700px) and (min-height:500px){.berl .kb{min-height:180px}}

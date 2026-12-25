@@ -1,6 +1,6 @@
 /* Labor: Lösungsweg in Etappen. Aus jeder Zeile einer Erklärung (ex) wird eine Etappe.
    Endet eine Formel mit „= Zahl“, tippt man diese Zahl selbst ein. Sonst ist die Zeile eine Erklärung zum Lesen. */
-const EINH="(?:\\\\[,;:! ]|\\s|\\\\%|\\^\\\\circ|\\\\Omega|\\\\mu|€|\\\\text\\{[^}]*\\}|\\\\frac *\\{?[A-Za-z]+\\}? *\\{?[A-Za-z]+(?:\\^[23])?(?:\\\\cdot *[A-Za-z]+)?\\}?|\\\\frac (?:ms|Vm|km)|[A-Za-z]{1,3}(?:\\^[23])?)*";
+const EINH="(?:\\\\[,;:! ]|\\s|\\\\%|\\^\\\\circ|\\\\Omega|\\\\mu|€|\\\\text\\{[^}]*\\}(?:\\^[23])?|\\\\frac *\\{?[A-Za-z]+\\}? *\\{?[A-Za-z]+(?:\\^[23])?(?:\\\\cdot *[A-Za-z]+)?\\}?|\\\\frac (?:ms|Vm|km)|[A-Za-z]{1,3}(?:\\^[23])?)*";
 const ZAHL=new RegExp(`^([+-]?\\d+(?:\\\\,\\d{3})*(?:\\{,\\}\\d+)?)(${EINH})$`), BRU=/^(-?)\\frac\{(\d+)\}\{(\d+)\}$/;
 function teile(m,re){ const o=[]; let d=0,l=0; for(let i=0;i<m.length;i++){ const ch=m[i]; if(ch==="{"||ch==="(") d++; else if(ch==="}"||ch===")") d--; else if(d<=0){ const r=re.exec(m.slice(i)); if(r&&r.index===0){ o.push(m.slice(l,i),r[0]); l=i+r[0].length; i=l-1; } } } o.push(m.slice(l)); return o; }
 function wert(r){ r=r.trim(); let x=ZAHL.exec(r); if(x){ const v=+x[1].replace(/\\,/g,"").replace("{,}","."); return Number.isFinite(v)?{a:v,u:x[2].trim(),dez:(x[1].split("{,}")[1]||"").length}:null; } x=BRU.exec(r); return x?{a:(x[1]?-1:1)*x[2]/x[3],fr:[(x[1]?-1:1)*x[2],+x[3]],u:""}:null; }
