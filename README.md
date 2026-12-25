@@ -145,6 +145,8 @@ Eigene Seite für Erwachsene, erreichbar aus dem Elternbereich oder direkt unter
 - `plan.js`: Aus der Messung folgt der Weg: nur schiefe Töne, ganzes Klavier fein, auf eigener Höhe sauber oder in Stufen von höchstens 45 Cent auf 440 Hz. Zu hohe Saiten
   kommen zuerst dran, nach jedem Durchgang wird neu gemessen.
 - `mikro.js` (Mikrofon, alle Sprachfilter aus), `anleitung.js` (Texte, eigene Zeichnungen), `stimmen.js` (Oberfläche, Spielstand `stimmen_v1`).
+- `mechanik.js`: Tasten einstellen (nur aufrechte Klaviere). Bewegliches Modell der Mechanik, sieben Fragen, Befund, dann die Piloten Schritt für Schritt nachstellen. Auslösung,
+  Tastentiefgang und Achsen verweist die App an eine Fachperson.
 - Prüfen: `node tools/stimmen/pruefen.mjs` rechnet mit künstlichen Klaviertönen. Bekannte Grenze: Die obersten Töne klingen sehr kurz, dort ist die Messung gröber.
 
 ### Klavierunterricht (`klavier/`)
