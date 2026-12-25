@@ -1,0 +1,102 @@
+/* Lern-Zoo: Ansicht je Gerät. Die Klassen an <html> setzt app/ansicht.js (handy, handy hquer, tablet, tablet quer).
+   Tablet nutzt den Platz und zeigt mehr auf einmal, das Handy zeigt nur das Wichtigste. Die gemeinsame Gestaltung steht in app.css. */
+:root{--hoch:100vh;--rl:env(safe-area-inset-left);--rr:env(safe-area-inset-right);} @supports(height:100svh){ :root{--hoch:100svh;} }
+#app{padding-left:calc(14px + var(--rl));padding-right:calc(14px + var(--rr));}
+.nurhandy,.lwtab small{display:none;} .handy .nurhandy{display:grid;} html:not(.quer) .nurquer{display:none;} @media(max-height:800px){ .nurquer{display:none;} }
+.zootabs i{font-style:normal;}
+
+/* ===== Leiste links: Tablet quer und Handy quer ===== */
+.quer,.hquer{--leiste:112px;} .hquer{--leiste:74px;}
+.quer body:not(.ohneleiste):not(.ingame),.hquer body:not(.ohneleiste):not(.ingame){padding-left:calc(var(--leiste) + var(--rl));} .quer body:not(.ohneleiste):not(.ingame) #app,.hquer body:not(.ohneleiste):not(.ingame) #app{padding-left:14px;padding-bottom:28px;}
+.quer footer.navbar,.hquer footer.navbar{left:calc(12px + var(--rl));top:50%;bottom:auto;transform:translateY(-50%);width:calc(var(--leiste) - 12px);flex-direction:column;gap:6px;}
+.quer footer.navbar button{flex:none;padding:11px 2px 10px;font-size:.84rem;} .quer footer.navbar button .em{font-size:2.1rem;} .quer footer.navbar button.active,.hquer footer.navbar button.active{transform:none;}
+.hquer footer.navbar{padding:6px;gap:2px;border-radius:22px;} .hquer footer.navbar button{flex:none;padding:4px 0;min-height:48px;font-size:.62rem;border-radius:16px;} .hquer footer.navbar button .em{font-size:1.45rem;}
+.quer body:not(.ingame) .toast,.hquer body:not(.ingame) .toast{bottom:calc(26px + env(safe-area-inset-bottom));}
+
+/* ===== Breite ===== */
+.tablet body:not(.ingame) #app{max-width:980px;} .quer body:not(.ingame) #app{max-width:1240px;} .tablet body:not(.ingame):has(#scr-start.active) #app{max-width:680px;} .tablet body:not(.ingame):has(#scr-done.active) #app{max-width:760px;}
+.tablet .overlay .card{max-width:560px;}
+.tablet #scr-start.active{min-height:calc(var(--hoch) - 60px);display:flex;flex-direction:column;justify-content:center;} .tablet .hello .logo{width:120px;height:120px;border-radius:32px;} .quer .hello .logo{width:84px;height:84px;border-radius:24px;}
+.tablet #scr-done.active{min-height:calc(var(--hoch) - 60px);display:flex;flex-direction:column;justify-content:center;}
+
+/* ===== Spalten ===== */
+.sp1,.sp2{min-width:0;} .sp2:empty{display:none;}
+.quer .spalten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;} .quer .spalten:has(>.sp2:empty){grid-template-columns:minmax(0,1fr);}
+
+/* ===== Heute ===== */
+.tablet .pethero{--sh:clamp(230px,calc(var(--hoch) - 896px),520px);margin-bottom:16px;} .quer .pethero{--sh:clamp(200px,calc(var(--hoch) - 472px),520px);margin-bottom:0;}
+.quer .heute{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);}
+.tablet .hk{gap:14px;margin-bottom:16px;} .quer .hk{gap:10px;} .tablet .hk .kachel{min-height:86px;}
+.quer .hk .kachel{grid-template-columns:1fr;justify-items:center;text-align:center;padding:9px 6px 10px;row-gap:2px;align-content:start;} .quer .hk .kachel i{grid-row:auto;line-height:1.1;} .quer .hk .kachel b{align-self:auto;} .tablet .hk .kachel b{overflow-wrap:normal;font-size:clamp(.8rem,2vw,1.02rem);} .tablet.quer .hk .kachel b{font-size:clamp(.72rem,1.32vw,.98rem);}
+.unten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;} .unten .card{margin:0;} .quer .unten{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px;}
+.quer .heute .card h2{font-size:1.15rem;margin-bottom:4px;} .quer .heute .sp2 .card{padding:12px 16px;margin-bottom:0;} .quer .heute .quest{padding:5px 0;font-size:.95rem;}
+html:not(.quer) .wochek{display:flex;flex-direction:column;} html:not(.quer) .wochek .weekpath{margin:auto 0;} .tablet .wochek .wp i{width:40px!important;height:40px!important;} .tablet .wochek .weekpath .wp::before{top:19px;}
+.hilft h2{font-size:1.15rem;margin-bottom:4px;} .hzeile{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:5px 6px;border:none;background:none;color:var(--ink);text-align:left;border-radius:14px;} .hzeile+.hzeile{box-shadow:0 -1px 0 var(--line);} .hzeile:active{background:#eef3fc;}
+.hzeile i{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.25rem;background:#fff;box-shadow:inset 0 0 0 4px var(--c);} .hzeile span{flex:1;min-width:0;} .hzeile b{display:block;font-weight:600;font-size:1.02rem;line-height:1.2;} .hzeile small{display:block;font-family:var(--body);font-weight:700;color:var(--muted);font-size:.82rem;} .hzeile::after{content:"";flex:none;width:9px;height:9px;border-right:3px solid #9aa7c4;border-top:3px solid #9aa7c4;transform:rotate(45deg);margin-right:4px;}
+
+/* ===== Kalender ===== */
+.tablet .calgrid .day{aspect-ratio:auto;height:clamp(56px,calc((var(--hoch) - 620px)/6),104px);font-size:1.15rem;} .quer .calgrid .day{height:clamp(56px,calc((var(--hoch) - 330px)/6),92px);} .tablet .calgrid .day small{font-size:.72rem;letter-spacing:-1px;}
+.quer .kalsp{grid-template-columns:minmax(0,2fr) minmax(0,1fr);} html:not(.quer) .kalsp{display:flex;flex-direction:column;} html:not(.quer) .kalsp .sp2{order:-1;} .tablet:not(.quer) .kalsp .sp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;} .tablet:not(.quer) .kalsp .sp2>:only-child,.tablet:not(.quer) .kalsp .sp2>.hint{grid-column:1/-1;}
+
+/* ===== Üben: Fächer links, der Weg als Schlange ===== */
+.tablet .schlange{display:grid;grid-template-columns:repeat(var(--sn),minmax(0,1fr));gap:18px 10px;padding-top:22px;} .schlange .lwrow{height:auto;margin:0;padding:0!important;flex-direction:column;gap:18px;justify-content:flex-start;} .schlange .lwnode{width:82px;height:82px;} .schlange .lwlab{padding:6px 12px;text-align:center;max-width:100%;border-radius:16px;} .schlange .lwlab b{font-size:1rem;overflow-wrap:anywhere;hyphens:auto;} .schlange .lwlab small{font-size:.78rem;} .schlange+.softbtn{margin:18px 0 14px;}
+.tablet .lwtab{font-size:.82rem;} .tablet .lwtab .ring{width:50px;height:50px;font-size:1.45rem;}
+.quer .ueben{display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px 18px;align-items:start;} .quer .uebh{grid-column:2;grid-row:1/3;} .quer .ueben>.kacheln{grid-column:1;grid-template-columns:1fr;margin:0;} .quer .lwtabs{grid-template-columns:1fr;gap:8px;margin:0;}
+.quer .lwtab{flex-direction:row;flex-wrap:wrap;text-align:left;padding:7px 12px;gap:0 12px;display:grid;grid-template-columns:44px 1fr;font-size:1rem;border-radius:18px;} .quer .lwtab .ring{width:44px;height:44px;grid-row:1/3;font-size:1.3rem;} .quer .lwtab span:nth-child(2){align-self:end;} .quer .lwtab small{display:block;font-family:var(--body);font-weight:700;font-size:.78rem;opacity:.8;align-self:start;} .quer .lwtab.on{transform:none;}
+
+/* ===== Zoo und Tier ===== */
+.tablet .gtiere{font-size:1.75rem;} .quer .gehege{grid-template-columns:repeat(3,1fr);} .tablet .geh{display:flex;flex-direction:column;} .tablet .geh .zwei{margin-top:auto;padding-top:8px;} .tablet .geh:only-child{grid-column:1/-1;}
+.quer .bauen{grid-template-columns:repeat(6,1fr);}
+.quer .tierseite{grid-template-columns:minmax(0,5fr) minmax(0,7fr);} .tablet .tierseite .sp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;} .tierseite .akk{min-width:0;} .tablet .tierseite .akk{margin:0;} .tablet .tierseite .akk:first-child{grid-column:1/-1;} .tablet .pgross{font-size:4.6rem;}
+
+/* ===== Sammlung ===== */
+.tablet #scr-album .zootabs{grid-auto-columns:1fr;} .tablet #scr-album .zootabs button{font-size:1.05rem;min-height:50px;}
+.tablet .albsp .bauen{grid-template-columns:repeat(6,1fr);} .quer .albsp{grid-template-columns:minmax(0,5fr) minmax(0,7fr);} .quer .albsp .bauen{grid-template-columns:repeat(3,1fr);} .bau.alb.an{background:color-mix(in srgb,var(--c) 14%,#fff);box-shadow:0 0 0 3px var(--c);}
+.tablet .albsp .albumgrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));} .tablet .albsp .acard{font-size:2.9rem;aspect-ratio:auto;min-height:112px;padding:10px 4px;} .tablet .albsp .acard small{font-size:.85rem;}
+.tablet .badgegrid{grid-template-columns:repeat(6,1fr);}
+.quer .shopsp{grid-template-columns:320px minmax(0,1fr);} .tablet .shopsp .shopk{margin:14px 0 18px;} .tablet .shopk .avatar.big{transform:scale(1.15);}
+
+/* ===== Spiele, Karteikarten, Fürs Leben ===== */
+.quer .gamegrid{grid-template-columns:repeat(6,1fr);} .tablet .gamecard{min-height:124px;}
+.quer .kkgrid{grid-template-columns:repeat(6,1fr);} .tablet .lebgrid{grid-template-columns:repeat(3,1fr);} .tablet .leblist{grid-template-columns:1fr 1fr;} .quer .leblist{grid-template-columns:repeat(3,1fr);}
+
+/* ===== Elternbereich: quer liegen Liste und Seite nebeneinander ===== */
+.elsp.sub>.sp1{display:none;} html:not(.quer) .elsp:not(.sub)>.sp2{display:none;}
+.quer .elsp{grid-template-columns:340px minmax(0,1fr);gap:22px;} .quer .elsp>.sp1{display:block;position:sticky;top:10px;} .quer .elsp>.sp2>.phead:first-child .navbtn{display:none;} .quer .elsp>.sp2>.phead:first-child{min-height:46px;}
+.quer .elsp>.sp1 .elliste{padding:8px 8px 4px!important;margin-bottom:10px;} .quer .elsp>.sp1 .elzeile{min-height:44px;padding:4px 8px;} .quer .elsp>.sp1 .elzeile small{display:none;} .quer .elsp>.sp1 .elzeile.an{background:#e4f0ff;box-shadow:none;} .quer .elsp>.sp1 .elzeile.an b{color:var(--blue2);}
+
+/* ===== Handy: nur das Wichtigste ===== */
+.handy #app{padding-bottom:calc(92px + env(safe-area-inset-bottom));} .handy body.ohneleiste #app{padding-bottom:28px;}
+.handy .pethero{--sh:clamp(112px,calc(var(--hoch) - 540px),330px);margin-bottom:12px;padding:0 12px 10px;} .handy .petname{margin:2px 0 6px;min-height:30px;} .handy .petbub{margin-bottom:8px;padding:5px 6px 5px 12px;} .handy .pethero .bigbtn.go{margin:2px 0 12px;padding:10px 14px;} .handy .need{min-height:70px;padding:5px 2px;}
+.handy .hk{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:8px;} .handy .hk .kachel{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:62px;padding:6px 1px;border-radius:16px;text-align:center;} .handy .hk .kachel small{display:none;} .handy .hk .kachel i{font-size:1.5rem;line-height:1.1;} .handy .hk .kachel b{align-self:auto;font-size:.68rem;overflow-wrap:normal;} .handy .hk .kachel em{right:-3px;}
+.handy .chore.s0 small{display:none;} .handy .chore{min-height:58px;}
+.handy .bosse{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:8px 14px;} .handy .bosse h2{font-size:1rem;margin:0;} .handy .bosse .segbtns{margin:0;} .handy .bosse .segbtns button{font-size:.82rem;padding:6px 10px;} .handy .calgrid .day{aspect-ratio:auto;height:44px;}
+.handy .lwtabs{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;} .handy .lwtab{padding:4px 0;border-radius:14px;} .handy .lwtab>span:nth-child(2){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.handy .geh{padding:8px 14px 12px;} .handy .gtiere{font-size:1.35rem;margin:2px 0;} .handy .geh>.hint{font-size:.88rem;} .handy .geh .zwei .bigbtn{padding:8px;} .handy .gehege{gap:10px;}
+.handy #scr-album .zootabs{grid-auto-columns:1fr;} .handy #scr-album .zootabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.76rem;line-height:1.2;padding:5px 1px;overflow:visible;} .handy #scr-album .zootabs i{font-size:1.25rem;}
+.handy .lebk{padding:12px 14px 14px;} .handy .lebk>p:first-child{margin:0 0 6px;} .handy .lebkachel{padding:7px 4px;} .handy .lebkachel i{font-size:1.6rem;line-height:1.15;}
+.hquer .petbub{display:none;} .hquer .pethero{--sh:108px;} .hquer #app{max-width:900px;} .hquer .topbar{padding-bottom:6px;}
+.hquer .bauen{grid-template-columns:repeat(4,1fr);}
+
+/* ===== Aufgabe: Teile .tl .tr .hilfen .tu legt aufgabeOrdnen() in ansicht.js ===== */
+body.ingame #app{padding-bottom:calc(18px + env(safe-area-inset-bottom));} .hilfen{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:flex-start;margin-top:16px;} .hilfen:empty{display:none;} .hilfen>.softbtn{margin:0;display:block;} .hilfen>:not(.softbtn){flex:1 0 100%;order:9;margin:4px 0 0;min-width:0;}
+.etan .tr{display:none;} .taskcard .tl .show:last-child{margin-bottom:0;} .tr{margin-top:12px;} .tr>:first-child{margin-top:0;}
+.tablet .taskcard{min-height:440px;} .tablet .hilfen{gap:10px;margin-top:20px;}
+.quer body.ingame:has(#scr-game.active) #app{max-width:1200px;} .quer body.ingame:has(#task.ganz):has(#scr-game.active) #app{max-width:1060px;}
+:is(.quer,.hquer) .taskcard.nb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:32px;align-items:start;margin-top:0;} :is(.quer,.hquer) .nb>.taskhead{grid-column:1/-1;margin-bottom:12px;} :is(.quer,.hquer) .nb>.tl,:is(.quer,.hquer) .nb>.hilfen,:is(.quer,.hquer) .nb>.tu{grid-column:1;} :is(.quer,.hquer) .nb>.tr{grid-column:2;grid-row:2/5;margin:0;} :is(.quer,.hquer) .nb>.hilfen{justify-content:flex-start;} :is(.quer,.hquer) .nb.etan>.tu{grid-column:2;grid-row:2/5;} :is(.quer,.hquer) .nb.etan .etbox{margin-top:0;}
+.quer .nb .bubble{font-size:1.32rem;} .quer .nb .keypad button{min-height:70px;} .quer .nb .opt{min-height:82px;} .quer .nb .choices{margin-top:0;gap:14px;} .quer .nb .choices.c3{grid-template-columns:repeat(3,1fr);} .quer .nb .choices.c4w{grid-template-columns:1fr 1fr;}
+.quer .nb .losud.n6{max-width:min(420px,calc(var(--hoch) - 330px));} .quer .nb .locode{max-width:min(420px,calc(var(--hoch) - 330px))!important;}
+.handy .taskcard{min-height:0;padding:12px 14px 14px;border-top-width:8px;} .handy .gametop{margin:0 0 8px;} .handy .quit{width:44px;height:44px;} .handy .taskhead{margin-bottom:8px;} .handy .taskhead .tcount{display:none;} .handy .subtag{font-size:.88rem;padding:4px 12px;}
+.handy .guideline{gap:10px;margin-bottom:8px;} .handy .guideline .g{width:54px;height:54px;font-size:2.2rem;} .handy .bubble{padding:9px 12px;font-size:1.12rem;border-radius:18px;line-height:1.3;} .handy .bubble::before{top:17px;} .handy .bubble .spk{height:36px;margin:-3px -4px 0 6px;}
+.handy .show{margin:4px 0;} .handy .tr{margin-top:8px;} .handy .choices{gap:9px;margin-top:0;} .handy .opt{min-height:58px;font-size:1.3rem;} .handy .opt.small{font-size:1.05rem;} .handy .bigtxt{font-size:2.15rem;} .handy .numbox{min-height:52px;font-size:2rem;margin-top:0;margin-bottom:0;} .handy .keypad{gap:7px;margin-top:8px;} .handy .keypad button{min-height:50px;font-size:1.5rem;}
+.handy .hilfen{gap:7px;margin-top:12px;} .handy .hilfen>.softbtn{font-size:.86rem;padding:7px 10px;min-height:42px;} .handy .dchip{padding:8px 12px;font-size:1rem;min-height:40px;} .handy .chipbank{gap:7px;} .handy .bin{min-height:92px;} .handy .readbox{font-size:1.04rem;padding:10px 12px;line-height:1.4;} .handy .orderout{min-height:62px;}
+.handy .losud.n6{max-width:330px;} .handy .locode{max-width:min(100%,300px)!important;} .handy .feedback:not(:empty){padding:9px 12px;font-size:1.08rem;margin-top:10px;}
+.handy .taskcard:has(.keypad) .show svg{max-height:23vh;} .handy .taskcard:has(.unitq) .numbox{min-height:46px;}
+.quer .nb .locode:not(.merk){max-width:min(420px,calc(var(--hoch) - 420px))!important;} @media(max-height:800px){ .quer .nb .keypad button{min-height:62px;} .quer .taskcard{padding-top:18px;padding-bottom:18px;} .quer .nb .readbox{font-size:1.12rem;padding:12px 16px;} .quer .ganz .guideline{margin-bottom:8px;} .quer .ganz .bin{min-height:104px;} }
+.bin,.opt{min-width:0;overflow-wrap:anywhere;hyphens:auto;} .handy .taskcard:has(.choices.c1) .show svg{max-height:34vh;}
+.hquer .taskcard.nb{column-gap:18px;} .hquer .nb>.tr{margin:0;} .hquer .nb .keypad{margin-top:6px;gap:5px;} .hquer .nb .keypad button{min-height:42px;font-size:1.25rem;} .hquer .nb .opt{min-height:50px;} .hquer .gametop{margin-bottom:6px;} .hquer .nb .show svg{max-height:44vh;}
+
+/* ===== Mini-Spiele und Fürs Leben: Spielfelder passen ganz auf den Bildschirm ===== */
+#scr-mini .memgrid,#scr-mini .whack{max-width:max(270px,calc(var(--hoch) - 200px));margin-left:auto;margin-right:auto;} .quer #scr-mini .choices.c4{grid-template-columns:repeat(5,1fr);} .handy .tell svg{max-height:27vh;} .handy .tellb{padding:5px 2px;}
+.quer .tell svg{max-height:40vh;}
+.hquer #scr-mini .card>.hint{display:none;} .hquer #scr-mini .card{padding:10px 14px;} .hquer #scr-mini .memgrid,.hquer #scr-mini .whack{max-width:calc(var(--hoch) - 104px);margin-top:0;}

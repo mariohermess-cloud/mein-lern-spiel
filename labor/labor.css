@@ -80,3 +80,27 @@ canvas{display:block;width:100%;border-radius:8px;background:var(--pan2);touch-a
 
 [hidden]{display:none!important}
 .beg{border-radius:14px;overflow:hidden;height:210px;display:grid;place-items:end center}.beg img{height:180px;max-width:90%;object-fit:contain;animation:bgatem 3.2s ease-in-out infinite;transform-origin:50% 100%}.beg.hop img{animation:bghop .5s ease-out 2}@keyframes bgatem{50%{transform:scale(1.025,.985)}}@keyframes bghop{40%{transform:translateY(-22px)}}.begw{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;text-align:left;margin-top:10px}.begl{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}.begl button{background:var(--pan2);border:1.5px solid var(--lin);border-radius:10px;padding:6px 4px;color:var(--tx);font:inherit;font-size:.86rem;overflow-wrap:anywhere}.begl button.on{border-color:var(--act)}.begl img{display:block;width:100%;height:66px;object-fit:contain}.begl.gross{grid-template-columns:1fr 1fr}.begl.gross img{height:110px}.bgk{display:flex;align-items:center;gap:8px}.bgk img{width:44px;height:44px;object-fit:contain;flex:none}@media(prefers-reduced-motion:reduce){.beg img,.beg.hop img{animation:none}}
+
+/* ---------- Ansichten: Handy nur das Wichtigste, Tablet mehr nebeneinander ---------- */
+.fli{display:none}
+@media(max-width:699px),(max-height:499px){
+  .start{margin-bottom:18px}.start .b{padding:10px 13px}.start small{display:none}.start .bgk img{height:26px;width:26px}
+  .chips.alle,.fams.alle{display:none}
+  .fli{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+  .fli .b{border-left:5px solid var(--c);padding:7px 11px;min-width:0}.fli b{display:block;font:600 1rem/1.2 Petch,sans-serif;hyphens:auto;overflow-wrap:anywhere}
+  .top{margin-bottom:12px}
+}
+@media(min-width:700px) and (min-height:500px){.start{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px) and (orientation:landscape){
+  #app{max-width:1200px}
+  .fams{display:grid;grid-template-columns:1fr 1fr;gap:4px 32px;align-items:start}.fams:not(.alle){grid-template-columns:1fr}
+  .zw,.auf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
+  .zw{gap:0 16px;align-items:stretch}
+  .auf>.re>:first-child>:first-child{margin-top:0}
+}
+/* Handy quer: wenig Höhe, darum auch hier zwei Spalten */
+@media(min-width:560px) and (max-height:499px) and (orientation:landscape){
+  .start{grid-template-columns:repeat(3,1fr)}.fli{grid-template-columns:repeat(4,1fr)}
+  .zw,.auf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+  .pan{padding:14px}.top .ib{width:40px;height:40px}.pad button{height:42px}.auf>.re>:first-child>:first-child{margin-top:0}
+}

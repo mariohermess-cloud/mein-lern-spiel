@@ -23,10 +23,11 @@ function tippKarte(P,k){ if(!P||P.tipp&&P.tipp[k]) return null; const c=el("div"
 /* Kopf einer Seite: Zurück (wenn es eine Seite darüber gibt), Titel, Fragezeichen */
 function pageHead(titel,k,zurueck){ const h=el("div","phead"); if(zurueck){ const z=el("button","navbtn","◀"); z.setAttribute("aria-label","Zurück"); z.onclick=zurueck; h.appendChild(z); } h.appendChild(el("h2","",titel));
   if(k){ const q=el("button","navbtn frage","?"); q.setAttribute("aria-label","Hilfe: "+HILFE[k][0]); q.onclick=()=>hilfeZeigen(k); h.appendChild(q); } return h; }
-/* Aufklappbarer Bereich. Mit Schlüssel bleibt er offen, wenn die Seite neu gezeichnet wird. */
+/* Aufklappbarer Bereich. Mit Schlüssel bleibt er offen, wenn die Seite neu gezeichnet wird.
+   offen="tab": auf dem Tablet von Anfang an offen, auf dem Handy zu. */
 const AKK=new Set();
-function akk(titel,inhalt,key,offen){ const d=el("details","akk"); d.appendChild(el("summary","",titel)); const b=el("div","akkb"); if(typeof inhalt==="string") b.innerHTML=inhalt; else if(inhalt) (Array.isArray(inhalt)?inhalt:[inhalt]).forEach(x=>x&&b.appendChild(x)); d.appendChild(b); if(offen||key&&AKK.has(key)) d.open=true;
-  if(key) d.addEventListener("toggle",()=>{ d.open?AKK.add(key):AKK.delete(key); }); return d; }
+function akk(titel,inhalt,key,offen){ const d=el("details","akk"); d.appendChild(el("summary","",titel)); const b=el("div","akkb"); if(typeof inhalt==="string") b.innerHTML=inhalt; else if(inhalt) (Array.isArray(inhalt)?inhalt:[inhalt]).forEach(x=>x&&b.appendChild(x)); d.appendChild(b); const tab=offen==="tab"&&TABLET(); if(tab?!AKK.has("-"+key):offen===true||key&&AKK.has(key)) d.open=true;
+  if(key) d.addEventListener("toggle",()=>{ if(tab) d.open?AKK.delete("-"+key):AKK.add("-"+key); else d.open?AKK.add(key):AKK.delete(key); }); return d; }
 /* Karte ohne eigene Überschrift, damit sie in einen aufklappbaren Bereich passt */
 function ohneTitel(c){ const h=c.querySelector("h2"); if(h) h.remove(); c.classList.add("nackt"); return c; }
 const mz=(n,ein,viele)=>`${n} ${n===1?ein:viele}`;

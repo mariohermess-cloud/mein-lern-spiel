@@ -856,6 +856,7 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 @media(prefers-reduced-motion:reduce){ .kkinnen{transition:none;} }
 </style>
 <link rel="stylesheet" href="app/app.css">
+<link rel="stylesheet" href="app/ansicht.css">
 </head>
 <body>
 <div id="app">
@@ -5153,6 +5154,7 @@ three/build/three.module.js:
 <script src="schule/schule.js"></script>
 <script src="schule/leser/blatt.js"></script>
 <script src="schule/karten.js"></script>
+<script src="app/ansicht.js"></script>
 <script src="app/hilfe.js"></script>
 <script src="app/seiten.js"></script>
 <script src="app/zuhause.js"></script>
@@ -7682,7 +7684,7 @@ function renderTask(t){
   const ph=RUN.cur.exam?null:petHelpBtn(t,A,card); if(ph) A.fb.insertAdjacentElement("beforebegin",ph);
   const eb=RUN.cur.exam||RUN.boss?null:etappenBtn(t,A,card); if(eb) A.fb.insertAdjacentElement("beforebegin",eb);
   if(!RUN.cur.exam&&!RUN.boss&&rzErlaubt(t,RUN.P)) rechenBtn(t,A,card);
-  padBtn(t,card); readAid(t,card);
+  padBtn(t,card); aufgabeOrdnen(t,card); readAid(t,card);
   if(ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(taskSpeech(t)); }, 250); }
 function makeAttempt(t){
   const card=$("task");
@@ -8327,7 +8329,7 @@ function privacyCard(){ const c=el("div","card"); c.innerHTML=`<h2>🔒 Datensch
 
 /* ---------- Tier hilft in der Aufgabe (kostet etwas Kraft, zählt als halbe Antwort) ---------- */
 function petHelpBtn(t,A,card){ const P=RUN.P, p=petOf(P); if(!p||RUN.boss||t.kind==="blitz") return null;
-  const b=el("button","softbtn pethelp",`${p.e} ${esc(p.name)} um Hilfe bitten`);
+  const b=el("button","softbtn pethelp",`${p.e} ${esc(p.name)} hilft`); b.setAttribute("aria-label",`${p.name} um Hilfe bitten`);
   b.onclick=()=>{ if(A.done) return; if(p.fit<15){ toast(`${p.name} ist zu müde zum Helfen. Beim Ausruhen wird es wieder fit.`,3000); return; }
     p.fit=cap100(p.fit-15); A.hint=true; b.remove(); const lt=card.querySelector(".lotipp"); if(lt) lt.remove(); let msg;
     const opts=[...card.querySelectorAll(".choices .opt")].filter(x=>!x.disabled&&x.dataset.v!=="1");
