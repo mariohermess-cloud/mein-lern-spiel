@@ -3,7 +3,7 @@
    g = Gruppe auf der Seite „Berufe“ (BERUFG).
    Wer eine Richtung im Profil hat, sieht die Fächer aus LYCEE.richtungen[].fach. Reinschnuppern kann jeder über Labor > Berufe.
    Alle Aufgaben sind selbst geschrieben. Zahlen sind Übungswerte. Quellen für Vorschriften: siehe README, „Fachrichtungen“. */
-const BERUFG={t:["Technik","Technique"],h:["Handwerk","Artisanat"]};
+const BERUFG={t:["Technik","Technique"],h:["Handwerk","Artisanat"],s:["Gesundheit und Soziales","Santé et social"],w:["Wirtschaft und Verwaltung","Économie et administration"]};
 const BERUF=[
   {id:"el",g:"t",f:"fe",sy:"plugs",de:"Elektro",fr:"Électricité",ud:"Strom, Leitungen, Schutz, Energie",uf:"Courant, câbles, protection, énergie",wd:"Elektriker (DAP), Techniker Elektrotechnik (DT), Smart Buildings (DT)",wf:"Électricien (DAP), technicien en électrotechnique (DT), smart buildings (DT)"},
   {id:"if",g:"t",f:"fi",sy:"desktop",de:"Informatik",fr:"Informatique",ud:"Netze, Programme, Daten, Sicherheit",uf:"Réseaux, programmes, données, sécurité",wd:"Informatiker (DAP), Techniker Informatik (DT), Sektion Informatik (GIN)",wf:"Informaticien qualifié (DAP), technicien en informatique (DT), section informatique (GIN)"},
@@ -12,7 +12,11 @@ const BERUF=[
   {id:"mk",g:"t",f:"fk",sy:"robot",de:"Mechatronik",fr:"Mécatronique",ud:"Sensoren, Roboter, SPS, Fehlersuche",uf:"Capteurs, robots, API, dépannage",wd:"Mechatroniker (DAP), Techniker Mechatronik (DT)",wf:"Mécatronicien (DAP), technicien en mécatronique (DT)"},
   {id:"hs",g:"h",f:"fh",sy:"pipe-wrench",de:"Heizung und Sanitär",fr:"Chauffage et sanitaire",ud:"Wasser, Heizung, Wärmepumpe",uf:"Eau, chauffage, pompe à chaleur",wd:"Installateur Heizung-Sanitär (CCP, DAP), Mechatroniker für Kältetechnik (DAP)",wf:"Installateur chauffage-sanitaire (CCP, DAP), mécatronicien en techniques de réfrigération (DAP)"},
   {id:"kf",g:"h",f:"fa",sy:"car",de:"Auto",fr:"Automobile",ud:"Motor, Bremsen, Diagnose, Elektroauto",uf:"Moteur, freins, diagnostic, électrique",wd:"Assistent Automechanik (CCP), Auto- und Motorradmechatroniker (DAP), Techniker Automechatronik (DT)",wf:"Assistant en mécanique automobile (CCP), mécatronicien d'autos et de motos (DAP), mécatronique d'automobiles (DT)"},
-  {id:"ho",g:"h",f:"fo",sy:"hammer",de:"Holz",fr:"Bois",ud:"Zuschnitt, Verbindungen, Dach, Treppe",uf:"Débit, assemblages, toit, escalier",wd:"Schreiner und Zimmerer (DAP)",wf:"Menuisier, menuisier-ébéniste et charpentier (DAP)"}
+  {id:"ho",g:"h",f:"fo",sy:"hammer",de:"Holz",fr:"Bois",ud:"Zuschnitt, Verbindungen, Dach, Treppe",uf:"Débit, assemblages, toit, escalier",wd:"Schreiner und Zimmerer (DAP)",wf:"Menuisier, menuisier-ébéniste et charpentier (DAP)"},
+  {id:"pf",g:"s",f:"fp",sy:"heartbeat",de:"Pflege",fr:"Soins",ud:"Hygiene, Vitalwerte, Notfall, Dosieren",uf:"Hygiène, constantes, urgence, doses",wd:"Pflegehilfe (Aide-soignant, DAP), Auxiliaire de vie (DAP), Sektion Gesundheit und Soziales, Vorstufe zur Krankenpflege",wf:"Aide-soignant et auxiliaire de vie (DAP), section professions de santé et professions sociales, première étape vers les soins infirmiers"},
+  {id:"so",g:"s",f:"fs",sy:"hand-heart",de:"Soziales und Erziehung",fr:"Social et éducation",ud:"Entwicklung, Gespräche, Schutz, Inklusion",uf:"Développement, dialogue, protection, inclusion",wd:"Agent socio-pédagogique und Agent d'inclusion (DAP), Sektion Sozialwissenschaften, Erzieherin und Erzieher",wf:"Agent socio-pédagogique et agent d'inclusion (DAP), section sciences sociales, éducateur"},
+  {id:"bu",g:"w",f:"fu",sy:"briefcase",de:"Büro und Buchhaltung",fr:"Bureau et comptabilité",ud:"Rechnung, TVA, Bilanz, Lohn, Tabellen",uf:"Facture, TVA, bilan, salaire, tableurs",wd:"Agent administratif et commercial (DAP), Techniker Verwaltung und Handel (DT), Sektion Gestion",wf:"Agent administratif et commercial (DAP), administration et commerce (DT), section gestion"},
+  {id:"vk",g:"w",f:"fv",sy:"storefront",de:"Verkauf und Lager",fr:"Vente et logistique",ud:"Beratung, Preise, Kasse, Lager, Online",uf:"Conseil, prix, caisse, stock, en ligne",wd:"Verkauf (Commis de vente CCP, Conseiller en vente DAP), Vente et gestion und E-Commerce (DT), Logistik (DAP, DT)",wf:"Commis de vente (CCP), conseiller en vente (DAP), vente et gestion, commerce électronique (DT), logistique (DAP, DT)"}
 ];
 /* Fragenbank in zwei Sprachen, immer zwei Zeilen: „Stufe|Frage|richtig|falsch|falsch|falsch|Erklärung“ (deutsch), dann „f|…“ (französisch).
    Stufe 0 bis 3: Die Frage erscheint, sobald das Thema so weit gefüllt ist. */
@@ -23,7 +27,7 @@ function beruf(s,id,sy,de,fr,y,thd,thf,L,bank){ const B=bank2(bank), f=BERUF.fin
   const alle=[[Math.max(2,L.reduce((a,x)=>a+x[0],0)*.45),frage],...L];
   topic({id:s+"_"+id,sy,de,fr,f,s,y,beruf:true,B,L:alle,th:c=>T(c,thd,thf),gen:(R,c)=>{ const K=alle.filter(x=>c.lv>=(x[2]||0)&&c.lv<=(x[3]===undefined?3:x[3])); let r=R()*K.reduce((a,x)=>a+x[0],0); for(const x of K){ r-=x[0]; if(r<0) return x[1](R,c); } return K[0][1](R,c); }}); }
 /* Einheit für den Formelsatz */
-const UE=u=>{ if(!u) return ""; if(u==="%") return "\\,\\%"; if(u==="°") return "^\\circ"; const m=u.replace(/Ω/g,"}\\Omega\\text{").replace(/²/g,"}^2\\text{").replace(/³/g,"}^3\\text{"); return "\\,"+`\\text{${m}}`.replace(/\\text\{\}/g,""); };
+const UE=u=>{ if(!u) return ""; if(u==="%") return "\\,\\%"; if(u==="°") return "^\\circ"; const m=u.replace(/Ω/g,"}\\Omega\\text{").replace(/µ/g,"}\\mu\\text{").replace(/²/g,"}^2\\text{").replace(/³/g,"}^3\\text{"); return "\\,"+`\\text{${m}}`.replace(/\\text\{\}/g,""); };
 /* Zeile im Rechenweg: „Text $Formel=Zahlen=Ergebnis Einheit$“ */
 function Z(t,form,eins,x,p,u){ const a=rnd(x,p); return (t?t+" ":"")+`$${form?form+"=":""}${eins}${Math.abs(a-x)<=1e-9*Math.max(1,Math.abs(x))?"=":"\\approx "}${N(a,p)}${u==="€"?"$ €":UE(u)+"$"}`; }
 /* Rechenaufgabe, bei Bedarf mit Rundung auf p Stellen */

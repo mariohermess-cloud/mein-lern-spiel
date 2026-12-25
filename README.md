@@ -197,7 +197,7 @@ Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Them
 
 - Klassen 7e, 6e, 5e, 4e, 3e, 2e, 1re, Zweig **Classique (ESC)**, **Général (ESG)** oder **Beruf (DT, DAP, CCP)** ab 4e, Mathe normal oder vertieft,
   Mathe-Aufgaben auf Deutsch oder Französisch.
-- 133 Themen in 21 Fächern und 36 Themen in vier Fachrichtungen (Latein, Spanisch und Italienisch zuerst aus), dargestellt als Periodensystem. Ein Element füllt sich, je besser das Thema sitzt.
+- 133 Themen in 21 Fächern und 84 Themen in zwölf Fachrichtungen (Latein, Spanisch und Italienisch zuerst aus), dargestellt als Periodensystem. Ein Element füllt sich, je besser das Thema sitzt.
 - Zu jedem Thema: kurze Erklärung, Beispiel mit Lösung, 8 Aufgaben. Dazu gemischte Runden mit Wiederholung, Sprint
   (90 Sekunden), fünf Versuche mit Reglern und eine Auswertung.
 - **Etappen** (`etappen.js`): Der Rechenweg wird Zeile für Zeile selbst eingetippt. **Erst lernen**: Karten vor den Fragen.
@@ -211,14 +211,16 @@ Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Them
 
 ### Fachrichtungen (`labor/beruf*.js`)
 
-- **Technik**: Elektro, Informatik, Bau, Mechanik (je 9 Themen), Mechatronik (6). **Handwerk**: Heizung und Sanitär, Auto, Holz (je 6). Vom Einstieg bis zum Abschlussniveau, alles auf Deutsch und Französisch (Schalter DE/FR, `p.LB`), dazu elf Simulationen:
-  Stromkreis im Haus, Wechselschaltung, Netzwerk reparieren, Träger belasten, Wand dämmen, Getriebe, Förderband mit Selbsthaltung, Heizung abgleichen, Wärmepumpe, Anhalteweg, Dach planen.
+- **Technik**: Elektro, Informatik, Bau, Mechanik (je 9 Themen), Mechatronik (6). **Handwerk**: Heizung und Sanitär, Auto, Holz (je 6). **Gesundheit und Soziales**: Pflege, Soziales und Erziehung (je 6). **Wirtschaft und Verwaltung**: Büro und Buchhaltung, Verkauf und Lager (je 6). Vom Einstieg bis zum Abschlussniveau, alles auf Deutsch und Französisch (Schalter DE/FR, `p.LB`), dazu 15 Simulationen:
+  Stromkreis im Haus, Wechselschaltung, Netzwerk reparieren, Träger belasten, Wand dämmen, Getriebe, Förderband mit Selbsthaltung, Heizung abgleichen, Wärmepumpe, Anhalteweg, Dach planen, Herzdruck im Takt, Streit in der Bauecke, Gewinnschwelle, Lager steuern.
 - Wer eine Richtung im Profil hat (`p.r`), sieht ihr Fach im Lernplan und bekommt mindestens drei Aufgaben daraus je gemischter Runde. Unter Labor, „Berufe“ kann jeder in alle Richtungen schauen.
 - `beruf.js`: Liste `BERUF`, Helfer `beruf(...)` (Thema), `bank2` (Fragen, zwei Zeilen je Frage: deutsch, französisch), `gr` (Rechenaufgabe mit Rundung), `Z` (Zeile im Rechenweg), `BZ` (Zeichnungen).
-  `beruf-<name>.js`: Inhalte je Richtung. `beruf-versuche.js`, `beruf-versuche2.js`: Simulationen, gemeinsame Helfer in `VH`.
+  `beruf-<name>.js`: Inhalte je Richtung. `beruf-versuche.js`, `beruf-versuche2.js`, `beruf-versuche3.js`: Simulationen, gemeinsame Helfer in `VH`.
 - Neue Richtung: Eintrag in `LYCEE.richtungen` (mit `fach`) und in `BERUF` (mit Gruppe `g` aus `BERUFG`), Name in `FACH` (`labor.js`), Farbe in `labor.css`, Zeichen mit `tools/symbole.mjs`, neue Datei in `labor/index.html` und `sw.js`.
 - Alle Aufgaben sind selbst geschrieben, Zahlen sind Übungswerte ohne Sicherheitsbeiwerte. Namen der Abschlüsse nach der amtlichen Berufsliste (Mémorial A 355 vom 1.8.2025, Annexe A) und den Broschüren von men.public.lu.
-  Sicherheitsregeln nach den Empfehlungen der Unfallversicherung AAA (Kapitel 3 Bau, Kapitel 11 Holzmaschinen, Kapitel 14 Elektrizität), Warmwasser und Legionellen nach der Direction de la santé, Reifen und Winter nach guichet.lu. Die Hochvolt-Regeln am Auto sind allgemeines Fachwissen (Thema der DGUV Information 209-093, nicht im Original geprüft). Die Modulpläne der Schulen lagen nicht vor; von Fachlehrkräften ist nichts geprüft.
+  Sicherheitsregeln nach den Empfehlungen der Unfallversicherung AAA (Kapitel 3 Bau, Kapitel 11 Holzmaschinen, Kapitel 14 Elektrizität), Warmwasser und Legionellen nach der Direction de la santé, Reifen und Winter nach guichet.lu. Die Hochvolt-Regeln am Auto sind allgemeines Fachwissen (Thema der DGUV Information 209-093, nicht im Original geprüft).
+  Pflege: Handhygiene nach WHO, Wiederbelebung nach Resuscitation Council UK 2025. Wirtschaft: Rechnung, Urlaub, Arbeitszeit, Garantie und Widerruf nach guichet.lu, Mindestlohn und Beiträge nach den Sozialparametern vom 1.6.2026 (PwC), TVA-Sätze nach europa.eu. **Beträge und Sätze veralten:** bei jeder Änderung in `beruf-buero.js` und `beruf-verkauf.js` nachziehen.
+  Kanner-Jugendtelefon nach police.public.lu, Aufbewahrungsfrist nach guichet.lu, Verbot körperlicher Strafen nach endcorporalpunishment.org. Die Modulpläne der Schulen lagen nicht vor; von Fachlehrkräften ist nichts geprüft.
 
 ### Karten und Globus (`karten/`)
 
