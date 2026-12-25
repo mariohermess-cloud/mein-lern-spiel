@@ -1,0 +1,15 @@
+/* Lycée: Klassen, Zweige und Fachrichtungen, eine Liste für alle (Lern-Zoo und Labor).
+   Klasse als Zahl: 7 = 7e, 8 = 6e, 9 = 5e, 10 = 4e, 11 = 3e, 12 = 2e, 13 = 1re. y = [von, bis].
+   Neuer Zweig oder neue Fachrichtung: hier eintragen. „Person hinzufügen“, Elternbereich und Labor fragen dann von selbst danach
+   und speichern am Labor-Profil p.st (Zweig) und p.r (Fachrichtung). */
+const LYCEE={
+  kl:{7:"7e",8:"6e",9:"5e",10:"4e",11:"3e",12:"2e",13:"1re"},
+  zweige:[{id:"C",n:"Classique",u:"ESC, lycée classique",y:[7,13]},{id:"G",n:"Général",u:"ESG, lycée général",y:[7,13]}],
+  richtungen:[]   // {id:"…",n:"Name",u:"Untertitel",st:"G" oder ["G","B"],y:[10,13]}, freiwillig
+};
+const lycIn=(x,y)=>y>=x.y[0]&&y<=x.y[1];
+const lycZweige=y=>LYCEE.zweige.filter(z=>lycIn(z,y)), lycRichtungen=(y,st)=>LYCEE.richtungen.filter(r=>[].concat(r.st).includes(st)&&lycIn(r,y));
+/* Passen Zweig und Fachrichtung noch zur Klasse? Sonst den ersten Zweig nehmen und die Fachrichtung leeren. */
+function lycPassend(p){ const Z=lycZweige(p.y); if(Z.length&&!Z.some(z=>z.id===p.st)) p.st=Z[0].id; if(p.r&&!lycRichtungen(p.y,p.st).some(r=>r.id===p.r)) p.r=null; return p; }
+/* „6e Classique“, mit Fachrichtung „3e Général, Name“ */
+function lycName(p){ const z=LYCEE.zweige.find(x=>x.id===p.st), r=p.r&&LYCEE.richtungen.find(x=>x.id===p.r); return `${LYCEE.kl[p.y]||""}${z?" "+z.n:""}${r?", "+r.n:""}`; }

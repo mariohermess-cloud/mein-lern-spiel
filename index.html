@@ -5153,6 +5153,7 @@ three/build/three.module.js:
 <script src="schule/leser/blatt.js"></script>
 <script src="schule/karten.js"></script>
 <script src="symbole/symbole.js"></script>
+<script src="schule/lycee.js"></script>
 <script src="app/stil.js"></script>
 <script src="app/ansicht.js"></script>
 <script src="app/hilfe.js"></script>
@@ -9404,7 +9405,7 @@ function setGhStatus(t){ const s=$("ghstatus"); if(s) s.textContent=t; }
 async function findGist(){ const list=await ghReq("/gists?per_page=100"); const g=list.find(x=>x.files && x.files[GIST_FILE]); return g?g.id:null; }
 async function syncDown(verbose){ if(!ST.sync.token) return false; try{ if(!ST.sync.gist){ ST.sync.gist=await findGist()||""; if(!ST.sync.gist){ if(verbose) toast("Noch kein Spielstand auf GitHub."); return false; } }
     const g=await ghReq("/gists/"+ST.sync.gist); const f=g.files[GIST_FILE]; if(!f) return false; let content=f.content; if(f.truncated){ content=await (await fetch(f.raw_url)).text(); }
-    const j=JSON.parse(content); mergeIn(j.profiles); if(!ST.active || !ST.profiles[ST.active]) ST.active=Object.keys(ST.profiles)[0]||null; ST.sync.last=Date.now(); localStorage.setItem(STORE, JSON.stringify(ST));
+    const j=JSON.parse(content); mergeIn(j.profiles); if(!ST.active || !ST.profiles[ST.active]) ST.active=(kinder()[0]||erwachsene()[0]||{}).id||null; ST.sync.last=Date.now(); localStorage.setItem(STORE, JSON.stringify(ST));
     if(verbose) toast("Von GitHub geladen ✓"); setGhStatus("Geladen: "+new Date().toLocaleString("de-DE")); return true; }
   catch(e){ if(verbose) toast("GitHub-Fehler: "+e.message, 4000); setGhStatus("Fehler: "+e.message); return false; } }
 async function syncUp(verbose){ if(!ST.sync.token) return; const body={description:"Mein Lern-Spiel – Spielstand (automatisch)", files:{[GIST_FILE]:{content:JSON.stringify({app:"mein-lern-spiel",v:2,savedAt:Date.now(),profiles:ST.profiles})}}};
@@ -9420,7 +9421,7 @@ let syncTimer=null; function scheduleSync(){ if(!ST.sync||!ST.sync.token||!ST.sy
 (async function boot(){
   try{ const f=new URLSearchParams(location.search).get("familie"); if(f==="1"||f==="0"){ ST.settings.extras=f==="1"?"an":"aus"; save(); } }catch(e){}
   if(ST.sync.token){ await syncDown(false); }
-  if(!prof()){ if(Object.keys(ST.profiles).length){ ST.active=Object.keys(ST.profiles)[0]; } }
+  if(!prof()||prof().lyc) ST.active=(kinder()[0]||erwachsene()[0]||{}).id||null;
   let wer=null, elt=null; try{ const u=new URLSearchParams(location.search); wer=u.get("wer"); elt=u.get("eltern"); if(wer||elt) history.replaceState(null,"",location.pathname); if(wer&&ST.profiles[wer]) ST.active=wer; }catch(e){}   // ?wer=1 öffnet „Wer lernt?“, ?wer=<id> geht direkt zu einer Person, ?eltern=<Seite> in den Elternbereich
   if(elt){ ELP=EL_SEITEN[elt]?elt:null; renderParents(); showScreen("parents"); }
   else if(!prof()||wer==="1"){ renderStart(); showScreen("start"); }
