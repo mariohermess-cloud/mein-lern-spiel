@@ -26,6 +26,10 @@ Stand: 23.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 - Karteikarten aus Fotos: Auch hier liest das Gerät selbst (`schule/leser/`). Die Fotos werden nicht gespeichert und nicht verschickt. Gespeichert werden Wörter, Übersetzungen und Beispielsätze, die ein Erwachsener bestätigt.
 - Wer den Spielstand selbst mit dem eigenen GitHub-Gist abgleicht, gleicht auch diese Lernwörter, Themen und Karteikarten mit ab.
 
+## Mikrofon (nur Stimmhilfe für das Klavier)
+
+- Die Stimmhilfe benutzt das Mikrofon erst, wenn ein Erwachsener es dort einschaltet, und nur solange die Seite offen ist. Der Ton wird auf dem Gerät ausgewertet, nicht gespeichert und nicht verschickt. Gespeichert werden nur die Messwerte je Taste (`stimmen_v1`).
+
 ## Vorlesen
 
 - Die App nutzt die Sprachausgabe des Geräts. Manche Browser verwenden dafür Online-Stimmen ihres Herstellers. Dann wird der vorgelesene Text an diesen Hersteller übertragen. Eine auf dem Gerät installierte Stimme vermeidet das.
