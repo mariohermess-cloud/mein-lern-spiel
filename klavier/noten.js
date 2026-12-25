@@ -1,12 +1,12 @@
 /* Klavier: Noten lesen (Kurzschrift), Noten zeichnen, Tastatur zeichnen.
-   Kurzschrift: "E4q^3 F4 G4h | C4+E4+G4w" = Ton mit Oktave, Länge (w h q e s, Punkt = punktiert, x = Achteltriole; bleibt bis zur nächsten Angabe gültig),
+   Kurzschrift: "E4q^3 F4 G4h | C4+E4+G4w" = Ton mit Oktave, Länge (w h q e s t, Punkt = punktiert, x = Achteltriole; bleibt bis zur nächsten Angabe gültig),
    ^ Finger, - Pause, ~ Haltebogen zum nächsten Ton, | Taktstrich. */
 (function(W){
 "use strict";
-const ST={C:0,D:1,E:2,F:3,G:4,A:5,B:6}, HT=[0,2,4,5,7,9,11], DAU={w:4,h:2,q:1,e:.5,s:.25,x:1/3};
+const ST={C:0,D:1,E:2,F:3,G:4,A:5,B:6}, HT=[0,2,4,5,7,9,11], DAU={w:4,h:2,q:1,e:.5,s:.25,t:.125,x:1/3};
 const KREUZ={C:0,G:1,D:2,A:3,E:4,H:5,F:-1,Bb:-2,Eb:-3,Ab:-4,Am:0,Em:1,Hm:2,"F#m":3,"C#m":4,Dm:-1,Gm:-2,Cm:-3,Fm:-4}, KF="FCGDAEB", BF="BEADGCF";
 function ton(s){ const m=/^([A-G])([#bn]?)(-?\d)$/.exec(s); if(!m) throw new Error("Ton? "+s); const d=ST[m[1]], v=m[2]==="#"?1:m[2]==="b"?-1:0; return {m:HT[d]+v+12*(+m[3]+1),d:+m[3]*7+d,v,b:m[1]}; }
-function lies(txt,takt,auf,wo){ const out=[]; let b=0, L=1, t=0; txt.trim().split("|").forEach((bar,i,alle)=>{ const a=b; bar.trim().split(/\s+/).filter(Boolean).forEach(tok=>{ const m=/^(-|[A-G][#bn]?\d(?:\+[A-G][#bn]?\d)*)([whqesx]?)(\.?)(~?)(?:\^([\d+]+))?$/.exec(tok); if(!m) throw new Error(wo+": „"+tok+"“ verstehe ich nicht (Takt "+(i+1)+")"); if(m[2]) L=DAU[m[2]]*(m[3]?1.5:1); else if(m[3]) throw new Error(wo+": Punkt ohne Länge "+tok);
+function lies(txt,takt,auf,wo){ const out=[]; let b=0, L=1, t=0; txt.trim().split("|").forEach((bar,i,alle)=>{ const a=b; bar.trim().split(/\s+/).filter(Boolean).forEach(tok=>{ const m=/^(-|[A-G][#bn]?\d(?:\+[A-G][#bn]?\d)*)([whqestx]?)(\.?)(~?)(?:\^([\d+]+))?$/.exec(tok); if(!m) throw new Error(wo+": „"+tok+"“ verstehe ich nicht (Takt "+(i+1)+")"); if(m[2]) L=DAU[m[2]]*(m[3]?1.5:1); else if(m[3]) throw new Error(wo+": Punkt ohne Länge "+tok);
       const n={b,d:L,t:i,p:m[1]==="-"?[]:m[1].split("+").map(ton),halt:!!m[4]}; if(m[5]) n.f=m[5].split("+").map(Number); out.push(n); b+=L; });
     const soll=i===0&&auf?auf:takt; if(Math.abs(b-a-soll)>.01) throw new Error(wo+": Takt "+(i+1)+" hat "+(b-a).toFixed(2)+" statt "+soll+" Schläge"); b=a+soll; }); out.ende=b; return out; }
 const mal=z=>{ const [a,b]=z.split("/").map(Number); return a*4/b; };
