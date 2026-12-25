@@ -26,8 +26,8 @@
 /* ===== Heute ===== */
 .tablet .pethero{--sh:clamp(230px,calc(var(--hoch) - 896px),520px);margin-bottom:16px;} .quer .pethero{--sh:clamp(200px,calc(var(--hoch) - 472px),520px);margin-bottom:0;}
 .quer .heute{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);}
-.tablet .hk{gap:14px;margin-bottom:16px;} .quer .hk{gap:10px;} .tablet .hk .kachel{min-height:86px;}
-.quer .hk .kachel{grid-template-columns:1fr;justify-items:center;text-align:center;padding:9px 6px 10px;row-gap:2px;align-content:start;} .quer .hk .kachel i{grid-row:auto;line-height:1.1;} .quer .hk .kachel b{align-self:auto;} .tablet .hk .kachel b{overflow-wrap:normal;font-size:clamp(.8rem,2vw,1.02rem);} .tablet.quer .hk .kachel b{font-size:clamp(.72rem,1.32vw,.98rem);}
+.tablet .hk{gap:12px;margin-bottom:16px;grid-template-columns:repeat(5,minmax(0,1fr));} .quer .hk{gap:10px;} .tablet .hk .kachel{min-height:86px;}
+.tablet .hk .kachel{grid-template-columns:1fr;justify-items:center;text-align:center;padding:9px 6px 10px;row-gap:2px;align-content:start;} .tablet .hk .kachel i{grid-row:auto;line-height:1.1;} .tablet .hk .kachel b{align-self:auto;} .tablet .hk .kachel b{overflow-wrap:normal;font-size:clamp(.8rem,2vw,1rem);} .tablet.quer .hk .kachel b{font-size:clamp(.66rem,1.1vw,.9rem);} .handy .hk .kachel.nurtab{display:none;}   /* auf dem iPhone steht „Fürs Leben“ unter Üben */
 .unten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;} .unten .card{margin:0;} .quer .unten{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px;}
 .quer .heute .card h2{font-size:1.15rem;margin-bottom:4px;} .quer .heute .sp2 .card{padding:12px 16px;margin-bottom:0;} .quer .heute .quest{padding:5px 0;font-size:.95rem;}
 html:not(.quer) .wochek{display:flex;flex-direction:column;} html:not(.quer) .wochek .weekpath{margin:auto 0;} .tablet .wochek .wp i{width:40px!important;height:40px!important;} .tablet .wochek .weekpath .wp::before{top:19px;}

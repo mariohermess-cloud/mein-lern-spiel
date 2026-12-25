@@ -28,6 +28,9 @@ unter „Quellen und Lizenzen“.
 | PP-OCRv5: PP-OCRv5_mobile_det und latin_PP-OCRv5_mobile_rec (Lesen von Vokabelblättern) | `schule/leser/finden.onnx`, `lesen.onnx`, `zeichen.txt` | PaddlePaddle Authors | Apache License 2.0 | Lizenztext beilegen (liegt in `schule/leser/`) |
 | KaTeX 0.16 (Formeln) | `labor/katex/` | Khan Academy und Mitwirkende | MIT, Schriften OFL 1.1 | Lizenztext beilegen (liegt in `labor/katex/`) |
 | Schrift Chakra Petch (lateinische Zeichen) | `labor/fonts/` | The Chakra Petch Project Authors | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `labor/fonts/`) |
+| Salamander Grand Piano V3, 22 Klaviertöne | `klavier/klang/` | Alexander Holm | CC BY 3.0 | Namen und Lizenz nennen, Änderungen angeben (ausgewählt, gekürzt, einkanalig, MP3) |
+| Schrift Noto Music (wenige Notenzeichen) | `klavier/fonts/noten.woff2` | The Noto Project Authors | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `klavier/fonts/`) |
+| Schriften Fredoka und Nunito (lateinische Zeichen) | `klavier/fonts/` | wie oben | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `klavier/fonts/`) |
 | Schrift IBM Plex Sans (lateinische Zeichen) | `labor/fonts/` | IBM Corp. | SIL Open Font License 1.1 | Lizenztext beilegen (liegt in `labor/fonts/`) |
 
 Einzelheiten zu jedem Modell stehen in [models/CREDITS.md](models/CREDITS.md), zu jedem Foto in
@@ -49,6 +52,12 @@ Programm, Regeln, Kisten und Blumenbeete sind für den Lern-Zoo selbst gemacht; 
 dieselben wie im Zoo (Quellen und Lizenzen in `models/CREDITS.md`), für das 3D-Tierpuzzle beim Spielen in Teile zerschnitten. Die Bilder in
 `spiele/bilder/` sind aus diesen Modellen berechnet: Krebs, Hund, Drache, Papagei, Diplodocus und T-Rex von Mint (CC0 1.0), Schildkröte von
 PolyWorld (MIT, Copyright (c) 2026 Henry Luo).
+
+## Stücke im Klavierunterricht (`klavier/`)
+
+Volkslieder und Werke von Beethoven, Petzold, Pierpont und anderen sind gemeinfrei (Urheber länger als 70 Jahre tot oder unbekannt, Angabe je Stück in
+`klavier/stuecke.js`). Sätze, Vereinfachungen, Fingersätze, Begleitungen, die eigenen Stücke, Texte und Zeichnungen sind für den Lern-Zoo selbst gemacht. Es wurden
+keine Notenausgaben und keine Inhalte anderer Klavier-Apps übernommen.
 
 ## Bilder der Malspiele
 

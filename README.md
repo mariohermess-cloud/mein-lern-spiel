@@ -147,6 +147,20 @@ Eigene Seite für Erwachsene, erreichbar aus dem Elternbereich oder direkt unter
 - `mikro.js` (Mikrofon, alle Sprachfilter aus), `anleitung.js` (Texte, eigene Zeichnungen), `stimmen.js` (Oberfläche, Spielstand `stimmen_v1`).
 - Prüfen: `node tools/stimmen/pruefen.mjs` rechnet mit künstlichen Klaviertönen. Bekannte Grenze: Die obersten Töne klingen sehr kurz, dort ist die Messung gröber.
 
+### Klavierunterricht (`klavier/`)
+
+Eigene Seite für Kinder ab Klasse 1 bis Erwachsene, erreichbar über die Kachel „Klavier“ auf „Heute“, aus dem Elternbereich oder direkt unter `klavier/`. Eigener Spielstand `klavier_v1`.
+
+- **Weg**: 8 Stufen mit 103 Schritten (`lehrplan.js`), 43 Stücke und 13 Technik-Übungen (`stuecke.js`). Die tägliche **Klavierstunde** mischt Neues, Wiederholung, Notenlesen, Rhythmus und Gehör.
+  Alter (bis 9, 10 bis 13, 14 bis 17, erwachsen) ändert Sprache, Länge, Gestaltung und Startstücke. Ein Stück lernt man in drei Schritten: Anhören, Lernen (die App wartet auf den richtigen Ton), Mit Band im Takt.
+- `ohr.js`: Tonerkennung für echte, auch verstimmte Klaviere. Verglichen wird der Klang kurz nach dem Anschlag mit dem davor, so stört Nachklang nicht. Beim **Einmessen** wird die Tonhöhe
+  jeder Taste gespeichert. Die eigene Begleitband zieht die Klasse `Echo` vom Gehörten ab (sie schätzt Verzögerung und Lautstärke des Lautsprechers laufend).
+- `klang.js`: Klavierton aus Aufnahmen, Begleitband in 11 Stilen aus dem Programm, gestimmt auf das eingemessene Klavier. `noten.js`: Kurzschrift und Notenbild. `spiel.js`: Eingang (Mikrofon, Bildschirm, MIDI) und Übungen.
+- Münzen: Für die erste Klavierstunde am Tag legt die Seite 10 Münzen in `klavier_lohn`, die Startseite bucht sie (`klavierLohn` in `app/seiten.js`).
+- Neues Stück: Eintrag in `stuecke.js`, Schritt in `lehrplan.js`, dann `node tools/klavier/pruefen.mjs` (Takte, Silben, Harmonien, Fingersätze, Lehrplan, Tonerkennung mit künstlichem Klavier).
+- Grenzen: Die App hört Töne, sie sieht keine Hände. In der tiefen Lage und bei sehr lauter Begleitung überhört das Mikrofon eher einen Ton, dann einfach noch einmal spielen oder Kopfhörer nehmen.
+  MIDI geht nur in Browsern mit Web MIDI (Chrome auf Android und Computer), nicht in Safari.
+
 ### Labor: 7e bis 1re (`labor/`)
 
 Eigene Seite ohne Zoo für das Lycée, erreichbar von der Startseite und aus dem Elternbereich, direkt unter `labor/`.

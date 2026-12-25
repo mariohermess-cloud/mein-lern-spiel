@@ -1,0 +1,85 @@
+/* Klavier: Noten lesen (Kurzschrift), Noten zeichnen, Tastatur zeichnen.
+   Kurzschrift: "E4q^3 F4 G4h | C4+E4+G4w" = Ton mit Oktave, Länge (w h q e s, Punkt = punktiert, x = Achteltriole; bleibt bis zur nächsten Angabe gültig),
+   ^ Finger, - Pause, ~ Haltebogen zum nächsten Ton, | Taktstrich. */
+(function(W){
+"use strict";
+const ST={C:0,D:1,E:2,F:3,G:4,A:5,B:6}, HT=[0,2,4,5,7,9,11], DAU={w:4,h:2,q:1,e:.5,s:.25,x:1/3};
+const KREUZ={C:0,G:1,D:2,A:3,E:4,H:5,F:-1,Bb:-2,Eb:-3,Ab:-4,Am:0,Em:1,Hm:2,"F#m":3,"C#m":4,Dm:-1,Gm:-2,Cm:-3,Fm:-4}, KF="FCGDAEB", BF="BEADGCF";
+function ton(s){ const m=/^([A-G])([#bn]?)(-?\d)$/.exec(s); if(!m) throw new Error("Ton? "+s); const d=ST[m[1]], v=m[2]==="#"?1:m[2]==="b"?-1:0; return {m:HT[d]+v+12*(+m[3]+1),d:+m[3]*7+d,v,b:m[1]}; }
+function lies(txt,takt,auf,wo){ const out=[]; let b=0, L=1, t=0; txt.trim().split("|").forEach((bar,i,alle)=>{ const a=b; bar.trim().split(/\s+/).filter(Boolean).forEach(tok=>{ const m=/^(-|[A-G][#bn]?\d(?:\+[A-G][#bn]?\d)*)([whqesx]?)(\.?)(~?)(?:\^([\d+]+))?$/.exec(tok); if(!m) throw new Error(wo+": „"+tok+"“ verstehe ich nicht (Takt "+(i+1)+")"); if(m[2]) L=DAU[m[2]]*(m[3]?1.5:1); else if(m[3]) throw new Error(wo+": Punkt ohne Länge "+tok);
+      const n={b,d:L,t:i,p:m[1]==="-"?[]:m[1].split("+").map(ton),halt:!!m[4]}; if(m[5]) n.f=m[5].split("+").map(Number); out.push(n); b+=L; });
+    const soll=i===0&&auf?auf:takt; if(Math.abs(b-a-soll)>.01) throw new Error(wo+": Takt "+(i+1)+" hat "+(b-a).toFixed(2)+" statt "+soll+" Schläge"); b=a+soll; }); out.ende=b; return out; }
+const mal=z=>{ const [a,b]=z.split("/").map(Number); return a*4/b; };
+/* Stück vorbereiten: Ereignisse beider Hände, Akkorde, Finger aus der Handlage */
+function stueck(S){ if(S._f) return S._f; const n=mal(S.m||"4/4"), auf=S.auf||0, F={S,n,auf,r:[],l:[],akk:[]}; if(S.r) F.r=lies(S.r,n,auf,S.id+" rechts"); if(S.l) F.l=lies(S.l,n,auf,S.id+" links"); F.ende=Math.max(F.r.ende||0,F.l.ende||0); if(S.r&&S.l&&Math.abs(F.r.ende-F.l.ende)>.01) throw new Error(S.id+": Hände verschieden lang "+F.r.ende+" / "+F.l.ende);
+  F.takte=Math.round((F.ende-auf)/n)+(auf?1:0); F.taktAn=i=>auf?(i===0?0:auf+(i-1)*n):i*n; F.taktVon=b=>auf?(b<auf-.001?0:1+Math.floor((b-auf+.001)/n)):Math.floor((b+.001)/n);
+  [["r",S.rp],["l",S.lp]].forEach(([h,p])=>{ let lagen=p?String(p).split(" ").map(x=>{ const [t,k]=x.split("@"); return [k?F.taktAn(+k-1):0,ton(t).d]; }):[]; let vor=null; F[h].forEach((e,i)=>{ e.h=h; e.id=h+i; e.nach=!!(vor&&vor.halt&&vor.p.length===e.p.length); vor=e; if(e.f||!e.p.length||!lagen.length) return; const lg=lagen.filter(x=>x[0]<=e.b+.001).pop(); if(!lg) return; const f=e.p.map(q=>h==="r"?q.d-lg[1]+1:5-(q.d-lg[1])); if(f.every(x=>x>=1&&x<=5)) e.f=f; }); });
+  if(S.c){ let b=0; S.c.split("|").forEach((bar,i)=>{ const L=i===0&&auf?auf:n, a=F.taktAn(i), t=bar.trim().split(/\s+/).filter(Boolean); t.forEach((x,j)=>{ if(x!=="-") F.akk.push([a+j*L/t.length,a+(j+1)*L/t.length,x]); }); b=i+1; }); if(b!==F.takte) throw new Error(S.id+": "+b+" Akkord-Takte statt "+F.takte); }
+  if(S.txt){ const w=S.txt.split(/\s+/); let k=0; (F.r.length?F.r:F.l).forEach(e=>{ if(e.p.length&&!e.nach&&k<w.length){ if(w[k]!=="_") e.w=w[k]; k++; } }); F.silben=[k,w.length]; }
+  return S._f=F; }
+
+/* ---- Namen ---- */
+const DE=["C","D","E","F","G","A","H"], ROM=["Do","Ré","Mi","Fa","Sol","La","Si"], CIS=["C","Cis","D","Dis","E","F","Fis","G","Gis","A","B","H"], DOS=["Do","Do♯","Ré","Ré♯","Mi","Fa","Fa♯","Sol","Sol♯","La","Si♭","Si"];
+const NT={art:"de"};
+function name(p){ const i=((p.d%7)+7)%7; if(NT.art==="rom") return ROM[i]+(p.v>0?"♯":p.v<0?"♭":""); if(!p.v) return DE[i]; if(p.v>0) return DE[i]+"is"; return ["Ces","Des","Es","Fes","Ges","As","B"][i]; }
+const mName=m=>(NT.art==="rom"?DOS:CIS)[((m%12)+12)%12];
+const weiss=m=>![1,3,6,8,10].includes(((m%12)+12)%12);
+const ausMidi=m=>{ const o=Math.floor(m/12)-1, i=((m%12)+12)%12, g=[0,0,1,2,2,3,3,4,4,5,6,6][i], v=[0,1,0,-1,0,0,1,0,1,0,-1,0][i]; return {m,d:o*7+g,v}; };
+
+/* ---- Zeichnen ---- */
+const e2=(t,a,k)=>{ let s="<"+t; for(const x in a) if(a[x]!=null) s+=` ${x}="${a[x]}"`; return s+(k==null?"/>":">"+k+"</"+t+">"); };
+const g_=(c,x,y,cl,gr)=>`<text class="gl ${cl||""}" x="${x}" y="${cl==="vz"?+y+(c==="♭"?3.4:4.7):y}"${gr?` style="font-size:${gr}px"`:""}>${c}</text>`;
+const Z={viol:"\u{1D11E}",bass:"\u{1D122}",q:"\u{1D13D}",e:"\u{1D13E}",s:"\u{1D13F}",f1:"\u{1D16E}",f2:"\u{1D16F}",b:"♭",n:"♮",k:"♯"};
+const breite=d=>d>=4?86:d>=3?78:d>=2?64:d>=1.5?54:d>=1?46:d>=.75?41:d>=.5?35:d>=.33?30:26;
+/* host: Element. o: {hand:"r"|"l"|"b", namen:"alle"|"neu"|"keine", neu:Set(d), finger, text, von, bis (Takte), zoom, lesbar} */
+function zeige(host,F,o){ o=o||{}; const S=F.S, hr=o.hand!=="l"&&F.r.length>0, hl=o.hand!=="r"&&F.l.length>0, s=10, von=o.von||0, bis=o.bis==null?F.takte-1:o.bis, kz=KREUZ[S.k||"C"]||0, zoom=o.zoom||1, Wd=Math.max(260,(host.clientWidth||600)/zoom);
+  const hoch=Math.max(35,...(hr?F.r.flatMap(e=>e.p.map(p=>p.d)):[35])), tiefR=Math.min(30,...(hr?F.r.flatMap(e=>e.p.map(p=>p.d)):[30])), bk=hr&&hl, hochL=Math.max(26,...(hl?F.l.flatMap(e=>e.p.map(p=>p.d)):[26])), tiefL=Math.min(18,...(hl?F.l.flatMap(e=>e.p.map(p=>p.d)):[18]));
+  /* Schlüssel je Hand: links meist Bass, bei S.lv Violinschlüssel */
+  const lV=!!S.lv, rB=!!S.rb, unten=h=>(h==="r"?rB:!lV)?18:30, oben=22+Math.max(0,(hoch-unten("r")-10))*5+(o.finger&&!o.bild?14:0)+(o.akkorde&&F.akk.length?13:0), yR=oben+40, mR=Math.max(0,(unten("r")-1-tiefR))*5, txtH=o.text&&F.silben?22:0;
+  const yL=hr?yR+34+mR+txtH+Math.max(0,(hochL-unten("l")-9))*5+40:26+Math.max(0,(hochL-unten("l")-9))*5+40, ende=hl?yL+20+Math.max(0,unten("l")-tiefL)*5+(o.finger?16:0)+(hr?0:txtH):yR+20+mR+txtH, y0=h=>h==="r"?yR:yL;
+  const kopf=(o.bild?14:26+Math.abs(kz)*9+18), taktW=[]; const wege=[];
+  for(let t=von;t<=bis;t++){ const a=F.taktAn(t), z=F.taktAn(t+1)>F.ende?F.ende:F.taktAn(t+1), E=[]; if(hr) F.r.forEach(e=>{ if(e.t===t) E.push(e); }); if(hl) F.l.forEach(e=>{ if(e.t===t) E.push(e); }); const on=[...new Set(E.map(e=>+e.b.toFixed(4)))].sort((x,y)=>x-y); let x=0; const X={}; on.forEach((b,i)=>{ const nx=i+1<on.length?on[i+1]:z, vz=E.some(e=>Math.abs(e.b-b)<.001&&e.p.some(p=>p.v)); if(vz) x+=7; X[b]=x; let w=breite(nx-b); if(o.text) E.forEach(e=>{ if(Math.abs(e.b-b)<.001&&e.w) w=Math.max(w,e.w.length*7.2+9); }); x+=w; }); wege.push({t,a,z,X,w:x+14}); }
+  const zeilen=[]; let Zl=[], w=kopf+(S.m?18:0); wege.forEach(t=>{ if(Zl.length&&(w+t.w>Wd-6||(o.maxTakte&&Zl.length>=o.maxTakte))){ zeilen.push(Zl); Zl=[]; w=kopf; } Zl.push(t); w+=t.w; }); if(Zl.length) zeilen.push(Zl);
+  host.innerHTML=""; host.classList.add("noten"); const B={zeilen:[],el:{},F,host}; 
+  zeilen.forEach((Z_,zi)=>{ let kx=kopf+(zi===0?18:0); const roh=Z_.reduce((q,t)=>q+t.w,0), letzte=zi===zeilen.length-1, dehn=letzte&&zeilen.length>1&&roh<(Wd-kx)*.72?Math.min(1.25,(Wd-kx-6)/roh):Math.min(zeilen.length===1?1.9:3,(Wd-kx-6)/roh); let out=""; const x1=kx+roh*dehn, st=[hr?"r":0,hl?"l":0].filter(Boolean);
+    out+=`<rect class="lauf" x="-40" y="4" width="24" height="${ende-8}" rx="8"/>`;
+    st.forEach(h=>{ const y=y0(h), ba=unten(h)===18; for(let i=0;i<5;i++) out+=`<line class="li" x1="2" x2="${x1}" y1="${y-i*s}" y2="${y-i*s}"/>`; out+=g_(ba?Z.bass:Z.viol,3,y,"cl"); const L=kz>0?KF:BF; for(let i=0;i<Math.abs(kz);i++){ const q=ST[L[i]], sp=ba?21:33; let d=q; while(d<sp-(kz>0?3:4)) d+=7; if(kz>0&&!ba&&d<33) d+=0; const fest=kz>0?(ba?[24,21,25,22,19,23]:[38,35,39,36,33,37])[i]:(ba?[20,23,19,22,18]:[34,37,33,36,32])[i]; out+=g_(kz>0?Z.k:Z.b,32+i*9,y-(fest-unten(h))*5,"vz"); }
+      if(zi===0){ const [za,zb]=(S.m||"4/4").split("/"); out+=`<text class="tz" x="${kopf+2}" y="${y-20}">${za}</text><text class="tz" x="${kopf+2}" y="${y}">${zb}</text>`; } });
+    if(bk) out+=`<path class="kl" d="M2 ${yR-40}V${yL}"/>`; const top=y0(st[0])-40, bot=y0(st[st.length-1]);
+    const info={von:Z_[0].a,bis:Z_[Z_.length-1].z,X:[]}; let x=kx; Z_.forEach(t=>{ const vorz={}; Object.keys(t.X).forEach(b=>info.X.push([+b,x+(t.X[b]+10)*dehn])); 
+      out+=`<rect class="tk" data-t="${t.t}" x="${x-2}" y="${top-8}" width="${t.w*dehn-2}" height="${bot-top+16}" rx="8"/>`;
+      if(zi===0||t!==Z_[0]||true) if(o.nummern&&t===Z_[0]&&t.t>0) out+=`<text class="tnr" x="4" y="${top-6}">${t.t+(F.auf?0:1)}</text>`;
+      if(F.akk.length&&o.akkorde) F.akk.forEach(a=>{ if(a[0]>=t.a-.001&&a[0]<t.z-.001){ const bx=t.X[+a[0].toFixed(4)]; out+=`<text class="ak" x="${x+((bx==null?0:bx)+4)*dehn}" y="12">${a[2].replace(/^B(?!b)/,"H").replace(/^Bb/,"B").replace("#","♯").replace("maj7","maj⁷").replace(/7$/,"⁷")}</text>`; } });
+      st.forEach(h=>{ const y=y0(h), un=unten(h), E=F[h].filter(e=>e.t===t.t), mi=un+4; const gr=[]; let cur=null; const teil=S.m==="6/8"||S.m==="3/8"?1.5:1;
+        E.forEach(e=>{ const r=e.b-t.a+(t.t===0&&F.auf?F.n-F.auf:0); const key=Math.floor(r/teil+.001); if(e.d<.76&&e.p.length&&e.d!==.75||e.d===.75&&e.p.length){ if(cur&&cur.key===key) cur.L.push(e); else { cur={key,L:[e]}; gr.push(cur); } } else cur=null; e._x=x+(t.X[+e.b.toFixed(4)]+10)*dehn; });
+        const balken={}; gr.forEach(g=>{ if(g.L.length<2) return; const ds=g.L.flatMap(e=>e.p.map(p=>p.d)), hi=Math.max(...ds), lo=Math.min(...ds), auf=(hi+lo)/2<mi, yb=auf?y-(Math.max(hi,mi-2)-un)*5-31:y-(Math.min(lo,mi+2)-un)*5+31; g.L.forEach(e=>balken[e.id]={auf,yb}); const a=g.L[0]._x+(auf?6:-6), b=g.L[g.L.length-1]._x+(auf?6:-6); out+=`<rect class="bk" x="${a-.7}" y="${yb-(auf?0:5)}" width="${b-a+1.4}" height="5"/>`; g.L.forEach((e,i)=>{ if(e.d<.3){ const n=g.L[i+1]&&g.L[i+1].d<.3?g.L[i+1]:null, v=g.L[i-1]&&g.L[i-1].d<.3; const xa=e._x+(auf?6:-6); if(n) out+=`<rect class="bk" x="${xa}" y="${yb+(auf?7:-12)}" width="${n._x-e._x}" height="5"/>`; else if(!v) out+=`<rect class="bk" x="${i?xa-9:xa}" y="${yb+(auf?7:-12)}" width="9" height="5"/>`; } });
+          if(Math.abs(g.L[0].d-1/3)<.01) out+=`<text class="tri" x="${(a+b)/2}" y="${auf?yb-4:yb+13}">3</text>`; });
+        E.forEach((e,ei)=>{ if(!e.p.length){ let q=""; if(e.d>=F.n-.01||e.d>=4) q=`<rect class="gl" x="${x+t.w*dehn/2-12}" y="${y-30}" width="12" height="5"/>`; else if(e.d>=2) q=`<rect class="gl" x="${e._x-6}" y="${y-25}" width="12" height="5"/>`; else { q=g_(e.d>=1?Z.q:e.d>=.33?Z.e:Z.s,e._x-7,y); if(e.d===1.5||e.d===.75) q+=`<circle class="gl" cx="${e._x+9}" cy="${y-25}" r="2"/>`; } out+=`<g class="pause">${q}</g>`; return; }
+          let q=""; const ds=e.p.map(p=>p.d), hi=Math.max(...ds), lo=Math.min(...ds), bl=balken[e.id], auf=bl?bl.auf:(hi+lo)/2<mi, xx=e._x; for(let d=un-2;d>=lo;d-=2) q+=`<line class="hl" x1="${xx-11}" x2="${xx+11}" y1="${y-(d-un)*5}" y2="${y-(d-un)*5}"/>`; for(let d=un+10;d<=hi;d+=2) q+=`<line class="hl" x1="${xx-11}" x2="${xx+11}" y1="${y-(d-un)*5}" y2="${y-(d-un)*5}"/>`;
+          if(e.d<4){ const ys=auf?y-(lo-un)*5:y-(hi-un)*5, ye=bl?bl.yb:auf?Math.min(y-(hi-un)*5-34,y-20):Math.max(y-(lo-un)*5+34,y-20), sx=xx+(auf?6:-6); q+=`<line class="hs" x1="${sx}" x2="${sx}" y1="${ys}" y2="${ye}"/>`; if(!bl&&e.d<.76){ q+=auf?g_(e.d<.3?Z.f2:Z.f1,sx-.6,ye+40.3,"fl"):`<g transform="translate(${sx-.6} ${ye-40.3}) scale(1 -1)">${g_(e.d<.3?Z.f2:Z.f1,0,0,"fl")}</g>`; } }
+          e.p.forEach((p,i)=>{ const yy=y-(p.d-un)*5, voll=e.d<2, sek=e.p.some(z=>z.d===p.d-1)&&auf?11:0; q+=`<ellipse class="kopf${voll?" voll":""}" cx="${xx+sek}" cy="${yy}" rx="${o.bild?10:o.gross?7.4:6.4}" ry="${o.bild?9:o.gross?5.6:4.7}" transform="rotate(${voll?-18:-12} ${xx+sek} ${yy})"/>`;
+            const st0=kz>0?KF.slice(0,kz).includes("CDEFGAB"[((p.d%7)+7)%7])?1:0:BF.slice(0,-kz).includes("CDEFGAB"[((p.d%7)+7)%7])?-1:0, ist=vorz[h+p.d]==null?st0:vorz[h+p.d]; if(p.v!==ist&&!e.nach){ vorz[h+p.d]=p.v; q+=g_(p.v>0?Z.k:p.v<0?Z.b:Z.n,xx-19,yy,"vz"); }
+            if([1.5,3,.75,6].some(z=>Math.abs(z-e.d)<.01)) q+=`<circle class="gl" cx="${xx+12+sek}" cy="${(p.d-un)%2?yy:yy-4}" r="2"/>`;
+            if(o.bild&&e.f) q+=`<text class="nn gr${voll?" hell":""}" x="${xx}" y="${yy+4}">${e.f[i]}</text>`; const zeigN=!o.bild&&(o.namen==="alle"||o.namen==="neu"&&o.neu&&o.neu.has(p.d)); if(zeigN&&!e.nach){ const nm=name(p); q+=`<text class="nn${voll?" hell":""} l${Math.min(3,nm.length)}" x="${xx+sek}" y="${yy+(nm.length>1?2.3:3)}">${nm}</text>`; } });
+          if(o.finger&&!o.bild&&e.f&&!e.nach) (h==="r"?e.f:[...e.f].reverse()).forEach((f,i)=>{ const yy=h==="r"?Math.min(y-46,(bl&&auf?bl.yb-5:auf&&e.d<4?Math.min(y-(hi-un)*5-39,y-46):y-(hi-un)*5-11))-i*10:Math.max(y+17,(bl&&!auf?bl.yb+14:!auf&&e.d<4?y-(lo-un)*5+48:y-(lo-un)*5+20))+i*10; q+=`<text class="fg" x="${xx}" y="${yy}">${f}</text>`; });
+          if(e.w&&o.text&&(h==="r"||!hr)) q+=`<text class="sy" x="${xx}" y="${y+mR+(h==="r"?28:ende-y-6)}">${e.w}</text>`;
+          if(e.halt){ const n=F[h][F[h].indexOf(e)+1]; e.p.forEach(p=>{ const yy=y-(p.d-un)*5+(auf?8:-8), nx=n&&n.t===t.t?x+(t.X[+n.b.toFixed(4)]+10)*dehn:x+t.w*dehn+6; q+=`<path class="bg" d="M${xx+4} ${yy}Q${(xx+nx)/2} ${yy+(auf?9:-9)} ${nx-4} ${yy}"/>`; }); }
+          out+=`<g class="nt" data-i="${e.id}">${q}</g>`; }); });
+      x+=t.w*dehn; const schluss=t.t===F.takte-1; out+=`<line class="ts" x1="${x-6}" x2="${x-6}" y1="${top}" y2="${bot}"/>`; if(schluss) out+=`<rect class="gl" x="${x-3}" y="${top}" width="3.5" height="${bot-top}"/>`; });
+    const d=document.createElement("div"); d.className="zeile"; d.innerHTML=`<svg viewBox="0 0 ${Wd} ${ende}" width="100%" aria-hidden="true">${out}</svg>`; host.appendChild(d); d.querySelectorAll(".nt").forEach(n=>B.el[n.dataset.i]=n); info.el=d; info.lauf=d.querySelector(".lauf"); info.X.sort((a,b)=>a[0]-b[0]); info.x1=x1; B.zeilen.push(info); });
+  B.klasse=(id,c,an)=>{ const n=B.el[id]; if(n) n.classList.toggle(c,an!==false); };
+  B.takt=(t,c,an)=>host.querySelectorAll(`.tk[data-t="${t}"]`).forEach(r=>r.classList.toggle(c,an!==false));
+  B.wisch=()=>host.querySelectorAll(".nt").forEach(n=>n.setAttribute("class","nt"));
+  let akt=null; B.lauf=(b,glatt)=>{ const z=B.zeilen.find(q=>b>=q.von-.001&&b<q.bis-.001)||B.zeilen[B.zeilen.length-1]; if(akt!==z){ if(akt) akt.lauf.setAttribute("x",-40); akt=z; const i=B.zeilen.indexOf(z), nv=B.zeilen[i]; const sc=host; const r=nv.el.offsetTop; sc.scrollTo({top:Math.max(0,r-4),behavior:B.zeilen.length>1&&i?"smooth":"auto"}); } let x=z.X.length?z.X[0][1]:0; for(let i=0;i<z.X.length;i++){ if(z.X[i][0]<=b+.001){ const n=z.X[i+1], xe=n?n[1]:z.x1; x=glatt?z.X[i][1]+(xe-z.X[i][1])*Math.min(1,(b-z.X[i][0])/((n?n[0]:z.bis)-z.X[i][0]||1)):z.X[i][1]; } } z.lauf.setAttribute("x",x-12); };
+  return B; }
+
+/* ---- Tastatur ---- */
+function tastatur(host,o){ const vo=o.von, bi=o.bis; host.innerHTML=""; host.className="tastatur"+(o.klasse?" "+o.klasse:""); const f=document.createElement("div"); f.className="filz"; host.appendChild(f); const k=document.createElement("div"); k.className="tasten"; host.appendChild(k); const T={}, ws=[]; for(let m=vo;m<=bi;m++) if(weiss(m)) ws.push(m); const w=100/ws.length;
+  ws.forEach((m,i)=>{ const b=document.createElement("div"); b.className="wt"; b.style.left=i*w+"%"; b.style.width=w+"%"; b.dataset.m=m; k.appendChild(b); T[m]=b; }); ws.forEach((m,i)=>{ if(m+1<=bi&&!weiss(m+1)){ const b=document.createElement("div"); b.className="st"; b.style.left=(i+1)*w-w*.31+"%"; b.style.width=w*.62+"%"; b.dataset.m=m+1; k.appendChild(b); T[m+1]=b; } });
+  Object.keys(T).forEach(m=>{ T[m].innerHTML=`<span class="tn">${o.namen==="alle"&&weiss(+m)||o.namen==="c"&&m%12===0?mName(+m):""}</span><span class="tf"></span>`; });
+  const an=new Map(); const wo=e=>{ const x=document.elementFromPoint(e.clientX,e.clientY), t=x&&x.closest&&x.closest("[data-m]"); return t&&k.contains(t)?+t.dataset.m:null; };
+  const los=id=>{ const a=an.get(id); if(a!=null){ an.delete(id); if(![...an.values()].includes(a)){ T[a].classList.remove("an"); o.aus&&o.aus(a); } } }, drueck=(id,m)=>{ if(m==null) return; an.set(id,m); T[m].classList.add("an"); o.an&&o.an(m); };
+  k.addEventListener("pointerdown",e=>{ e.preventDefault(); try{ k.releasePointerCapture(e.pointerId); }catch(x){} drueck(e.pointerId,wo(e)); }); k.addEventListener("pointermove",e=>{ if(!an.has(e.pointerId)) return; const m=wo(e); if(m!==an.get(e.pointerId)){ los(e.pointerId); if(m!=null) drueck(e.pointerId,m); else an.set(e.pointerId,null); } }); ["pointerup","pointercancel","pointerleave"].forEach(n=>k.addEventListener(n,e=>{ los(e.pointerId); an.delete(e.pointerId); })); k.addEventListener("contextmenu",e=>e.preventDefault()); k.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
+  return {el:host,T,von:vo,bis:bi, ziel(L){ Object.values(T).forEach(t=>{ t.classList.remove("ziel","zl"); t.lastChild.textContent=""; }); (L||[]).forEach(x=>{ const t=T[x.m]; if(t){ t.classList.add("ziel"); if(x.h==="l") t.classList.add("zl"); if(x.f) t.lastChild.textContent=x.f; } }); }, blitz(m,c,ms){ const t=T[m]; if(!t) return; t.classList.add(c); setTimeout(()=>t.classList.remove(c),ms||350); }, name(m,txt){ if(T[m]) T[m].firstChild.textContent=txt; } }; }
+W.NT=Object.assign(NT,{ton,lies,stueck,name,mName,weiss,ausMidi,zeige,tastatur,mal});
+})(typeof window!=="undefined"?window:globalThis);
