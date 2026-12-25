@@ -10,7 +10,11 @@ const LYCEE={
     {id:"el",n:"Elektro",u:"Elektriker, Techniker Elektrotechnik",st:["G","B"],y:[10,13],fach:["el"]},
     {id:"if",n:"Informatik",u:"Informatiker, Techniker, Sektion GIN",st:["G","B"],y:[10,13],fach:["if"]},
     {id:"bt",n:"Bau",u:"Maurer, Bauzeichner, Techniker Bau, Sektion GA3D",st:["G","B"],y:[10,13],fach:["bt"]},
-    {id:"mt",n:"Mechanik",u:"Mechaniker, Mechatroniker, Sektion GIG",st:["G","B"],y:[10,13],fach:["mt"]}
+    {id:"mt",n:"Mechanik",u:"Mechaniker, Techniker Mechanik, Sektion GIG",st:["G","B"],y:[10,13],fach:["mt"]},
+    {id:"mk",n:"Mechatronik",u:"Mechatroniker, Techniker Mechatronik",st:["G","B"],y:[10,13],fach:["mk"]},
+    {id:"hs",n:"Heizung und Sanitär",u:"Installateur, Kältetechnik",st:["B"],y:[10,13],fach:["hs"]},
+    {id:"kf",n:"Auto",u:"Automechaniker, Techniker Automechatronik",st:["G","B"],y:[10,13],fach:["kf"]},
+    {id:"ho",n:"Holz",u:"Schreiner, Zimmerer",st:["B"],y:[10,13],fach:["ho"]}
   ]
 };
 const lycIn=(x,y)=>y>=x.y[0]&&y<=x.y[1];
