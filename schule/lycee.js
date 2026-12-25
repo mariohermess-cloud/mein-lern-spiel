@@ -14,7 +14,11 @@ const LYCEE={
     {id:"mk",n:"Mechatronik",u:"Mechatroniker, Techniker Mechatronik",st:["G","B"],y:[10,13],fach:["mk"]},
     {id:"hs",n:"Heizung und Sanitär",u:"Installateur, Kältetechnik",st:["B"],y:[10,13],fach:["hs"]},
     {id:"kf",n:"Auto",u:"Automechaniker, Techniker Automechatronik",st:["G","B"],y:[10,13],fach:["kf"]},
-    {id:"ho",n:"Holz",u:"Schreiner, Zimmerer",st:["B"],y:[10,13],fach:["ho"]}
+    {id:"ho",n:"Holz",u:"Schreiner, Zimmerer",st:["B"],y:[10,13],fach:["ho"]},
+    {id:"pf",n:"Pflege",u:"Aide-soignant, Auxiliaire de vie, Sektion Gesundheit",st:["G","B"],y:[10,13],fach:["pf"]},
+    {id:"so",n:"Soziales und Erziehung",u:"Erzieher, Agent socio-pédagogique, Sektion Sozialwissenschaften",st:["G","B"],y:[10,13],fach:["so"]},
+    {id:"bu",n:"Büro und Buchhaltung",u:"Verwaltung und Handel, Sektion Gestion",st:["G","B"],y:[10,13],fach:["bu"]},
+    {id:"vk",n:"Verkauf und Lager",u:"Verkauf, E-Commerce, Logistik",st:["G","B"],y:[10,13],fach:["vk"]}
   ]
 };
 const lycIn=(x,y)=>y>=x.y[0]&&y<=x.y[1];
