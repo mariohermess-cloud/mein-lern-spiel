@@ -29,4 +29,7 @@ w=P.wege(kl(m=>-130+m%7)); ok(w.stufe==="stark"&&w.empf==="eigen"&&w.wege.find(x
 /* schlimmster Fall durchgespielt: 130 Cent zu tief, einzelne Saiten verdreht. Jeder Durchgang gibt etwas nach. */
 let ist=kl(m=>-130+m%7), folge=[]; ist[60].c+=80; ist[64].c-=170; ist[71].c+=45; for(let r=0;r<9;r++){ const d=P.naechster(ist,0); folge.push(d.art); d.tasten.forEach(m=>{ const z=P.zielTaste(d,m,ist), weg=z-ist[m].c; ok(d.art!=="grob"||z-(k[m-21]+d.l.mitte)<=P.GROB+10.1,"zu großer Schritt "+m); ist[m].c=z-(d.art==="grob"?Math.min(10,weg*.22):0); }); if(d.art==="fein") break; }
 ok(folge.join()==="grob,grob,grob,fein","Folge "+folge); const rest=Math.max(...P.reihe(21,108).map(m=>Math.abs(ist[m].c-P.lage(ist).kurve[m-21]))); ok(rest<.5,"am Ende daneben: "+rest); console.log("Schlimmster Fall:",folge.join(", "));
+/* Tasten einstellen: Befund */
+const M=createRequire(import.meta.url)("../../stimmen/mechanik.js"), gut={bau:"klavier",pedal:"gut",luft:"sofort",zahl:"eine",zurueck:"gut",aus:"gut",tief:"gut"}, bf=x=>M.befund({...gut,...x}).join();
+[[{},"gut"],[{luft:"viel"},"luft"],[{luft:"viel",aus:"nie"},"luft"],[{pedal:"vor",luft:"viel"},"pedal,luftspaeter"],[{aus:"nie"},"blockiert"],[{zurueck:"traege",luft:"wenig",tief:"tief"},"traege,luft,tiefgang"],[{bau:"fluegel",luft:"viel"},"fluegel"],[{aus:"frueh"},"ausloesung"]].forEach(([x,z])=>ok(bf(x)===z,"Befund "+JSON.stringify(x)+": "+bf(x)));
 console.log(fehler?`${fehler} von ${zahl} Prüfungen fehlgeschlagen`:`Alle ${zahl} Prüfungen bestanden`); process.exit(fehler?1:0);

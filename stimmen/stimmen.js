@@ -1,4 +1,4 @@
-/* Stimmhilfe: Oberfläche. Seiten: start, sicht, pruefen, plan, anleitung, stimmen, durch. Rechnung in klang.js und plan.js, Mikrofon in mikro.js.
+/* Stimmhilfe: Oberfläche. Seiten: start, sicht, pruefen, plan, anleitung, stimmen, durch; Tasten einstellen steht in mechanik.js. Rechnung in klang.js und plan.js, Mikrofon in mikro.js.
    Auf dem Handy steht nur, was man mit dem Hammer in der Hand braucht. Ab 700 px kommen Seitenspalte und Verlauf dazu (stimmen.css, .nurbreit). */
 const $=q=>document.querySelector(q), app=$("#app"), KEY="stimmen_v1";
 const leer=()=>({mess:{},sicht:{},gesehen:false,ziel:null,durch:null,fertig:{},pos:0,s2:32,s3:49,verlauf:[]});
@@ -42,6 +42,7 @@ SEITEN.start=()=>{ kopf("Klavier stimmen","aus"); const n=Object.keys(S.mess).le
   if(l) b.append(tastatur({werte:m=>l.ab[m]==null?null:l.ab[m],farbe:farbeVon(l)}));
   b.append(knopf(["Los geht’s","Klavier messen","Weg wählen","Anleitung lesen",S.durch?"Weiter stimmen":"Stimmen"][schritt],()=>geh(L[schritt][0]),"b haupt")); app.appendChild(b);
   const o=el("ol","schritte"); L.forEach(([k,t,u],i)=>{ const li=el("li",i<schritt?"fertig":i===schritt?"dran":""), a=el("a","",`<i>${i<schritt?"✓":i+1}</i><span><b>${t}</b><small>${u}</small></span>`); a.href="#"+k; if(i>schritt&&(i===2||i===4)){ a.removeAttribute("href"); a.setAttribute("aria-disabled","true"); } li.appendChild(a); o.appendChild(li); }); app.appendChild(o);
+  const me=el("a","extra","<b>Hammer reagiert zu spät?</b><small>Tasten einstellen: prüfen, woran es liegt, und Schritt für Schritt nachstellen. Am besten vor dem Stimmen.</small>"); me.href="#mechanik"; app.appendChild(me);
   app.appendChild(el("p","klein","Für Erwachsene. Saiten stehen unter hoher Spannung und können reißen. Der Ton bleibt auf dem Gerät und wird nicht gespeichert."));
   if(n) app.appendChild(knopf("Neues Klavier, von vorn anfangen",()=>{ if(confirm("Messung und Fortschritt für dieses Klavier löschen?")){ S=leer(); merk(); zeig(); } },"link")); };
 const lageText=l=>Math.abs(l.mitte)<=5?"auf der richtigen Höhe (440 Hz)":`im Schnitt ${zahl(Math.abs(l.mitte))} Cent zu ${l.mitte<0?"tief":"hoch"}, das ist ${Math.abs(l.mitte)<30?"weniger als ein Drittel eines Halbtons":Math.abs(l.mitte)<70?"etwa ein halber Halbton":Math.abs(l.mitte)<92?"fast ein Halbton":Math.abs(l.mitte)<130?"etwa ein Halbton":"mehr als ein Halbton"}`;
@@ -157,4 +158,4 @@ SEITEN.durch=()=>{ MIK.stop(); kopf("Geschafft"); const D=S.durch; if(!D) return
   c.append(el("p","gross",gr?"Dieser Durchgang ist fertig.":"Alle Töne dieses Durchgangs sind gestimmt."),el("p","",gr?D.art==="grob"?"Spiel das Klavier jetzt ein paar Tage ganz normal. Saiten und Rahmen setzen sich dabei. Danach misst du neu, und die App sagt, was als Nächstes kommt.":"Die gefährlich hohen Saiten sind gelöst. Miss kurz nach, dann geht es mit dem ganzen Klavier weiter.":"Beim Stimmen verschiebt sich die Spannung, darum haben sich die ersten Töne vielleicht leicht verändert. Miss noch einmal nach. Nach ein bis zwei Wochen lohnt sich ein weiterer Blick."));
   c.append(knopf("Nachmessen",()=>{ S.durch=null; S.ziel=null; merk(); geh("pruefen"); },"b haupt")); app.appendChild(c); };
 if("serviceWorker" in navigator&&location.protocol!=="file:") navigator.serviceWorker.register("../sw.js").catch(()=>{});
-zeig();
+document.addEventListener("DOMContentLoaded",zeig);   // erst wenn auch mechanik.js seine Seiten angemeldet hat
