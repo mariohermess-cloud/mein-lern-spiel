@@ -1,14 +1,18 @@
 /* Labor: Versuche für die Fachrichtungen, deutsch und französisch. Alles wird live gerechnet und als Zeichnung (SVG) gezeigt.
    s = Fachrichtung (BERUF), run(h,L): h = Platz auf der Seite, L = "de" oder "fr". Werte sind Übungswerte, keine Planung. */
-{
+/* Helfer für alle Versuche der Fachrichtungen (auch beruf-versuche2.js) */
+const VH=(()=>{
 const mach=(t,c)=>{ const e=document.createElement(t); if(c) e.className=c; return e; };
 const k=(x,p=1)=>String(rnd(x,p)).replace(".",",").replace("-","−");
 const schild=(h,w,s,l)=>`<svg class="bz sim" viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
 const tx=(x,y,s,a="middle",c="")=>`<text x="${x}" y="${y}" text-anchor="${a}"${c?` class="${c}"`:""}>${s}</text>`;
 /* Schalter in einer Reihe: L = [[Name, an?], …] */
 function schalter(h,L,cb){ const r=mach("div","row schalt"); L.forEach(([n,an],i)=>{ const b=mach("button","b"+(an?" on":"")); b.type="button"; b.textContent=n; b.setAttribute("aria-pressed",!!an); b.onclick=()=>{ const v=!b.classList.contains("on"); b.classList.toggle("on",v); b.setAttribute("aria-pressed",v); cb(i,v,b); }; r.append(b); }); h.append(r); return r; }
-const werte=(L)=>`<div class="werte">${L.map(([n,v,c])=>`<div class="${c||""}"><small>${n}</small><b>${v}</b></div>`).join("")}</div>`;
+const werte=(L)=>`<div class="werte n${L.length}">${L.map(([n,v,c])=>`<div class="${c||""}"><small>${n}</small><b>${v}</b></div>`).join("")}</div>`;
 const satz=(c,s)=>`<p class="lage ${c}">${s}</p>`;
+return {mach,k,schild,tx,schalter,werte,satz}; })();
+{
+const {mach,k,schild,tx,schalter,werte,satz}=VH;
 
 VERS.push({id:"b_strom",s:"el",n:"Stromkreis im Haus",nf:"Un circuit dans la maison",d:"Schalte Geräte ein. Wann löst die Sicherung aus?",df:"Allume des appareils. Quand le disjoncteur saute-t-il ?",run(h,L){ const t=(d,f)=>L==="fr"?f:d;
   const G0=[[t("Lampe","Lampe"),10],[t("Fernseher","Télévision"),150],[t("Staubsauger","Aspirateur"),800],[t("Heizlüfter","Radiateur soufflant"),2000],[t("Wasserkocher","Bouilloire"),2200],[t("Waffeleisen","Gaufrier"),1200]], an=G0.map((_,i)=>i===0); let l=15, A=1.5, aus=false, kurz=false;

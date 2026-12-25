@@ -211,14 +211,14 @@ Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Them
 
 ### Fachrichtungen (`labor/beruf*.js`)
 
-- **Elektro, Informatik, Bau, Mechanik**: je 9 Themen vom Einstieg bis zum Abschlussniveau, alles auf Deutsch und Französisch (Schalter DE/FR, `p.LB`), dazu sechs Simulationen:
-  Stromkreis im Haus, Wechselschaltung, Netzwerk reparieren, Träger belasten, Wand dämmen, Getriebe.
+- **Technik**: Elektro, Informatik, Bau, Mechanik (je 9 Themen), Mechatronik (6). **Handwerk**: Heizung und Sanitär, Auto, Holz (je 6). Vom Einstieg bis zum Abschlussniveau, alles auf Deutsch und Französisch (Schalter DE/FR, `p.LB`), dazu elf Simulationen:
+  Stromkreis im Haus, Wechselschaltung, Netzwerk reparieren, Träger belasten, Wand dämmen, Getriebe, Förderband mit Selbsthaltung, Heizung abgleichen, Wärmepumpe, Anhalteweg, Dach planen.
 - Wer eine Richtung im Profil hat (`p.r`), sieht ihr Fach im Lernplan und bekommt mindestens drei Aufgaben daraus je gemischter Runde. Unter Labor, „Berufe“ kann jeder in alle Richtungen schauen.
 - `beruf.js`: Liste `BERUF`, Helfer `beruf(...)` (Thema), `bank2` (Fragen, zwei Zeilen je Frage: deutsch, französisch), `gr` (Rechenaufgabe mit Rundung), `Z` (Zeile im Rechenweg), `BZ` (Zeichnungen).
-  `beruf-elektro.js`, `beruf-informatik.js`, `beruf-bau.js`, `beruf-mechanik.js`: Inhalte. `beruf-versuche.js`: Simulationen.
-- Neue Richtung: Eintrag in `LYCEE.richtungen` (mit `fach`) und in `BERUF`, Name in `FACH` (`labor.js`), Farbe in `labor.css`, Zeichen mit `tools/symbole.mjs`, neue Datei in `labor/index.html` und `sw.js`.
+  `beruf-<name>.js`: Inhalte je Richtung. `beruf-versuche.js`, `beruf-versuche2.js`: Simulationen, gemeinsame Helfer in `VH`.
+- Neue Richtung: Eintrag in `LYCEE.richtungen` (mit `fach`) und in `BERUF` (mit Gruppe `g` aus `BERUFG`), Name in `FACH` (`labor.js`), Farbe in `labor.css`, Zeichen mit `tools/symbole.mjs`, neue Datei in `labor/index.html` und `sw.js`.
 - Alle Aufgaben sind selbst geschrieben, Zahlen sind Übungswerte ohne Sicherheitsbeiwerte. Namen der Abschlüsse nach der amtlichen Berufsliste (Mémorial A 355 vom 1.8.2025, Annexe A) und den Broschüren von men.public.lu.
-  Sicherheitsregeln nach den Empfehlungen der Unfallversicherung AAA (Kapitel 3 Bau, Kapitel 14 Elektrizität). Die Modulpläne der Schulen lagen nicht vor; von Fachlehrkräften ist nichts geprüft.
+  Sicherheitsregeln nach den Empfehlungen der Unfallversicherung AAA (Kapitel 3 Bau, Kapitel 11 Holzmaschinen, Kapitel 14 Elektrizität), Warmwasser und Legionellen nach der Direction de la santé, Reifen und Winter nach guichet.lu. Die Hochvolt-Regeln am Auto sind allgemeines Fachwissen (Thema der DGUV Information 209-093, nicht im Original geprüft). Die Modulpläne der Schulen lagen nicht vor; von Fachlehrkräften ist nichts geprüft.
 
 ### Karten und Globus (`karten/`)
 
