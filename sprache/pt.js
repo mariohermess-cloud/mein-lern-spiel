@@ -1055,4 +1055,5 @@ UEW.pt={"Zählen":"Contar",
 "<b>#</b>Geschichten":"<b>#</b>histórias",
 "<b>#</b>gelesen, ~":"<b>#</b>textos lidos, ~",
 "<b>#</b>Minuten, # Tage":"<b>#</b>minutos, # dias",
-"~ Stimme löschen":"Apagar a voz: ~"};
+"~ Stimme löschen":"Apagar a voz: ~",
+"In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss.":"Na letra manuscrita, as letras ficam ligadas. Os pontos e os traços fazem-se no fim."};

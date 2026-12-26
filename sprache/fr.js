@@ -1055,4 +1055,5 @@ UEW.fr={"Zählen":"Compter",
 "<b>#</b>Geschichten":"<b>#</b>histoires",
 "<b>#</b>gelesen, ~":"<b>#</b>textes lus, ~",
 "<b>#</b>Minuten, # Tage":"<b>#</b>minutes, # jours",
-"~ Stimme löschen":"Supprimer la voix : ~"};
+"~ Stimme löschen":"Supprimer la voix : ~",
+"In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss.":"En écriture cursive, les lettres sont attachées. Les points et les barres viennent à la fin."};

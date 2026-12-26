@@ -194,6 +194,7 @@ Lizenz: MIT.
 - Seite „Schreiben“ unter „Lernen“: kleine und große Buchstaben, Zahlen, Muster zum Lockern und Wörter (auch der eigene Name). Ablauf: zusehen, nachspuren, allein schreiben.
   Stand in `P.schr` (1 nachgespurt, 2 allein, 3 sitzt an einem zweiten Tag). In Klasse 1 und 2 kommt „Buchstaben schreiben“ auch in der Tagesrunde vor (Aufgabenart `schreib`).
 - `schrift.js`: eigene Vorlagen als Mittellinien, Strich für Strich in Schreibrichtung, ohne fremde Schrift. `schBrett()` ist das Schreibfeld; mit Stift darf die Hand aufliegen.
+- Schreibschrift (Lateinische Ausgangsschrift) ab Klasse 1 per Umschalter auf der Seite, Wahl in `P.schart`, Stand getrennt unter `s:`. `SCHRIFT.schreib` enthält die Buchstaben aufrecht, `schSchreib()` neigt sie und verbindet sie zu Wörtern, je nach tiefem oder hohem Bogen des Vorgängers. In der Tagesrunde gilt die Wahl ab Klasse 2.
 - Prüfen: `node tools/schreiben-pruefen.mjs`. Bekannte Grenze: Formen, die sich nur in der Breite unterscheiden (0 und O, l und I), hält die Erkennung für gleich.
 
 ### Klavier stimmen (`stimmen/`)

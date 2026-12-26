@@ -10,6 +10,7 @@
 @media(prefers-reduced-motion:reduce){ .schfeld.gut .schfest,.schfeld.nein,.schzei.ruf .start{animation:none;} }
 .schmini{display:block;height:54px;max-width:100%;margin:0 auto;} .schmini path{fill:none;stroke:currentColor;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;} .schmini .pkt{stroke-width:15;}
 .schkopf .bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;} .schvor{display:inline-flex;gap:8px;align-items:center;} .schvor .schmini{height:38px;margin:0;}
+.schart{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;}
 .schseg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0;} .segbtns.schseg button{min-width:0;padding-left:2px;padding-right:2px;} .handy .segbtns.schseg button{font-size:.82rem;}
 .schgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;} .schgrid.breit{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));}
 .schk{border:2px solid #dfe5ee;background:#fff;color:#33415c;border-radius:16px;padding:6px 4px;min-width:0;cursor:pointer;font:inherit;display:block;} .schk.s1{border-color:#f0c26a;} .schk.s2{border-color:#6fb0ee;} .schk.s3{border-color:#e9a800;background:#fff6d8;}
@@ -21,3 +22,4 @@
 /* eigene Lernlisten (schule/listen.js) */
 .liz{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line,#e3e8ef);} .liz:first-child{border-top:0;} .liweg{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:1.05rem;} .liseg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;} .liviel{display:grid;gap:8px;margin-bottom:12px;} .limitte{justify-content:center;} .kkform .limitte .softbtn{display:inline-flex;margin:0;}
 .kkside.allein .kkwort{min-height:1.3em;}
+.schfeld.fein .strasse{stroke-width:15;} .schfeld.fein .mitte{stroke-width:1.8;}
