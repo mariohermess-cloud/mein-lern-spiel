@@ -47,15 +47,18 @@ function knopf(host,t,name,fn){ const b=el("button","",t); b.type="button"; b.se
 /* ---------- 3D-Bühne: zeichnet nur, wenn sich etwas ändert (schont den Akku) ---------- */
 function buehne(host,o){ const T=window.THREE, low=zooLow(), cv=el("canvas"); host.appendChild(cv); cv.setAttribute("role","img"); cv.setAttribute("aria-label",o.name||"3D-Bild");
   const ren=new T.WebGLRenderer({canvas:cv,antialias:!low,alpha:true,powerPreference:low?"low-power":"default"}); ren.setPixelRatio(Math.min(devicePixelRatio||1,low?1.25:2)); ren.outputColorSpace=T.SRGBColorSpace;
-  const sc=new T.Scene(), cam=new T.PerspectiveCamera(32,1,.1,100), li=new T.DirectionalLight("#fff6e6",2.4); sc.add(new T.HemisphereLight("#ffffff","#b9c4a8",2.3)); li.position.set(-1.5,2.5,2); cam.add(li); sc.add(cam);
+  const sc=new T.Scene(), cam=new T.PerspectiveCamera(32,1,.1,100), li=new T.DirectionalLight("#fff6e6",2.4); sc.add(new T.HemisphereLight("#ffffff","#b9c4a8",2.3)); li.position.set(-1.5,2.5,2); cam.add(li); sc.add(cam); sc.traverse(q=>q.layers.enableAll()); cam.layers.set(0);
   const B={T,ren,sc,cam,cv,yaw:.65,pitch:.32,R:1,mitte:new T.Vector3(),W:1,H:1,alive:true}; let raf=0, tw=[], last=0;
   const lage=()=>{ const h=cam.fov*Math.PI/360, w=Math.atan(Math.tan(h)*cam.aspect), d=B.R/Math.sin(Math.min(h,w))*1.02, c=Math.cos(B.pitch); cam.position.set(B.mitte.x+Math.sin(B.yaw)*c*d,B.mitte.y+Math.sin(B.pitch)*d,B.mitte.z+Math.cos(B.yaw)*c*d); cam.lookAt(B.mitte); cam.updateMatrixWorld(); };
-  B.malen=()=>{ lage(); ren.render(sc,cam); };
+  B.malen=()=>{ lage(); o.vor&&o.vor(B); ren.render(sc,cam); };   // o.vor: zeichnet vorher Nebenbilder aus derselben Blickrichtung
   const takt=t=>{ raf=0; if(!B.alive) return; if(!cv.isConnected) return B.ende(); const dt=Math.min(.05,(t-last)/1000||.016); last=t; const jetzt=tw; tw=[]; const rest=jetzt.filter(a=>{ a.t+=dt; const k=Math.min(1,a.t/a.d); a.fn(k); if(k>=1){ a.ok&&a.ok(); return false; } return true; }); tw=rest.concat(tw); if(!B.alive) return; B.malen(); if(tw.length) B.neu(); };
   B.neu=()=>{ if(!raf&&B.alive){ raf=requestAnimationFrame(takt); } };
   B.lauf=(d,fn,ok)=>{ if(!tw.length) last=performance.now(); tw.push({t:0,d:ruhig()?Math.min(d,.12):d,fn,ok}); B.neu(); };
   B.dreheZu=(yaw,pitch,ok)=>{ const a=B.yaw,b=B.pitch, d=((yaw-a)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI; B.lauf(.45,k=>{ const e=1-(1-k)**3; B.yaw=a+d*e; B.pitch=b+(pitch-b)*e; },ok); };
   B.auf=v=>{ lage(); const p=v.clone().project(cam); return [(p.x+1)/2*B.W,(1-p.y)/2*B.H]; };   // Punkt im Raum → Stelle im Bild
+  /* Ausschnitt des Bildes (Mitte mx,my, Breite w, Höhe h in Punkten) nur mit einer Ebene zeichnen, vergrößert auf bw × bh, abgelegt an der Stelle x,y (von unten links) */
+  B.ausschnitt=(ebene,mx,my,w,h,x,y,bw,bh)=>{ cam.layers.set(ebene); cam.setViewOffset(B.W,B.H,mx-w/2,my-h/2,w,h); ren.setViewport(x,y,bw,bh); ren.setScissor(x,y,bw,bh); ren.setScissorTest(true); ren.render(sc,cam); };
+  B.ganzesBild=()=>{ cam.layers.set(0); cam.clearViewOffset(); ren.setScissorTest(false); ren.setViewport(0,0,B.W,B.H); };
   const ray=new T.Raycaster(); B.treffer=(x,y,L)=>{ lage(); ray.setFromCamera(new T.Vector2(x/B.W*2-1,1-y/B.H*2),cam); return ray.intersectObjects(L,false)[0]||null; };
   const mass=()=>{ const w=host.clientWidth, h=host.clientHeight; if(!w||!h||!B.alive) return; B.W=w; B.H=h; ren.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); B.malen(); o.mass&&o.mass(); }; const ro=new ResizeObserver(mass); ro.observe(host);
   /* ein Finger: ziehen dreht, antippen wählt */
