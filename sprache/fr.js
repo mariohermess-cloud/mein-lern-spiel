@@ -1056,4 +1056,10 @@ UEW.fr={"Zählen":"Compter",
 "<b>#</b>gelesen, ~":"<b>#</b>textes lus, ~",
 "<b>#</b>Minuten, # Tage":"<b>#</b>minutes, # jours",
 "~ Stimme löschen":"Supprimer la voix : ~",
-"In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss.":"En écriture cursive, les lettres sont attachées. Les points et les barres viennent à la fin."};
+"In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss.":"En écriture cursive, les lettres sont attachées. Les points et les barres viennent à la fin.",
+"Figur gestalten":"Créer un personnage",
+"Figur ändern":"Modifier le personnage",
+"Deine Figur":"Ton personnage",
+"Wähle Gesicht, Haare und Kleidung. Du kannst alles jederzeit ändern.":"Choisis le visage, les cheveux et les vêtements. Tu peux tout changer quand tu veux.",
+"Der Würfel macht dir einen Vorschlag.":"Le dé te fait une proposition.",
+"Besondere Sachen bekommst du für Münzen.":"Les objets spéciaux s'achètent avec des pièces."};

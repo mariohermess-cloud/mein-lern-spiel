@@ -856,6 +856,7 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 @media(prefers-reduced-motion:reduce){ .kkinnen{transition:none;} }
 </style>
 <link rel="stylesheet" href="schule/schreiben.css">
+<link rel="stylesheet" href="app/figur.css">
 <link rel="stylesheet" href="app/app.css">
 <link rel="stylesheet" href="app/ansicht.css">
 <link rel="stylesheet" href="app/stile.css">
@@ -5160,6 +5161,7 @@ three/build/three.module.js:
 <script src="schule/listen.js"></script>
 <script src="schule/schrift.js"></script>
 <script src="schule/schreiben.js"></script>
+<script src="app/figur.js"></script>
 <script src="symbole/symbole.js"></script>
 <script src="schule/lycee.js"></script>
 <script src="app/stil.js"></script>
@@ -9247,7 +9249,7 @@ function careSummary(P, hid){ const C=careDay(P); const own=ANIMALS.filter(a=>P.
    ================================================================ */
 function showScreen(id){ if(id==="home"&&HOMESUB){ HOMESUB=null; if(prof()) renderHome(); } document.body.classList.toggle("ohneleiste",/^(start|parents|done)$/.test(id)||!prof()); if(id!=="leben") lebStop(); if(id!=="globus"&&window.GLOB){ GLOB.ende(); window.GLOB=null; } document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id==="scr-"+id));
   stilSetzen(id); window.scrollTo(0,0); RENDER._key=null; }
-function avatarHtml(P, big){ return `<div class="avatar${big?" big":""}">${P.erw?`<b>${esc((P.name||"?").slice(0,1).toUpperCase())}</b>`:tierBild(P.avatar||"🦊","",stilVon(P)==="a")}${P.wear?`<span class="acc">${P.wear}</span>`:""}</div>`; }
+function avatarHtml(P, big){ if(P.fig&&!P.figaus) return `<div class="avatar mitfig${big?" big":""}">${figSvg(P.fig,{nah:1})}${P.wear&&!P.fig.hut?`<span class="acc">${P.wear}</span>`:""}</div>`; return `<div class="avatar${big?" big":""}">${P.erw?`<b>${esc((P.name||"?").slice(0,1).toUpperCase())}</b>`:tierBild(P.avatar||"🦊","",stilVon(P)==="a")}${P.wear?`<span class="acc">${P.wear}</span>`:""}</div>`; }
 function refreshBadge(){ const s=document.querySelector(".screen.active"); if(s&&prof()) leiste(prof(),s.id.slice(4)); }
 /* Freitage mit geschaffter Tagesrunde, deren Boss noch offen ist (z. B. weil stattdessen ein Mini-Spiel gewählt wurde) */
 function openBosses(P){ const lim=addDays(todayStr(),31); return Object.keys(P.days).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k) && k<=lim && isFriday(k) && !P.days[k+":boss"]).sort(); }
@@ -9419,7 +9421,7 @@ function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.u
   out.days=Object.assign({}, L.days); Object.entries(Rm.days||{}).forEach(([k,d])=>{ const l=out.days[k]; out.days[k]=!l?d:Object.assign({}, (d.at||0)>(l.at||0)?d:l, {stars:Math.max(l.stars||0,d.stars||0), ok:Math.max(l.ok||0,d.ok||0), plays:Math.max(l.plays||0,d.plays||0)}); });
   out.played=uniq((L.played||[]).concat(Rm.played||[])).sort().slice(-400);
   out.album=Object.assign({}, L.album); Object.entries(Rm.album||{}).forEach(([k,v])=>out.album[k]=Math.max(out.album[k]||0,v));
-  out.gold=Object.assign({}, L.gold||{}, Rm.gold||{}); out.acc=uniq((L.acc||[]).concat(Rm.acc||[]));
+  out.gold=Object.assign({}, L.gold||{}, Rm.gold||{}); out.acc=uniq((L.acc||[]).concat(Rm.acc||[])); out.figx=uniq((L.figx||[]).concat(Rm.figx||[]));
   out.mini=Object.assign({}, L.mini||{}); Object.entries(Rm.mini||{}).forEach(([k,v])=>{ out.mini[k]=out.mini[k]==null?v:(k==="whack"||k==="bubbles"?Math.max(out.mini[k],v):Math.min(out.mini[k],v)); });
   out.games=uniq(gamesOf(L).concat(gamesOf(Rm))); out.malPics=uniq((L.malPics||[]).concat(Rm.malPics||[]));
   Object.assign(out, kkMerge(L,Rm)); out.schr=Object.assign({},L.schr); Object.entries(Rm.schr||{}).forEach(([k,v])=>{ const o=out.schr[k]; if(!o||v[0]>o[0]||v[0]===o[0]&&v[1]>o[1]) out.schr[k]=v; });

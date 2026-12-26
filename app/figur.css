@@ -1,0 +1,16 @@
+/* Die eigene Figur: Baukasten, Kopf als Bild der Person, Figur auf der Startseite. Zeichnung in app/figur.js */
+svg.figur{display:block;width:100%;height:100%;}
+.avatar.mitfig{background:#ffe9b8;} .avatar.mitfig .figur{border-radius:50%;} .avatar.mitfig .acc{z-index:1;}
+.topbar.tb-b .avatar.mitfig,html[data-stil=d] .avatar.mitfig{background:#ffe3a0;}
+.wahlk i .figk{display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden;background:#ffe9b8;} html[data-stil=a] .wahlk i .figk{width:62px;height:62px;border-radius:50%;margin:0 auto;}
+.figvor{position:relative;height:clamp(150px,25vh,250px);border-radius:18px;background:linear-gradient(#e9e4d8 0 84%,#d9d2c1 84%);} .figbild{height:100%;padding:8px 0 4px;} .figwuerfel{position:absolute;right:10px;top:10px;font-size:1.5rem;}
+.figkarte .schseg{margin:10px 0;} .figkarte h3{margin:12px 0 6px;font-size:1rem;}
+.figfarben{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center;margin:8px 0;} .figfarben button{width:44px;height:44px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px #0003;padding:0;} .figfarben button.on{box-shadow:0 0 0 4px var(--ink,#14342b);}
+.figwahl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0;} .figwahl button{position:relative;border:2px solid var(--line,#ddd);border-radius:16px;background:#f3efe6;padding:3px;overflow:hidden;} .figwahl button .figur{height:auto;aspect-ratio:1;} .figwahl button.on{border-color:var(--ink,#14342b);box-shadow:0 0 0 2px var(--ink,#14342b);} .figwahl small{position:absolute;inset:auto 0 0;background:#14342be6;color:#fff;font-size:.86rem;font-weight:700;padding:3px 0;}
+.figwahl.f5{grid-template-columns:repeat(5,1fr);} .figan{margin:10px 0;} .figende{align-items:center;margin-top:12px;} .figkauf{display:block;height:150px;} .figdlg{max-width:560px;max-height:92vh;overflow:auto;}
+.ichfig{position:absolute;left:0;bottom:2%;height:min(92%,190px);aspect-ratio:152/256;border:none;background:none;padding:0;z-index:0;} html:not(.tablet):not(.hquer) .h-a .ichfig{left:2px;bottom:21%;height:min(76%,158px);} .tablet .ichfig{left:6%;height:min(80%,380px);}
+.expo>.ichfig{position:absolute!important;left:14px;bottom:34px;height:46%;} .expo>.ichfig.klein{height:34%;} .tablet .expo>.ichfig{left:34px;bottom:44px;height:54%;} .tablet .expo>.ichfig.klein{height:44%;} .hquer .expo>.ichfig{height:104px;left:auto;right:180px;}
+.ichfig.leer .figur{filter:brightness(0);opacity:.28;} .ichfig.leer::after{content:"+";position:absolute;left:39%;top:42%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fff;color:#1b2440;font:700 1.9rem/42px var(--disp);text-align:center;box-shadow:0 3px 8px #0003;}
+.tablet .figvor{height:300px;} .tablet .figwahl{grid-template-columns:repeat(6,1fr);} .tablet .figfarben{grid-template-columns:repeat(12,1fr);}
+.quer .figkarte{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:0 22px;} .quer .figkarte>.figvor{grid-row:1/4;height:min(460px,60vh);} .quer .figkarte>.figende{grid-column:1/3;} .hquer .figvor{height:150px;}
+@media(prefers-reduced-motion:no-preference){ .ichfig .winkt{transform-origin:128px 101px;animation:figwink .5s ease-in-out 1s 6 alternate;} @keyframes figwink{to{transform:rotate(-13deg);}} }

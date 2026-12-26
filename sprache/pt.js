@@ -1056,4 +1056,10 @@ UEW.pt={"Zählen":"Contar",
 "<b>#</b>gelesen, ~":"<b>#</b>textos lidos, ~",
 "<b>#</b>Minuten, # Tage":"<b>#</b>minutos, # dias",
 "~ Stimme löschen":"Apagar a voz: ~",
-"In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss.":"Na letra manuscrita, as letras ficam ligadas. Os pontos e os traços fazem-se no fim."};
+"In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss.":"Na letra manuscrita, as letras ficam ligadas. Os pontos e os traços fazem-se no fim.",
+"Figur gestalten":"Criar a personagem",
+"Figur ändern":"Mudar a personagem",
+"Deine Figur":"A tua personagem",
+"Wähle Gesicht, Haare und Kleidung. Du kannst alles jederzeit ändern.":"Escolhe a cara, o cabelo e a roupa. Podes mudar tudo quando quiseres.",
+"Der Würfel macht dir einen Vorschlag.":"O dado faz-te uma sugestão.",
+"Besondere Sachen bekommst du für Münzen.":"As coisas especiais compram-se com moedas."};

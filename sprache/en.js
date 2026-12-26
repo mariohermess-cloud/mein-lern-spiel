@@ -1056,4 +1056,10 @@ UEW.en={"Zählen":"Counting",
 "<b>#</b>gelesen, ~":"<b>#</b>read, ~",
 "<b>#</b>Minuten, # Tage":"<b>#</b>minutes, # days",
 "~ Stimme löschen":"Delete voice: ~",
-"In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss.":"In joined-up writing, the letters are connected. Dots and cross strokes come last."};
+"In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss.":"In joined-up writing, the letters are connected. Dots and cross strokes come last.",
+"Figur gestalten":"Create a character",
+"Figur ändern":"Change the character",
+"Deine Figur":"Your character",
+"Wähle Gesicht, Haare und Kleidung. Du kannst alles jederzeit ändern.":"Choose a face, hair and clothes. You can change everything at any time.",
+"Der Würfel macht dir einen Vorschlag.":"The dice gives you a suggestion.",
+"Besondere Sachen bekommst du für Münzen.":"Special items cost coins."};

@@ -189,6 +189,12 @@ Lizenz: MIT.
 - Fragen-Datei: `{"lernzoo":"quiz","d":[{"t":"Titel","l":"de","f":[{"q":"Frage","a":"richtig","x":["falsch","falsch"]}]}]}`. „Karten-Datei laden“ nimmt beide Formate.
 - Andere Sprachen als Deutsch, Französisch und Lëtzebuergesch liest die Stimme des Geräts vor, nicht die mitgelieferte.
 
+### Meine Figur (`app/figur.js`, `app/figur.css`)
+
+- Menschliche Figur im Papierschnitt-Stil, selbst gezeichnet, in allen Klassen gleich. `figSvg(P.fig,{nah,teil,wink})` zeichnet sie als SVG, `figBaukasten()` ist der Baukasten (Gesicht, Haare, Oben, Unten, Extras). Alles ist frei, nur „Besonderes“ kostet Münzen (`P.figx`).
+- Sie steht auf der Startseite neben dem Tier und ersetzt das Tierbild als Bild der Person (`avatarHtml`). `P.figaus` heißt: lieber das Tierbild. Klavier und Lesen zeigen weiter das Tier.
+- Neue Personen gestalten sie als vierten Schritt, Erwachsene im Elternbereich unter „Personen und Aussehen“. Neue Formen und Farben stehen in `FIG`.
+
 ### Schreiben mit dem Finger (`schule/schreiben.js`, `schule/schrift.js`)
 
 - Seite „Schreiben“ unter „Lernen“: kleine und große Buchstaben, Zahlen, Muster zum Lockern und Wörter (auch der eigene Name). Ablauf: zusehen, nachspuren, allein schreiben.
