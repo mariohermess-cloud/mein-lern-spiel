@@ -5167,6 +5167,7 @@ three/build/three.module.js:
 <script src="app/lernen.js"></script>
 <script src="app/personen.js"></script>
 <script src="app/zuhause.js"></script>
+<script src="app/fehler.js"></script>
 <script src="app/eltern.js"></script>
 <script>
 "use strict";
@@ -7724,6 +7725,7 @@ function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; cons
   P.review=P.review||[]; const idx=P.review.findIndex(r=>r.seed===(it.seed0||it.seed) && r.s===(it.s0||it.s));
   if(ok && idx>=0) P.review.splice(idx,1);
   else if(!ok){ if(idx>=0){ P.review[idx].tries=(P.review[idx].tries||0)+1; if(P.review[idx].tries>=3) P.review.splice(idx,1); } else { P.review.push({s:it.s, seed:it.seed, lv:it.lv, tries:0}); if(P.review.length>30) P.review.shift(); } }
+  fbMerken(P,t,it,todayStr(),miss,solved);
   if(t.lw) lwMark(P,t.lw[0],t.lw[1],ok);
   petLearn(P,t,miss,solved,it); drawProgress(); save(); }
 function flyCoin(n){ if(STIL()==="d") return; SFX.coin(); const b=$("gcoins").getBoundingClientRect(); const f=el("div","coinfly","🪙".repeat(n)); f.style.left=(b.left)+"px"; f.style.top=(b.top+30)+"px"; document.body.appendChild(f); setTimeout(()=>f.remove(),1000); $("gcoins").textContent="🪙 "+RUN.P.coins; }
@@ -7796,18 +7798,18 @@ RENDER.choice=(t,A,card)=>{
   t.opts.forEach(o=>{ const b=el("button","opt"+(t.emo?" emoopt":"")+(strip(o).length>12&&!t.emo?" small":""), o);
     const sx=optSpeakable(o), sl=sx&&optLang(t,sx); if(sx && sl && !t.noRead){ const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(sx,sl,true); }); b.appendChild(k); }
     b.onclick=()=>{ if(A.done) return; if((t.optLang&&t.optLang!=="de-DE")||(t.sub==="fr"&&!t.optLang&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR"); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
-      else { b.classList.add("wrong"); b.disabled=true; A.bad(()=>{ [...grid.children].forEach(x=>{ x.disabled=true; if(x.innerHTML===b.innerHTML) return; }); const r=[...grid.children].find(x=>x.dataset.v==="1"); if(r) r.classList.add("right"); }); } };
+      else { b.classList.add("wrong"); b.disabled=true; fbGab(t,o); A.bad(()=>{ [...grid.children].forEach(x=>{ x.disabled=true; if(x.innerHTML===b.innerHTML) return; }); const r=[...grid.children].find(x=>x.dataset.v==="1"); if(r) r.classList.add("right"); }); } };
     if(o===t.ans) b.dataset.v="1"; grid.appendChild(b); });
   card.appendChild(grid); };
 RENDER.tf=(t,A,card)=>{ showBlock(t,card); const row=el("div","tfrow");
-  const mk=(val,cls,lab)=>{ const b=el("button","tfbtn "+cls, lab); b.onclick=()=>{ if(A.done) return; if(val===t.ans){ row.querySelectorAll("button").forEach(x=>x.disabled=true); A.good(); } else { b.disabled=true; A.bad(()=>{ row.querySelectorAll("button").forEach(x=>x.disabled=true); }, 1); } }; return b; };
+  const mk=(val,cls,lab)=>{ const b=el("button","tfbtn "+cls, lab); b.onclick=()=>{ if(A.done) return; if(val===t.ans){ row.querySelectorAll("button").forEach(x=>x.disabled=true); A.good(); } else { b.disabled=true; fbGab(t,val?"Stimmt":"Stimmt nicht"); A.bad(()=>{ row.querySelectorAll("button").forEach(x=>x.disabled=true); }, 1); } }; return b; };
   row.appendChild(mk(true,"yes","✓<small>Stimmt</small>")); row.appendChild(mk(false,"no","✗<small>Stimmt nicht</small>")); card.appendChild(row); };
 RENDER.num=(t,A,card)=>{ showBlock(t,card); let buf="", neg=false;
   const box=el("div","numbox","&nbsp;"); const set=()=>{ box.innerHTML=(neg?"−":"")+(buf||"&nbsp;")+(t.unit?` <small style="font-size:1.1rem">${t.unit}</small>`:""); box.classList.remove("err"); };
   card.appendChild(box); set();
   const kp=el("div","keypad"); const keys=["7","8","9","⌫","4","5","6",t.dec?",":"","1","2","3",t.neg?"±":"","0","OK"];
   const check=()=>{ if(!buf) return; const v=parseFloat((neg?"-":"")+buf.replace(",",".")); if(Math.abs(v-t.ans)<1e-9){ box.style.borderColor="var(--ok)"; A.good(); }
-    else { box.classList.add("err"); A.bad(()=>{ buf=fmtNum(Math.abs(t.ans)).replace(/\./g,""); neg=t.ans<0; set(); box.style.borderColor="var(--ok)"; }); if(!A.done) setTimeout(()=>{ buf=""; neg=false; set(); },600); } };
+    else { box.classList.add("err"); fbGab(t,F(v)+(t.unit?" "+t.unit:"")); A.bad(()=>{ buf=fmtNum(Math.abs(t.ans)).replace(/\./g,""); neg=t.ans<0; set(); box.style.borderColor="var(--ok)"; }); if(!A.done) setTimeout(()=>{ buf=""; neg=false; set(); },600); } };
   const press=k=>{ if(A.done) return; SFX.pop(); if(k==="⌫") buf=buf.slice(0,-1); else if(k===","){ if(!buf.includes(",")) buf=(buf||"0")+","; } else if(k==="±") neg=!neg; else if(k==="OK") return check(); else if(buf.length<9) buf+=k; set(); };
   keys.forEach(k=>{ const b=el("button",k==="OK"?"ok":(k==="⌫"||k===","||k==="±")?"muted":"", k); if(!k){ b.style.visibility="hidden"; } b.onclick=()=>press(k); if(k==="OK") b.style.gridColumn="span 2"; kp.appendChild(b); });
   card.appendChild(kp); A.setZahl=v=>{ if(A.done) return; neg=v<0; buf=fmtNum(Math.abs(v)).replace(/\./g,""); set(); box.scrollIntoView({behavior:"smooth",block:"nearest"}); };
@@ -7827,7 +7829,7 @@ RENDER.letters=(t,A,card)=>{
   const draw=()=>{ [...slots.children].forEach((s,i)=>{ s.textContent=filled[i]!=null?tilesTxt[filled[i]]:""; s.className="slot"+(filled[i]!=null?" filled":""); }); };
   const check=()=>{ const guess=filled.map(i=>tilesTxt[i]).join(""); if(guess===w){ A.good(); return; }
     [...slots.children].forEach((s,i)=>{ if(tilesTxt[filled[i]]!==w[i]) s.classList.add("badl"); });
-    A.bad(()=>{ [...slots.children].forEach((s,i)=>{ s.textContent=w[i]; s.className="slot filled"; s.style.color="var(--ok)"; }); });
+    fbGab(t,guess); A.bad(()=>{ [...slots.children].forEach((s,i)=>{ s.textContent=w[i]; s.className="slot filled"; s.style.color="var(--ok)"; }); });
     if(!A.done) setTimeout(()=>{ filled.forEach((ti,i)=>{ if(ti!=null && tilesTxt[ti]!==w[i]){ tiles.children[ti].classList.remove("used"); filled[i]=null; } }); draw(); },700); };
   tilesTxt.forEach((ch,ti)=>{ const b=el("button","tile",ch); b.onclick=()=>{ if(A.done) return; const k=filled.indexOf(null); if(k<0) return; SFX.pop(); filled[k]=ti; b.classList.add("used"); draw(); if(filled.indexOf(null)<0) check(); }; tiles.appendChild(b); });
   card.appendChild(slots); card.appendChild(tiles); };
@@ -7840,14 +7842,14 @@ RENDER.order=(t,A,card)=>{ showBlock(t,card);
       if(o.x===t.items[next]){ SFX.pop(); const c=el("span","tile word",o.x); if(t.vertical){ c.style.width="100%"; c.style.height="auto"; c.style.padding="8px"; c.style.fontSize="1rem"; } out.appendChild(c); b.classList.add("used"); b.style.display="none"; next++;
         bank.querySelectorAll(".hintglow").forEach(x=>x.classList.remove("hintglow"));
         if(next>=t.items.length){ A.good(); } }
-      else { miss++; A.bad(); if(miss>=3){ const nb=[...bank.children].find(x=>x.textContent===t.items[next] && x.style.display!=="none"); nb&&nb.classList.add("hintglow"); } } };
+      else { miss++; fbGab(t,`${strip(o.x)} (an ${next+1}. Stelle)`); A.bad(); if(miss>=3){ const nb=[...bank.children].find(x=>x.textContent===t.items[next] && x.style.display!=="none"); nb&&nb.classList.add("hintglow"); } } };
     bank.appendChild(b); });
   card.appendChild(bank); };
 RENDER.sort=(t,A,card)=>{ showBlock(t,card);
   const bank=el("div","chipbank"); const bins=el("div","bins"); bins.style.gridTemplateColumns=`repeat(${t.bins.length},1fr)`; let sel=null, left=t.items.length;
   const binEls=t.bins.map((b,i)=>{ const d=el("div","bin",`<div class="bl">${b.l}</div><div class="inbin"></div>`); d.style.background=b.c; d.onclick=()=>{ if(sel) drop(sel,i); else { const sx=optSpeakable(b.l); if(sx) speak(sx,"de-DE",true); } }; bins.appendChild(d); return d; });
   const drop=(chip,bi)=>{ const it=chip._it; if(it.b===bi){ SFX.pop(); binEls[bi].querySelector(".inbin").appendChild(el("span","",it.t)); chip.remove(); left--; sel=null; if(!left) A.good(); }
-    else { A.bad(); chip.classList.remove("sel"); sel=null; } };
+    else { fbGab(t,`${it.t} bei ${t.bins[bi].l}`,`${it.t} bei ${t.bins[it.b].l}`); A.bad(); chip.classList.remove("sel"); sel=null; } };
   t.items.forEach(it=>{ const c=el("button","dchip",it.t); c._it=it;
     c.onclick=()=>{ if(A.done) return; { const sx=optSpeakable(it.t); if(sx) speak(sx,sortItemLang(t,it)); } bank.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sel=c; c.classList.add("sel"); };
     // Ziehen & Ablegen mit dem Finger
@@ -7863,7 +7865,7 @@ RENDER.match=(t,A,card)=>{ showBlock(t,card);
   const wrap=el("div","matchcols"); const cl=el("div","col"), cr=el("div","col"); wrap.appendChild(cl); wrap.appendChild(cr); let sl=null, sr=null, left=t.pairs.length;
   const isEmo=s=>/^\p{Extended_Pictographic}/u.test(s) && s.length<=4;
   const tryMatch=()=>{ if(!sl||!sr) return; if(sl._i===sr._i){ SFX.pop(); sl.classList.add("done"); sr.classList.add("done"); sl.classList.remove("sel"); sr.classList.remove("sel"); left--; if(!left) A.good(); }
-    else { A.bad(); sl.classList.remove("sel"); sr.classList.remove("sel"); } sl=sr=null; };
+    else { fbGab(t,`${t.pairs[sl._i][0]} = ${t.pairs[sr._i][1]}`,t.pairs[sl._i].slice(0,2).join(" = ")); A.bad(); sl.classList.remove("sel"); sr.classList.remove("sel"); } sl=sr=null; };
   L.forEach(o=>{ const b=el("button","mitem",o.x); b._i=o.i; if(isEmo(o.x)) b.style.fontSize="2rem"; b.onclick=()=>{ if(A.done) return; cl.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sl=b; b.classList.add("sel"); if(SKI[t.skill]&&SKI[t.skill].sub==="fr") speak(o.x,"fr-FR"); tryMatch(); }; cl.appendChild(b); });
   Rt.forEach(o=>{ const b=el("button","mitem",o.x); b._i=o.i; if(isEmo(o.x)) b.style.fontSize="2rem"; b.onclick=()=>{ if(A.done) return; cr.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sr=b; b.classList.add("sel"); tryMatch(); }; cr.appendChild(b); });
   card.appendChild(wrap); };
@@ -7875,7 +7877,7 @@ RENDER.multi=(t,A,card)=>{
     const ql=t.qlang||"de-DE"; const qs=el("button","softbtn","🔊 Frage und Antworten"); qs.onclick=()=>speakSeq([[q.q,ql]].concat(q.opts.map(o=>[o,ql])),true); qbox.appendChild(qs);
     if(ST.settings.readAnswers!=="aus" && ST.settings.autoread==="an" && qi>0) speakSeq([[q.q,ql]].concat(q.opts.map(o=>[o,ql])));
     q.opts.forEach(o=>{ const b=el("button","opt small",o); const k=el("span","ospk","🔊"); k.addEventListener("click",e=>{ e.stopPropagation(); speak(o,ql,true); }); b.appendChild(k); b.onclick=()=>{ if(A.done) return; if(o===q.ans){ b.classList.add("right"); SFX.ok(); [...grid.children].forEach(x=>x.disabled=true); qi++; setTimeout(()=>{ if(qi>=t.qs.length) A.good(); else showQ(); },600); }
-      else { b.classList.add("wrong"); b.disabled=true; wrong++; A.bad(); if(wrong>=2){ [...grid.children].forEach(x=>{ x.disabled=true; if(x.firstChild.textContent===q.ans) x.classList.add("right"); }); qi++; setTimeout(()=>{ if(qi>=t.qs.length){ A.done=false; A.good(); } else showQ(); },1400); } } }; grid.appendChild(b); });
+      else { b.classList.add("wrong"); b.disabled=true; wrong++; fbGab(q,o,q.ans); A.bad(); if(wrong>=2){ [...grid.children].forEach(x=>{ x.disabled=true; if(x.firstChild.textContent===q.ans) x.classList.add("right"); }); qi++; setTimeout(()=>{ if(qi>=t.qs.length){ A.done=false; A.good(); } else showQ(); },1400); } } }; grid.appendChild(b); });
     qbox.appendChild(grid); };
   showQ(); };
 RENDER.blitz=(t,A,card)=>{
@@ -7884,7 +7886,7 @@ RENDER.blitz=(t,A,card)=>{
   const tick=setInterval(()=>{ if(!RUN||RUN.task!==t){ clearInterval(tick); return; } const left=Math.max(0,1-(Date.now()-t0)/total); bar.firstChild.style.width=(left*100)+"%"; if(left<=0 && !over){ over=true; clearInterval(tick); end(); } },200);
   const end=()=>{ clearInterval(tick); stage.innerHTML=`<div class="midtxt">⚡ ${okc} von ${t.stmts.length} richtig!</div>`; row.innerHTML=""; setTimeout(()=>{ A.done=false; A.good(); },900); };
   const show=()=>{ if(i>=t.stmts.length) return end(); stage.innerHTML=`<div class="midtxt">${t.stmts[i][0]} <button class="softbtn" style="padding:2px 8px">🔊</button></div>`; const st=t.stmts[i][0]; stage.querySelector("button").onclick=()=>speak(st,"de-DE",true); if(ST.settings.autoread==="an" && i>0) speak(st,"de-DE"); };
-  const ans=v=>{ if(over||i>=t.stmts.length) return; if(v===t.stmts[i][1]){ okc++; SFX.ok(); } else { A.miss++; SFX.bad(); stage.innerHTML+=`<div class="hint" style="color:var(--bad)">Das ${t.stmts[i][1]?"stimmt":"stimmt nicht"}.</div>`; } i++; setTimeout(show, 450); };
+  const ans=v=>{ if(over||i>=t.stmts.length) return; if(v===t.stmts[i][1]){ okc++; SFX.ok(); } else { A.miss++; fbGab({kind:"tf",q:t.stmts[i][0],ans:t.stmts[i][1]},v?"Stimmt":"Stimmt nicht"); SFX.bad(); stage.innerHTML+=`<div class="hint" style="color:var(--bad)">Das ${t.stmts[i][1]?"stimmt":"stimmt nicht"}.</div>`; } i++; setTimeout(show, 450); };
   const y=el("button","tfbtn yes","✓<small>Stimmt</small>"); y.onclick=()=>ans(true); const n=el("button","tfbtn no","✗<small>Stimmt nicht</small>"); n.onclick=()=>ans(false); row.appendChild(y); row.appendChild(n); show(); };
 /* ---------- Darstellungen für Denken & Alltag ---------- */
 /* Einheit: ein Material (Tabelle, Plan, Text) und mehrere Fragen, jede mit eigenen Versuchen und Lösungsweg */
@@ -8325,7 +8327,7 @@ function weekLetterCard(P){ const W=weekLetter(P), c=el("div","card letter"); c.
 /* ---------- Datenschutz in einfachen Worten (beschreibt, was die App technisch tut) ---------- */
 const IMPRINT="";   // Anbieter-Angaben für den Verkauf: Name, Anschrift, E-Mail. Leer = Karte „Impressum“ wird nicht gezeigt.
 function privacyCard(){ const c=el("div","card"); c.innerHTML=`<h2>🔒 Datenschutz</h2>
-  <p><b>Alles bleibt auf diesem Gerät.</b> Namen, Klasse, Lernstand, Münzen und das Begleittier werden nur im Speicher dieses Browsers abgelegt. Es gibt kein Konto, keine Anmeldung, keine Werbung und keine Auswertung durch Dritte.</p>
+  <p><b>Alles bleibt auf diesem Gerät.</b> Namen, Klasse, Lernstand, falsche Antworten der letzten 30 Tage, Münzen und das Begleittier werden nur im Speicher dieses Browsers abgelegt. Es gibt kein Konto, keine Anmeldung, keine Werbung und keine Auswertung durch Dritte.</p>
   <p><b>Die App ruft von sich aus keine fremden Server auf.</b> Beim Öffnen werden nur die Dateien der App selbst geladen. Der Anbieter der Webseite, auf der die App liegt, sieht dabei wie bei jeder Webseite die IP-Adresse des Geräts.</p>
   <p><b>Vorlesen</b> nutzt die Stimmen dieses Geräts. Manche Browser lassen Online-Stimmen ihres Herstellers sprechen. Dann geht der vorgelesene Text an diesen Hersteller. Im Zweifel hilft eine auf dem Gerät installierte Stimme (siehe „Ton und Stimmen“).</p>
   <p><b>Seiten aus der Schule:</b> Die Texterkennung läuft auf diesem Gerät. Foto und erkannter Text werden nicht gespeichert und nicht verschickt. Gespeichert werden nur die Lernwörter, Themen und der Zahlenraum, die ihr bestätigt.</p>

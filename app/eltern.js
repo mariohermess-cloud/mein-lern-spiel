@@ -11,7 +11,7 @@ function karteMit(titel){ return el("div","card",titel?`<h2>${titel}</h2>`:""); 
 const AN_AUS=[["an","An"],["aus","Aus"]];
 const EL_SEITEN={
   kinder:["users","Personen und Aussehen","Name, Klasse 1 bis 1re, Aussehen",elKinder],
-  stand:["chart-line-up","Wie läuft es?","Wochenbrief, Stärken, Lernkarte",elStand],
+  stand:["chart-line-up","Wie läuft es?","Wochenbrief, Fehler, Stärken, Lernkarte",elStand],
   schule:["backpack","Schule","Schulblätter, Karteikarten, Aufträge, Lehrplan",elSchule],
   lohn:["gift","Aufgaben und Belohnungen","Helfen zu Hause, Gutscheine",elLohn],
   zeit:["timer","Zeit und Schwierigkeit","Spielzeit, Länge der Runde, Förderung",elZeit],
@@ -69,7 +69,7 @@ function elKlavier(P,scr){ const K=klavierDB(), c=karteMit("Für wen?"); c.appen
   if(!kinder().length&&!laborLeute().length) c.appendChild(el("p","hint","Noch kein Kind angelegt.")); scr.appendChild(c);
   const d=karteMit("So läuft der Unterricht"); d.appendChild(el("p","","Die App zeigt die Noten, hört über das Mikrofon auf euer Klavier und spielt mit einer Begleitband mit. Acht Stufen, 43 Stücke, etwa 10 Minuten am Tag. Eigene gedruckte Noten könnt ihr mit der Kamera einlesen und genauso üben.")); d.appendChild(el("p","hint","Zuerst bitte einmal das Klavier einmessen (etwa eine Minute). Dann versteht die App auch ein verstimmtes Klavier.")); scr.appendChild(d); }
 
-function elStand(P,scr){ scr.appendChild(weekLetterCard(P));
+function elStand(P,scr){ scr.append(weekLetterCard(P),fbKarte(P));
   const seit=addDays(todayStr(),-30), T=Object.entries(P.days).filter(([k])=>!k.includes(":")&&k>=seit), n=T.reduce((a,[,d])=>a+d.n*(d.plays||1),0), per={}; Object.entries(P.skill).forEach(([id,s])=>{ const k=SKI[id]; if(!k) return; const o=per[k.sub]||(per[k.sub]={n:0,ok:0}); o.n+=s.n; o.ok+=s.ok; });
   const c=karteMit("📊 Letzte 30 Tage"); c.insertAdjacentHTML("beforeend",`<div class="zahlen"><span><b>${T.length}</b>Lerntage</span><span><b>${fmtNum(n)}</b>Aufgaben</span><span><b>${Math.round((P.timeMs||0)/60000)}</b>Minuten insgesamt</span></div><h3>Beim ersten Versuch richtig</h3><div class="bars">${Object.keys(SUBJ).map(k=>{ const o=per[k]||{n:0,ok:0}, p=o.n?Math.round(o.ok/o.n*100):0; return `<div class="barrow"><b>${SUBJ[k].e} ${SUBJ[k].n}</b><div class="track"><div style="width:${p}%;background:${SUBJ[k].hex}"></div></div><span>${o.n?p+" %":"–"}</span></div>`; }).join("")}</div>`); scr.appendChild(c);
   const L=Object.entries(P.skill).filter(([id,s])=>SKI[id]&&s.n>=3).map(([id,s])=>({id,n:s.n,p:s.ok/s.n})), li=(A,leer)=>A.length?"<ul>"+A.map(w=>`<li>${SUBJ[SKI[w.id].sub].e} ${esc(SKI[w.id].name)}: ${Math.round(w.p*100)} %</li>`).join("")+"</ul>":`<p class="hint">${leer}</p>`, spaeter="Nach ein paar Runden steht hier mehr.";
