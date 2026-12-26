@@ -160,6 +160,13 @@ Lizenz: MIT.
 - 32 eigene Fertigkeiten (`v_…`, `g:[0,0]`), alles vorgelesen, Antworten als Bilder, Formen oder Ziffern. `sagt:{Antwort:Wort}` liest Bild-Antworten vor.
 - Runde: 8 Aufgaben (`rundenLen(P)`), Kennenlern-Runde 6. Kein Französisch. `faecher(P)` nennt die Fächer einer Klasse, das gilt auch für die Talente des Tieres.
 
+### Englisch und Musik (`fragen/englisch.js`, `fragen/musik.js`)
+
+- Schalter je Kind im Elternbereich unter „Fächer“: `P.en` (Englisch, ab Klasse 3, zuerst aus), `P.mu` (Musik, zuerst an, nur `false` schaltet aus). Überall `fachAn(P,fach)`, `faecher(P)` oder `pathSkills(P,fach)` benutzen, nicht `Object.keys(SUBJ)`.
+- Tagesrunde (`quotaFor(P,len)`): Musik 1 Aufgabe statt „Fürs Leben“, in der Vorschule im Wechsel mit „Denken & Alltag“; Englisch 2 Aufgaben statt je einer aus Mathe und „Denken & Alltag“.
+- Englisch: rund 150 eigene Wörter mit Stufe 1 bis 3. Welche Stufe kommt, hängt vom Können ab, nicht nur von der Klasse. Stimme `en-GB` vom Gerät; ohne Stimme erscheint das Wort kurz zum Merken.
+- Musik: `t.klang=[{n:MIDI-Zahl oder "t" für Trommel,t:Beginn,d:Dauer,v:Lautstärke}]` zeigt den Knopf „Anhören“. Er spielt auch bei ausgeschaltetem Vorlesen, aber nie von selbst. Hör-Aufgaben brauchen `t.key`, sonst hält das Fragen-Gedächtnis sie für gleich. Notenbilder: `muLinien`, `muRhythmus`; eigene Zeichnungen der Instrumente ohne Emoji in `MUBILD`.
+
 ### Fehlerbericht (`app/fehler.js`)
 
 - Elternbereich, „Wie läuft es?“, Karte „Was war falsch?“: Aufgabe, Antwort des Kindes, richtige Antwort, nach Thema gruppiert, mit Lösungsweg und „Zum Üben geben“ (Auftrag).
