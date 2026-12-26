@@ -46,8 +46,8 @@ WE("mst","Mb","Maßstab, Koordinaten, Zeitzonen","Échelle et coordonnées",[7,1
 
 WE("kli","Km","Klima und Vegetation","Climat et végétation",[8,12],{s:"ge",
  th:()=>"Wetter ist der Zustand heute, Klima der Durchschnitt über rund 30 Jahre. Je näher am Äquator, desto steiler scheint die Sonne. Meere mildern, Gebirge halten Regen ab.",
- gen:mix([[3,(R,c)=>{ const a=R.int(-15,5), b=R.int(14,30); return num(`Der kälteste Monat hat im Mittel ${K(a)} °C, der wärmste ${b} °C. Wie groß ist die Jahresschwankung (Amplitude)?`,b-a,{unit:"°C",ex:[`$${b}-${P(a)}=${b-a}$`]}); }],
-  [2,(R,c)=>{ const h=R.int(2,8)*500, t=R.int(16,30); return num(`Am Fuß eines Bergs sind es ${t} °C. Pro 100 m wird es 0,6 °C kälter. Wie warm ist es ${h} m höher?`,rnd(t-h*.006,2),{unit:"°C",ex:[`$${t}-\\frac{${h}}{100}\\cdot0{,}6=${N(t-h*.006)}$`]}); }],
+ gen:mix([[3,(R,c)=>{ const a=R.int(-15,5), b=R.int(14,30); return num(`Der kälteste Monat hat im Mittel ${K(a)} °C, der wärmste ${b} °C. Wie groß ist die Jahresschwankung (Amplitude)?`,b-a,{unit:"K",kelvin:1,ex:[`$${b}-${P(a)}=${b-a}$`]}); }],
+  [2,(R,c)=>{ const h=R.int(2,8)*500, t=R.int(16,30); return num(`Am Fuß eines Bergs sind es ${t} °C. Pro 100 m wird es 0,6 K kälter. Wie warm ist es ${h} m höher?`,rnd(t-h*.006,2),{unit:"°C",kelvin:1,ex:[`$${t}-\\frac{${h}}{100}\\cdot0{,}6=${N(t-h*.006)}$`]}); }],
   [7,fromBank(bank(`8|12|Was unterscheidet Wetter und Klima?|Klima ist der Durchschnitt über viele Jahre.|Es ist dasselbe.|Wetter gilt nur im Sommer.|Klima gibt es nur in den Tropen.|
 8|12|Warum ist es am Äquator so warm?|Die Sonnenstrahlen treffen steil auf.|Er liegt viel näher an der Sonne.|Dort weht kein Wind.|Dort gibt es viele Vulkane.|
 8|12|Welche Vegetation wächst in den immerfeuchten Tropen?|Regenwald|Tundra|Steppe|Nadelwald|
