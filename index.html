@@ -5154,6 +5154,7 @@ three/build/three.module.js:
 <script src="schule/schule.js"></script>
 <script src="schule/leser/blatt.js"></script>
 <script src="schule/karten.js"></script>
+<script src="schule/listen.js"></script>
 <script src="schule/schrift.js"></script>
 <script src="schule/schreiben.js"></script>
 <script src="symbole/symbole.js"></script>
@@ -5273,7 +5274,8 @@ function prepSegs(segs){ const out=[]; (segs||[]).forEach(([t,lang])=>{ if(!t) r
 function speakSeq(segs, force){
   if(!laut() && !force) return;
   let list=prepSegs(segs); stopSpeech(); if(!list.length) return;
-  if(voiceOn()){ if(!havOn()) list=lvSplit(list); havPlay(list, HAV.gen); } else deviceSpeak(list); }
+  if(voiceOn()&&list.every(([,l])=>/^(de|fr|lb)/i.test(l))){ if(!havOn()) list=lvSplit(list);   // andere Sprachen kann nur die Gerätestimme
+    havPlay(list, HAV.gen); } else deviceSpeak(list); }
 function deviceSpeak(list){ try{ speechSynthesis.cancel();
     list.forEach(([tx,lang])=>{ const u=new SpeechSynthesisUtterance(tx); u.lang=lang||"de-DE"; const fr=u.lang.startsWith("fr"); u.rate=fr?(+ST.settings.rateFr||.85):(+ST.settings.rateDe||.95); const v=pickVoice(u.lang); if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.speak(u); }); }catch(e){} }
 function speak(t, lang, force){ speakSeq([[t, lang||"de-DE"]], force); }

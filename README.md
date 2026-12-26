@@ -154,6 +154,15 @@ Lizenz: MIT.
   Gespeichert wird erst, wenn ein Erwachsener bestätigt. Die Modelle (rund 13 MB, dazu das Rechenprogramm aus `tts/ort/`) lädt das Gerät beim ersten Foto.
 - Karten-Datei: `{"lernzoo":"karten","d":[{"t":"Titel","l":"fr","c":[["le chat","die Katze","Le chat dort."]]}]}`
 
+### Eigene Lernlisten (`schule/listen.js`)
+
+- Kinder ab Klasse 2, Jugendliche und Erwachsene legen auf der Seite „Karteikarten“ eigene Listen an, Eltern auch im Elternbereich. Drei Arten: Lernwörter (hören oder kurz
+  sehen, dann schreiben; Groß und klein zählt), Vokabeln (Französisch, Lëtzebuergesch, Englisch, Portugiesisch, Spanisch, Italienisch) und Fragen mit Antworten.
+- Aufbau in `P.kk`: Lernwörter `a:"w"`, `c:[[wort,"",satz]]`; Fragen `l:"q"`, `c:[[frage,antwort,"",[falsche]]]`; `ich:1` heißt vom Kind angelegt, das Kind darf sie ändern und löschen.
+- „Viele auf einmal“ liest eingefügten Text: eine Zeile je Eintrag, `Wort = Übersetzung` oder `Frage = Antwort ; falsch ; falsch`.
+- Fragen-Datei: `{"lernzoo":"quiz","d":[{"t":"Titel","l":"de","f":[{"q":"Frage","a":"richtig","x":["falsch","falsch"]}]}]}`. „Karten-Datei laden“ nimmt beide Formate.
+- Andere Sprachen als Deutsch, Französisch und Lëtzebuergesch liest die Stimme des Geräts vor, nicht die mitgelieferte.
+
 ### Schreiben mit dem Finger (`schule/schreiben.js`, `schule/schrift.js`)
 
 - Seite „Schreiben“ unter „Lernen“: kleine und große Buchstaben, Zahlen, Muster zum Lockern und Wörter (auch der eigene Name). Ablauf: zusehen, nachspuren, allein schreiben.
