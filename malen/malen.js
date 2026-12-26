@@ -60,7 +60,7 @@ function fillOf(k,L,f){ return i=>{ const c=f?f[i]:"."; if(!c||c==="."||c==="0"&
 const picOpen=(P,k,id,i)=>i<FREE || !lockOn() || (P.malPics||[]).includes(k+":"+id);
 
 /* ---------- Stufe: richtet sich nach der Klasse, das Kind darf umstellen ---------- */
-const autoLv=P=>Math.min(3,Math.max(1,Math.ceil((P.grade||3)/2)));
+const autoLv=P=>Math.min(3,Math.max(1,Math.ceil((P.grade==null?3:P.grade)/2)));
 function lvOf(P,k){ const m=P.malLv&&P.malLv[k]; return m && m[0]===P.grade ? m[1] : autoLv(P); }
 
 /* ---------- Auswahl der Bilder ---------- */

@@ -154,6 +154,12 @@ Lizenz: MIT.
   Gespeichert wird erst, wenn ein Erwachsener bestätigt. Die Modelle (rund 13 MB, dazu das Rechenprogramm aus `tts/ort/`) lädt das Gerät beim ersten Foto.
 - Karten-Datei: `{"lernzoo":"karten","d":[{"t":"Titel","l":"fr","c":[["le chat","die Katze","Le chat dort."]]}]}`
 
+### Vorschule (`fragen/vorschule.js`)
+
+- Klasse 0 (`P.grade===0`), Anzeige über `klasseT()`. Nie `P.grade||3` schreiben, das macht aus der Vorschule Klasse 3.
+- 32 eigene Fertigkeiten (`v_…`, `g:[0,0]`), alles vorgelesen, Antworten als Bilder, Formen oder Ziffern. `sagt:{Antwort:Wort}` liest Bild-Antworten vor.
+- Runde: 8 Aufgaben (`rundenLen(P)`), Kennenlern-Runde 6. Kein Französisch. `faecher(P)` nennt die Fächer einer Klasse, das gilt auch für die Talente des Tieres.
+
 ### Fehlerbericht (`app/fehler.js`)
 
 - Elternbereich, „Wie läuft es?“, Karte „Was war falsch?“: Aufgabe, Antwort des Kindes, richtige Antwort, nach Thema gruppiert, mit Lösungsweg und „Zum Üben geben“ (Auftrag).
