@@ -19,7 +19,7 @@ function tagesTier(P){ const t=todayStr(); if(P.tt&&P.tt.d===t&&ANIMALS.some(a=>
 const bosstag=P=>{ const t=todayStr(), offen=openBosses(P); return offen.includes(t)?t:offen.length?offen[offen.length-1]:null; };
 
 function renderHome(){ if(ELVON) elRaus(); const P=ensureRewards(prof()); if(!P){ renderStart(); showScreen("start"); return; } if(!RUN&&P.cur&&P.cur.mode==="skill"){ warteZurueck(P); save(); }   // Üben wurde mitten drin geschlossen
-  const scr=$("scr-home"); scr.innerHTML=""; stilFuer(stilVon(P)); if(!P.erw) klavierLohn(P); if(scr.classList.contains("active")) stilSetzen("home");
+  const scr=$("scr-home"); scr.innerHTML=""; stilFuer(stilVon(P)); if(!P.erw){ klavierLohn(P); leseLohn(P); } if(scr.classList.contains("active")) stilSetzen("home");
   if(HOMESUB&&!P.erw){ scr.className=scr.className.replace(/ ?h-\w/g,""); scr.appendChild(topBar(P)); return ({ich:subIch,rew:subRew,alltag:subAlltag,kal:subKal})[HOMESUB](P,scr); }
   const s=stilVon(P); scr.classList.remove("h-a","h-b","h-d"); scr.classList.add("h-"+s); ({a:heuteA,b:heuteB,d:heuteD})[s](P,scr); }
 
@@ -61,7 +61,7 @@ function naechstes(P){ const L=[], neu=!Object.keys(P.days).length, p=petOf(P), 
   if(boss&&!(P.days[t]&&openBosses(P).includes(t))) L.push({z:"boss",c:PFARBE.boss,n:"Freitags-Boss",t:"Aufgaben aus der ganzen Woche",f:()=>startBoss(P,boss)});
   if(p&&!petAsleep()&&(p.sat<35&&P.food>0||p.cln<30||p.joy<30)) L.push({bild:tierBild(p.e),c:"#ffd45e",n:esc(p.name)+(p.sat<35&&P.food>0?" hat Hunger":p.cln<30?" möchte gepflegt werden":" ist langweilig"),t:"Kurz kümmern",f:()=>{ ZOOTAB="pet"; renderZoo(); showScreen("zoo"); }});
   const alarm=L.length, now=packsNow(P).filter(k=>!(P.auf||[]).some(o=>o.ref===k.id))[0]; if(now) L.push({z:"schule",c:PFARBE.schule,n:esc(now.t),t:"Aus deiner Schule",f:()=>packStart(P,now)});
-  if(!neu) uebeJetzt(P).slice(0,TABLET()?3:1).forEach(z=>L.push(z)); const K=[{z:"karten",c:PFARBE.karten,n:"Karteikarten",t:kartenText(P),f:()=>renderKarten()}]; if(klavierAn(P)) K.push({z:"klavier",c:PFARBE.klavier,n:"Klavier",t:klavierText(P),f:()=>klavierAuf(P)}); else K.push({z:"kopf",c:PFARBE.kopf,n:"Kopfrechnen",t:P.kopf&&P.kopf.best?`Dein Rekord: ${P.kopf.best} in 60 Sekunden`:"60 Sekunden, so viele du schaffst",f:()=>mentalStart(P)});
+  if(!neu) uebeJetzt(P).slice(0,TABLET()?3:1).forEach(z=>L.push(z)); const K=[{z:"karten",c:PFARBE.karten,n:"Karteikarten",t:kartenText(P),f:()=>renderKarten()}]; if(klavierAn(P)) K.push({z:"klavier",c:PFARBE.klavier,n:"Klavier",t:klavierText(P),f:()=>klavierAuf(P)}); else K.push({z:"lesen",c:LFARBE.lesen,n:"Lesen",t:leseText(P),f:()=>leseAuf(P)});
   return !TABLET()&&alarm>1?[L[0],...L.slice(alarm),...K,...L.slice(1,alarm)]:[...L,...K]; }
 /* je eine passende Übung aus den drei schwächsten Fächern */
 function uebeJetzt(P){ return Object.keys(SUBJ).map(k=>({k,a:subLevel(P,k)})).sort((x,y)=>(x.a==null?9:x.a)-(y.a==null?9:y.a)).map(x=>SKI[pathNext(P,x.k)]).filter(Boolean).slice(0,3).map(sk=>{ const m=mast(P,sk.id), n=Math.max(1,3-Math.min(2,Math.floor(m.n/5))); return {z:sk.sub,c:SUBJ[sk.sub].hex,n:esc(sk.name),t:m.st==="sicher"?"Sitzt, kurz auffrischen":m.st==="uebt"&&m.avg>.6?`Fast geschafft, noch ${mz(n,"Runde","Runden")}`:m.st==="neu"?"Neu für dich":"Hier hilft Üben",p:Math.round((m.avg||0)*100),f:()=>pathSheet(P,sk)}; }); }

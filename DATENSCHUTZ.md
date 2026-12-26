@@ -19,6 +19,11 @@ Stand: 23.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 
 - Der Anbieter der Webseite, auf der die App liegt (zurzeit GitHub Pages), verarbeitet wie bei jeder Webseite die IP-Adresse des Geräts.
 
+## Lesen
+
+- Gelesene Geschichten, Quiz-Ergebnisse, Lesezeit, eingetragene Bücher und das Lesetagebuch liegen nur auf diesem Gerät (`lesen_v1`). Sie stehen in der Sicherungsdatei und werden mit dem Profil gelöscht.
+- Ein eigenes Quiz verlässt das Gerät nur, wenn jemand auf „Weitergeben“ tippt. Die Datei enthält Titel und Fragen, keinen Namen.
+
 ## Seiten aus der Schule (Foto-Scan)
 
 - Die Texterkennung läuft vollständig auf dem Gerät. Programm und Sprachmodelle kommen aus der App selbst (`schule/ocr/`), es wird kein fremder Server gefragt.

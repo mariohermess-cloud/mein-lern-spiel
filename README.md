@@ -100,7 +100,7 @@ Hauptknopf, alles Weitere liegt einen Tipp tiefer. Der Ordner `app/` enthält di
 
 Im Elternbereich lässt sich je Kind zwischen Tierwelt und Expedition wechseln (`P.stil`). Erwachsene sind Profile mit `P.erw`.
 **„Wer lernt?“** (`app/personen.js`, auch über `index.html?wer=1`) ist die einzige Auswahl für alle, auch für Labor und Klavier. `?wer=<id>` öffnet eine Person,
-`?eltern=<Seite>` den Elternbereich, `labor/?p=<id>` und `klavier/?kind=<id>` bzw. `?labor=<id>` den passenden Stand.
+`?eltern=<Seite>` den Elternbereich, `labor/?p=<id>` `klavier/?kind=<id>` und `lesen/?kind=<id>` (bzw. `?labor=<id>`) den passenden Stand.
 
 - `schule/lycee.js` enthält Klassen (7e bis 1re), Zweige und Fachrichtungen des Lycée als eine Liste für alle Seiten. Ein neuer Eintrag in `LYCEE.zweige` oder `LYCEE.richtungen`
   genügt, dann fragen „Person hinzufügen“, Elternbereich und Labor danach. Gespeichert wird am Labor-Profil: `p.y` Klasse, `p.st` Zweig, `p.r` Fachrichtung (freiwillig).
@@ -217,6 +217,18 @@ im Elternbereich unter „Klavier“ einschaltet** (`P.klavier`, im Labor `p.kla
   Netz neu trainieren: `tools/klavier/netz/`. Prüfen: `node tools/klavier/noten-pruefen.mjs`. Bei neuem `noten.onnx` CACHE in `sw.js` hochzählen.
 - Grenzen: Die App hört Töne, sie sieht keine Hände. In der tiefen Lage und bei sehr lauter Begleitung überhört das Mikrofon eher einen Ton, dann einfach noch einmal spielen oder Kopfhörer nehmen.
   MIDI geht nur in Browsern mit Web MIDI (Chrome auf Android und Computer), nicht in Safari.
+
+### Lesen (`lesen/`)
+
+Eigene Seite für alle ab Klasse 1, erreichbar über „Lernen“, im Labor über „Heute“ oder direkt unter `lesen/?kind=<id>` bzw. `?labor=<id>` (`&g=<Geschichte>` öffnet eine Geschichte). Eigener Spielstand `lesen_v1`, Aufbau in `stand.js`.
+
+- `texte/*.js`: 65 selbst geschriebene Geschichten und Sachtexte (Deutsch Klasse 1 bis Erwachsene, Französisch in drei Stufen) mit fast 500 Fragen. Aufbau der Zeilen im Kopf von `bibliothek.js`. Neue Geschichte: eintragen, dann `node tools/lesen/pruefen.mjs`.
+- Vorschule (`P.grade===0`): dieselben Geschichten wie in Klasse 1, Text und Fragen werden von selbst vorgelesen (`selbstVor()` in `stand.js`).
+- `quiz.js`: drei Schwierigkeiten (1, 2 oder 3 Punkte je Frage), kein Punktabzug, das beste Ergebnis zählt. Das Leseprofil nach Frageart zählt nur den ersten Versuch.
+- `buecher.js`: echte Bücher mit Lesezeit und Lesetagebuch. Punkte je zehn Seiten (5 bis 30), bei Kindern nach Bestätigung im Elternbereich (`app/lesen.js`, Seite „Lesen“). Fragen zu fremden Büchern liefert die App nicht mit, das ist rechtlich nicht geklärt.
+- Eigene Quiz lassen sich als Datei weitergeben: `{"lernzoo":"quiz","d":[{"t":"Titel","l":"de","f":[{"q":"Frage","a":"richtig","x":["falsch"]}]}]}`.
+- `urkunde.js`: Urkunde für alle Bereiche, braucht nur diese Datei: `urkunde({name, anlass, text, datum, bild, farbe, pfad})` zeigt sie an, druckt (A4 quer) und sichert sie als Bild.
+- Münzen: 5 für das erste geschaffte Quiz je Geschichte, höchstens 15 am Tag, über `lesen_lohn` (`leseLohn` in `app/lesen.js`).
 
 ### Labor: 7e bis 1re (`labor/`)
 
