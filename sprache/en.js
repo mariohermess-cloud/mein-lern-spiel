@@ -1055,4 +1055,5 @@ UEW.en={"Zählen":"Counting",
 "<b>#</b>Geschichten":"<b>#</b>stories",
 "<b>#</b>gelesen, ~":"<b>#</b>read, ~",
 "<b>#</b>Minuten, # Tage":"<b>#</b>minutes, # days",
-"~ Stimme löschen":"Delete voice: ~"};
+"~ Stimme löschen":"Delete voice: ~",
+"In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss.":"In joined-up writing, the letters are connected. Dots and cross strokes come last."};
