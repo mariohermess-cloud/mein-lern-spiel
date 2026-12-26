@@ -154,6 +154,12 @@ Lizenz: MIT.
   Gespeichert wird erst, wenn ein Erwachsener bestätigt. Die Modelle (rund 13 MB, dazu das Rechenprogramm aus `tts/ort/`) lädt das Gerät beim ersten Foto.
 - Karten-Datei: `{"lernzoo":"karten","d":[{"t":"Titel","l":"fr","c":[["le chat","die Katze","Le chat dort."]]}]}`
 
+### Fehlerbericht (`app/fehler.js`)
+
+- Elternbereich, „Wie läuft es?“, Karte „Was war falsch?“: Aufgabe, Antwort des Kindes, richtige Antwort, nach Thema gruppiert, mit Lösungsweg und „Zum Üben geben“ (Auftrag).
+- `P.fehler` hält höchstens 60 Einträge aus 30 Tagen, nur auf dem Gerät. Jede Darstellung in `RENDER` ruft vor `A.bad()` einmal `fbGab(aufgabe, antwort)` auf, `record()` speichert.
+  Neue Darstellungen brauchen denselben Aufruf, sonst fehlt nur die gegebene Antwort. Das Labor (7e bis 1re) hat keinen Fehlerbericht.
+
 ### Eigene Lernlisten (`schule/listen.js`)
 
 - Kinder ab Klasse 2, Jugendliche und Erwachsene legen auf der Seite „Karteikarten“ eigene Listen an, Eltern auch im Elternbereich. Drei Arten: Lernwörter (hören oder kurz
