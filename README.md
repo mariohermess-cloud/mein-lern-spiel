@@ -154,6 +154,21 @@ Lizenz: MIT.
   Gespeichert wird erst, wenn ein Erwachsener bestätigt. Die Modelle (rund 13 MB, dazu das Rechenprogramm aus `tts/ort/`) lädt das Gerät beim ersten Foto.
 - Karten-Datei: `{"lernzoo":"karten","d":[{"t":"Titel","l":"fr","c":[["le chat","die Katze","Le chat dort."]]}]}`
 
+### Fehlerbericht (`app/fehler.js`)
+
+- Elternbereich, „Wie läuft es?“, Karte „Was war falsch?“: Aufgabe, Antwort des Kindes, richtige Antwort, nach Thema gruppiert, mit Lösungsweg und „Zum Üben geben“ (Auftrag).
+- `P.fehler` hält höchstens 60 Einträge aus 30 Tagen, nur auf dem Gerät. Jede Darstellung in `RENDER` ruft vor `A.bad()` einmal `fbGab(aufgabe, antwort)` auf, `record()` speichert.
+  Neue Darstellungen brauchen denselben Aufruf, sonst fehlt nur die gegebene Antwort. Das Labor (7e bis 1re) hat keinen Fehlerbericht.
+
+### Eigene Lernlisten (`schule/listen.js`)
+
+- Kinder ab Klasse 2, Jugendliche und Erwachsene legen auf der Seite „Karteikarten“ eigene Listen an, Eltern auch im Elternbereich. Drei Arten: Lernwörter (hören oder kurz
+  sehen, dann schreiben; Groß und klein zählt), Vokabeln (Französisch, Lëtzebuergesch, Englisch, Portugiesisch, Spanisch, Italienisch) und Fragen mit Antworten.
+- Aufbau in `P.kk`: Lernwörter `a:"w"`, `c:[[wort,"",satz]]`; Fragen `l:"q"`, `c:[[frage,antwort,"",[falsche]]]`; `ich:1` heißt vom Kind angelegt, das Kind darf sie ändern und löschen.
+- „Viele auf einmal“ liest eingefügten Text: eine Zeile je Eintrag, `Wort = Übersetzung` oder `Frage = Antwort ; falsch ; falsch`.
+- Fragen-Datei: `{"lernzoo":"quiz","d":[{"t":"Titel","l":"de","f":[{"q":"Frage","a":"richtig","x":["falsch","falsch"]}]}]}`. „Karten-Datei laden“ nimmt beide Formate.
+- Andere Sprachen als Deutsch, Französisch und Lëtzebuergesch liest die Stimme des Geräts vor, nicht die mitgelieferte.
+
 ### Schreiben mit dem Finger (`schule/schreiben.js`, `schule/schrift.js`)
 
 - Seite „Schreiben“ unter „Lernen“: kleine und große Buchstaben, Zahlen, Muster zum Lockern und Wörter (auch der eigene Name). Ablauf: zusehen, nachspuren, allein schreiben.

@@ -266,14 +266,14 @@ function schoolAnalyse(text,g,bad){ const t=schoolClean(text), lang=schoolLang(t
 /* ---------- Pakete im Profil ----------
    P.school=[{id,t:Titel,d:Datum,u:gültig bis,l:Sprache,w:[Wörter],v:[[fremd,deutsch]],s:[Fertigkeiten],m:{ops,max,rows,dec}|null}]
    P.lw={"de:Hund":[Fach 0..4, fällig am]} : Lernkartei für die Wörter (0, 1, 3, 7, 14 Tage) */
-const LANGN={de:"Deutsch",fr:"Französisch",lb:"Lëtzebuergesch"}, LW_DAYS=[0,1,3,7,14];
+const LANGN={de:"Deutsch",fr:"Französisch",lb:"Lëtzebuergesch",en:"Englisch",pt:"Portugiesisch",es:"Spanisch",it:"Italienisch"}, LW_DAYS=[0,1,3,7,14];
 function packs(P){ return (P.school||[]); }
 function packsNow(P){ const d=todayStr(); return packs(P).filter(k=>k.u>=d); }
 const lwKey=(l,w)=>l+":"+w;
 function lwDue(P,l,w){ const x=(P.lw||{})[lwKey(l,w)]; return !x||x[1]<=todayStr(); }
 function lwMark(P,l,w,ok){ P.lw=P.lw||{}; const k=lwKey(l,w), x=P.lw[k]||[0,""]; const b=ok?Math.min(4,x[0]+1):0; P.lw[k]=[b,addDays(todayStr(),LW_DAYS[b])]; }
 function lwSure(P,pk){ const L=(pk.w||[]).concat((pk.v||[]).map(v=>v[0])); return {n:L.length,ok:L.filter(w=>((P.lw||{})[lwKey(pk.l,w)]||[0])[0]>=3).length}; }
-const LC={de:"de-DE",fr:"fr-FR",lb:"lb-LU"};
+const LC={de:"de-DE",fr:"fr-FR",lb:"lb-LU",en:"en-GB",pt:"pt-PT",es:"es-ES",it:"it-IT",q:"de-DE"};   // q = eigene Fragen und Antworten
 function wordForms(w,l,all,pair){ const f=[], one=/^\p{L}+$/u.test(w); if(pair){ f.push("vok","vok","vokr"); if(one&&w.length<=11) f.push("hoer"); return f; }
   if(one&&w.length>=2&&w.length<=11) f.push("hoer","hoer"); if(one&&w.length>=4) f.push("luecke"); if(l==="de"&&one&&w.length>=4) f.push("richtig"); if(l==="de"&&one){ const s=window.LZSilben.silben(w); if(s.length>=2&&new Set(s.map(x=>x.toLowerCase())).size===s.length) f.push("silben"); } if(l==="de"&&typeof NOUN!=="undefined"&&NOUN[w]) f.push("artikel"); if(all.length>=4) f.push("blitz","abc"); return f.length?f:["blitz"]; }
 /* eine Aufgabe zu einem Lernwort; it.w = Wort, it.f = Form, it.pk = Paket */
