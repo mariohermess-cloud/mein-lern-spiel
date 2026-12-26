@@ -10,7 +10,7 @@ function topBar(P){ const s=stilVon(P), d=el("div","topbar tb-"+s); stilFuer(s);
   if(s==="a") d.append(mu,fl,ich); else d.append(ich,fl,mu); return d; }
 
 /* ---- Was heute zu tun ist: Stand der Tagesrunde, für alle Gestaltungen gleich ---- */
-function rundenStand(P){ const t=todayStr(), td=P.days[t], neu=!P.lvl0&&!Object.keys(P.days).length, w=P.cur&&P.cur.date===t&&(P.cur.mode==="day"||P.cur.mode==="start")?P.cur:null, len=w?w.plan.length:neu?12:ST.settings.roundLen||15;
+function rundenStand(P){ const t=todayStr(), td=P.days[t], neu=!P.lvl0&&!Object.keys(P.days).length, w=P.cur&&P.cur.date===t&&(P.cur.mode==="day"||P.cur.mode==="start")?P.cur:null, len=w?w.plan.length:neu?(P.grade?12:6):rundenLen(P);
   return {t,td,neu,weiter:w,len,min:Math.max(1,Math.round((len-(w?w.i:0))*.8)),los:()=>startRound(t,w?w.mode:neu?"start":"day",!!w)}; }
 /* Das Tier des Tages steht schon am Morgen fest. Bis die Tagesrunde geschafft ist, zeigt sich nur sein Schatten. */
 function tagesTier(P){ const t=todayStr(); if(P.tt&&P.tt.d===t&&ANIMALS.some(a=>a.e===P.tt.e)&&(P.tt.da||!P.album[P.tt.e]||P.tt.alt)) return P.tt; const T=ANIMALS.filter(a=>!a.w); if(P.days[t]){ const h=T.filter(a=>P.album[a.e]); P.tt={d:t,e:(h[h.length-1]||T[0]).e,da:1,alt:1}; save(); return P.tt; }   // Runde war schon vor der Umstellung geschafft
@@ -86,7 +86,7 @@ function heuteD(P,scr){ const h=new Date().getHours(), [sp,l,r]=spalten("heute-d
 /* ---- Familie: Kinder aus dem Lern-Zoo und Jugendliche aus dem Labor ---- */
 function laborLeute(){ try{ return Object.values(JSON.parse(localStorage.getItem("labor_v1")).p).filter(p=>!p.erw&&!p.weg); }catch(e){ return []; } }
 function familienListe(){ const t=todayStr(), gest=d=>d===addDays(t,-1)?"gestern":"am "+niceDate(d).replace(/^\S+ /,"");
-  return kinder().map(P=>{ ensureRewards(P); const d=P.days[t], l=(P.played||[]).slice(-1)[0], T=chorePending(P).length+(P.redeemed||[]).filter(x=>!x.ok).length; return {P,n:P.name||"Lern-Held",bild:avatarHtml(P),kl:P.grade+". Klasse",fertig:!!d,t:d?`Tagesrunde fertig, ${d.ok} von ${d.n} richtig`:l?`Heute noch nicht, zuletzt ${gest(l)}`:"Noch keine Runde gespielt",wartet:T}; })
+  return kinder().map(P=>{ ensureRewards(P); const d=P.days[t], l=(P.played||[]).slice(-1)[0], T=chorePending(P).length+(P.redeemed||[]).filter(x=>!x.ok).length; return {P,n:P.name||"Lern-Held",bild:avatarHtml(P),kl:klasseT(P.grade),fertig:!!d,t:d?`Tagesrunde fertig, ${d.ok} von ${d.n} richtig`:l?`Heute noch nicht, zuletzt ${gest(l)}`:"Noch keine Runde gespielt",wartet:T}; })
     .concat(laborLeute().map(p=>{ const d=p.d&&p.d[t], l=Object.keys(p.d||{}).sort().slice(-1)[0]; return {L:p,n:p.name||"Ohne Namen",bild:`<div class="avatar lab"><b>${esc((p.name||"?")[0].toUpperCase())}</b></div>`,kl:lycName(p),fertig:!!d,t:d?`${mz(d[0],"Aufgabe","Aufgaben")} heute, ${d[1]} richtig`:l?`Heute noch nicht, zuletzt ${gest(l)}`:"Noch nichts gerechnet",wartet:0}; })); }
 function famZeile(x){ const b=el("button","famz"+(x.fertig?" fertig":""),`${x.bild}<span><b>${esc(x.n)}</b><small>${x.t}</small></span>${x.wartet?`<em>${x.wartet}</em>`:x.fertig?sym("check",0,"ok"):""}`); b.setAttribute("aria-label",`${x.n}: ${x.t}`); b.onclick=()=>{ FAMAUF=x.n; renderFamilie(); showScreen("familie"); }; return b; }
 let FAMAUF="";

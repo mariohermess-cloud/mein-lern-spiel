@@ -4,7 +4,7 @@
      d  Hell         Erwachsene, Elternbereich und „Wer lernt?“: ruhig, still, fast ohne Bewegung
    Die 7e bis 1re (Stil „Element“) hat ihre eigene Seite im Ordner labor/. Die Wahl im Elternbereich steht in P.stil.
    Lädt vor dem Hauptskript: oben nur Funktionen und einfache Werte. */
-const STILE={a:["Tierwelt","verspielt, wie in Klasse 1 und 2"],b:["Expedition","für Entdecker ab Klasse 3"]};
+const STILE={a:["Tierwelt","verspielt, bis Klasse 2"],b:["Expedition","für Entdecker ab Klasse 3"]};
 function stilVon(P){ return !P?"d":P.erw?"d":STILE[P.stil]?P.stil:P.grade<=2?"a":"b"; }
 const STIL=()=>document.documentElement.dataset.stil||"b";
 /* vor dem Zeichnen einer Seite, damit Bilder und Zeichen gleich zur Gestaltung passen */
@@ -14,6 +14,7 @@ function stilSetzen(id){ const P=prof(), s=/^(start|parents)$/.test(id||"")?"d":
 /* Ton: Bei Erwachsenen bleibt es still, bis sie den Ton unter „Ich“ einschalten */
 function laut(){ const P=prof(); return P&&P.erw?P.laut===true:ST.settings.sound==="an"; }
 function lautSetzen(an){ const P=prof(); if(P&&P.erw) P.laut=an; else ST.settings.sound=an?"an":"aus"; save(); }
+const klasseT=n=>n?n+". Klasse":"Vorschule";   // Klasse 0 = Vorschule
 const kinder=()=>Object.values(ST.profiles).filter(P=>!P.erw&&!P.lyc), erwachsene=()=>Object.values(ST.profiles).filter(P=>P.erw);
 
 /* ---------- Tierbilder: niedlich (tiere/suess) in der Tierwelt, sonst naturgetreu (tiere/echt) ---------- */

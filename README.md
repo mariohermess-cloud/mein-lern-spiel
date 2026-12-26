@@ -154,6 +154,12 @@ Lizenz: MIT.
   Gespeichert wird erst, wenn ein Erwachsener bestätigt. Die Modelle (rund 13 MB, dazu das Rechenprogramm aus `tts/ort/`) lädt das Gerät beim ersten Foto.
 - Karten-Datei: `{"lernzoo":"karten","d":[{"t":"Titel","l":"fr","c":[["le chat","die Katze","Le chat dort."]]}]}`
 
+### Vorschule (`fragen/vorschule.js`)
+
+- Klasse 0 (`P.grade===0`), Anzeige über `klasseT()`. Nie `P.grade||3` schreiben, das macht aus der Vorschule Klasse 3.
+- 32 eigene Fertigkeiten (`v_…`, `g:[0,0]`), alles vorgelesen, Antworten als Bilder, Formen oder Ziffern. `sagt:{Antwort:Wort}` liest Bild-Antworten vor.
+- Runde: 8 Aufgaben (`rundenLen(P)`), Kennenlern-Runde 6. Kein Französisch. `faecher(P)` nennt die Fächer einer Klasse, das gilt auch für die Talente des Tieres.
+
 ### Fehlerbericht (`app/fehler.js`)
 
 - Elternbereich, „Wie läuft es?“, Karte „Was war falsch?“: Aufgabe, Antwort des Kindes, richtige Antwort, nach Thema gruppiert, mit Lösungsweg und „Zum Üben geben“ (Auftrag).
@@ -217,6 +223,7 @@ im Elternbereich unter „Klavier“ einschaltet** (`P.klavier`, im Labor `p.kla
 Eigene Seite für alle ab Klasse 1, erreichbar über „Lernen“, im Labor über „Heute“ oder direkt unter `lesen/?kind=<id>` bzw. `?labor=<id>` (`&g=<Geschichte>` öffnet eine Geschichte). Eigener Spielstand `lesen_v1`, Aufbau in `stand.js`.
 
 - `texte/*.js`: 65 selbst geschriebene Geschichten und Sachtexte (Deutsch Klasse 1 bis Erwachsene, Französisch in drei Stufen) mit fast 500 Fragen. Aufbau der Zeilen im Kopf von `bibliothek.js`. Neue Geschichte: eintragen, dann `node tools/lesen/pruefen.mjs`.
+- Vorschule (`P.grade===0`): dieselben Geschichten wie in Klasse 1, Text und Fragen werden von selbst vorgelesen (`selbstVor()` in `stand.js`).
 - `quiz.js`: drei Schwierigkeiten (1, 2 oder 3 Punkte je Frage), kein Punktabzug, das beste Ergebnis zählt. Das Leseprofil nach Frageart zählt nur den ersten Versuch.
 - `buecher.js`: echte Bücher mit Lesezeit und Lesetagebuch. Punkte je zehn Seiten (5 bis 30), bei Kindern nach Bestätigung im Elternbereich (`app/lesen.js`, Seite „Lesen“). Fragen zu fremden Büchern liefert die App nicht mit, das ist rechtlich nicht geklärt.
 - Eigene Quiz lassen sich als Datei weitergeben: `{"lernzoo":"quiz","d":[{"t":"Titel","l":"de","f":[{"q":"Frage","a":"richtig","x":["falsch"]}]}]}`.

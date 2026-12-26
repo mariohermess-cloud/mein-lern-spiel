@@ -16,7 +16,7 @@ const schuljahr=d=>{ d=d?new Date(d+"T12:00"):new Date(); return d.getFullYear()
 const lies=k=>{ try{ return JSON.parse(localStorage.getItem(k))||null; }catch(e){ return null; } };
 const ZOO=()=>lies("lernspiel_v2")||{}, zooL=()=>Object.values(ZOO().profiles||{}).filter(p=>!p.lyc), labL=()=>Object.values((lies("labor_v1")||{}).p||{}).filter(p=>!p.erw&&!p.weg);
 const LYC={7:"7e",8:"6e",9:"5e",10:"4e",11:"3e",12:"2e",13:"1re"};
-function person(k){ const id=(k||"").slice(2); if(/^z:/.test(k||"")){ const p=zooL().find(x=>x.id===id); return p?{k,id,art:p.erw?"erw":"kind",name:p.name||(p.erw?"Ich":"Lern-Held"),kl:p.erw?9:p.grade,klT:p.erw?"Erwachsen":p.grade+". Klasse",stil:p.erw?"d":/^[ab]$/.test(p.stil)?p.stil:p.grade<=2?"a":"b",bild:p.erw?"":p.tb||"",sil:p.lese&&p.lese.sil==="an",gross:p.lese&&p.lese.gross==="an",zur:"../index.html?wer="+encodeURIComponent(id)}:null; }
+function person(k){ const id=(k||"").slice(2); if(/^z:/.test(k||"")){ const p=zooL().find(x=>x.id===id); return p?{k,id,art:p.erw?"erw":"kind",name:p.name||(p.erw?"Ich":"Lern-Held"),vor:!p.erw&&!p.grade,kl:p.erw?9:p.grade||1,klT:p.erw?"Erwachsen":p.grade?p.grade+". Klasse":"Vorschule",stil:p.erw?"d":/^[ab]$/.test(p.stil)?p.stil:p.grade<=2?"a":"b",bild:p.erw?"":p.tb||"",sil:p.lese&&p.lese.sil==="an",gross:p.lese&&p.lese.gross==="an",zur:"../index.html?wer="+encodeURIComponent(id)}:null; }
   if(/^l:/.test(k||"")){ const p=labL().find(x=>x.id===id); return p?{k,id,art:"lyc",name:p.name||"Ohne Namen",kl:p.y<=9?7:8,klT:LYC[p.y]||"",stil:"c",bild:"",zur:"../labor/index.html?p="+encodeURIComponent(id)}:null; } return null; }
 const alle=()=>[...zooL().map(p=>person("z:"+p.id)),...labL().map(p=>person("l:"+p.id))].filter(Boolean);
 let ICH=null;   // Person, für die gerade gelesen wird
@@ -63,6 +63,8 @@ const bild=b=>{ const u=bildUrl(b); return u?`<img src="${u}" alt="" decoding="a
 /* ---------- Vorlesen mit der Stimme des Geräts ---------- */
 let SPR=0; function still(){ SPR++; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.querySelectorAll(".liest").forEach(x=>x.classList.remove("liest")); }
 function stimme(l){ const v=speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith(l)), n=((ZOO().settings||{}).voices||{})[l]; return n&&v.find(x=>x.voiceURI===n||x.name===n||typeof n==="string"&&n.startsWith(x.name))||v.find(x=>x.localService)||v[0]; }
+/* Vorschule: Geschichten und Fragen werden von selbst vorgelesen, außer der Ton ist im Lern-Zoo aus */
+const selbstVor=()=>!!(ICH&&ICH.vor&&(ZOO().settings||{}).sound!=="aus");
 /* L: [Text, Element das solange markiert ist] */
 function lesVor(L,l,fertig){ if(!window.speechSynthesis) return toast("Dieses Gerät kann nicht vorlesen."); still(); const m=SPR; let i=0; const weiter=()=>{ if(m!==SPR) return; document.querySelectorAll(".liest").forEach(x=>x.classList.remove("liest")); if(i>=L.length){ if(fertig) fertig(); return; } const [t,e]=L[i++], u=new SpeechSynthesisUtterance(t.replace(/[„“»«]/g,"")); u.lang=l==="fr"?"fr-FR":"de-DE"; u.rate=ICH&&ICH.kl<=2?.85:.95; const v=stimme(l); if(v) u.voice=v; u.onend=u.onerror=weiter; if(e){ e.classList.add("liest"); e.scrollIntoView({block:"nearest",behavior:"smooth"}); } speechSynthesis.speak(u); }; weiter(); }
 /* Silben abwechselnd färben, wie in den Aufgaben (Lesehilfe) */

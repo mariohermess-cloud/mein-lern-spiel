@@ -96,3 +96,9 @@ textarea.txtin{font-family:var(--body);font-size:1rem;line-height:1.5;} label.bi
 
 /* Fehlerbericht (app/fehler.js) */
 .fbz{padding:12px 0;border-top:1px solid var(--line,#e3e8ef);} .fbz:first-child{border-top:0;padding-top:4px;} .fbz p{margin:0 0 4px;overflow-wrap:anywhere;} .fbz .fbq{font-weight:700;} .fbz s{color:var(--bad);} .fbz small{display:block;color:var(--muted);} .fbz .softbtn{margin-top:8px;}
+/* Vorschule (fragen/vorschule.js) */
+.vsviele{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;font-size:1.35rem;line-height:1.15;max-width:130px;margin:0 auto;} .vsviele i,.vsweg i{font-style:normal;} .vsreihe{font-size:2.1rem;line-height:1.5;} .vsreihe.zahl{font-family:var(--disp);font-weight:700;font-size:2.8rem;letter-spacing:.12em;} .vsreihe b{color:#b86e00;}
+.vsgr{line-height:1;display:inline-block;} .vsschatten{filter:brightness(0);opacity:.82;} .vsplus{display:flex;align-items:center;justify-content:center;gap:12px;} .vsplus .vsviele{margin:0;font-size:2rem;max-width:180px;} .vsplus>b{font-size:2.2rem;} .vsweg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:2.2rem;} .vsweg .weg{opacity:.28;position:relative;} .vsweg .weg::after{content:"";position:absolute;left:0;right:0;top:50%;height:4px;border-radius:2px;background:#b3261e;transform:rotate(-35deg);}
+.vork{width:100%;margin-bottom:4px;}
+.klz.vor{grid-template-columns:repeat(7,1fr);}
+.taskcard.vs .opt.emoopt{font-size:2.9rem;min-height:96px;} .taskcard.vs .opt:not(.emoopt):not(.small){min-height:88px;font-size:1.9rem;} .taskcard.vs .tiles .tile.word{font-size:2.6rem;min-width:78px;min-height:78px;} .taskcard.vs .orderout .tile.word{font-size:2.2rem;}
