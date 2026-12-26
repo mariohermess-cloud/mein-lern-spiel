@@ -19,7 +19,7 @@ const css=document.createElement("style"); css.textContent=`
 document.head.appendChild(css);
 const DEF={};
 const stand=(P,id)=>{ P.sp=P.sp||{}; return P.sp[id]||(P.sp[id]={n:0,b:0}); };
-const autoLv=P=>Math.min(3,Math.max(1,Math.ceil((P.grade||3)/2)));
+const autoLv=P=>Math.min(3,Math.max(1,Math.ceil((P.grade==null?3:P.grade)/2)));
 const lv=(P,id)=>{ const l=P.sp&&P.sp[id]&&P.sp[id].l; return l&&l[0]===P.grade?l[1]:autoLv(P); };   // richtet sich nach der Klasse, das Kind darf umstellen
 const ruhig=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 function rahmen(id,zurueck){ const D=DEF[id], F=miniFrame(`${D.e} ${D.n}`); F.c.classList.add("spcard"); if(zurueck){ const q=$("scr-mini").querySelector(".quit"); q.onclick=()=>{ stopSpeech(); zurueck(); }; } return F; }

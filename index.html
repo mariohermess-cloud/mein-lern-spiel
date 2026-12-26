@@ -5142,6 +5142,7 @@ three/build/three.module.js:
 <script src="karten/staedte.js"></script>
 <script src="karten/szenen.js"></script>
 <script src="fragen/karten.js"></script>
+<script src="fragen/vorschule.js"></script>
 <script src="fragen/praxis.js"></script>
 <script src="fragen/alltag.js"></script>
 <script src="schule/etappen.js"></script>
@@ -5222,7 +5223,7 @@ const STORE="lernspiel_v2";
 const START_GAMES=["memory","whack","numbers","bubbles","shadow"];
 let ST = loadState();
 function newProfile(name, grade, avatar){
-  return {id:"p"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36), name:name||"", grade:grade||3, avatar:avatar||"🦊",
+  return {id:"p"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36), name:name||"", grade:grade==null?3:grade, avatar:avatar||"🦊",
     acc:[], wear:"", bg:"", coins:0, tickets:0, album:{}, days:{}, played:[], skill:{}, review:[], cur:null, boss:{}, mini:{}, games:START_GAMES.slice(),
     created:Date.now(), updated:Date.now(), timeMs:0}; }
 function defState(){ return {v:2, active:null, profiles:{}, settings:{sound:"an", autoread:"an", readAnswers:"an", q3d:"auto", m3d:"modell", roundLen:15, voices:{}, rateFr:.85, rateDe:.95, gameLock:"an"}, sync:{token:"", gist:"", auto:true, last:0}}; }
@@ -7327,12 +7328,15 @@ SK.forEach(s=>{ const g=s.gen; s.gen=function(R,c){ for(let i=0;i<30;i++){ const
 
 const SKI = Object.fromEntries(SK.map(s=>[s.id,s]));
 const SUBJ = {ma:{n:"Mathe",hex:"#1c9a55",e:"🔢"}, de:{n:"Deutsch",hex:"#2a73e0",e:"📖"}, fr:{n:"Französisch",hex:"#e0651f",e:"🥐"}, sa:{n:"Sachkunde",hex:"#8f4fd6",e:"🌍"}, le:{n:"Fürs Leben",hex:"#0b8a83",e:"🌱"}, lb:{n:"Lëtzebuergesch",hex:"#0f95c4",e:"🇱🇺"}, lo:{n:"Denken & Alltag",hex:"#d63f78",e:"🧠"}};
-const QUOTA = {1:{ma:4,de:4,sa:1,fr:1,lb:1,lo:2,le:2},2:{ma:4,de:3,sa:1,fr:2,lb:1,lo:2,le:2},3:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},4:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},5:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},6:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2}};
+/* Klasse 0 = Vorschule. Dort gibt es kein Französisch und kurze Runden. */
+const QUOTA = {0:{ma:2,de:2,sa:1,lb:1,lo:1,le:1},1:{ma:4,de:4,sa:1,fr:1,lb:1,lo:2,le:2},2:{ma:4,de:3,sa:1,fr:2,lb:1,lo:2,le:2},3:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},4:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},5:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},6:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2}};
 function skillsFor(sub, g){ return SK.filter(s=>s.sub===sub && g>=s.g[0] && g<=s.g[1]); }
 function lvFor(P, id, date){ const p=schoolProgress(date); let lv=p<.3?0:p<.65?1:2; const st=P.skill[id];
   if(st && st.h && st.h.length>=4){ const avg=st.h.reduce((a,b)=>a+b,0)/st.h.length; if(avg>=.85) lv++; else if(avg<.5) lv--; }
   else if(P.lvl0 && SKI[id]){ const v=P.lvl0[SKI[id].sub]; if(v>=1) lv++; else if(v===0) lv--; }   // Kennenlern-Runde als Startwert
   return clamp(lv,0,3); }
+const faecher=P=>Object.keys(SUBJ).filter(k=>skillsFor(k,P.grade).length);   // Fächer, die es in dieser Klasse gibt
+const rundenLen=P=>P.grade===0?Math.min(8,ST.settings.roundLen||15):ST.settings.roundLen||15;
 function quotaFor(g, len){ const q=Object.assign({},QUOTA[g]); const tot=Object.values(q).reduce((a,b)=>a+b,0); if(len===tot) return q;
   const f=len/tot; const out={}; let sum=0; Object.keys(q).forEach(k=>{ out[k]=Math.max(k==="lb"||k==="fr"?1:1,Math.round(q[k]*f)); sum+=out[k]; });
   while(sum>len){ const k=Object.keys(out).sort((a,b)=>out[b]-out[a])[0]; out[k]--; sum--; } while(sum<len){ out.ma++; sum++; } return out; }
@@ -7341,9 +7345,9 @@ function buildPlan(P, date, salt, mode, opt){
   if(mode==="skill" && opt.plan) return opt.plan;
   if(mode==="skill" && opt.exam){ /* Prüfung: 8 Aufgaben, die Hälfte eine Stufe schwerer */ const lv=lvFor(P,opt.skill,date); return [0,1,2,3,4,5,6,7].map(i=>({s:opt.skill, seed:R.int(1,2147483646), lv:Math.min(3,lv+(i>3?1:0))})); }
   if(mode==="skill"){ /* Lernweg: fünf Aufgaben zu einer einzigen Fertigkeit */ const sk=SKI[opt.skill], lv=lvFor(P,sk.id,date); return [0,1,2,3,4].map(()=>({s:sk.id, seed:R.int(1,2147483646), lv})); }
-  if(mode==="boss"){ const subs=["ma","lo","de","fr","sa","ma","lo","lb"]; return subs.map(sub=>{ const sk=R.pick(skillsFor(sub,g)); return {s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+1)}; }); }
-  if(mode==="start"){ /* Kennenlern-Runde: aus jedem Fach zwei Aufgaben, die zweite eine Stufe schwerer */ const a=[], b=[]; Object.keys(SUBJ).forEach(sub=>{ R.shuf(skillsFor(sub,g).filter(x=>!/^pet_/.test(x.id))).slice(0,2).forEach((sk,i)=>(i?b:a).push({s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+i)})); }); return a.concat(b); }
-  const len=ST.settings.roundLen||15; const q=quotaFor(g,len); const items=[]; focusQuota(P,q,date);
+  if(mode==="boss"){ const subs=["ma","lo","de","fr","sa","ma","lo","lb"].filter(k=>skillsFor(k,g).length); return subs.map(sub=>{ const sk=R.pick(skillsFor(sub,g)); return {s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+1)}; }); }
+  if(mode==="start"){ /* Kennenlern-Runde: aus jedem Fach zwei Aufgaben, die zweite eine Stufe schwerer */ const a=[], b=[]; Object.keys(SUBJ).forEach(sub=>{ R.shuf(skillsFor(sub,g).filter(x=>!/^pet_/.test(x.id))).slice(0,g?2:1).forEach((sk,i)=>(i?b:a).push({s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+i)})); }); return a.concat(b); }
+  const len=rundenLen(P); const q=quotaFor(g,len); const items=[]; focusQuota(P,q,date);
   // Wiederholung: Aufgaben, die zuletzt nicht geklappt haben (höchstens 3)
   const rev=(P.review||[]).filter(r=>SKI[r.s] && g>=SKI[r.s].g[0] && g<=SKI[r.s].g[1]).slice(0,3);
   rev.forEach(r=>{ const sub=SKI[r.s].sub; if(q[sub]>1){ q[sub]--; items.push({s:r.s, seed:r.seed, lv:r.lv, rev:true}); } });
@@ -7662,8 +7666,9 @@ function nextTask(){
 function havPrefetchNext(){ if(!voiceOn() || ST.settings.autoread!=="an") return; const c=RUN&&RUN.cur; if(!c) return; havPrefetch(taskSpeech(RUN.task), 5);
   setTimeout(()=>{ if(!RUN||RUN.cur!==c) return; for(let k=1;k<=2;k++){ const it=c.plan[c.i+k]; if(!it) break; try{ havPrefetch(taskSpeech(freshTask(it, RUN.P.grade, RUN.P, false)), 3-k); }catch(e){} } }, 1200); }
 function optSpeakable(o){ const h=String(o); if(/<svg|border-top|background:#|colorDot/.test(h)) return null; let x=strip(h.replace(/<br>/g,", ")); if(x==="<") return "kleiner als"; if(x===">") return "größer als"; if(x==="=") return "gleich"; if(/^\p{Extended_Pictographic}/u.test(x)) return null; return x||null; }
+const optWort=(t,o)=>t.sagt&&t.sagt[o]||optSpeakable(o);   // Bild-Antworten in der Vorschule haben ein Wort zum Vorlesen
 function optLang(t,o){ if(t.optLang) return t.optLang; if(t.sub==="fr" && !/bedeutet|Wie heißt|Welche Zahl|Welches Tier/.test(strip(t.q)) && /[a-zàâçéèêëîïôûù']{2}/i.test(o)) return "fr-FR"; return "de-DE"; }
-function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o=>[optSpeakable(o), o]).filter(x=>x[0]); if(!list.length) return segs;
+function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o=>[optWort(t,o), o]).filter(x=>x[0]); if(!list.length) return segs;
   segs.push(["Antworten:","de-DE"]); list.forEach(([x,o])=>{ const l=optLang(t,x); if(l) segs.push([x,l]); }); return segs.length>1?segs:[]; }
 function orderShuffle(t){ const R=makeRng(hashStr(t.items.join("|"))); let sh=R.shuf(t.items.map((x,i)=>({x,i}))); if(sh.every((o,k)=>o.i===k)) sh=sh.reverse(); return sh; }
 function tileLang(t){ return t.lang || (t.sub==="lb"?"lb-LU":"de-DE"); }
@@ -7676,7 +7681,7 @@ function taskSpeech(t, withAnswers){ const segs=[[t.say||strip(t.q),"de-DE"]]; i
   if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]);
   if(t.hear) segs.push(t.hear);
   if(t.noRead) return segs;   // Leseübung: die Antworten soll das Kind selbst lesen
-  if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="choice" && !t.emo) segs.push(...answerSegs(t));
+  if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="choice" && (!t.emo||t.sagt)) segs.push(...answerSegs(t));
   if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="order") segs.push(...tileSegs(t));
   if((withAnswers || ST.settings.readAnswers!=="aus") && t.kind==="sort") segs.push(...sortSegs(t));
   return segs; }
@@ -7687,7 +7692,7 @@ function renderTask(t){
   const gl=el("div","guideline"); gl.appendChild(el("div","g", RUN.boss&&RUN.cur.i===0?RUN.boss[0]:tierBild(RUN.guide)));
   const bub=el("div","bubble"); const sp=el("button","spk","🔊"); sp.setAttribute("aria-label","Vorlesen"); sp.onclick=()=>speakSeq(taskSpeech(t,true), true);
   bub.appendChild(sp); bub.appendChild(el("span","",t.q)); gl.appendChild(bub); card.appendChild(gl);
-  const A=makeAttempt(t); RUN.A=A; card.classList.remove("tm1","tm2","tm3");
+  const A=makeAttempt(t); RUN.A=A; card.classList.remove("tm1","tm2","tm3"); card.classList.toggle("vs",RUN.P.grade===0);
   if(t.hear) hearBlock(t, card);
   (RENDER[t.kind]||RENDER.choice)(t, A, card);
   if(t.sub==="lo" && SKILL_TIPS[t.skill] && !RUN.cur.exam){ const tp=el("button","softbtn lotipp","💡 Tipp"); tp.onclick=()=>{ const x=el("div","soltip","💡 "+SKILL_TIPS[t.skill]); tp.replaceWith(x); if(ST.settings.sound==="an") speak(strip(SKILL_TIPS[t.skill]),"de-DE",true); }; card.appendChild(tp); }
@@ -7796,9 +7801,9 @@ RENDER.choice=(t,A,card)=>{
   const long=t.opts.some(o=>strip(o).length>26); const cols=t.cols|| (t.htmlopt?2: long?1: t.emo?(t.opts.length===4?4:3): t.opts.length===3?3:2);
   const grid=el("div","choices c"+cols+(cols===2&&t.emo?" c4w":"")); let bad=0;
   t.opts.forEach(o=>{ const b=el("button","opt"+(t.emo?" emoopt":"")+(strip(o).length>12&&!t.emo?" small":""), o);
-    const sx=optSpeakable(o), sl=sx&&optLang(t,sx); if(sx && sl && !t.noRead){ const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(sx,sl,true); }); b.appendChild(k); }
-    b.onclick=()=>{ if(A.done) return; if((t.optLang&&t.optLang!=="de-DE")||(t.sub==="fr"&&!t.optLang&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR"); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
-      else { b.classList.add("wrong"); b.disabled=true; fbGab(t,o); A.bad(()=>{ [...grid.children].forEach(x=>{ x.disabled=true; if(x.innerHTML===b.innerHTML) return; }); const r=[...grid.children].find(x=>x.dataset.v==="1"); if(r) r.classList.add("right"); }); } };
+    const sx=optWort(t,o), sl=sx&&optLang(t,sx); if(sx && sl && !t.noRead){ const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(sx,sl,true); }); b.appendChild(k); }
+    b.onclick=()=>{ if(A.done) return; if(t.sagt) speak(sx,sl); else if((t.optLang&&t.optLang!=="de-DE")||(t.sub==="fr"&&!t.optLang&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR"); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
+      else { b.classList.add("wrong"); b.disabled=true; fbGab(t,t.sagt?(t.emo?o+" ":"")+t.sagt[o]:o); A.bad(()=>{ [...grid.children].forEach(x=>{ x.disabled=true; if(x.innerHTML===b.innerHTML) return; }); const r=[...grid.children].find(x=>x.dataset.v==="1"); if(r) r.classList.add("right"); }); } };
     if(o===t.ans) b.dataset.v="1"; grid.appendChild(b); });
   card.appendChild(grid); };
 RENDER.tf=(t,A,card)=>{ showBlock(t,card); const row=el("div","tfrow");
@@ -8095,7 +8100,8 @@ function petMood(p){ if(petAsleep()) return ["😴","schläft tief und fest","sl
 function petLog(p, txt){ p.log.push({d:todayStr(), t:txt}); if(p.log.length>24) p.log.shift(); }
 function talLv(p,sub){ return Math.min(10,Math.floor(Math.sqrt((p.tal[sub]||0)/3))); }
 function talNeed(lv){ return 3*(lv+1)*(lv+1); }
-function petStars(p){ return Math.min(...Object.keys(TALENTS).map(s=>talLv(p,s))); }
+const talFach=()=>{ const P=prof(); return P?faecher(P).filter(k=>TALENTS[k]):Object.keys(TALENTS); };   // Blütenblätter nur für Fächer der Klasse
+function petStars(p){ return Math.min(...talFach().map(s=>talLv(p,s))); }
 function petTraits(p){ return Object.keys(CHARS).filter(k=>(p.ch[k]||0)>=5).sort((a,b)=>p.ch[b]-p.ch[a]).slice(0,3); }
 function petChar(p,k,n){ p.ch[k]=(p.ch[k]||0)+n; }
 
@@ -8116,7 +8122,7 @@ function focusQuota(P,q,date){ const F=ST.settings.focus||"an";
 function weakSkill(P){ const all=SK.filter(s=>P.grade>=s.g[0]&&P.grade<=s.g[1]).map(s=>({s,m:mast(P,s.id)}));
   const weak=all.filter(x=>x.m.st==="schwach"||(x.m.st==="uebt"&&x.m.avg<.7)).sort((a,b)=>a.m.avg-b.m.avg);
   if(weak.length) return weak[hashStr(P.id+todayStr())%Math.min(3,weak.length)].s;
-  const p=P.pet; if(!p) return null; const sub=Object.keys(TALENTS).sort((a,b)=>(p.tal[a]||0)-(p.tal[b]||0))[0];
+  const p=P.pet; if(!p) return null; const sub=talFach().sort((a,b)=>(p.tal[a]||0)-(p.tal[b]||0))[0];
   const pool=all.filter(x=>x.s.sub===sub&&x.m.st!=="sicher").sort((a,b)=>a.m.n-b.m.n); return pool.length?pool[0].s:null; }
 function petWish(P){ const p=petOf(P); if(!p) return null; const t=todayStr(); if(p.wish&&p.wish.d===t) return p.wish;
   const s=weakSkill(P); p.wish=s?{d:t,s:s.id,need:ST.settings.focus==="stark"?3:ST.settings.focus==="sanft"?1:2,got:0,done:false}:{d:t,s:null,done:true}; return p.wish; }
@@ -8171,7 +8177,7 @@ function petThoughts(P){ const p=petOf(P), out=[]; if(!p) return out; const t=to
   const add=(pr,txt,btn)=>out.push({pr,txt,btn}); const go=()=>startRound(t,"day",!!(P.cur&&P.cur.date===t&&P.cur.mode==="day"));
   const seen=p.mem.seen, gap=seen?Math.round((parseYmd(t)-parseYmd(seen))/864e5):0; const playedToday=(P.played||[]).includes(t);
   if(petAsleep()) add(100,`Zzz … ${p.name} schläft. Gute Nacht, ${nm}! Morgen lernen wir weiter.`);
-  if(!P.lvl0 && !Object.keys(P.days).length && !petAsleep()) add(97,"Ich möchte dich kennenlernen! Zeig mir in 12 kurzen Aufgaben, was du schon kannst. Dann weiß ich, was wir zusammen üben.",["▶ Kennenlern-Runde",()=>startRound(t,"start",!!(P.cur&&P.cur.date===t&&P.cur.mode==="start"))]);
+  if(!P.lvl0 && !Object.keys(P.days).length && !petAsleep()) add(97,`Ich möchte dich kennenlernen! Zeig mir in ${P.grade?12:6} kurzen Aufgaben, was du schon kannst. Dann weiß ich, was wir zusammen üben.`,["▶ Kennenlern-Runde",()=>startRound(t,"start",!!(P.cur&&P.cur.date===t&&P.cur.mode==="start"))]);
   if(Object.keys(P.zoo||{}).length && !(p.vis&&p.vis.d===t) && !petAsleep()) add(42,"Ich möchte heute die Tiere im Zoo besuchen. Kommst du mit?",["🏞️ Zum Zoo",()=>{ ZOOTAB="zoo"; renderZoo(); showScreen("zoo"); }]);
   if(!seen) add(95,`Hallo ${nm}! Ich bin ${p.name}. Bringst du mir bei, was du in der Schule lernst?`,["▶ Los geht's",go]);
   else if(gap>=3) add(90,`${nm}, da bist du ja! Ich habe ${gap} Tage auf dich gewartet. Schön, dass du da bist!`);
@@ -8186,7 +8192,7 @@ function petThoughts(P){ const p=petOf(P), out=[]; if(!p) return out; const t=to
   const st=streakOf(P); if(st>=3) add(40,`Wir haben schon ${st} Lerntage in unserer Serie. Ruhetage dürfen auch sein!`);
   if(playedToday) add(50,"Heute haben wir schon zusammen gelernt. Ich bin stolz auf uns!"); else add(52,(h>=5&&h<11?"Guten Morgen":h>=17&&h<21?"Guten Abend":"Hallo")+`, ${nm}! Wollen wir zusammen die Tagesrunde machen?`,["▶ Tagesrunde",go]);
   if(!p.pick||p.pick.d!==t) add(playedToday?20:45,"Womit fangen wir heute an? Such dir ein Fach aus, davon kommt dann eine Aufgabe mehr.",["pick"]);
-  const low=Object.keys(TALENTS).sort((a,b)=>(p.tal[a]||0)-(p.tal[b]||0))[0], top=Object.keys(TALENTS).sort((a,b)=>(p.tal[b]||0)-(p.tal[a]||0))[0];
+  const low=talFach().sort((a,b)=>(p.tal[a]||0)-(p.tal[b]||0))[0], top=talFach().sort((a,b)=>(p.tal[b]||0)-(p.tal[a]||0))[0];
   if((p.tal[top]||0)>=6) add(30,`Meine „${TALENTS[top][0]}“ ist schon stark, die habe ich von dir. Jetzt möchte ich noch meine „${TALENTS[low][0]}“ trainieren.`);
   const tr=petTraits(p); if(tr.length) add(28,`Weißt du, was ich von dir gelernt habe? Ich bin ${tr.map(k=>CHARS[k][0]).join(" und ")}. Genau wie du!`);
   if(z){ const f=z.facts[hashStr(t+p.e)%z.facts.length]; add(26,`Wusstest du das über mich? ${f}`); if(p.mem.quiz!==t) add(35,"Rate mal: Was fresse ich am liebsten?",["quiz"]); }
@@ -8241,7 +8247,7 @@ function pet3dStart(host, P){ const p=P.pet, key=petKey(p.e), def=M3[key]; if(!d
         ren.render(sc,cam); };
       me.raf=requestAnimationFrame(loop); }).catch(()=>{}); }, 120); }
 function petSky(){ const h=new Date().getHours(); return h<6?"night":h<10?"morning":h<17?"day":h<20?"evening":"night"; }
-function petFlower(p){ const ks=Object.keys(TALENTS); let s=`<svg viewBox="-110 -110 220 220" class="flower" role="img" aria-label="Talente">`;
+function petFlower(p){ const ks=talFach(); let s=`<svg viewBox="-110 -110 220 220" class="flower" role="img" aria-label="Talente">`;
   ks.forEach((k,i)=>{ const a=i*360/ks.length-90, lv=talLv(p,k), len=42+lv*4.8; s+=`<g transform="rotate(${a})"><ellipse cx="${len/2+8}" cy="0" rx="${len/2}" ry="${16+lv*.7}" fill="${TALENTS[k][1]}" fill-opacity="${(.3+lv*.07).toFixed(2)}" stroke="${TALENTS[k][1]}" stroke-width="2.5"/></g>`;
     const rx=Math.cos(a*Math.PI/180)*(len+20), ry=Math.sin(a*Math.PI/180)*(len+20); s+=`<text x="${rx.toFixed(1)}" y="${(ry+6).toFixed(1)}" text-anchor="middle" font-size="17">${SUBJ[k].e}</text>`; });
   return s+`<circle r="17" fill="#FFD23F" stroke="#B8860B" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#5a4300">${petStars(p)}</text></svg>`; }
@@ -8268,11 +8274,11 @@ function choreConfirm(P){ const ov=el("div","overlay"), c=el("div","card"); cons
 
 /* ---------- Eltern: Lernkarte (Stärken, Schwächen, Förderplan) und Alltags-Einstellungen ---------- */
 function learnMapCard(P){ const c=el("div","card"); const lab={schwach:["🔴","braucht Hilfe"],uebt:["🟡","übt noch"],sicher:["🟢","sitzt sicher"],neu:["⚪","noch neu"]};
-  let rows="", tot=0, sure=0; const weak=[]; Object.keys(SUBJ).forEach(k=>{ const m=subMast(P,k); tot+=m.of; sure+=m.cnt.sicher; const w=m.of?100/m.of:0;
+  let rows="", tot=0, sure=0; const weak=[]; faecher(P).forEach(k=>{ const m=subMast(P,k); tot+=m.of; sure+=m.cnt.sicher; const w=m.of?100/m.of:0;
     rows+=`<div class="lmrow"><b>${SUBJ[k].e} ${SUBJ[k].n}</b><div class="lmbar"><i style="width:${m.cnt.sicher*w}%;background:#2E9D5B"></i><i style="width:${m.cnt.uebt*w}%;background:#F2C230"></i><i style="width:${m.cnt.schwach*w}%;background:#D2453A"></i></div><small>${m.cnt.sicher}/${m.of} sicher${m.n?` · ${Math.round(m.avg*100)} %`:""}</small></div>`;
     skillsFor(k,P.grade).forEach(s=>{ const x=mast(P,s.id); if(x.st==="schwach"||(x.st==="uebt"&&x.avg<.7)) weak.push([x.avg,`${SUBJ[k].e} ${s.name} (${Math.round(x.avg*100)} %)`]); }); });
   weak.sort((a,b)=>a[0]-b[0]); const w=P.pet&&P.pet.wish&&P.pet.wish.d===todayStr()&&P.pet.wish.s&&SKI[P.pet.wish.s]?SKI[P.pet.wish.s].name:null;
-  c.innerHTML=`<h2>🗺️ Lernkarte: ${esc(P.name||"Kind")}</h2><p class="hint">Jede Fertigkeit der ${P.grade}. Klasse hat einen Stand: ${Object.values(lab).map(l=>l[0]+" "+l[1]).join(" · ")}. „Sicher“ heißt: mindestens 80 % der letzten Aufgaben sofort richtig. Klassenziel erreicht: <b>${tot?Math.round(sure/tot*100):0} %</b> (${sure} von ${tot} Fertigkeiten).</p>${rows}
+  c.innerHTML=`<h2>🗺️ Lernkarte: ${esc(P.name||"Kind")}</h2><p class="hint">Jede Fertigkeit der ${klasseT(P.grade)} hat einen Stand: ${Object.values(lab).map(l=>l[0]+" "+l[1]).join(" · ")}. „Sicher“ heißt: mindestens 80 % der letzten Aufgaben sofort richtig. Klassenziel erreicht: <b>${tot?Math.round(sure/tot*100):0} %</b> (${sure} von ${tot} Fertigkeiten).</p>${rows}
    <h3>Förderplan der App</h3><p class="hint">Schwache Fertigkeiten kommen in jeder Runde zuerst dran, sichere nur noch zum Auffrischen. Das schwächste Fach bekommt bis zu zwei Aufgaben mehr.${w?` Heutiger Wunsch des Begleittiers: „${esc(w)}“.`:""}</p>${weak.length?"<ul>"+weak.slice(0,8).map(x=>"<li>"+esc(x[1])+"</li>").join("")+"</ul>":'<p class="hint">Im Moment fällt keine Fertigkeit ab. Nach ein paar Runden steht hier mehr.</p>'}`; return c; }
 function choreParentCard(){ const c=el("div","card"); c.innerHTML=`<h2>🏠 Zu Hause helfen</h2><p>Kleine Aufgaben für jeden Tag, eine pro Zeile, vorne ein Emoji. Euer Kind tippt an, was es geschafft hat, ihr bestätigt es. Dafür gibt es ein Leckerli 🦴 und 3 Münzen.</p>`;
   { const v=Object.values(ST.profiles).filter(q=>q.haTodo&&haTodoOn(q)); if(v.length) c.appendChild(el("p","hint",`Für ${v.map(q=>esc(q.name||"Kind")).join(", ")} kommen die Aufgaben gerade aus Home Assistant. Die Liste unten gilt nur, wenn dort keine Einträge stehen.`)); }
@@ -8317,7 +8323,7 @@ function weekLetter(P){ ensureRewards(P); const wk=weekKey(), nm=P.name||"Ihr Ki
   const weak=SK.filter(x=>P.grade>=x.g[0]&&P.grade<=x.g[1]).map(x=>({s:x,m:mast(P,x.id)})).filter(x=>x.m.st==="schwach"||(x.m.st==="uebt"&&x.m.avg<.7)).sort((a,b)=>a.m.avg-b.m.avg)[0];
   const L=[];
   L.push(["📅","Fleiß", days.length?`${nm} hat diese Woche an ${days.length} von 7 Tagen gelernt: ${mz(tasks,"Aufgabe","Aufgaben")} in etwa ${mz(min,"Minute","Minuten")}. Serie: ${mz(streakOf(P),"Tag","Tage")}.`:`${nm} hat diese Woche noch keine Tagesrunde gespielt. Eine kurze Runde am Tag bringt mehr als eine lange am Wochenende.`]);
-  L.push(["💪","Stärke", subs.length?`Am sichersten ist ${SUBJ[subs[0].k].n} (${Math.round(subs[0].m.avg*100)} % sofort richtig). ${sure} Fertigkeiten der ${P.grade}. Klasse sitzen sicher`+(last&&sure-last.sure>0?`, das sind ${sure-last.sure} mehr als vor einer Woche.`:"."):"Für eine Aussage über Stärken braucht die App noch ein paar Runden."]);
+  L.push(["💪","Stärke", subs.length?`Am sichersten ist ${SUBJ[subs[0].k].n} (${Math.round(subs[0].m.avg*100)} % sofort richtig). ${sure} Fertigkeiten der ${klasseT(P.grade)} sitzen sicher`+(last&&sure-last.sure>0?`, das sind ${sure-last.sure} mehr als vor einer Woche.`:"."):"Für eine Aussage über Stärken braucht die App noch ein paar Runden."]);
   L.push(["🎯","Hier hilft Übung", weak?`„${weak.s.name}“ in ${SUBJ[weak.s.sub].n} klappt erst bei ${Math.round(weak.m.avg*100)} %. Die App übt das jetzt öfter.`+(SKILL_TIPS[weak.s.id]?` Tipp für zu Hause: ${strip(SKILL_TIPS[weak.s.id]).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")}`:""):(P.lvl0&&Object.keys(P.lvl0).some(k=>P.lvl0[k]===0)?`In der Kennenlern-Runde war ${Object.keys(P.lvl0).filter(k=>P.lvl0[k]===0).map(k=>SUBJ[k].n).join(" und ")} noch schwer. Die App fängt dort leichter an und übt mehr.`:"Im Moment fällt keine Fertigkeit ab.")]);
   const p=petOf(P), tr=p?petTraits(p):[]; L.push(["🏠","Alltag und Tier", `${mz(P.wk.chores||0,"Aufgabe","Aufgaben")} zu Hause geschafft.`+(p?` ${p.name} ist „${petStage(p)[1]}“`+(tr.length?` und ${tr.map(k=>CHARS[k][0]).join(", ")}.`:"."):"")]);
   return {wk, L, text:`Wochenbrief Lern-Zoo für ${nm}, Woche ab ${niceDate(wk)}\n\n`+L.map(x=>`${x[0]} ${x[1]}: ${x[2]}`).join("\n\n")}; }
@@ -9389,9 +9395,9 @@ function freshCard(P){ const c=el("div","card"); const n=P?Math.floor((P.seen||"
   seg("Wenn ein Thema durchgespielt ist","repeat","nie",[["nie","Anderes Thema"],["alt","Älteste Frage wieder"],["egal","Wiederholen erlaubt"]]);
   seg("Nach einem Fehler","revSame","aus",[["aus","Neue Frage zum selben Thema"],["an","Dieselbe Frage noch einmal"]]);
   c.appendChild(el("p","hint","„Anderes Thema“: Sind in einem kleinen Thema (zum Beispiel Farben oder Wochentage) alle Fragen gestellt, kommt eine verwandte Aufgabe aus demselben Fach. Reihen wie das kleine Einmaleins werden in immer neuen Formen geübt."));
-  if(P){ const out=el("div","hint"); const b=el("button","softbtn","Vorrat an neuen Fragen zählen"); b.onclick=()=>{ b.disabled=true; out.textContent="Ich zähle …"; setTimeout(()=>{ const rowsH=[]; Object.keys(SUBJ).forEach(k=>{ const L=skillsFor(k,P.grade); let all=0, fresh=0, dry=0; L.forEach(sk=>{ let f=0; for(let i=0;i<24;i++){ const t=genTask({s:sk.id,seed:1+((hashStr(sk.id)+i*7919)%2147483000),lv:lvFor(P,sk.id,todayStr())},P.grade); all++; if(freshOf(P,t)>=1){ f++; fresh++; } } if(!f) dry++; });
+  if(P){ const out=el("div","hint"); const b=el("button","softbtn","Vorrat an neuen Fragen zählen"); b.onclick=()=>{ b.disabled=true; out.textContent="Ich zähle …"; setTimeout(()=>{ const rowsH=[]; faecher(P).forEach(k=>{ const L=skillsFor(k,P.grade); let all=0, fresh=0, dry=0; L.forEach(sk=>{ let f=0; for(let i=0;i<24;i++){ const t=genTask({s:sk.id,seed:1+((hashStr(sk.id)+i*7919)%2147483000),lv:lvFor(P,sk.id,todayStr())},P.grade); all++; if(freshOf(P,t)>=1){ f++; fresh++; } } if(!f) dry++; });
         rowsH.push(`<div class="barrow"><b>${SUBJ[k].e} ${SUBJ[k].n}</b><div class="track"><div style="width:${all?Math.round(fresh/all*100):0}%;background:${SUBJ[k].hex}"></div></div><span>${all?Math.round(fresh/all*100):0} %</span></div>${dry?`<div class="hint" style="margin:0 0 6px">${dry} von ${L.length} Themen sind durchgespielt.</div>`:""}`); });
-      out.innerHTML=`<p>So viele der Fragen für Klasse ${P.grade} sind für ${esc(P.name||"das Kind")} noch neu:</p><div class="bars">${rowsH.join("")}</div>`; b.disabled=false; },30); };
+      out.innerHTML=`<p>So viele der Fragen für die ${klasseT(P.grade)} sind für ${esc(P.name||"das Kind")} noch neu:</p><div class="bars">${rowsH.join("")}</div>`; b.disabled=false; },30); };
     c.appendChild(b); c.appendChild(out);
     const rs=el("button","softbtn","Gedächtnis für dieses Kind leeren"); let armed=false; rs.onclick=()=>{ if(!armed){ armed=true; rs.textContent="Wirklich leeren? Dann noch einmal tippen."; setTimeout(()=>{ armed=false; rs.textContent="Gedächtnis für dieses Kind leeren"; },5000); return; } P.seen=""; P.seenN=0; P.tpl={}; SEENC=null; save(); toast("Gedächtnis geleert: Alle Fragen gelten wieder als neu."); renderParents(); }; c.appendChild(rs); }
   return c; }
