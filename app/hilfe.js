@@ -7,6 +7,7 @@ const HILFE={
   alltag:["Zu Hause helfen",[["👆","Tippe an, was du heute zu Hause geschafft hast."],["👪","Mama oder Papa bestätigen es."],["🦴","Dann bekommt dein Tier ein Leckerli und du 3 Münzen."]]],
   kal:["Dein Kalender",[["⭐","Gelbe Tage hast du schon geschafft."],["👆","Tippe auf einen Tag, um ihn nachzuholen oder vorzuarbeiten."],["👑","Am Freitag wartet ein Boss mit Aufgaben aus der ganzen Woche."]]],
   path:["So übst du",[["📖","Unter „Lernen“ findest du alle Fächer, Karten und mehr."],["👉","Dein Tier steht bei der Übung, die jetzt gut für dich ist. Tippe darauf."],["⭐","Wird ein Kreis golden, dann kannst du das richtig gut."]]],
+  schreiben:["So schreibst du",[["👀","Schau zuerst zu, wie der Buchstabe geschrieben wird."],["✏️","Fang beim grünen Punkt an und fahr die Linie nach."],["⭐","Dann schreibst du ihn allein. Klappt es an zwei Tagen, wird er golden."]]],
   zoo:["Dein Zoo",[["🏗️","Baue mit Münzen ein Gehege. Deine Tiere ziehen von allein ein."],["▶️","Tippe auf „Besuchen“. Dann kannst du deine Tiere in 3D sehen und füttern."],["🎟️","Jeden Tag bringen die Besucher dir Münzen."]]],
   pet:["Dein Tier",[["🍎","Dein Tier möchte fressen, spielen und sauber sein."],["🧠","Es lernt alles mit, was du lernst, und wird dabei groß."],["💛","Ihm passiert nie etwas, auch wenn du mal keine Zeit hast."]]],
   album:["Deine Sammlung",[["📒","Für jede neue Tagesrunde kommt ein Tier in dein Album."],["👆","Tippe ein Tier an, dann erzählt es dir etwas."],["👕","Bei „Verkleiden“ kaufst du Hüte für dein Bild."]]],
@@ -41,7 +42,7 @@ function zurueckGehen(){ const z=zurueckZiel(); if(!z) return;
   else if(z==="z3"){ const b=document.getElementById("z3out")||document.getElementById("z3x"); b&&b.click(); }
   else if(z==="spiel"){ const b=document.querySelector(".screen.active .quit:not(.sound)"); b&&b.click(); }
   else if(z==="eltern"){ ELP=null; renderParents(); window.scrollTo(0,0); }
-  else if(/^#?scr-(path|karten|leben|globus)$/.test((document.querySelector(".screen.active")||{}).id||"")) zuLernen();
+  else if(/^#?scr-(path|karten|schreiben|leben|globus)$/.test((document.querySelector(".screen.active")||{}).id||"")) zuLernen();
   else heim(); }
 window.addEventListener("popstate",()=>{ zurueckGehen(); setTimeout(zurueckMerken,0); });
 document.addEventListener("click",()=>setTimeout(zurueckMerken,0));
