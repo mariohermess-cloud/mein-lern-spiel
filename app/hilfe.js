@@ -13,14 +13,18 @@ const HILFE={
   album:["Deine Sammlung",[["📒","Für jede neue Tagesrunde kommt ein Tier in dein Album."],["👆","Tippe ein Tier an, dann erzählt es dir etwas."],["👕","Bei „Verkleiden“ kaufst du Hüte für dein Bild."]]],
   games:["So spielst du",[["🎟️","Ein Mini-Spiel kostet ein Ticket."],["▶️","Tickets bekommst du für Tagesrunden."],["🔓","Mit Münzen öffnest du neue Spiele. Sie gehören dir dann für immer."]]]
 };
-function hilfeText(k){ return HILFE[k][1].map(z=>z[1]).join(" "); }
-function hilfeListe(k){ return `<ul class="hzl">${HILFE[k][1].map(([e,t])=>`<li><span>${e}</span><p>${t}</p></li>`).join("")}</ul>`; }
-function hilfeZeigen(k){ const ov=el("div","overlay"), c=el("div","card"); ov.setAttribute("role","dialog"); ov.setAttribute("aria-label",HILFE[k][0]); c.innerHTML=`<h2>${HILFE[k][0]}</h2>${hilfeListe(k)}`;
-  const zu=()=>{ stopSpeech(); ov.remove(); }; const r=el("div","zwei"); const s=el("button","bigbtn","🔊 Vorlesen"); s.onclick=()=>speak(hilfeText(k),"de-DE",true); const x=el("button","bigbtn green","Alles klar"); x.onclick=zu; r.append(s,x); c.appendChild(r);
-  ov.onclick=e=>{ if(e.target===ov) zu(); }; ov.appendChild(c); document.body.appendChild(ov); if(ST.settings.autoread==="an") speak(hilfeText(k)); }
+/* Hilfetexte in der im Elternbereich gewählten Sprache. „Deutsch“ schaltet einen offenen Text um. */
+let HDE=false;
+const hSpr=()=>HDE||!UEW[hilfeSprache()]?"de":hilfeSprache(), hT=s=>hSpr()==="de"?s:ue(s,hSpr())||s;
+function hilfeText(k){ return HILFE[k][1].map(z=>hT(z[1])).join(" "); }
+function hilfeListe(k){ return `<ul class="hzl">${HILFE[k][1].map(([e,t])=>`<li><span>${e}</span><p>${hT(t)}</p></li>`).join("")}</ul>`; }
+/* füllt eine Hilfekarte und zeichnet sie beim Umschalten der Sprache neu */
+function hilfeFuell(c,k,zuText,zu){ c.lang=hSpr(); c.dataset.deutsch=1; c.innerHTML=`<h2>${hT(HILFE[k][0])}</h2>${hilfeListe(k)}`; const r=el("div","zwei"), s=el("button","bigbtn","🔊 "+hT("Vorlesen")), x=el("button","bigbtn green",hT(zuText)); s.onclick=()=>speak(hilfeText(k),UELANG[hSpr()],true); x.onclick=zu; r.append(s,x);
+  if(UEW[hilfeSprache()]){ const w=el("button","softbtn hspr",HDE?UESPR[hilfeSprache()]:"Deutsch"); w.onclick=()=>{ HDE=!HDE; stopSpeech(); hilfeFuell(c,k,zuText,zu); }; c.appendChild(w); } c.appendChild(r); }
+function hilfeZeigen(k){ HDE=false; const ov=el("div","overlay"), c=el("div","card"), zu=()=>{ stopSpeech(); ov.remove(); }; ov.setAttribute("role","dialog"); ov.setAttribute("aria-label",hT(HILFE[k][0])); hilfeFuell(c,k,"Alles klar",zu);
+  ov.onclick=e=>{ if(e.target===ov) zu(); }; ov.appendChild(c); document.body.appendChild(ov); if(ST.settings.autoread==="an") speak(hilfeText(k),UELANG[hSpr()]); }
 /* Hinweis beim ersten Besuch einer Seite. P.tipp merkt sich, was das Kind schon kennt. */
-function tippKarte(P,k){ if(!P||P.tipp&&P.tipp[k]) return null; const c=el("div","card tippk",`<h2>${HILFE[k][0]}</h2>${hilfeListe(k)}`);
-  const r=el("div","zwei"), s=el("button","bigbtn","🔊 Vorlesen"), x=el("button","bigbtn green","Verstanden"); s.onclick=()=>speak(hilfeText(k),"de-DE",true); x.onclick=()=>{ (P.tipp=P.tipp||{})[k]=1; save(); stopSpeech(); c.remove(); }; r.append(s,x); c.appendChild(r); return c; }
+function tippKarte(P,k){ if(!P||P.tipp&&P.tipp[k]) return null; HDE=false; const c=el("div","card tippk"); hilfeFuell(c,k,"Verstanden",()=>{ (P.tipp=P.tipp||{})[k]=1; save(); stopSpeech(); c.remove(); }); return c; }
 /* Kopf einer Seite: Zurück (wenn es eine Seite darüber gibt), Titel, Fragezeichen */
 function pageHead(titel,k,zurueck){ const h=el("div","phead"); if(zurueck){ const z=el("button","navbtn",sym("caret-left")); z.setAttribute("aria-label","Zurück"); z.onclick=zurueck; h.appendChild(z); } h.appendChild(el("h2","",titel));
   if(k){ const q=el("button","navbtn frage","?"); q.setAttribute("aria-label","Hilfe: "+HILFE[k][0]); q.onclick=()=>hilfeZeigen(k); h.appendChild(q); } return h; }

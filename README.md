@@ -167,6 +167,13 @@ Lizenz: MIT.
 - Englisch: rund 150 eigene Wörter mit Stufe 1 bis 3. Welche Stufe kommt, hängt vom Können ab, nicht nur von der Klasse. Stimme `en-GB` vom Gerät; ohne Stimme erscheint das Wort kurz zum Merken.
 - Musik: `t.klang=[{n:MIDI-Zahl oder "t" für Trommel,t:Beginn,d:Dauer,v:Lautstärke}]` zeigt den Knopf „Anhören“. Er spielt auch bei ausgeschaltetem Vorlesen, aber nie von selbst. Hör-Aufgaben brauchen `t.key`, sonst hält das Fragen-Gedächtnis sie für gleich. Notenbilder: `muLinien`, `muRhythmus`; eigene Zeichnungen der Instrumente ohne Emoji in `MUBILD`.
 
+### Andere Sprachen für Eltern (`app/sprache.js`, `sprache/fr.js`, `pt.js`, `en.js`)
+
+- Übersetzt sind der Elternbereich und die Hilfetexte hinter dem Fragezeichen. Aufgaben und Kinderseiten bleiben in der Schulsprache, Lizenzangaben im Wortlaut (`data-deutsch` am Element schaltet das Übersetzen ab).
+- Der Code bleibt deutsch. Ein Beobachter ersetzt nach dem Zeichnen jeden Satz durch den Eintrag aus `sprache/<kürzel>.js`. Schlüssel: Zahlen als `#`, Namen der Kinder als `@`, Datum als `¤`, beliebiger Text als `~`, ohne Zeichen am Anfang. Mehrere Sätze werden einzeln gesucht. Fehlt ein Satz, bleibt er deutsch.
+- `ST.settings.elspr` ist die gewählte Sprache. Ohne Wahl gilt im Elternbereich die Sprache des Geräts, die Hilfetexte der Kinder wechseln erst nach einer Wahl.
+- Wer einen deutschen Satz im Elternbereich ändert oder ergänzt, ändert auch den Schlüssel in den drei Dateien. `node tools/sprache-pruefen.mjs` nennt fehlende Sätze.
+
 ### Fehlerbericht (`app/fehler.js`)
 
 - Elternbereich, „Wie läuft es?“, Karte „Was war falsch?“: Aufgabe, Antwort des Kindes, richtige Antwort, nach Thema gruppiert, mit Lösungsweg und „Zum Üben geben“ (Auftrag).
