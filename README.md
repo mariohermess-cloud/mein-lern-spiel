@@ -26,7 +26,7 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch, **Fürs Leben** und **De
   ein Ticket gibt es dazu). Ältere Spielstände behalten alle Spiele, die sie schon hatten. Eltern können alles öffnen.
 - **Malspiele** (Ordner `malen/`): „Malen nach Zahlen“ (14 Tiere; ab Klasse 2 steht am Farbtopf eine Rechenaufgabe, das Ergebnis
   steht im Bild) und „Tiere ausmalen“ (12 Tiere). Drei Stufen, voreingestellt nach Klasse. Die Bilder erzeugen die Skripte in `tools/malen/`.
-- **3D-Puzzle und Trendspiele** (Ordner `spiele/`): „3D-Tierpuzzle“ (38 Tiere, werden im Gerät zerschnitten; offen sind 6 Start-Tiere und alles,
+- **3D-Puzzle und Trendspiele** (Ordner `spiele/`): „3D-Tierpuzzle“ (38 Tiere, werden im Gerät in Kopf, Beine, Rücken und so weiter zerschnitten; die Teile auf den Kacheln drehen sich genau mit dem Tier mit, nach Fehlern kommen Hinweise in Stufen; offen sind 6 Start-Tiere und alles,
   was im Album ist), „Kisten-Rettung“ (3D, Kisten in Pfeilrichtung), „Tiere sortieren“, „Blumenwiese“ (Blöcke legen) und „Tier-Kullern“
   (Gleiches verschmilzt). Drei Stufen, voreingestellt nach Klasse. `spiele.js` ist das gemeinsame Gerüst; ein weiteres Spiel meldet sich dort mit
   `SPIELE.neu({...})` an und bekommt seinen Preis in `GAME_P` (`index.html`).
