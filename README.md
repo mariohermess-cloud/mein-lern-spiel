@@ -154,6 +154,12 @@ Lizenz: MIT.
   Gespeichert wird erst, wenn ein Erwachsener bestätigt. Die Modelle (rund 13 MB, dazu das Rechenprogramm aus `tts/ort/`) lädt das Gerät beim ersten Foto.
 - Karten-Datei: `{"lernzoo":"karten","d":[{"t":"Titel","l":"fr","c":[["le chat","die Katze","Le chat dort."]]}]}`
 
+### Temperaturen: °C und Kelvin
+
+- Eine Temperatur steht in °C („Es sind 12 °C“), eine Änderung oder ein Unterschied in K („wird 3 K wärmer“, Antwort `unit:"K"`), auch in Lösungswegen, Formeln und auf Französisch.
+- Jede solche Aufgabe (oder Teilfrage) bekommt `kelvin:1`. Dann erscheint beim ersten Mal die Erklärung (`kelvinText`, `SZ.kelvin` in `karten/szenen.js`), danach nie wieder (`P.kelvin`, im Labor `p.kelvin`).
+- „3 K“ wird als „3 Kelvin“ vorgelesen (`speechText`).
+
 ### Vorschule (`fragen/vorschule.js`)
 
 - Klasse 0 (`P.grade===0`), Anzeige über `klasseT()`. Nie `P.grade||3` schreiben, das macht aus der Vorschule Klasse 3.

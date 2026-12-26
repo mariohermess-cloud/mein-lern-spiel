@@ -19,6 +19,6 @@ function spalten(cls){ const d=el("div","spalten "+(cls||"")), a=el("div","sp1")
 /* Aufgabe in Teile legen: Frage mit Bild (.tl), Antwort (.tr), Hilfen (.hilfen), Rückmeldung und Lösungsweg (.tu).
    Untereinander auf Handy und Tablet hochkant, nebeneinander auf dem Tablet quer. Sortieren, Verbinden und Blitzrunde brauchen die ganze Breite. */
 function aufgabeOrdnen(t,card){ const teil=c=>el("div",c), l=teil("tl"), r=teil("tr"), h=teil("hilfen"), u=teil("tu"), K=[...card.children].slice(1), fb=K.find(x=>x.classList.contains("feedback")), breit=/^(sort|match|blitz)$/.test(t.kind); let vorn=true;
-  K.forEach(x=>{ if(x.matches(".lotipp,.pethelp,.etbtn,.rzbtn,.padbtn")) h.appendChild(x); else if(x===fb) u.appendChild(x); else if(vorn&&x.matches(".guideline,.show,.readbox,.locode:not(.merk)")) l.appendChild(x); else { vorn=false; r.appendChild(x); } });
+  K.forEach(x=>{ if(x.matches(".lotipp,.pethelp,.etbtn,.rzbtn,.padbtn")) h.appendChild(x); else if(x===fb) u.appendChild(x); else if(vorn&&x.matches(".kelvin,.guideline,.show,.readbox,.locode:not(.merk)")) l.appendChild(x); else { vorn=false; r.appendChild(x); } });
   const ph=h.querySelector(".pethelp"); if(ph) h.prepend(ph); card.append(l,r,h,u); if(l.querySelector(".readbox")){ r.appendChild(u); }   // beim Lesetext steht die Rückmeldung bei der Frage
   card.classList.toggle("nb",!breit); card.classList.toggle("ganz",breit); card.classList.remove("etan"); }

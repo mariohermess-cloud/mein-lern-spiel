@@ -1,9 +1,9 @@
 /* Lösungsweg in Etappen: Das Kind tippt jede Zwischenzahl selbst ein und wird Zeile für Zeile zur Lösung geführt.
    Grundlage sind die vorhandenen Rechenwege (solutionParts). Zeilen ohne „= Zahl“ werden erklärt. */
-const ET_RX=/^([\s\S]*[=≈]\s*(?:<b>)?)([−-]?\d[\d.]*(?:,\d+)?)((?:\s*(?:cm|mm|km|kg|g|m|m²|m³|cm²|cm³|t|l|L|ml|h|min|s|€|ct|%|°C?|Liter|[A-ZÄÖÜ][a-zäöü]{2,14}))?(?:<\/b>)?(?:\s*(?:→|,|✓|\.)[\s\S]*)?(?:<\/b>)?)$/;
-function etappeOf(s){ const m=/^(Probe|Merke)\b/.test(strip(s))?null:ET_RX.exec(s); if(!m) return {t:s}; const l=m[1].replace(/<b>$/,""); if(!/\d/.test(strip(l))) return {t:s}; return {t:s,l,a:pnum(m[2]),r:/^\s*(?:cm|mm|km|kg|g|m|m²|m³|cm²|cm³|t|l|L|ml|h|min|s|€|ct|%|°C?|Liter|[A-ZÄÖÜ][a-zäöü]{2,14})/.test(m[3])?strip(m[3]).split(/→|,|✓/)[0]:""}; }
+const ET_RX=/^([\s\S]*[=≈]\s*(?:<b>)?)([−-]?\d[\d.]*(?:,\d+)?)((?:\s*(?:cm|mm|km|kg|g|m|m²|m³|cm²|cm³|t|l|L|ml|h|min|s|€|ct|%|°C?|K|Liter|[A-ZÄÖÜ][a-zäöü]{2,14}))?(?:<\/b>)?(?:\s*(?:→|,|✓|\.)[\s\S]*)?(?:<\/b>)?)$/;
+function etappeOf(s){ const m=/^(Probe|Merke)\b/.test(strip(s))?null:ET_RX.exec(s); if(!m) return {t:s}; const l=m[1].replace(/<b>$/,""); if(!/\d/.test(strip(l))) return {t:s}; return {t:s,l,a:pnum(m[2]),r:/^\s*(?:cm|mm|km|kg|g|m|m²|m³|cm²|cm³|t|l|L|ml|h|min|s|€|ct|%|°C?|K|Liter|[A-ZÄÖÜ][a-zäöü]{2,14})/.test(m[3])?strip(m[3]).split(/→|,|✓/)[0]:""}; }
 /* Erklärungssätze in einzelne Rechenzeilen teilen: „Erst weg: 10 − 9 = 1. Dann dazu: 1 + 3 = 4“ → zwei Etappen */
-function etappenSaetze(x){ return x.split(/(?<=[^\s.]{2}|\d|³|²|€|°|\))\.\s+(?=[A-ZÄÖÜ\d−])|(?<==\s?−?\d[\d.,]*\d?(?:\s?(?:cm|m|°|€))?),\s+(?=[\d(])/).map(y=>y.trim()).filter(Boolean); }
+function etappenSaetze(x){ return x.split(/(?<=[^\s.]{2}|\d|³|²|€|°|\)|\sK)\.\s+(?=[A-ZÄÖÜ\d−])|(?<==\s?−?\d[\d.,]*\d?(?:\s?(?:cm|m|°|€))?),\s+(?=[\d(])/).map(y=>y.trim()).filter(Boolean); }
 function etappenOf(t){ if(t.sub!=="ma"&&!(t.steps&&t.steps.length)||["multi","unit","blitz","flash","sudoku","code","merk","match","sort","order"].includes(t.kind)) return [];
   const st=solutionParts(t).steps, R=[]; let roh=st.length?st:t.expl?etappenSaetze(t.expl):[];
   roh.forEach(x=>{ if(/^\s*=/.test(strip(x))&&R.length&&!etappeOf(R.at(-1)).l) R[R.length-1]+=" "+x; else R.push(x.replace(/((?:weiter|zurück)):\s*[\d, .−]+$/,"$1.")); });

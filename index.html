@@ -194,7 +194,8 @@ body.ingame footer.navbar{display:none;}
 .solhead{display:flex;align-items:center;justify-content:space-between;font-size:1.1rem;color:#1E5FA8;margin-bottom:4px;} .solhead .softbtn{padding:2px 10px;margin:0;}
 .solsteps{text-align:left;margin:4px 0 6px;padding-left:1.6em;font-size:1.08rem;line-height:1.45;} .solsteps li{margin:3px 0;} .solsteps b{color:var(--ok);font-size:1.15em;}
 .solans{margin:6px 0;font-size:1.15rem;} .solans .hint{display:block;font-size:.85rem;} .solans svg{max-width:120px;height:auto;}
-.solexpl{margin:6px 0;font-weight:600;} .soltip{margin-top:6px;font-weight:600;font-size:.95rem;color:#5b4a14;background:#fff7dc;border-radius:10px;padding:6px 8px;text-align:left;}
+.solexpl{margin:6px 0;font-weight:600;} .kelvin{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:#eaf3ff;color:#173A5E;text-align:left;font-size:.95rem;line-height:1.4;} .kelvin svg{flex:0 0 auto;width:84px;height:auto;} .kelvin p{margin:2px 0 0;} .kelvin .softbtn{align-self:flex-start;margin-left:auto;padding:4px 8px;}
+.soltip{margin-top:6px;font-weight:600;font-size:.95rem;color:#5b4a14;background:#fff7dc;border-radius:10px;padding:6px 8px;text-align:left;}
 .coinfly{position:fixed;font-size:1.8rem;z-index:80;pointer-events:none;animation:fly .9s ease-out forwards;}
 @keyframes fly{to{transform:translateY(-120px) scale(1.4);opacity:0;}}
 .reviewtag{display:inline-block;background:#fff1d6;color:#8a5a00;border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:800;margin-left:6px;}
@@ -5273,7 +5274,7 @@ try{ loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventL
 function timeSpeak(h,m){ const H=n=>["zwölf","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf"][n%12]; const n=h+1;
   if(m===0) return (h%12===1?"ein":H(h))+" Uhr"; if(m===15) return "Viertel nach "+H(h); if(m===30) return "halb "+H(n); if(m===45) return "Viertel vor "+H(n);
   if(m<25) return m+" nach "+H(h); if(m<30) return (30-m)+" vor halb "+H(n); if(m<=35) return (m-30)+" nach halb "+H(n); return (60-m)+" vor "+H(n); }
-function speechText(t){ return strip(t).replace(/\b(\d{1,2}):(\d{2})\b(\s*Uhr)?/g,(x,h,m)=>+h<=24&&+m<60?timeSpeak(+h,+m):x).replace(/\u00d7/g," mal ").replace(/(\d)\s*:\s*(\d)/g,"$1 geteilt durch $2")
+function speechText(t){ return strip(t).replace(/(\d+(?:,\d+)?)\s*K(?![\p{L}\d])/gu,(x,n)=>(n==="1"?"ein":n)+" Kelvin").replace(/\b(\d{1,2}):(\d{2})\b(\s*Uhr)?/g,(x,h,m)=>+h<=24&&+m<60?timeSpeak(+h,+m):x).replace(/\u00d7/g," mal ").replace(/(\d)\s*:\s*(\d)/g,"$1 geteilt durch $2")
   .replace(/(\d)\s*[\u2212-]\s*(\d)/g,"$1 minus $2").replace(/\u2212(?=\d)/g,"minus ").replace(/(\d)\s*\+\s*(\d)/g,"$1 plus $2")
   .replace(/=/g," gleich ").replace(/_{2,}|…|□/g," Lücke ").replace(/\s+/g," ").trim(); }
 /* segs: [[text, lang], ...] werden nacheinander gesprochen.
@@ -6429,8 +6430,8 @@ function numQ(R, o){
   const forms=o.forms||["num","num","choice","choice","tf"];
   let form=R.pick(forms); if(form==="tf" && !o.stmt) form="choice";
   const f=o.fmt||fmtNum;
-  if(form==="num") return {kind:"num", q:o.q, show:o.show, ans:o.ans, unit:o.unit||"", say:o.say, neg:o.allowNeg, dec:!Number.isInteger(o.ans)||o.dec, expl:o.expl, src:o.show, nans:o.ans, calc:o.calc};
-  if(form==="choice"){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg); return {kind:"choice", q:o.q, show:o.show, opts:ds.map(v=>f(v)+(o.unit?" "+o.unit:"")), ans:f(o.ans)+(o.unit?" "+o.unit:""), say:o.say, expl:o.expl, src:o.show, nans:o.ans, calc:o.calc}; }
+  if(form==="num") return {kind:"num", q:o.q, show:o.show, ans:o.ans, unit:o.unit||"", say:o.say, neg:o.allowNeg, dec:!Number.isInteger(o.ans)||o.dec, expl:o.expl, src:o.show, nans:o.ans, calc:o.calc, kelvin:o.kelvin};
+  if(form==="choice"){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg); return {kind:"choice", q:o.q, show:o.show, opts:ds.map(v=>f(v)+(o.unit?" "+o.unit:"")), ans:f(o.ans)+(o.unit?" "+o.unit:""), say:o.say, expl:o.expl, src:o.show, nans:o.ans, calc:o.calc, kelvin:o.kelvin}; }
   const truth=R.chance(.5); let shown=o.ans;
   if(!truth){ const ds=numDistractors(R,o.ans,o.spread,o.extra,o.allowNeg).filter(v=>v!==o.ans); shown=ds[0]; }
   return {kind:"tf", q:"Stimmt das?", q0:o.q, show:(o.show?o.show+"<br>":"")+'<div class="midtxt">'+o.stmt(f(shown)+(o.unit?" "+o.unit:""))+'</div>', ans:shown===o.ans, say:o.say, expl:o.expl||("Richtig ist: "+f(o.ans)+(o.unit?" "+o.unit:"")), src:o.show, nans:o.ans, calc:o.calc}; }
@@ -6655,7 +6656,7 @@ skill({id:"m_decimal", sub:"ma", name:"Dezimalzahlen", g:[5,6], gen(R,c){
   return numQ(R,{q:"Schreibe als Dezimalzahl.", show:`<div class="bigtxt">${frac(fr[0],fr[1])} = ?</div>`, ans:fr[2], spread:.1, forms:["choice","num"], dec:true, expl:`Ein Bruch ist eine Geteilt-Aufgabe: ${fr[0]} : ${fr[1]} = ${fmtNum(fr[2])}`}); }});
 skill({id:"m_negative", sub:"ma", name:"Negative Zahlen", g:[5,6], gen(R,c){
   if(c.g===5||R.chance(.4)){ const t=R.int(-8,6), d=R.int(2,9), warm=R.chance(.5); const city=R.pick(["Clervaux","Esch","Vianden","Luxemburg-Stadt","Wiltz"]);
-    return numQ(R,{q:`In ${city} ist es morgens ${fmtNum(t)} °C. Bis mittags wird es ${d} Grad ${warm?"wärmer":"kälter"}. Wie warm ist es dann?`, show:`<div class="emo">🌡️</div>`, ans:warm?t+d:t-d, unit:"°C", allowNeg:true, spread:2, forms:["num","choice"], expl:`Auf dem Thermometer ${d} Striche nach ${warm?"oben":"unten"}: ${fmtNum(t)} ${warm?"+":"−"} ${d} = ${fmtNum(warm?t+d:t-d)} °C`}); }
+    return numQ(R,{q:`In ${city} ist es morgens ${fmtNum(t)} °C. Bis mittags wird es ${d} K ${warm?"wärmer":"kälter"}. Wie warm ist es dann?`, show:`<div class="emo">🌡️</div>`, ans:warm?t+d:t-d, unit:"°C", allowNeg:true, kelvin:1, spread:2, forms:["num","choice"], expl:`Auf dem Thermometer ${d} Striche nach ${warm?"oben":"unten"}: ${fmtNum(t)} ${warm?"+":"−"} ${d} = ${fmtNum(warm?t+d:t-d)} °C`}); }
   const a=R.int(-12,12), b=R.int(-9,9); const op=R.pick(["+","−","·"]); const v=op==="+"?a+b:op==="−"?a-b:a*b; const bb=b<0?`(${fmtNum(b)})`:b;
   return numQ(R,{q:"Rechne aus.", show:`<div class="bigtxt">${fmtNum(a)} ${op} ${bb} = ?</div>`, ans:v, allowNeg:true, spread:2, extra:[-v], forms:["num","choice"]}); }});
 skill({id:"m_divis", sub:"ma", name:"Teilbarkeit und Primzahlen", g:[5,6], gen(R,c){
@@ -7219,7 +7220,7 @@ skill({id:"a_kurve", sub:"lo", grp:"all", name:"Kurven verstehen", g:[4,6], gen(
   const V=R.pick([["🌡️ Temperatur an einem Tag","°C",["8 Uhr","10 Uhr","12 Uhr","14 Uhr","16 Uhr","18 Uhr"],()=>{ let a=R.int(4,9)*2; return [2,3,2,1,-2,-3].map(d=>(a+=d*R.int(1,2))); },"Temperatur"],["👧 Besucher im Zoo","Besucher",["Mo","Di","Mi","Do","Fr","Sa"],()=>{ const z=R.int(1,5); return Array.from({length:6},(_,i)=>R.int(2,9)*5+(i===z?30:0)); },"Zahl der Besucher"]]); const v=V[3](); const df=v.slice(1).map((x,i)=>x-v[i]), mxd=Math.max(...df); if(mxd<=0||df.filter(x=>x===mxd).length>1) return null; const j=df.indexOf(mxd), i=R.int(0,5), top=Math.max(...v), bot=Math.min(...v); if(v.filter(x=>x===top).length>1) return null; const U=V[1], L=V[2];
   const qs=[uc(R,`Wann war die ${V[4]} am höchsten?`,L[v.indexOf(top)],R.sample(L.filter(l=>l!==L[v.indexOf(top)]),3),["Suche den höchsten Punkt der Kurve.",`Geh senkrecht nach unten: <b>${L[v.indexOf(top)]}</b>.`]),
     uc(R,`Zwischen welchen beiden Zeiten ist die ${V[4]} am stärksten <b>gestiegen</b>?`,`${L[j]} bis ${L[j+1]}`,R.sample([0,1,2,3,4].filter(x=>x!==j),3).map(x=>`${L[x]} bis ${L[x+1]}`),["Suche das Stück, das am steilsten nach oben geht.",`Von ${v[j]} auf ${v[j+1]}: Das sind ${mxd} mehr, so viel wie sonst nirgends.`]),
-    un(`Wie groß ist der Unterschied zwischen dem höchsten und dem niedrigsten Wert?`,top-bot,U==="Besucher"?"":U,[`Höchster Wert: ${top}, niedrigster Wert: ${bot}`,`${top} − ${bot} = <b>${top-bot}</b>`])];
+    Object.assign(un(`Wie groß ist der Unterschied zwischen dem höchsten und dem niedrigsten Wert?`,top-bot,U==="Besucher"?"":"K",[`Höchster Wert: ${top}, niedrigster Wert: ${bot}`,`${top} − ${bot} = <b>${top-bot}</b>`]),U==="Besucher"?{}:{kelvin:1})];
   const tab=svgLine(L,v,U)+`<div class="hint">Werte: ${v.join(", ")}</div>`; return unitTask(V[0],`<div style="text-align:center">${tab}</div>`,qs,"Die Kurve zeigt, wie sich etwas verändert. "+qs[0].q); }});
 /* Schätzen und Plausibilität: [Klasse ab, bis, Frage, richtig, falsch…, Begründung] */
 const ESTIM=[[1,2,"Was ist schwerer?","ein Pferd","eine Katze","eine Maus","Ein Pferd wiegt so viel wie viele Erwachsene zusammen."],[1,2,"Was dauert am längsten?","eine Nacht schlafen","Zähne putzen","Schuhe anziehen","Eine Nacht dauert viele Stunden, das andere nur Minuten."],[1,2,"Wie hoch ist eine Tür ungefähr?","2 Meter","20 Meter","2 Zentimeter","Ein großer Erwachsener passt gerade gut durch: etwa 2 Meter."],[1,3,"Wie viele Kinder sind in einer Schulklasse?","etwa 18","etwa 2","etwa 500","In ein Klassenzimmer passen ungefähr 15 bis 25 Kinder."],[1,3,"Wie lange dauert Zähneputzen?","etwa 3 Minuten","etwa 3 Stunden","etwa 3 Sekunden","Zahnärzte empfehlen 2 bis 3 Minuten."],
@@ -7687,7 +7688,7 @@ function tileSegs(t){ const l=tileLang(t); if(!l) return []; const xs=orderShuff
 function sortItemLang(t,it){ return it.fr||t.lang==="fr-FR"?"fr-FR":(t.lang||(t.sub==="lb"?"lb-LU":"de-DE")); }
 function sortSegs(t){ const segs=[]; const bl=t.bins.map(b=>optSpeakable(b.l)).filter(Boolean); if(bl.length) segs.push(["Körbe: "+bl.join(", ")+".","de-DE"]);
   const xs=t.items.map(it=>[optSpeakable(it.t),sortItemLang(t,it)]).filter(x=>x[0]); if(xs.length){ segs.push(["Zum Sortieren:","de-DE"]); xs.forEach(x=>segs.push(x)); } return segs; }
-function taskSpeech(t, withAnswers){ const segs=[[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.sayLb) segs.push([t.sayLb,"lb-LU"]);
+function taskSpeech(t, withAnswers){ const segs=[...(kelvinNeu(t)?kelvinSegs():[]),[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.sayLb) segs.push([t.sayLb,"lb-LU"]);
   if(t.kind==="tf" && t.show){ const st=strip(t.show); if(st) segs.push([st, t.sub==="fr"?"fr-FR":"de-DE"]); }
   if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]);
   if(t.hear) segs.push(t.hear);
@@ -7699,7 +7700,7 @@ function taskSpeech(t, withAnswers){ const segs=[[t.say||strip(t.q),"de-DE"]]; i
 function renderTask(t){
   const card=$("task"); card.innerHTML=""; card.classList.remove("shake");
   const sj=SUBJ[t.sub]; const top=el("div","taskhead", `<span class="subtag" style="background:${sj.hex}">${sj.n}</span>${t.rev?'<span class="reviewtag">🔁 Wiederholung</span>':""}${RUN.cur.mode==="skill"?`<span class="reviewtag">${RUN.cur.pk?"🎒 Aus der Schule":RUN.cur.exam?"🏅 Prüfung":"🗺️ Lernweg"}</span>`:RUN.cur.plan[RUN.cur.i].sch?'<span class="reviewtag">🎒 Aus der Schule</span>':""}${RUN.cur.plan[RUN.cur.i].wish&&RUN.P.pet?`<span class="wishtag">💫 Wunsch von ${esc(RUN.P.pet.name)}</span>`:""}<span class="tcount">${RUN.cur.i+1} / ${RUN.cur.plan.length}</span>`);
-  card.style.setProperty("--sub",sj.hex); card.appendChild(top);
+  card.style.setProperty("--sub",sj.hex); card.appendChild(top); if(kelvinNeu(t)) card.appendChild(kelvinBox());
   const gl=el("div","guideline"); gl.appendChild(el("div","g", RUN.boss&&RUN.cur.i===0?RUN.boss[0]:tierBild(RUN.guide)));
   const bub=el("div","bubble"); const sp=el("button","spk","🔊"); sp.setAttribute("aria-label","Vorlesen"); sp.onclick=()=>speakSeq(taskSpeech(t,true), true);
   bub.appendChild(sp); bub.appendChild(el("span","",t.q)); gl.appendChild(bub); card.appendChild(gl);
@@ -7736,8 +7737,12 @@ function makeAttempt(t){
       if(box && ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(solutionSpeech(t,solutionParts(t))); }, 600);
       if(box) setTimeout(()=>{ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} }, 50); } };
   return A; }
+/* Kelvin wird jedem Kind einmal erklärt: bei der ersten Aufgabe, in der eine Temperatur-Änderung vorkommt (Aufgabe oder Teilfrage mit kelvin:1). P.kelvin merkt sich das, sobald die Aufgabe gelöst ist. */
+function kelvinNeu(t){ return !!(t&&t.kelvin&&RUN&&!RUN.P.kelvin); }
+function kelvinBox(){ const T=kelvinText(RUN.P.grade), b=el("div","kelvin",`${SZ.kelvin()}<div><b>${T[0]}</b><p>${T[1]}</p></div>`), s=el("button","softbtn","🔊"); s.setAttribute("aria-label","Erklärung vorlesen"); s.onclick=()=>speakSeq(kelvinSegs(),true); b.appendChild(s); return b; }
+function kelvinSegs(){ const T=kelvinText(RUN.P.grade); return [[T[0]+". "+T[1],"de-DE"]]; }
 /* ok = beim ersten Versuch richtig (für Lernstand und Wiederholungen); m = Anzahl Fehler; solved = selbst gelöst */
-function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; const ok=miss===0 && solved; const gain=ok?2:1; c.res[c.i]={ok, m:miss, solved, sub:t.sub, s:t.skill}; c.coins+=gain; earn(P,gain); if(ok && P.st.ok[t.sub]!=null) P.st.ok[t.sub]++;
+function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; if(t.kelvin||(t.qs||[]).some(q=>q.kelvin)) P.kelvin=1; const ok=miss===0 && solved; const gain=ok?2:1; c.res[c.i]={ok, m:miss, solved, sub:t.sub, s:t.skill}; c.coins+=gain; earn(P,gain); if(ok && P.st.ok[t.sub]!=null) P.st.ok[t.sub]++;
   const st=P.skill[t.skill]||(P.skill[t.skill]={n:0,ok:0,h:[]}); st.n++; if(ok) st.ok++; st.h.push(ok?(RUN.A&&RUN.A.hint?.5:1):0); if(st.h.length>8) st.h.shift(); st.last=c.date;
   P.review=P.review||[]; const idx=P.review.findIndex(r=>r.seed===(it.seed0||it.seed) && r.s===(it.s0||it.s));
   if(ok && idx>=0) P.review.splice(idx,1);
@@ -7911,7 +7916,7 @@ RENDER.unit=(t,A,card)=>{
   const rb=el("div","readbox",t.text); const sp=el("button","softbtn","🔊 Vorlesen"); sp.style.float="right"; sp.onclick=()=>speak(strip(t.text),"de-DE",true); rb.prepend(sp); card.appendChild(rb);
   const box=el("div",""); card.appendChild(box); let qi=0, shown=0;
   const next=()=>{ if(!RUN||RUN.task!==t) return; qi++; if(qi<t.qs.length) return showQ(); box.innerHTML=""; if(shown>=t.qs.length){ A.done=true; record(t,A.miss,false); flyCoin(1); RUN.cur.i++; save(); nextTask(); } else A.good(); };
-  const showQ=()=>{ const q=t.qs[qi]; box.innerHTML=""; card.classList.remove("tm1","tm2","tm3"); const hd=el("div","unitq",`<span class="hint">Frage ${qi+1} von ${t.qs.length}</span><br>${q.q}`); const segs=()=>[[strip(q.q),"de-DE"],...answerSegs(q)]; const b=el("button","softbtn","🔊"); b.setAttribute("aria-label","Frage vorlesen"); b.onclick=()=>speakSeq(segs(),true); hd.appendChild(b); box.appendChild(hd);
+  const showQ=()=>{ const q=t.qs[qi]; box.innerHTML=""; card.classList.remove("tm1","tm2","tm3"); const hd=el("div","unitq",`<span class="hint">Frage ${qi+1} von ${t.qs.length}</span><br>${q.q}`); const segs=()=>[...(kelvinNeu(q)?kelvinSegs():[]),[strip(q.q),"de-DE"],...answerSegs(q)]; if(kelvinNeu(q)) box.appendChild(kelvinBox()); const b=el("button","softbtn","🔊"); b.setAttribute("aria-label","Frage vorlesen"); b.onclick=()=>speakSeq(segs(),true); hd.appendChild(b); box.appendChild(hd);
     const host=el("div",""), fb=el("div","feedback",""); const after=()=>{ const s=solutionBox(q); if(s) box.appendChild(s); const w=el("button","bigbtn blue","Weiter ▶"); w.onclick=next; box.appendChild(w); if(s&&ST.settings.autoread==="an") setTimeout(()=>{ if(RUN&&RUN.task===t&&w.isConnected) speakSeq(solutionSpeech(q,solutionParts(q))); },600); setTimeout(()=>{ try{ (s||w).scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} },50); };
     const S={miss:0, done:false,
       bad(rev){ if(S.done) return; S.miss++; A.miss++; SFX.bad(); vibrate([50,30,50]); const mx=missMax(q), cls=missClass(S.miss,true); card.classList.remove("shake","tm1","tm2","tm3"); void card.offsetWidth; card.classList.add("shake","t"+cls); host.querySelectorAll(".opt.wrong:not(.w1):not(.w2):not(.w3)").forEach(x=>x.classList.add("w"+Math.min(S.miss,3)));

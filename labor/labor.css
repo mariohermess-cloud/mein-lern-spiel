@@ -148,3 +148,5 @@ body:has(.tabs) #app{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.berl{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.werte.n4{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:420px){.werte{gap:6px}.werte.n2,.werte.n4{grid-template-columns:repeat(2,1fr)}.werte div{padding:8px 9px}.werte b{font-size:.98rem}.werte small{font-size:.8rem}}
 @media(min-width:700px) and (min-height:500px){.berl .kb{min-height:180px}}
+/* Einmalige Erklärung zu Kelvin über der Frage */
+.kelvin{display:flex;align-items:center;gap:14px;margin:10px 0 14px;padding:12px;border-radius:10px;background:var(--pan2)}.kelvin svg{flex:0 0 auto;width:92px;padding:4px;border-radius:8px;background:#fff}.kelvin p{margin:.2em 0 0}
