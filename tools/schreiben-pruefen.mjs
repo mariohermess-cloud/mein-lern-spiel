@@ -1,0 +1,10 @@
+/* Prüft die Schreibvorlagen und die Erkennung im Browser: node tools/schreiben-pruefen.mjs
+   1) Richtig, aber krumm geschriebene Zeichen werden angenommen. 2) Andere Zeichen und Gekritzel werden abgelehnt. */
+import {createRequire} from 'module'; import fs from 'fs'; const {chromium}=createRequire(import.meta.url)('playwright');
+const lies=f=>fs.readFileSync(new URL('../schule/'+f,import.meta.url),'utf8'), b=await chromium.launch(), p=await b.newPage(); await p.setContent('<body></body>'); await p.addScriptTag({content:lies('schrift.js')+';'+lies('schreiben.js')+';window.T={schVorlage,schPasst,SCHRIFT}'});
+const r=await p.evaluate(()=>{ let s=7; const Z=()=>(s=(s*16807)%2147483647)/2147483647, aus=[]; const krumm=(P,st)=>{ const a=Z()*6,b=Z()*6,dx=(Z()-.5)*20,dy=(Z()-.5)*10,g=.9+Z()*.2; return P.map(([x,y],i)=>[x*g+dx+Math.sin(i/7+a)*st,y*g+dy+Math.cos(i/6+b)*st]); };
+  const K=Object.keys(SCHRIFT.druck), V=Object.fromEntries(K.map(k=>[k,schVorlage({k})])); let ok=0,n=0; for(const k of K) for(const v of V[k].S) for(let i=0;i<20;i++){ n++; if(schPasst(krumm(v.p,3.5),v)===1) ok++; else aus.push(k); }
+  const ganz=(A,B)=>{ if(A.S.length!==B.S.length) return false; const off=new Set(B.S.keys()); for(const a of A.S){ let f=-1; for(const j of off) if(schPasst(a.p,B.S[j])===1){ f=j; break; } if(f<0) return false; off.delete(f); } return true; };
+  const verw=[]; for(const a of K) for(const b of K) if(a!==b&&ganz(V[a],V[b])) verw.push(a+"→"+b); let krit=0; for(const k of K){ const v=V[k].S[0]; if(v.punkt) continue; for(let i=0;i<20;i++){ const L=[[Z()*60,Z()*100]]; for(let j=0;j<14;j++) L.push([Z()*60,Z()*100]); if(schPasst(L,v)===1) krit++; } }
+  return {n,ok,schwach:[...new Set(aus)].map(k=>k+":"+aus.filter(x=>x===k).length).join(" "),verw:verw.join(" "),krit}; });
+console.log(`Richtig geschrieben: ${r.ok} von ${r.n} Strichen angenommen. Abgelehnt bei: ${r.schwach||"-"}`); console.log(`Für ein anderes Zeichen gehalten: ${r.verw||"-"}`); console.log(`Gekritzel angenommen: ${r.krit}`); await b.close(); process.exit(r.ok/r.n<.97||r.krit?1:0);

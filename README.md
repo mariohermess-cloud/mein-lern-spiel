@@ -154,6 +154,13 @@ Lizenz: MIT.
   Gespeichert wird erst, wenn ein Erwachsener bestätigt. Die Modelle (rund 13 MB, dazu das Rechenprogramm aus `tts/ort/`) lädt das Gerät beim ersten Foto.
 - Karten-Datei: `{"lernzoo":"karten","d":[{"t":"Titel","l":"fr","c":[["le chat","die Katze","Le chat dort."]]}]}`
 
+### Schreiben mit dem Finger (`schule/schreiben.js`, `schule/schrift.js`)
+
+- Seite „Schreiben“ unter „Lernen“: kleine und große Buchstaben, Zahlen, Muster zum Lockern und Wörter (auch der eigene Name). Ablauf: zusehen, nachspuren, allein schreiben.
+  Stand in `P.schr` (1 nachgespurt, 2 allein, 3 sitzt an einem zweiten Tag). In Klasse 1 und 2 kommt „Buchstaben schreiben“ auch in der Tagesrunde vor (Aufgabenart `schreib`).
+- `schrift.js`: eigene Vorlagen als Mittellinien, Strich für Strich in Schreibrichtung, ohne fremde Schrift. `schBrett()` ist das Schreibfeld; mit Stift darf die Hand aufliegen.
+- Prüfen: `node tools/schreiben-pruefen.mjs`. Bekannte Grenze: Formen, die sich nur in der Breite unterscheiden (0 und O, l und I), hält die Erkennung für gleich.
+
 ### Klavier stimmen (`stimmen/`)
 
 Eigene Seite für Erwachsene, erreichbar aus dem Elternbereich oder direkt unter `stimmen/`. Ablauf: ansehen, messen, Weg wählen, Werkzeug und Griff, stimmen, nachmessen.
