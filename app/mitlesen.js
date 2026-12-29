@@ -10,7 +10,7 @@ const ML=(()=>{
   /* ---------- Rechnen, ohne Seite (tools/mitlesen-pruefen.mjs) ---------- */
   const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u00ad]/g,"").replace(/ß/g,"ss").replace(/œ/g,"oe").replace(/[’‘]/g,"'");
   /* Wörter, Zahlen und Rechenzeichen mit Stelle im Text; p: Satzzeichen danach (0 keins, 1 Komma, 2 Satzende) */
-  const WORT=/\d+(?:[.,]\d+)*|[\p{L}\p{M}\u00ad]+(?:['’‘\-][\p{L}\p{M}\u00ad]+)*['’‘]?|_+|[+=<>×÷·:%€°□…−]/gu;
+  const WORT=/\d+(?:[.,]\d+)*|\p{L}[\p{L}\p{M}\u00ad]*(?:['’‘\-][\p{L}\p{M}\u00ad]+)*['’‘]?|_+|[+=<>×÷·:%€°□…−]/gu;
   function woerter(t){ t=String(t); const L=[...t.matchAll(WORT)].map(m=>({a:m.index,b:m.index+m[0].length,t:m[0],n:norm(m[0]),p:0})).filter(w=>w.t!==":"&&w.t!=="…"||/\d\s*$/.test(t.slice(0,w.a))&&/^\s*\d/.test(t.slice(w.b))); L.forEach((w,i)=>{ const z=t.slice(w.b,i+1<L.length?L[i+1].a:t.length); w.p=/[.!?…:]/.test(z)?2:/[,;–()]/.test(z)?1:0; }); return L; }
   /* Lautstärke in Schritten von 10 ms */
   function huelle(x,rate){ const h=Math.round(rate/100), n=Math.floor(x.length/h), e=new Float32Array(n); for(let i=0;i<n;i++){ let s=0; for(let k=i*h;k<(i+1)*h;k++) s+=x[k]*x[k]; e[i]=Math.sqrt(s/h); } return e; }
@@ -24,15 +24,16 @@ const ML=(()=>{
         const c=K[v][h]+Math.pow(ist-soll,2)/(.02+soll*.05)+weg+ohne+(j===m-1?0:p===2?0:p===1?.05:.35+d*1.5); if(c<K[j][i]){ K[j][i]=c; Z[j][i]=[v,h]; } } }
     const T=new Array(n); let j=m-1,i=n; if(K[j][i]>=1e9) return null; while(j>0){ const [v,h]=Z[j][i], a=Q[v][1], b=Q[j][0], q=(b-a)/(S[i]-S[h]); for(let k=h;k<i;k++) T[k]=a+(S[k]-S[h])*q; j=v; i=h; }
     return T; }
-  const gewicht=t=>{ const s=t.replace(/[^\p{L}\p{N}]/gu,""); return s.length?1.6+s.length:.4; };
+  const gewicht=t=>{ const s=t.replace(/[^\p{L}\p{N}]/gu,""); return s.length?1.6+s.length:/[+=<>×÷·:%€°−]/.test(t)?6:.4; };
   /* Anders gesprochen als geschrieben? Nur Zahlen, Zeichen, Einheiten und Lücken, sonst lieber keine Marke als eine falsche */
   const passt=(W,D)=>D.length<=4&&W.length<=8&&D.every(d=>/^(\d.*|[^\p{L}\d]+|k|min|h|s|t|k?g|m?l|[cmk]?m|ct)$/u.test(d.n))&&D.some(d=>/_|□|…/.test(d.n))===W.some(w=>/^(lucke|und)$/.test(w.n))&&!(W.some(w=>/^\d/.test(w.n))&&D.some(d=>/^\d/.test(d.n))&&!W.some(w=>/^(vor|nach|halb|viertel|uhr)$/.test(w.n)));
+  const ZEICHENWORT=/^(geteilt|durch|mal|plus|minus|gleich|lucke|kelvin|euro|cent|prozent|grad)$/;   // stehen meist als Zeichen da, zählen beim Suchen nicht als fehlend
   /* Gesprochene Wörter W den sichtbaren D zuordnen: die Stelle auf der Seite, an der die meisten Wörter in derselben Reihenfolge stehen.
      Ergebnis je Wort [von,bis] in D oder null. „geteilt durch“ gehört zum Zeichen „:“, „fünf vor zwei“ zur Uhrzeit „1:55“. */
   function zuordnen(W,D){ const n=W.length,m=D.length, wert=(a,b)=>a.n===b.n?1+Math.min(5,a.n.length)*.4:a.n.length>4&&b.n.length>4&&(a.n.startsWith(b.n)||b.n.startsWith(a.n))?1:-1.2; if(!n||!m) return null;
     const B=m+1, K=new Float32Array((n+1)*B), R=new Uint8Array((n+1)*B); let top=0, ti=0, tj=0; for(let i=1;i<=n;i++) for(let j=1;j<=m;j++){ const d=K[(i-1)*B+j-1]+wert(W[i-1],D[j-1]), o=K[(i-1)*B+j]-.4, l=K[i*B+j-1]-.4-(D[j-1].br?.5:0); let v=0,r=0; if(d>v){ v=d; r=1; } if(o>v){ v=o; r=2; } if(l>v){ v=l; r=3; } K[i*B+j]=v; R[i*B+j]=r; if(v>top+1e-4){ top=v; ti=i; tj=j; } }
     const paar=new Array(n).fill(-1); let i=ti,j=tj,da=0; while(i>0&&j>0&&R[i*B+j]){ const r=R[i*B+j]; if(r===1){ i--; j--; if(wert(W[i],D[j])>0){ paar[i]=j; da+=gewicht(W[i].t); } } else if(r===2) i--; else j--; }
-    const alle=W.reduce((a,w)=>a+gewicht(w.t),0); if(da<alle*(n<3?.8:.5)) return null;
+    const alle=W.reduce((a,w,k)=>a+(paar[k]<0&&ZEICHENWORT.test(w.n)?0:gewicht(w.t)),0); if(da<alle*(n<3?.8:.5)) return null;
     const Z=new Array(n).fill(null); for(let a=0;a<n;a++) if(paar[a]>=0) Z[a]=[paar[a],paar[a]];
     /* Lücken zwischen zwei sicheren Wörtern, dazu Anfang und Ende in derselben Zeile */
     for(let a=0;a<n;a++) if(!Z[a]){ let b=a; while(b<n&&!Z[b]) b++; const vor=a?Z[a-1][1]:-1, nach=b<n?Z[b][0]:-1; let v=vor+1, h=nach-1; if(a&&b===n){ h=vor; while(h+1<m&&!D[h+1].br&&h-vor<b-a) h++; } else if(!a){ v=nach; while(v>0&&!D[v].br&&nach-v<b) v--; } if(v<=h&&passt(W.slice(a,b),D.slice(v,h+1))) for(let k=a;k<b;k++) Z[k]=b-a===h-v+1?[v+k-a,v+k-a]:[v,h]; for(let k=a;k<b;k++) if(!Z[k]) Z[k]=0; a=b-1; }

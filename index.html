@@ -5339,7 +5339,7 @@ function havPlay(list, gen, fetcher){
     const a=havAudio(); a.onended=()=>{ if(gen!==HAV.gen) return; i++; next(); }; a.onerror=()=>{ a.onerror=null; fallback(); };
     a.src=url; const r=havRate(list[i][1]); a.defaultPlaybackRate=r; a.playbackRate=r;
     const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{ if(gen===HAV.gen && a.paused) fallback(); });
-    const [tx,lang,T,o]=list[i], j=i; if(T) ML.ton(a,url,T,o||0,tx.length,()=>gen===HAV.gen&&i===j,w=>lvText(w,lvFam(lang))); };
+    const [tx,lang,T,o]=list[i], j=i; if(T) ML.ton(a,url,T,o||0,tx.length,()=>gen===HAV.gen&&i===j,w=>{ const f=lvFam(lang), u=LV_UNITS[f][w]; return u?u[1]:lvText(w,f); }); };
   next(); }
 /* Texte schon im Hintergrund holen (z. B. die nächsten Aufgaben) */
 function havPrefetch(segs, prio){ if(!voiceOn() || ST.settings.sound!=="an") return; let list=prepSegs(segs); if(!havOn()) list=lvSplit(list); list.forEach(([tx,lang],k)=>voiceFetch(tx,lang,Math.max(0,(prio||0)-k*.01)).catch(()=>{})); }
