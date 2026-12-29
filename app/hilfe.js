@@ -3,7 +3,7 @@
    Neue Seite: hier einen Eintrag ergänzen und pageHead(titel, schluessel) benutzen. */
 const HILFE={
   home:["So geht dein Tag",[["▶️","Tippe auf den großen Knopf. Dann startet deine Tagesrunde."],["🍎","Kümmere dich um dein Tier: füttern, spielen, pflegen."],["🎁","Danach wartet eine Schatzkiste bei „Belohnungen“."]]],
-  rew:["Was ist was?",[["🪙","Münzen gibt es fürs Lernen. Damit baust du Gehege und öffnest neue Spiele."],["⚡","Erfahrung zeigt, wie viel du schon geschafft hast. Sie wird nie weniger."],["🎫","Mit genug Erfahrung bekommst du einen Gutschein. Den löst du bei Mama oder Papa ein."],["🎟️","Ein Ticket ist ein Mini-Spiel. Jede Tagesrunde schenkt dir eins."],["🍎","Futter und 🦴 Leckerli sind für dein Tier."]]],
+  rew:["Was ist was?",[["🪙","Münzen gibt es fürs Lernen. Damit baust du Gehege und öffnest neue Spiele."],["⚡","Erfahrung zeigt, wie viel du schon geschafft hast. Sie wird nie weniger."],["🎫","Mit genug Erfahrung bekommst du einen Gutschein. Den löst du bei Mama oder Papa ein."],["🎟️","Ein Ticket ist ein Mini-Spiel. Jede Tagesrunde schenkt dir drei, jede Übungsrunde eins."],["🍎","Futter und 🦴 Leckerli sind für dein Tier."]]],
   alltag:["Zu Hause helfen",[["👆","Tippe an, was du heute zu Hause geschafft hast."],["👪","Mama oder Papa bestätigen es."],["🦴","Dann bekommt dein Tier ein Leckerli und du 3 Münzen."]]],
   kal:["Dein Kalender",[["⭐","Gelbe Tage hast du schon geschafft."],["👆","Tippe auf einen Tag, um ihn nachzuholen oder vorzuarbeiten."],["👑","Am Freitag wartet ein Boss mit Aufgaben aus der ganzen Woche."]]],
   path:["So übst du",[["📖","Unter „Lernen“ findest du alle Fächer, Karten und mehr."],["👉","Dein Tier steht bei der Übung, die jetzt gut für dich ist. Tippe darauf."],["⭐","Wird ein Kreis golden, dann kannst du das richtig gut."]]],
@@ -12,7 +12,7 @@ const HILFE={
   zoo:["Dein Zoo",[["🏗️","Baue mit Münzen ein Gehege. Deine Tiere ziehen von allein ein."],["▶️","Tippe auf „Besuchen“. Dann kannst du deine Tiere in 3D sehen und füttern."],["🎟️","Jeden Tag bringen die Besucher dir Münzen."]]],
   pet:["Dein Tier",[["🍎","Dein Tier möchte fressen, spielen und sauber sein."],["🧠","Es lernt alles mit, was du lernst, und wird dabei groß."],["💛","Ihm passiert nie etwas, auch wenn du mal keine Zeit hast."]]],
   album:["Deine Sammlung",[["📒","Für jede neue Tagesrunde kommt ein Tier in dein Album."],["👆","Tippe ein Tier an, dann erzählt es dir etwas."],["👕","Bei „Verkleiden“ kaufst du Hüte für dein Bild."]]],
-  games:["So spielst du",[["🎟️","Ein Mini-Spiel kostet ein Ticket."],["▶️","Tickets bekommst du für Tagesrunden."],["🔓","Mit Münzen öffnest du neue Spiele. Sie gehören dir dann für immer."]]]
+  games:["So spielst du",[["🎟️","Ein Mini-Spiel kostet ein Ticket."],["▶️","Eine Tagesrunde bringt drei Tickets, eine Übungsrunde eins."],["🔓","Mit Münzen öffnest du neue Spiele. Sie gehören dir dann für immer."]]]
 };
 /* Hilfetexte in der im Elternbereich gewählten Sprache. „Deutsch“ schaltet einen offenen Text um. */
 let HDE=false;

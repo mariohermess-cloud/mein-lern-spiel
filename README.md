@@ -21,7 +21,7 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch, **Fürs Leben** und **De
 - **Schwierigkeit passt sich an**: Klasse + Zeitpunkt im Schuljahr + wie gut die Fertigkeit zuletzt klappte.
   Falsch gelöste Aufgaben kommen als Wiederholung zurück.
 - **Motivation**: Serie (🔥), Münzen, Tier-Album (85 Tiere mit Fakten), Verkleiden, 24 Mini-Spiele
-  (je Tagesrunde ein Ticket), Freitags-Boss.
+  (je Tagesrunde drei Tickets, je Übungsrunde eins), Freitags-Boss.
 - **Mini-Spiele freischalten**: Neue Kinder starten mit 5 Spielen, die anderen schalten sie einmalig mit Münzen frei (40 bis 80 🪙,
   ein Ticket gibt es dazu). Ältere Spielstände behalten alle Spiele, die sie schon hatten. Eltern können alles öffnen.
 - **Malspiele** (Ordner `malen/`): „Malen nach Zahlen“ (14 Tiere; ab Klasse 2 steht am Farbtopf eine Rechenaufgabe, das Ergebnis
@@ -318,10 +318,17 @@ Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Them
 
 ### Dranbleiben ohne Handysucht (`schule/pause.js`)
 
-- **Feierabend**: 30 Minuten am Tag in Klasse 1 und 2, sonst 45, im Elternbereich änderbar. Eine angefangene Runde darf fertig werden,
-  Eltern können um 15 Minuten verlängern. Nach 20 Minuten am Stück kommt eine Augenpause.
+- **Feierabend**: 45 Minuten am Tag bis Klasse 2, danach 75 (Lernen und Spielen zusammen), im Elternbereich änderbar. Eine angefangene Runde darf fertig werden,
+  Eltern können um 15 Minuten verlängern. Nach 30 Minuten am Stück kommt eine Augenpause.
 - **Fokuszeit** belohnt das Weglegen des Handys. **Mein Vorsatz** ist eine einzige kleine Gewohnheit mit festem Zeitpunkt.
 - Die Serie hat Ruhetage (zwei pro Woche). Es gibt keine Benachrichtigungen.
+
+### Spiel-Tickets (`index.html`, vor `earn`)
+
+- Mengen stehen in `TICKETS`: Tagesrunde und Freitags-Boss 3, Übungsrunde, Schul-Paket, Prüfung und Karteikarten (ab 5) 1. Dazu Tickets aus Schatzkiste,
+  Wochen-Aufgabe, Geschenk des Begleittiers und beim Freischalten eines Spiels.
+- Tickets nur mit `ticketPlus(P, n)` und `ticketMinus(P)` ändern, nie `P.tickets` direkt. Jedes Gerät führt in `P.tk` sein eigenes Konto, darum geht beim
+  Abgleich nichts verloren und nichts kommt doppelt. Prüfung: `tools/tickets-pruefen.mjs`.
 
 ### Kein Tier doppelt
 

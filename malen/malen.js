@@ -75,8 +75,8 @@ function gallery(k){ const K=KIND[k]; const {c}=frame(k,K.title); c.innerHTML='<
         if(A&&A.d) return look(k,id,lv); if(A) return paint(k,id,lv); fresh(k,id,lv); }; g.appendChild(b); });
     c.appendChild(g); c.appendChild(el("p","hint","Ein neues Bild kostet ein 🎟️. Weitermalen kostet nichts.")); },
   ()=>{ if(!document.body.contains(c)) return; c.innerHTML='<p>Die Bilder konnten nicht geholt werden. Bist du mit dem Internet verbunden?</p>'; const b=el("button","bigbtn blue","🔄 Nochmal versuchen"); b.onclick=()=>gallery(k); c.appendChild(b); }); }
-function fresh(k,id,lv){ const P=prof(); if(!(P.tickets>0)){ toast("Dafür brauchst du ein 🎟️. Schaffe zuerst eine Tagesrunde!",2600); return; }
-  const L=KIND[k].data()[id].l[lv-1], key=k+":"+id+":"+lv, old=(P.art||{})[key]; P.tickets--; P.art=P.art||{}; P.art[key]={f:(k==="z"?"0":".").repeat(count(k,L)), t:Date.now(), n:((old&&old.n)||0)+1}; save(); refreshBadge(); paint(k,id,lv); }
+function fresh(k,id,lv){ const P=prof(); if(!(P.tickets>0)){ toast("Dafür brauchst du ein 🎟️. Du bekommst es fürs Lernen.",2600); return; }
+  const L=KIND[k].data()[id].l[lv-1], key=k+":"+id+":"+lv, old=(P.art||{})[key]; ticketMinus(P); P.art=P.art||{}; P.art[key]={f:(k==="z"?"0":".").repeat(count(k,L)), t:Date.now(), n:((old&&old.n)||0)+1}; save(); refreshBadge(); paint(k,id,lv); }
 function look(k,id,lv,neu){ const D=KIND[k].data()[id], L=D.l[lv-1], P=prof(), A=artOf(P,k,id,lv,L); const {c}=frame(k,`${D.e} ${esc(D.n)}`,()=>gallery(k)); c.classList.add("summary");
   c.innerHTML=(neu?`<h2>Toll gemalt! 🎉</h2>`:"")+`<div class="malb" style="margin:0 auto">${picSvg(k,L,fillOf(k,L,A&&A.f),"fertig")}</div>`+(neu?`<p class="midtxt">🪙 +${neu} Münzen</p>`:"");
   const a=el("button","bigbtn green","🖼️ Nächstes Bild aussuchen"); a.onclick=()=>gallery(k); c.appendChild(a);

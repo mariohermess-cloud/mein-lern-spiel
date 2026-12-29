@@ -31,10 +31,10 @@ function start(id){ const D=DEF[id], P=prof(), F=rahmen(id), {c,info}=F, L=lv(P,
   if(!start.still&&ST.settings.autoread==="an") speak(D.regel); start.still=0; }
 /* Runde beginnen: Tageszeit prüfen, Ticket nehmen, Spiel starten */
 function los(id,was){ const P=prof(), D=DEF[id]; if(typeof zeitUm==="function"&&zeitUm(P)) return feierabend(P);
-  if(!(P.tickets>0)){ toast("Dafür brauchst du ein 🎟️. Schaffe zuerst eine Tagesrunde!",2600); return; }
+  if(!(P.tickets>0)){ toast("Dafür brauchst du ein 🎟️. Du bekommst es fürs Lernen.",2600); return; }
   if(D.dreiD&&!(webglOk()&&load3D())){ toast("Dieses Gerät kann das 3D-Spiel leider nicht zeigen.",3000); return; }
-  P.tickets--; save(); refreshBadge(); stopSpeech(); const F=rahmen(id,()=>start(id)); D.spiel(F,lv(P,id),was); }
-function zurueckgeben(id){ const P=prof(); P.tickets=(P.tickets||0)+1; save(); refreshBadge(); toast("Das Tier konnte nicht geholt werden. Du bekommst dein 🎟️ zurück.",3200); start.still=1; start(id); }
+  ticketMinus(P); save(); refreshBadge(); stopSpeech(); const F=rahmen(id,()=>start(id)); D.spiel(F,lv(P,id),was); }
+function zurueckgeben(id){ const P=prof(); ticketPlus(P); save(); refreshBadge(); toast("Das Tier konnte nicht geholt werden. Du bekommst dein 🎟️ zurück.",3200); start.still=1; start(id); }
 /* Ende einer Runde. o={titel, text, bild, sterne 1–3, wert, coins, sag, was} */
 function ende(id,o){ const P=prof(), S=stand(P,id); S.n++; const neu=o.wert!=null&&o.wert>(S.b||0); if(neu) S.b=o.wert; earn(P,o.coins); ensureRewards(P).st.mini++; petNote(P,"spiel",1,10); save(); setTimeout(()=>checkBadges(prof()),900); SFX.win(); confetti(20);
   const {c,info}=rahmen(id); info.textContent="🪙 "+P.coins; c.classList.add("summary"); c.innerHTML=`<h2>${neu&&S.n>1?"Neuer Rekord! 🏆":o.titel}</h2>${o.bild?`<img class="spbild" src="${o.bild}" alt="">`:""}${o.sterne?`<div class="spsterne" role="img" aria-label="${o.sterne} von 3 Sternen">${[1,2,3].map(i=>i<=o.sterne?"⭐":"<i>⭐</i>").join("")}</div>`:""}<p class="midtxt">${o.text}</p><p>🪙 +${o.coins} Münzen</p>`;

@@ -7774,7 +7774,7 @@ function finishRound(){
   if(c.mode==="boss") P.st.boss++; else if(!skl){ P.st.rounds++; P.wk.rounds++; if(stars===3) P.st.perfect++; } if(!skl) P.food=(P.food||0)+2;
   const haStar=c.mode==="day" && !prev.stars && P.haStar!==today; if(haStar) P.haStar=today;
   const petBox=(c.mode==="start"?placeDone(P,c):"")+petRoundEnd(P,c,firstToday); const lvAfter=levelOf(P);
-  if(!skl) P.tickets=(P.tickets||0)+1;
+  const tkn=skl?TICKETS.ueben:TICKETS.runde; ticketPlus(P,tkn);
   // neues Tier fürs Album
   let newA=null, gold=false, besuch=null; if(!skl && (!prev.stars || c.mode==="boss")){ const heute=c.mode!=="boss"&&c.date===today&&P.tt&&P.tt.d===today?P.tt.e:null; newA=tierGeben(P,heute); P.gold=P.gold||{};
     if(c.mode==="boss"){ if(newA) gold=true; else { const og=ANIMALS.filter(a=>P.album[a.e]&&!P.gold[a.e]); if(og.length){ besuch=RNDG.pick(og); gold=true; } } if(gold) P.gold[(newA||besuch).e]=1; }
@@ -7793,7 +7793,7 @@ function finishRound(){
     <p><b>${ok} von ${n}</b> sofort richtig${fewMiss?` · ${fewMiss} nach kleinem Fehler geschafft`:""}${shown?` · ${shown} mit Lösungsweg`:""} · ${Math.max(1,Math.round(ms/60000))} Min.</p></div>
    ${schMsg}${pk?`<p style="margin:0 0 12px"><b>🎒 ${esc(pk.t)}:</b> ${packLine(P,pk)}</p>`:""}
    ${skl&&SKI[c.skill]&&!c.pk&&!c.exam?`<p style="margin:0 0 12px"><b>${SUBJ[SKI[c.skill].sub].e} ${esc(SKI[c.skill].name)}:</b> ${({sicher:"sitzt jetzt sicher. Stark!",uebt:"du wirst immer besser. Noch ein paar Runden, dann sitzt es.",schwach:"das üben wir weiter. Jede Runde hilft.",neu:"ein guter Anfang!"})[sm.st]}</p>`:""}
-   <div class="rewtiles">${rt("c1","🪙","+"+(c.coins+bonus),"Münzen")}${firstToday&&streak>1?rt("c2","🔥",streak,"Tage in Folge"):""}${skl?"":rt("c3","🎟️","+1","Spiel-Ticket")+rt("c4","🍎","+2","Futter")}</div>
+   <div class="rewtiles">${rt("c1","🪙","+"+(c.coins+bonus),"Münzen")}${firstToday&&streak>1?rt("c2","🔥",streak,"Tage in Folge"):""}${rt("c3","🎟️","+"+tkn,tkn===1?"Spiel-Ticket":"Spiel-Tickets")}${skl?"":rt("c4","🍎","+2","Futter")}</div>
    ${lvAfter.lv>lvBefore?`<div class="card levelup"><div style="font-size:2.6rem">${lvAfter.e}</div><b>Level ${lvAfter.lv}! Du bist jetzt „${lvAfter.name}“.</b></div>`:""}
 `;
   if(newA){ box.innerHTML+=`<div class="newbox${gold?" gold":""}"><div class="hint">${gold?"Goldenes Tier":"Neues Tier"} für dein Album!</div><div class="newanimal">${tierBild(newA.e)}</div><h3>${newA.n}</h3><p>${newA.f}</p></div>`; setTimeout(()=>speak("Neues Tier: "+newA.n+". "+newA.f),600); }
@@ -7991,6 +7991,17 @@ function ensureRewards(P){ if(!P) return P;
   if(P.haName==null){ const n=(P.name||"").trim().toLowerCase(); P.haName=haPeople().includes(n)?n:""; }
   return P; }
 /* alle Münzgewinne laufen hierüber: zählt auch Erfahrung (XP) und Wochenwert */
+/* ---- Spiel-Tickets ----
+   So viele gibt es: je Tagesrunde und Freitags-Boss drei, je Übungsrunde (auch Schul-Paket, Prüfung und ab 5 Karteikarten) eins.
+   Jedes Gerät zählt für sich, was es vergeben und verbraucht hat: P.tk={Gerät:[bekommen,verbraucht]}. So kann der Abgleich beides zusammenzählen,
+   ohne dass Tickets verschwinden oder doppelt kommen. P.tickets ist nur die Summe zum Anzeigen: nie direkt ändern, immer ticketPlus und ticketMinus nehmen. */
+const TICKETS={runde:3, ueben:1};
+function ticketKonto(P){ if(!P.tk) P.tk={0:[P.tickets||0,0]}; const d=ST.dev||(ST.dev=Math.random().toString(36).slice(2,8)); return P.tk[d]||(P.tk[d]=[0,0]); }
+function ticketSumme(P){ return P.tickets=Math.max(0,Object.values(P.tk).reduce((s,[a,b])=>s+a-b,0)); }
+function ticketPlus(P,n){ ticketKonto(P)[0]+=n==null?1:n; return ticketSumme(P); }
+function ticketMinus(P){ ticketKonto(P)[1]++; return ticketSumme(P); }
+/* Hat nur ein Stand schon ein Konto, gilt dieses. Wurde dasselbe Ticket auf zwei Geräten verspielt, fängt das Kind bei 0 an und nicht mit Schulden. */
+function ticketMerge(L,Rm){ if(!L.tk&&!Rm.tk) return {}; const tk={}; [L.tk,Rm.tk].forEach(K=>Object.entries(K||{}).forEach(([d,[a,b]])=>{ const o=tk[d]||[0,0]; tk[d]=[Math.max(o[0],a),Math.max(o[1],b)]; })); const o={tk}, s=Object.values(tk).reduce((x,[a,b])=>x+a-b,0); if(s<0) ticketKonto(o)[0]-=s; ticketSumme(o); return o; }
 function earn(P, n){ if(!n) return; ensureRewards(P); P.coins=(P.coins||0)+n; P.xp=(P.xp||0)+n; P.wk.xp+=n; }
 
 /* ---------- Abzeichen ---------- */
@@ -8052,7 +8063,7 @@ function chestReady(P){ return (P.played||[]).includes(todayStr()) && P.chest!==
 function openChest(P){ if(!chestReady(P)) return null; P.chest=todayStr(); P.st.chests++; const r=RNDG();
   let res; if(r<.5){ const n=RNDG.int(5,15); earn(P,n); res=`🪙 ${n} Münzen`; }
   else if(r<.7){ const n=RNDG.int(16,30); earn(P,n); res=`💰 ${n} Münzen – Glückstreffer!`; }
-  else if(r<.85){ P.tickets=(P.tickets||0)+1; res="🎟️ ein Spiel-Ticket"; }
+  else if(r<.85){ ticketPlus(P); res="🎟️ ein Spiel-Ticket"; }
   else if(r<.95){ P.food+=3; res="🍎 3× Futter für dein Tier"; }
   else { const a=tierGeben(P); if(a) res=`${a.e} ein neues Tier: ${a.n}!`; else { earn(P,30); res="💰 30 Münzen – Glückstreffer!"; } }
   save(); checkBadges(P); return res; }
@@ -8075,7 +8086,7 @@ function quests(P){ ensureRewards(P); const wk=weekKey();
   if(!P.q || P.q.wk!==wk){ const R=makeRng(hashStr(P.id+wk)); const pick=R.sample(QUEST_T,3);
     P.q={wk, list:pick.map(t=>({id:t[0], n:R.pick(t[2]), base:t[3](P), done:false, coins:R.int(20,35)}))}; save(); }
   return P.q.list.map(q=>{ const t=QUEST_T.find(x=>x[0]===q.id); const have=Math.max(0,t[3](P)-q.base); return Object.assign({txt:t[1].replace("{n}",q.n), have:Math.min(have,q.n), ok:have>=q.n}, q); }); }
-function claimQuest(P, i){ const q=P.q.list[i]; const s=quests(P)[i]; if(!s.ok || q.done) return; q.done=true; earn(P,q.coins); P.tickets=(P.tickets||0)+1; P.st.quests++; save(); checkBadges(P); toast(`🗒️ Wochen-Aufgabe geschafft! +${q.coins} 🪙 +1 🎟️`,2600); SFX.win&&SFX.win(); }
+function claimQuest(P, i){ const q=P.q.list[i]; const s=quests(P)[i]; if(!s.ok || q.done) return; q.done=true; earn(P,q.coins); ticketPlus(P); P.st.quests++; save(); checkBadges(P); toast(`🗒️ Wochen-Aufgabe geschafft! +${q.coins} 🪙 +1 🎟️`,2600); SFX.win&&SFX.win(); }
 
 /* ---------- Eigener Zoo ---------- */
 const HABITATS=[
@@ -8188,7 +8199,7 @@ function petLearn(P,t,miss,solved,it){ const p=petOf(P); if(!p) return; const w=
   const stg1=petStage(p); if(stg1!==stg0){ petLog(p,`Ich bin gewachsen! Jetzt bin ich: ${stg1[1]}.`); setTimeout(()=>{ toast(`${stg1[2]} ${p.name} ist gewachsen: ${stg1[1]}!`,3500); confetti(12); },2400); } }
 function petGift(P){ const p=P.pet, r=Math.random(); const missing=FINDS.filter(f=>!p.finds.includes(f));
   if(r<.5&&missing.length){ const f=missing[Math.floor(Math.random()*missing.length)]; p.finds.push(f); return `${p.name} hat ein Fundstück für dich: ${f}`; }
-  if(r<.75){ P.tickets=(P.tickets||0)+1; return "Geschenk: 🎟️ ein Spiel-Ticket"; } const n=8+Math.floor(Math.random()*8); earn(P,n); return `Geschenk: ${n} 🪙`; }
+  if(r<.75){ ticketPlus(P); return "Geschenk: 🎟️ ein Spiel-Ticket"; } const n=8+Math.floor(Math.random()*8); earn(P,n); return `Geschenk: ${n} 🪙`; }
 const PET_OK=["Das merke ich mir!","Juhu, wieder was gelernt!","Du erklärst das super!","Wir werden immer klüger!","Genau so!","Ich bin stolz auf dich!"];
 const PET_TRY=["Kein Problem, ich überlege mit.","Fehler helfen beim Lernen.","Schau nochmal ganz in Ruhe.","Du schaffst das, ich glaube an dich!"];
 const PET_GRIT=["Du hast nicht aufgegeben. Das macht mich stolz!","Dranbleiben lohnt sich, siehst du?","Erst knifflig, dann geschafft. Stark!"];
@@ -9308,7 +9319,7 @@ function albumCard(a){ const z=ZINFO[a.e], ov=el("div","overlay"), c=el("div","c
 /* ---- Shop / Avatar ---- */
 const SHOP=[["🎩","Zylinder",30],["🧢","Kappe",25],["👑","Krone",120],["🕶️","Sonnenbrille",40],["🎀","Schleife",25],["🎓","Doktorhut",80],["🌸","Blume",20],["⭐","Stern",50],["🎧","Kopfhörer",60],["🪖","Helm",45],["🌈","Regenbogen",90],["🦋","Schmetterling",35],["🍀","Kleeblatt",30],["🎉","Party",40],["🧙","Zauberhut",100],["🌟","Glitzerstern",150]];
 /* ================================================================
-   12) MINI-SPIELE (kosten je 1 Ticket aus einer Tagesrunde; einmalig mit Münzen freischalten)
+   12) MINI-SPIELE (kosten je 1 Ticket; einmalig mit Münzen freischalten)
    ================================================================ */
 const GAMES=[{id:"memory",n:"Tier-Paare",e:"🧠",c:"#2F6DB3"},{id:"whack",n:"Futter-Jagd",e:"🥕",c:"#C25B1E"},{id:"numbers",n:"Zahlen-Sprint",e:"🔢",c:"#2E7D4F"},{id:"bubbles",n:"Blasen-Rechnen",e:"🫧",c:"#8E4A9E"}];
 /* Preis in Münzen und ein Satz für die Freischalt-Karte. Ein neues Spiel ohne Eintrag hier ist einfach offen. */
@@ -9459,7 +9470,7 @@ function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.u
   out.mini=Object.assign({}, L.mini||{}); Object.entries(Rm.mini||{}).forEach(([k,v])=>{ out.mini[k]=out.mini[k]==null?v:(k==="whack"||k==="bubbles"?Math.max(out.mini[k],v):Math.min(out.mini[k],v)); });
   out.games=uniq(gamesOf(L).concat(gamesOf(Rm))); out.malPics=uniq((L.malPics||[]).concat(Rm.malPics||[]));
   Object.assign(out, kkMerge(L,Rm)); out.schr=Object.assign({},L.schr); Object.entries(Rm.schr||{}).forEach(([k,v])=>{ const o=out.schr[k]; if(!o||v[0]>o[0]||v[0]===o[0]&&v[1]>o[1]) out.schr[k]=v; });
-  Object.assign(out, gutscheinMerge(L,Rm,newer));
+  Object.assign(out, gutscheinMerge(L,Rm,newer), ticketMerge(L,Rm));
   out.art=Object.assign({}, L.art||{}); Object.entries(Rm.art||{}).forEach(([k,v])=>{ if(!out.art[k] || (v.t||0)>(out.art[k].t||0)) out.art[k]=v; });
   return out; }
 /* Das Profil bleibt dasselbe Objekt und bekommt nur neuen Inhalt: Eine laufende Runde und offene Seiten halten es fest. Mit einem neuen Objekt gingen Ergebnis, Münzen und Tier der Runde verloren. */
