@@ -1,5 +1,5 @@
 /* Lern-Zoo: die Seite „Lernen“. Alles zum Lernen steht hier an einem Ort, in jeder Gestaltung in derselben Reihenfolge:
-   erst die Fächer, dann Karten, Klavier und alles Weitere. Ab der 3. Klasse und für Erwachsene mit Suche.
+   erst die Fächer, dann Karten, Klavier und alles Weitere. In der Expedition liegt alles Weitere eine Seite tiefer. Ab der 3. Klasse und für Erwachsene mit Suche.
    Neues Lernangebot: hier in lernMehr() ergänzen, die Suche findet es dann von selbst. */
 const zuLernen=()=>{ stopSpeech(); renderLernen(); showScreen("lernen"); };
 /* [Zeichen, Name, Satz, Aktion, weitere Suchwörter] */
@@ -8,12 +8,21 @@ function lernMehr(P){ const L=[["lesen",P.erw||P.grade?"Lesen":"Geschichten",les
   if(!P.grade&&!P.erw) for(const k of ["karten","kopf"]) L.splice(L.findIndex(x=>x[0]===k),1);   // braucht Lesen oder Kopfrechnen
   if(!P.erw) L.push(["schule","Aus der Schule",(n=>n?mz(n,"Schulblatt","Schulblätter"):"Blatt fotografieren")(packs(P).length),()=>schulSeite(P),"Schulblatt Hausaufgaben Prüfung Auftrag Heft"],["kalender","Kalender","Tage nachholen",()=>homeSub("kal"),"Woche nachholen vorarbeiten Boss"]); return L; }
 const LFARBE={lesen:"#8a4a9e",karten:"#c2356b",schreiben:"#2a73e0",klavier:"#14342b",kopf:"#b26a00",globus:"#1d6fb8",landkarte:"#0f7f9c",leben:"#0b8a83",schule:"#5b5bd0",kalender:"#4b6459"};
-function renderLernen(){ const P=ensureRewards(prof()); if(!P) return; const s=stilVon(P), scr=$("scr-lernen"); stilFuer(s); scr.innerHTML=""; if(s==="d") return lernenD(P,scr);
-  scr.appendChild(topBar(P)); const g=el("div","lerng"); Object.keys(SUBJ).forEach(k=>{ const list=pathSkills(P,k); if(!list.length) return; const sure=list.filter(x=>mast(P,x.id).st==="sicher").length, b=wahlKachel(k,SUBJ[k].n,s==="a"?"":`${sure} von ${list.length} sitzen`,()=>{ PATHSUB=k; PATHALL=false; renderPath(); showScreen("path"); },0,SUBJ[k].hex);
-      b.classList.add("fachk"); b.insertAdjacentHTML("beforeend",`<span class="fb" aria-hidden="true"><i style="width:${Math.round(sure/list.length*100)}%"></i></span>`); g.appendChild(b); });
-  const m=el("div","lerng mehr"); lernMehr(P).forEach(([k,n,t,f])=>{ const z=k==="leben"?"fokus":k, b=wahlKachel(z,n,s==="a"?"":t,f,0,LFARBE[k]); b.dataset.k=k; m.appendChild(b); });
-  if(s==="a"){ g.append(...m.children); scr.append(el("h1","seitent","Was möchtest du lernen?"),g); return; }
-  const treffer=el("div","treffer"), alles=el("div","lernalles"); alles.append(g,el("h2","zwt","Und außerdem"),m); scr.append(el("h1","seitent","Lernen"),suchFeld(P,treffer,alles),treffer,alles); }
+function renderLernen(){ const P=ensureRewards(prof()); if(!P) return; const s=stilVon(P), scr=$("scr-lernen"); stilFuer(s); scr.innerHTML=""; ({a:lernenA,b:lernenB,d:lernenD})[s](P,scr); }
+const fachAuf=k=>{ PATHSUB=k; PATHALL=false; renderPath(); showScreen("path"); }, lernFaecher=P=>Object.keys(SUBJ).filter(k=>pathSkills(P,k).length);
+const lernKachel=([k,n,t,f])=>{ const b=wahlKachel(k==="leben"?"fokus":k,n,t,f,0,LFARBE[k]); b.dataset.k=k; return b; };
+/* ---- Tierwelt: alle Fächer und Angebote als Bilder ---- */
+function lernenA(P,scr){ const g=el("div","lerng"); lernFaecher(P).forEach(k=>{ const list=pathSkills(P,k), sure=list.filter(x=>mast(P,x.id).st==="sicher").length, b=wahlKachel(k,SUBJ[k].n,"",()=>fachAuf(k),0,SUBJ[k].hex); b.classList.add("fachk"); b.insertAdjacentHTML("beforeend",`<span class="fb" aria-hidden="true"><i style="width:${Math.round(sure/list.length*100)}%"></i></span>`); g.appendChild(b); });
+  lernMehr(P).forEach(([k,n,t,f])=>g.appendChild(lernKachel([k,n,"",f]))); scr.append(topBar(P),el("h1","seitent","Was möchtest du lernen?"),g); }
+/* ---- Expedition: drei Hauptfächer groß, die anderen klein, alles Weitere eine Seite tiefer (lernMehrB). Der Stand steht im Fach selbst. ---- */
+function lernTeile(P){ const F=lernFaecher(P), H=["ma","de","fr"].filter(k=>F.includes(k)); F.forEach(k=>{ if(H.length<3&&!H.includes(k)) H.push(k); }); const R=F.filter(k=>!H.includes(k)), M=lernMehr(P), les=R.length<6?M.filter(x=>x[0]==="lesen"):[], W=M.filter(x=>!les.includes(x)); W.sort((a,b)=>(b[0]==="klavier")-(a[0]==="klavier")); return {H,R,les,W}; }
+function lernenB(P,scr){ const {H,R,les,W}=lernTeile(P), treffer=el("div","treffer"), alles=el("div","lernalles"), kopf=el("div","lkopf"), such=suchFeld(P,treffer,alles), lupe=el("button","navbtn",sym("magnifying-glass"));
+  such.hidden=true; lupe.setAttribute("aria-label","Suchen"); lupe.setAttribute("aria-expanded","false"); lupe.onclick=()=>{ const auf=such.hidden, i=such.querySelector("input"); such.hidden=!auf; lupe.innerHTML=sym(auf?"x":"magnifying-glass"); lupe.setAttribute("aria-label",auf?"Suche schließen":"Suchen"); lupe.setAttribute("aria-expanded",auf); if(auf) i.focus(); else { i.value=""; i.oninput(); } };
+  kopf.append(el("h1","seitent","Lernen"),lupe); const g=el("div","haupt3"); H.forEach(k=>{ const sk=SKI[pathNext(P,k)], c=el("div","hf"), a=el("button","hfa",`<i>${zeichen(k)}</i><b>${SUBJ[k].n}</b>${sk?`<small>Weiter: ${esc(sk.name)}</small>`:""}`); c.style.setProperty("--c",SUBJ[k].hex); c.dataset.k=k; a.setAttribute("aria-label",SUBJ[k].n+": alle Übungen"); a.onclick=()=>fachAuf(k); c.appendChild(a);
+    if(sk){ const p=el("button","hfp",sym("play",1)); p.setAttribute("aria-label",`${SUBJ[k].n}, weiter mit ${strip(sk.name)}`); p.onclick=()=>pathSheet(P,sk); c.appendChild(p); } g.appendChild(c); });
+  const n=el("div","nebenf"), rund=(k,t,f,c)=>{ const b=el("button","nf",`<i>${zeichen(k)}</i><b>${t}</b>`); b.style.setProperty("--c",c); b.dataset.k=k; b.onclick=f; n.appendChild(b); }; R.forEach(k=>rund(k,SUBJ[k].n,()=>fachAuf(k),SUBJ[k].hex)); les.forEach(([k,t,,f])=>rund(k,t,f,LFARBE[k]));
+  const m=el("button","mehrk",`<span>${W.slice(0,2).map(x=>x[1]).join(", ")} und mehr</span>${sym("caret-right")}`); m.onclick=()=>{ lernMehrB(P); window.scrollTo(0,0); }; alles.append(g,el("h2","zwt","Mehr Fächer"),n,m); scr.append(topBar(P),kopf,such,treffer,alles); }
+function lernMehrB(P){ const scr=$("scr-lernen"), g=el("div","lerng mehr"); scr.innerHTML=""; lernTeile(P).W.forEach(x=>g.appendChild(lernKachel(x))); scr.append(topBar(P),pageHead("Mehr zum Lernen",null,zuLernen),g); }
 /* ---- Suche: findet Übungen der eigenen Klasse, Karteikarten, Spiele und alles aus lernMehr() ---- */
 const suchNorm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9+\-×: ]/g," ");
 function suchListe(P){ const L=[]; lernMehr(P).forEach(([k,n,t,f,w])=>L.push({z:k==="leben"?"fokus":k,c:LFARBE[k],n,t,f,w}));

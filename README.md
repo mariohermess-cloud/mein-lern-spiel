@@ -106,7 +106,7 @@ Im Elternbereich lässt sich je Kind zwischen Tierwelt und Expedition wechseln (
   genügt, dann fragen „Person hinzufügen“, Elternbereich und Labor danach. Gespeichert wird am Labor-Profil: `p.y` Klasse, `p.st` Zweig, `p.r` Fachrichtung (freiwillig).
   Wechselt ein Kind ins Lycée, bleibt sein Zoo-Profil mit Münzen und Tier erhalten (`P.lyc`, `P.lab` zeigt auf das Labor-Profil). Zurück in der Grundschule ruht das Labor-Profil (`p.weg`).
 - `heute.js`: Startseite je Gestaltung, „Ich“, Familie. In der Expedition ist die Tagesrunde ein Weg mit einem Stein je Aufgabe (`WEG`, `wegSteine`). Darunter steht nur der Hauptknopf und höchstens ein Hinweis (`wartet`: Auftrag, Schulblatt, Fokuszeit). Neue Angebote gehören nicht auf diese Seite, sondern nach `lernMehr()`. Belohnungen zählt die rote Zahl am eigenen Bild (`lohnZahl`).
-  `lernen.js`: alles Lernen auf einer Seite mit Suche. `personen.js`: „Wer lernt?“ und neue Person.
+  `lernen.js`: alles Lernen auf einer Seite mit Suche. In der Expedition stehen drei Hauptfächer groß, die übrigen klein, der Rest von `lernMehr()` unter „Mehr zum Lernen“ (`lernTeile`). `personen.js`: „Wer lernt?“ und neue Person.
 - Zeichen: `sym("name")` aus `symbole/symbole.js` (neu bauen mit `tools/symbole.mjs`), Bilder der Tierwelt in `symbole/3d/`, Schriften in `schriften/`.
 - `hilfe.js`: Erklärtexte zum Vorlesen (Fragezeichen und Hinweis beim ersten Besuch), Seitenkopf, aufklappbare Bereiche, Zurück-Taste.
 - `seiten.js`: Üben, Zoo, Sammlung, Spiele. `eltern.js`: Elternbereich als Übersicht mit Unterseiten.

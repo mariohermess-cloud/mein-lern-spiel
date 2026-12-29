@@ -47,6 +47,7 @@ function zurueckGehen(){ const z=zurueckZiel(); if(!z) return;
   else if(z==="z3"){ const b=document.getElementById("z3out")||document.getElementById("z3x"); b&&b.click(); }
   else if(z==="spiel"){ const b=document.querySelector(".screen.active .quit:not(.sound)"); b&&b.click(); }
   else if(z==="eltern"){ ELP=null; renderParents(); window.scrollTo(0,0); }
+  else if(document.querySelector("#scr-lernen.active .phead")) zuLernen();
   else if(/^#?scr-(path|karten|schreiben|leben|globus)$/.test((document.querySelector(".screen.active")||{}).id||"")) zuLernen();
   else heim(); }
 window.addEventListener("popstate",()=>{ zurueckGehen(); setTimeout(zurueckMerken,0); });
