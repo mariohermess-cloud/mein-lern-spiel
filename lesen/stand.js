@@ -61,11 +61,11 @@ function bildUrl(b){ if(EMOJI.test(b)) return `../symbole/3d/${[...b].filter(x=>
 const bild=b=>{ const u=bildUrl(b); return u?`<img src="${u}" alt="" decoding="async" draggable="false">`:sym(b,1); };
 
 /* ---------- Vorlesen mit der Stimme des Geräts ---------- */
-let SPR=0; function still(){ SPR++; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.querySelectorAll(".liest").forEach(x=>x.classList.remove("liest")); }
+let SPR=0; function still(){ SPR++; ML.weg(); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.querySelectorAll(".liest").forEach(x=>x.classList.remove("liest")); }
 function stimme(l){ const v=speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith(l)), n=((ZOO().settings||{}).voices||{})[l]; return n&&v.find(x=>x.voiceURI===n||x.name===n||typeof n==="string"&&n.startsWith(x.name))||v.find(x=>x.localService)||v[0]; }
 /* Vorschule: Geschichten und Fragen werden von selbst vorgelesen, außer der Ton ist im Lern-Zoo aus */
 const selbstVor=()=>!!(ICH&&ICH.vor&&(ZOO().settings||{}).sound!=="aus");
-/* L: [Text, Element das solange markiert ist] */
-function lesVor(L,l,fertig){ if(!window.speechSynthesis) return toast("Dieses Gerät kann nicht vorlesen."); still(); const m=SPR; let i=0; const weiter=()=>{ if(m!==SPR) return; document.querySelectorAll(".liest").forEach(x=>x.classList.remove("liest")); if(i>=L.length){ if(fertig) fertig(); return; } const [t,e]=L[i++], u=new SpeechSynthesisUtterance(t.replace(/[„“»«]/g,"")); u.lang=l==="fr"?"fr-FR":"de-DE"; u.rate=ICH&&ICH.kl<=2?.85:.95; const v=stimme(l); if(v) u.voice=v; u.onend=u.onerror=weiter; if(e){ e.classList.add("liest"); e.scrollIntoView({block:"nearest",behavior:"smooth"}); } speechSynthesis.speak(u); }; weiter(); }
+/* L: [Text, Element das solange markiert ist]; das Wort darin markiert app/mitlesen.js */
+function lesVor(L,l,fertig){ if(!window.speechSynthesis) return toast("Dieses Gerät kann nicht vorlesen."); still(); const m=SPR; let i=0; const weiter=()=>{ if(m!==SPR) return; ML.weg(); document.querySelectorAll(".liest").forEach(x=>x.classList.remove("liest")); if(i>=L.length){ if(fertig) fertig(); return; } const [t,e]=L[i++], tx=t.replace(/[„“»«]/g,""), u=new SpeechSynthesisUtterance(tx); u.lang=l==="fr"?"fr-FR":"de-DE"; u.rate=ICH&&ICH.kl<=2?.85:.95; const v=stimme(l); if(v) u.voice=v; if(e) ML.geraet(u,{tx,ziel:e},0,()=>m===SPR,v?v.voiceURI:u.lang); u.onend=u.onerror=weiter; if(e){ e.classList.add("liest"); e.scrollIntoView({block:"nearest",behavior:"smooth"}); } speechSynthesis.speak(u); }; weiter(); }
 /* Silben abwechselnd färben, wie in den Aufgaben (Lesehilfe) */
 let SILN=0; const silbig=t=>t.split(/(\p{L}+)/u).map(p=>/\p{L}/u.test(p)&&p.length>1?LZSilben.silben(p).map(s=>`<i class="s${SILN++%2}">${esc(s)}</i>`).join(""):esc(p)).join("");
