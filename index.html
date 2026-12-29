@@ -7762,7 +7762,7 @@ function finishRound(){
   const fewMiss=c.res.filter(r=>r&&!r.ok&&r.solved).length, shown=c.res.filter(r=>r&&r.m!=null&&!r.solved).length;
   const stars=frac>=.9?3:frac>=.7?2:1; const ms=c.ms+(Date.now()-RUN.tStart);
   const skl=c.mode==="skill"; const key=c.mode==="boss"?c.date+":boss":c.mode==="start"?c.date+":start":skl?c.date+":ueb":c.date; const prev=P.days[key]||{};
-  P.days[key]={stars:Math.max(prev.stars||0,stars), ok:Math.max(prev.ok||0,ok), n, plays:(prev.plays||0)+1, ms:(prev.ms||0)+ms, at:Date.now()};
+  P.days[key]={stars:Math.max(prev.stars||0,stars), ok:Math.max(prev.ok||0,ok), n, plays:(prev.plays||0)+1, ms:(prev.ms||0)+ms, at:Date.now()}; if(prev.tier) P.days[key].tier=prev.tier; if(prev.besuch) P.days[key].besuch=1;
   if(c.mode==="day"){ P.days[c.date].plays=(prev.plays||0)+1; }
   P.timeMs=(P.timeMs||0)+ms; const today=todayStr(); const firstToday=!skl && !(P.played||[]).includes(today); if(firstToday){ P.played=(P.played||[]).concat([today]).slice(-400); }
   ensureRewards(P); const lvBefore=levelOf(P).lv;
@@ -7772,7 +7772,10 @@ function finishRound(){
   const petBox=(c.mode==="start"?placeDone(P,c):"")+petRoundEnd(P,c,firstToday); const lvAfter=levelOf(P);
   if(!skl) P.tickets=(P.tickets||0)+1;
   // neues Tier fürs Album
-  let newA=null, gold=false; if(!skl && (!prev.stars || c.mode==="boss")){ const TAG=ANIMALS.filter(a=>!a.w), missing=TAG.filter(a=>!P.album[a.e]); const tt=(c.mode==="day"||c.mode==="start")&&c.date===todayStr()?tagesTier(P):null; newA=tt?TAG.find(a=>a.e===tt.e):missing.length?RNDG.pick(missing):RNDG.pick(TAG); if(tt) P.tt.da=1; P.album[newA.e]=(P.album[newA.e]||0)+1; if(c.mode==="boss"){ gold=true; P.gold=P.gold||{}; P.gold[newA.e]=1; } }
+  let newA=null, gold=false, besuch=null; if(!skl && (!prev.stars || c.mode==="boss")){ const heute=c.mode!=="boss"&&c.date===today&&P.tt&&P.tt.d===today?P.tt.e:null; newA=tierGeben(P,heute); P.gold=P.gold||{};
+    if(c.mode==="boss"){ if(newA) gold=true; else { const og=ANIMALS.filter(a=>P.album[a.e]&&!P.gold[a.e]); if(og.length){ besuch=RNDG.pick(og); gold=true; } } if(gold) P.gold[(newA||besuch).e]=1; }
+    if(!newA&&!gold){ besuch=ANIMALS.find(a=>a.e===heute)||RNDG.pick(ANIMALS.filter(a=>P.album[a.e])); bonus+=BESUCH_COINS; earn(P,BESUCH_COINS); P.days[key].besuch=1; }
+    P.days[key].tier=(newA||besuch).e; }
   const schMsg=skl?(c.exam?examDone(P,c,ok,n):orderCount(P,c)):"", pk=c.pk?packs(P).find(k=>k.id===c.pk):null;
   if(skl) warteZurueck(P); else P.cur=null; save(); RUN=null; document.body.classList.remove("ingame");
   const scr=$("scr-done"); scr.innerHTML="";
@@ -7790,6 +7793,7 @@ function finishRound(){
    ${lvAfter.lv>lvBefore?`<div class="card levelup"><div style="font-size:2.6rem">${lvAfter.e}</div><b>Level ${lvAfter.lv}! Du bist jetzt „${lvAfter.name}“.</b></div>`:""}
 `;
   if(newA){ box.innerHTML+=`<div class="newbox${gold?" gold":""}"><div class="hint">${gold?"Goldenes Tier":"Neues Tier"} für dein Album!</div><div class="newanimal">${tierBild(newA.e)}</div><h3>${newA.n}</h3><p>${newA.f}</p></div>`; setTimeout(()=>speak("Neues Tier: "+newA.n+". "+newA.f),600); }
+  else if(besuch){ const D=tierDer(besuch.n), t=gold?`${D[0].toUpperCase()+D.slice(1)} glänzt jetzt golden!`:`${D[0].toUpperCase()+D.slice(1)} besucht dich und bringt ${BESUCH_COINS} Münzen mit!`; box.innerHTML+=`<div class="newbox besuch${gold?" gold":""}"><div class="hint">Du hast alle Tiere gesammelt!</div><div class="newanimal">${tierBild(besuch.e)}</div><h3>${t}</h3></div>`; setTimeout(()=>speak(t),600); }
   const mehr=petBox?akk(c.mode==="start"?"🤝 Was weiß die App jetzt über dich?":P.pet?`🌼 Was hat ${esc(P.pet.name)} gelernt?`:"🌼 Was hast du gelernt?",petBox):null;
   if(skl){ const bw=el("button","bigbtn blue",c.pk?"🏠 Zur Startseite":"📖 Zurück zum Lernen"); bw.onclick=()=>{ if(c.pk){ renderHome(); showScreen("home"); return; } renderPath(); showScreen("path"); }; box.appendChild(bw); const ba=el("button","bigbtn gold","🔁 Noch einmal üben"); ba.onclick=()=>pk?packStart(P,pk):startRound(todayStr(),"skill",false,{skill:c.skill}); box.appendChild(ba); if(mehr) box.appendChild(mehr); scr.appendChild(box); showScreen("done"); SFX.win(); confetti(stars*8); setTimeout(()=>checkBadges(P),1200); return; }
   const b1=el("button","bigbtn gold","🎮 Mini-Spiel spielen"); b1.onclick=()=>{ renderGames(); showScreen("games"); };
@@ -7956,8 +7960,14 @@ const RANKS=[[0,"Tierfreund-Neuling","🥚"],[60,"Tierpfleger-Lehrling","🐣"],
 function levelOf(P){ const x=P.xp||0; let i=0; while(i+1<RANKS.length && x>=RANKS[i+1][0]) i++;
   const cur=RANKS[i], nxt=RANKS[i+1]; return {lv:i+1, name:cur[1], e:cur[2], from:cur[0], to:nxt?nxt[0]:null, frac:nxt?(x-cur[0])/(nxt[0]-cur[0]):1}; }
 function weekKey(d){ const ds=d||todayStr(); return addDays(ds, -((parseYmd(ds).getDay()+6)%7)); }
+/* ---------- Tiere bekommen: Nur tierGeben() darf etwas ins Album schreiben, und es vergibt nie ein Tier, das schon da ist ---------- */
+function tiereOffen(P){ return ANIMALS.filter(a=>!a.w&&!P.album[a.e]); }   // w = gibt es nur beim Globus
+/* wunsch: dieses Tier, falls es noch fehlt, sonst irgendein fehlendes. nur=true: genau dieses oder keins. Gibt das neue Tier zurück oder null, wenn nichts Neues mehr da ist. */
+function tierGeben(P,wunsch,nur){ P.album=P.album||{}; const w=wunsch&&!P.album[wunsch]?ANIMALS.find(a=>a.e===wunsch):null, f=nur||w?[]:tiereOffen(P), a=w||(f.length?RNDG.pick(f):null); if(a) P.album[a.e]=1; return a; }
+const BESUCH_COINS=10;   // alle Tiere gesammelt: Dann kommt ein Tier zu Besuch und bringt Münzen mit
 /* einmalige Ergänzung älterer Spielstände */
 function ensureRewards(P){ if(!P) return P;
+  petAll(P).forEach(q=>tierGeben(P,petKey(q.e),true));   // das Begleittier gehört zur Sammlung, sonst käme seine Art später noch einmal als „neues“ Tier
   if(P.xp==null){ const spent=(P.acc||[]).reduce((a,e)=>{ const s=SHOP.find(x=>x[0]===e); return a+(s?s[2]:0); },0); P.xp=(P.coins||0)+spent; }
   const fresh=!P.st; P.st=Object.assign({rounds:0, perfect:0, boss:0, mini:0, chests:0, feeds:0, quests:0, built:0, ok:{ma:0,de:0,fr:0,sa:0,lb:0}}, P.st||{}); P.st.ok.lo=P.st.ok.lo||0; P.st.ok.le=P.st.ok.le||0; P.st.ok.en=P.st.ok.en||0; P.st.ok.mu=P.st.ok.mu||0;
   if(fresh){ const ds=Object.keys(P.days||{}); P.st.rounds=ds.filter(k=>!k.includes(":")).length; P.st.boss=ds.filter(k=>k.endsWith(":boss")).length; P.st.perfect=ds.filter(k=>!k.includes(":") && P.days[k].stars===3).length; }
@@ -8030,7 +8040,7 @@ function openChest(P){ if(!chestReady(P)) return null; P.chest=todayStr(); P.st.
   else if(r<.7){ const n=RNDG.int(16,30); earn(P,n); res=`💰 ${n} Münzen – Glückstreffer!`; }
   else if(r<.85){ P.tickets=(P.tickets||0)+1; res="🎟️ ein Spiel-Ticket"; }
   else if(r<.95){ P.food+=3; res="🍎 3× Futter für dein Tier"; }
-  else { const TAG=ANIMALS.filter(a=>!a.w), missing=TAG.filter(a=>!P.album[a.e]); const a=missing.length?RNDG.pick(missing):RNDG.pick(TAG); P.album[a.e]=(P.album[a.e]||0)+1; res=`${a.e} ein neues Tier: ${a.n}!`; }
+  else { const a=tierGeben(P); if(a) res=`${a.e} ein neues Tier: ${a.n}!`; else { earn(P,30); res="💰 30 Münzen – Glückstreffer!"; } }
   save(); checkBadges(P); return res; }
 
 /* ---------- Wochen-Aufgaben (aus der Statistik der Woche) ---------- */
@@ -8230,7 +8240,7 @@ function petBubble(P, host){ const p=petOf(P), ths=petThoughts(P); if(!ths.lengt
 /* ---------- Tier aussuchen und benennen ---------- */
 function petAdoptDialog(P, after){ const ov=el("div","overlay"), c=el("div","card adopt"); let pick=null;
   c.innerHTML=`<h2>🐾 ${P.pet?"Hol dir noch ein Tier dazu":"Such dir dein Begleittier aus"}</h2><p class="hint">Es wohnt ab jetzt bei dir, lernt mit dir und wächst mit jeder richtigen Antwort. Es hat Hunger, will spielen und gepflegt werden. Keine Sorge: Ihm passiert nie etwas, auch wenn du einmal keine Zeit hast.</p>`;
-  const g=el("div","adoptgrid"); const list=uniq(GUIDES.map(petKey).filter(e=>ZINFO[e]).concat(ANIMALS.filter(a=>P.album[a.e]&&ZINFO[a.e]).map(a=>a.e)));
+  const g=el("div","adoptgrid"); const list=uniq(GUIDES.map(petKey).filter(e=>ZINFO[e]).concat(ANIMALS.filter(a=>P.album[a.e]&&ZINFO[a.e]).map(a=>a.e))).filter(e=>!petAll(P).some(q=>petKey(q.e)===e));
   const nm=el("input","txtin"); nm.maxLength=14; nm.placeholder="Wie soll dein Tier heißen?"; const go=el("button","bigbtn green","💛 Das ist mein Tier!"); go.disabled=true;
   list.forEach(e=>{ const a=ANIMALS.find(x=>x.e===e); const b=el("button","adoptopt",`<span>${e}</span><small>${a?esc(a.n):""}</small>`); b.onclick=()=>{ pick=e; g.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); go.disabled=false; if(a) speak(a.n); }; g.appendChild(b); });
   const row=el("div",""); row.style.cssText="display:flex;gap:8px;margin-top:10px"; const dice=el("button","softbtn","🎲 Namens-Idee"); dice.onclick=()=>{ nm.value=PET_NAMES[Math.floor(Math.random()*PET_NAMES.length)]; }; row.appendChild(nm); row.appendChild(dice);
@@ -9423,7 +9433,7 @@ function freshCard(P){ const c=el("div","card"); const n=P?Math.floor((P.seen||"
 /* ---- GitHub-Gist-Synchronisation ---- */
 const GIST_FILE="lernspiel-stand.json";
 function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.updated||0)?Rm:L; const out=Object.assign({}, newer);
-  out.days=Object.assign({}, L.days); Object.entries(Rm.days||{}).forEach(([k,d])=>{ const l=out.days[k]; out.days[k]=!l?d:Object.assign({}, (d.at||0)>(l.at||0)?d:l, {stars:Math.max(l.stars||0,d.stars||0), ok:Math.max(l.ok||0,d.ok||0), plays:Math.max(l.plays||0,d.plays||0)}); });
+  out.days=Object.assign({}, L.days); Object.entries(Rm.days||{}).forEach(([k,d])=>{ const l=out.days[k]; out.days[k]=!l?d:Object.assign({}, (d.at||0)>(l.at||0)?d:l, {stars:Math.max(l.stars||0,d.stars||0), ok:Math.max(l.ok||0,d.ok||0), plays:Math.max(l.plays||0,d.plays||0)}, l.tier||d.tier?{tier:l.tier||d.tier}:{}); });
   out.played=uniq((L.played||[]).concat(Rm.played||[])).sort().slice(-400);
   out.album=Object.assign({}, L.album); Object.entries(Rm.album||{}).forEach(([k,v])=>out.album[k]=Math.max(out.album[k]||0,v));
   out.gold=Object.assign({}, L.gold||{}, Rm.gold||{}); out.acc=uniq((L.acc||[]).concat(Rm.acc||[])); out.figx=uniq((L.figx||[]).concat(Rm.figx||[]));
@@ -9432,7 +9442,8 @@ function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.u
   Object.assign(out, kkMerge(L,Rm)); out.schr=Object.assign({},L.schr); Object.entries(Rm.schr||{}).forEach(([k,v])=>{ const o=out.schr[k]; if(!o||v[0]>o[0]||v[0]===o[0]&&v[1]>o[1]) out.schr[k]=v; });
   out.art=Object.assign({}, L.art||{}); Object.entries(Rm.art||{}).forEach(([k,v])=>{ if(!out.art[k] || (v.t||0)>(out.art[k].t||0)) out.art[k]=v; });
   return out; }
-function mergeIn(profiles){ Object.values(profiles||{}).forEach(Rm=>{ if(Rm&&Rm.id) ST.profiles[Rm.id]=mergeProfile(ST.profiles[Rm.id], Rm); }); }
+/* Das Profil bleibt dasselbe Objekt und bekommt nur neuen Inhalt: Eine laufende Runde und offene Seiten halten es fest. Mit einem neuen Objekt gingen Ergebnis, Münzen und Tier der Runde verloren. */
+function mergeIn(profiles){ Object.values(profiles||{}).forEach(Rm=>{ if(!Rm||!Rm.id) return; const L=ST.profiles[Rm.id], out=mergeProfile(L,Rm); if(!L){ ST.profiles[Rm.id]=out; return; } if(RUN&&RUN.P===L) out.cur=RUN.cur; Object.keys(L).forEach(k=>{ if(!(k in out)) delete L[k]; }); Object.assign(L,out); }); }
 function ghReq(path, method, body){ return fetch("https://api.github.com"+path,{method:method||"GET", headers:{"Authorization":"Bearer "+ST.sync.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}, body:body?JSON.stringify(body):undefined}).then(async r=>{ if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,120)); return r.json(); }); }
 function setGhStatus(t){ const s=$("ghstatus"); if(s) s.textContent=t; }
 async function findGist(){ const list=await ghReq("/gists?per_page=100"); const g=list.find(x=>x.files && x.files[GIST_FILE]); return g?g.id:null; }
@@ -9447,6 +9458,9 @@ async function syncUp(verbose){ if(!ST.sync.token) return; const body={descripti
   catch(e){ if(verbose) toast("GitHub-Fehler: "+e.message, 4000); setGhStatus("Fehler: "+e.message); } }
 async function syncNow(verbose){ if(!ST.sync.token){ if(verbose) toast("Bitte zuerst einen Token eintragen."); return; } await syncDown(false); await syncUp(verbose); }
 let syncTimer=null; function scheduleSync(){ if(!ST.sync||!ST.sync.token||!ST.sync.auto) return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>{ if(!RUN) syncNow(false); else scheduleSync(); }, 5000); }
+
+/* App lag im Hintergrund: zuerst den Stand der anderen Geräte holen, damit kein Tier vergeben wird, das es dort schon gibt */
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&ST.sync&&ST.sync.token&&ST.sync.auto&&!RUN&&Date.now()-(ST.sync.last||0)>6e4) syncNow(false); });
 
 /* ================================================================
    14) START
