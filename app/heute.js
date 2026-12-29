@@ -36,7 +36,7 @@ function heuteA(P,scr){ const p=petOf(P), R=rundenStand(P), w=el("div","aw"); w.
   l.append(ding("🍎","Füttern",()=>petFeedDialog(P),P.food||0,p.sat<45),ding("🎾","Spielen",()=>{ petAct(P,"play"); aufwachen(P); },0,p.joy<40));
   if(boss) r.appendChild(ding("👑","Freitags-Boss",()=>startBoss(P,boss),0,true)); r.append(ding("🛁","Baden und pflegen",()=>{ petAct(P,"wash"); aufwachen(P); },0,p.cln<40),ding("🎁","Belohnungen",()=>homeSub("rew"),gab,gab>0));
   const los=el("button","los",`${sym("play",1)}<b>${R.weiter?"Weiter":R.td?"Noch mal":"Los!"}</b>`); los.setAttribute("aria-label",R.weiter?"Weiterspielen":R.td?"Noch eine Runde spielen":"Tagesrunde starten"); los.onclick=R.los; const u=el("div","unten-a"); u.append(l,los,r); w.appendChild(u);
-  if(p.mem.seen!==todayStr()){ const th=petThoughts(P)[0]; p.mem.seen=todayStr(); save(); if(th&&ST.settings.autoread==="an") setTimeout(()=>{ if(document.body.contains(bub)&&bub.offsetParent) speak(th.txt); },700); } }
+  if(p.mem.seen!==todayStr()){ const th=petThoughts(P)[0]; p.mem.seen=todayStr(); save(); if(th&&ST.settings.autoread==="an") setTimeout(()=>{ if(document.body.contains(bub)&&bub.offsetParent) speak(th.txt,null,false,()=>bub.querySelector(".pbtxt")||bub); },700); } }
 /* nach dem Spielen oder Baden nur die Knöpfe auffrischen, damit das Tier weiter hüpft */
 function aufwachen(P){ clearTimeout(aufwachen.t); aufwachen.t=setTimeout(()=>{ if($("scr-home").classList.contains("active")&&!HOMESUB&&!document.querySelector(".overlay")) renderHome(); },1500); }
 

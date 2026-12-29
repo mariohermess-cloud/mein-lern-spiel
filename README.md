@@ -111,6 +111,20 @@ Im Elternbereich lässt sich je Kind zwischen Tierwelt und Expedition wechseln (
 - `seiten.js`: Üben, Zoo, Sammlung, Spiele. `eltern.js`: Elternbereich als Übersicht mit Unterseiten.
 - `zuhause.js`: Home Assistant. `app.css`: Aufbau und Größen.
 - `ansicht.js`, `ansicht.css`: Handy und Tablet, siehe unten.
+- `mitlesen.js`, `mitlesen.css`: Marke beim Vorlesen (auch in `lesen/` und `klavier/`), siehe unten.
+
+**Mitlesen.** Beim Vorlesen ist der Satz hellgelb, das gesprochene Wort kräftig gelb, und die Antwort, die dran ist, hat einen Rahmen.
+Wer vorliest, muss dafür nichts tun: `speak(text)` sucht den Text selbst auf der Seite. Antworten werden dabei nie von allein markiert, sonst verriete eine Hör-Aufgabe
+die Lösung. Soll ein Antwortfeld markiert werden, wird es genannt: `speak(text,sprache,force,element)` oder `speakSeq([[text,sprache,element]])`, Element oder Funktion.
+
+| Stimme | Woher die Zeit kommt | Marke |
+|---|---|---|
+| Gerätestimme, die Wörter meldet (`boundary`) | vom Gerät | Wort |
+| Gerätestimme ohne Meldung, oft auf Android | nur Anfang und Ende | Satz, dafür wird satzweise gesprochen |
+| Home Assistant und Stimme auf dem Gerät | Sprechpausen im Ton und Wortlänge, gemessen mit 14 Sätzen der Gerätestimme: im Mittel unter 0,1 s daneben | Wort |
+| Browser ohne CSS Custom Highlight API (iPad vor 17.2) | wie oben | ganzes Textfeld |
+
+Prüfen: `node tools/mitlesen-pruefen.mjs`.
 
 **Handy und Tablet.** `app/ansicht.js` setzt am `<html>` die Klasse `handy`, `handy hquer`, `tablet` oder `tablet quer`
 und ordnet die Aufgaben (Frage links, Antwort rechts, wenn Platz ist). Tablet heißt: Fenster ab 700 px breit und kürzere Bildschirmseite

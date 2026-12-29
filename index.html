@@ -861,6 +861,7 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 <link rel="stylesheet" href="app/app.css">
 <link rel="stylesheet" href="app/ansicht.css">
 <link rel="stylesheet" href="app/stile.css">
+<link rel="stylesheet" href="app/mitlesen.css">
 </head>
 <body>
 <div id="app">
@@ -5165,6 +5166,7 @@ three/build/three.module.js:
 <script src="app/figur.js"></script>
 <script src="symbole/symbole.js"></script>
 <script src="schule/lycee.js"></script>
+<script src="app/mitlesen.js"></script>
 <script src="app/stil.js"></script>
 <script src="app/ansicht.js"></script>
 <script src="app/hilfe.js"></script>
@@ -5277,18 +5279,18 @@ function timeSpeak(h,m){ const H=n=>["zwölf","eins","zwei","drei","vier","fünf
 function speechText(t){ return strip(t).replace(/(\d+(?:,\d+)?)\s*K(?![\p{L}\d])/gu,(x,n)=>(n==="1"?"ein":n)+" Kelvin").replace(/\b(\d{1,2}):(\d{2})\b(\s*Uhr)?/g,(x,h,m)=>+h<=24&&+m<60?timeSpeak(+h,+m):x).replace(/\u00d7/g," mal ").replace(/(\d)\s*:\s*(\d)/g,"$1 geteilt durch $2")
   .replace(/(\d)\s*[\u2212-]\s*(\d)/g,"$1 minus $2").replace(/\u2212(?=\d)/g,"minus ").replace(/(\d)\s*\+\s*(\d)/g,"$1 plus $2")
   .replace(/=/g," gleich ").replace(/_{2,}|…|□/g," Lücke ").replace(/\s+/g," ").trim(); }
-/* segs: [[text, lang], ...] werden nacheinander gesprochen.
+/* segs: [[text, lang, ziel], ...] werden nacheinander gesprochen. ziel (Element oder Funktion) nennt das Antwortfeld, das dabei markiert wird; ohne ziel sucht app/mitlesen.js den Text auf der Seite.
    Mit Home-Assistant-Stimme (Nabu-Casa-Cloud) wenn eingerichtet, sonst oder bei Problemen mit der Gerätestimme. */
-function prepSegs(segs){ const out=[]; (segs||[]).forEach(([t,lang])=>{ if(!t) return; const tx=(lang&&/^(de|lb)/.test(lang)?speechText(t):strip(t)).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").trim(); if(tx) out.push([tx, lang||"de-DE"]); }); return out; }
+function prepSegs(segs){ const out=[]; (segs||[]).forEach(([t,lang,ziel,grob])=>{ if(!t) return; const tx=(lang&&/^(de|lb)/.test(lang)?speechText(t):strip(t)).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").trim(); if(tx) out.push([tx, lang||"de-DE", {tx,ziel,grob}, 0]); }); return out; }   /* {tx,ziel,grob}, Stelle im Text: für die Marke beim Mitlesen (app/mitlesen.js) */
 function speakSeq(segs, force){
   if(!laut() && !force) return;
   let list=prepSegs(segs); stopSpeech(); if(!list.length) return;
   if(voiceOn()&&list.every(([,l])=>/^(de|fr|lb)/i.test(l))){ if(!havOn()) list=lvSplit(list);   // andere Sprachen kann nur die Gerätestimme
     havPlay(list, HAV.gen); } else deviceSpeak(list); }
-function deviceSpeak(list){ try{ speechSynthesis.cancel();
-    list.forEach(([tx,lang])=>{ const u=new SpeechSynthesisUtterance(tx); u.lang=lang||"de-DE"; const fr=u.lang.startsWith("fr"); u.rate=fr?(+ST.settings.rateFr||.85):(+ST.settings.rateDe||.95); const v=pickVoice(u.lang); if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.speak(u); }); }catch(e){} }
-function speak(t, lang, force){ speakSeq([[t, lang||"de-DE"]], force); }
-function stopSpeech(){ HAV.gen++; if(typeof muStopp==="function") muStopp(); try{ if(HAV.audio){ HAV.audio.onended=HAV.audio.onerror=null; HAV.audio.pause(); } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
+function deviceSpeak(list){ const gen=HAV.gen, stK=l=>{ const v=pickVoice(l); return v?voiceKey(v):l; }; list=list.flatMap(x=>ML.teile([x],stK(x[1]))); try{ speechSynthesis.cancel();
+    list.forEach(([tx,lang,T,o])=>{ const u=new SpeechSynthesisUtterance(tx); u.lang=lang||"de-DE"; const fr=u.lang.startsWith("fr"); u.rate=fr?(+ST.settings.rateFr||.85):(+ST.settings.rateDe||.95); const v=pickVoice(u.lang); if(v){ u.voice=v; u.lang=v.lang; } if(T) ML.geraet(u,T,o,()=>gen===HAV.gen,stK(lang)); speechSynthesis.speak(u); }); }catch(e){} }
+function speak(t, lang, force, ziel){ speakSeq([[t, lang||"de-DE", ziel]], force); }
+function stopSpeech(){ HAV.gen++; ML.weg(); if(typeof muStopp==="function") muStopp(); try{ if(HAV.audio){ HAV.audio.onended=HAV.audio.onerror=null; HAV.audio.pause(); } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
 
 /* ---- Schöne Stimme über Home Assistant ----
    Die App fragt /api/tts_get_url (mit dem Token aus dem Elternbereich), lädt die MP3 und spielt sie ab.
@@ -5331,12 +5333,13 @@ function havPlay(list, gen, fetcher){
   const wait=(p,ms)=>Promise.race([p, new Promise((_,rj)=>setTimeout(()=>rj(new Error("zu langsam")),ms))]);
   let i=0;
   const fallback=()=>{ if(gen===HAV.gen) deviceSpeak(list.slice(i)); };
-  const next=async()=>{ if(gen!==HAV.gen || i>=list.length) return; let url;
+  const next=async()=>{ if(gen!==HAV.gen) return; if(i>=list.length) return ML.weg(); let url;
     try{ url=await wait(jobs[i], local?(i===0?5000:8000):(i===0?3000:5000)); }catch(e){ return fallback(); }
     if(gen!==HAV.gen) return;
     const a=havAudio(); a.onended=()=>{ if(gen!==HAV.gen) return; i++; next(); }; a.onerror=()=>{ a.onerror=null; fallback(); };
     a.src=url; const r=havRate(list[i][1]); a.defaultPlaybackRate=r; a.playbackRate=r;
-    const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{ if(gen===HAV.gen && a.paused) fallback(); }); };
+    const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{ if(gen===HAV.gen && a.paused) fallback(); });
+    const [tx,lang,T,o]=list[i], j=i; if(T) ML.ton(a,url,T,o||0,tx.length,()=>gen===HAV.gen&&i===j,w=>{ const f=lvFam(lang), u=LV_UNITS[f][w]; return u?u[1]:lvText(w,f); }); };
   next(); }
 /* Texte schon im Hintergrund holen (z. B. die nächsten Aufgaben) */
 function havPrefetch(segs, prio){ if(!voiceOn() || ST.settings.sound!=="an") return; let list=prepSegs(segs); if(!havOn()) list=lvSplit(list); list.forEach(([tx,lang],k)=>voiceFetch(tx,lang,Math.max(0,(prio||0)-k*.01)).catch(()=>{})); }
@@ -5390,8 +5393,8 @@ function lvText(tx, fam){ const num=fam==="fr"?numFr:numDe, U=LV_UNITS[fam]; let
   s=s.replace(/\s\+\s/g," plus ").replace(/\s[\u2212\u2013]\s/g,fam==="fr"?" moins ":" minus ").replace(/\s\u00d7\s/g,fam==="fr"?" fois ":" mal ");
   return s.replace(/\s+([.,!?;:])/g,"$1").replace(/\s+/g," ").trim(); }
 /* lange Texte satzweise rechnen: der erste Satz ist schneller fertig, der nächste entsteht, während er läuft */
-function lvSplit(list){ const out=[]; list.forEach(([tx,lang])=>{ if(!lvOn(lang) || tx.length<70){ out.push([tx,lang]); return; }
-    const parts=tx.match(/[^.!?]+[.!?]+["»“”]?(\s+|$)|[^.!?]+$/g)||[tx]; let cur=""; parts.forEach(p=>{ cur+=p; if(cur.trim().length>=25){ out.push([cur.trim(),lang]); cur=""; } }); if(cur.trim()){ if(out.length && out[out.length-1][1]===lang && cur.trim().length<12) out[out.length-1][0]+=" "+cur.trim(); else out.push([cur.trim(),lang]); } });
+function lvSplit(list){ const out=[]; list.forEach(([tx,lang,T])=>{ if(!lvOn(lang) || tx.length<70){ out.push([tx,lang,T,0]); return; }
+    const parts=tx.match(/[^.!?]+[.!?]+["»“”]?(\s+|$)|[^.!?]+$/g)||[tx]; let cur="", ab=0; const dazu=()=>{ const c=cur.trim(), o=Math.max(ab,tx.indexOf(c,ab)); out.push([c,lang,T,o]); ab=o+c.length; cur=""; }; parts.forEach(p=>{ cur+=p; if(cur.trim().length>=25) dazu(); }); if(cur.trim()){ if(out.length && out[out.length-1][2]===T && cur.trim().length<12) out[out.length-1][0]+=" "+cur.trim(); else dazu(); } });
   return out; }
 function lvFetch(tx, lang, prio){ const fam=lvFam(lang), voice=lvVoice(lang), text=lvText(tx,fam); if(!text) return Promise.reject(new Error("leer"));
   const key=location.origin+"/__lz-tts-local/"+encodeURIComponent(fam+"|"+voice+"|"+text); const hit=LV.mem.get(key);
@@ -7632,16 +7635,16 @@ function solutionParts(t){ const steps=t.steps||mathSteps(t)||[]; const ans=answ
   const expl=t.expl && !(steps.length && /^Richtig ist/.test(strip(t.expl))) && !steps.some(s=>strip(s)===strip(t.expl)) ? t.expl : ""; return {steps, ans, expl, tip}; }
 function solutionBox(t){ const S=solutionParts(t); if(!S.steps.length && !S.ans && !S.expl) return null;
   const box=el("div","solution");
-  const head=el("div","solhead",`<span>${t.alltag?"💡 Warum?":"🧭 So geht es"}</span>`); const sp=el("button","softbtn solspk","🔊"); sp.setAttribute("aria-label","Lösungsweg vorlesen"); sp.onclick=()=>speakSeq(solutionSpeech(t,S),true); head.appendChild(sp); box.appendChild(head);
+  const head=el("div","solhead",`<span>${t.alltag?"💡 Warum?":"🧭 So geht es"}</span>`); const sp=el("button","softbtn solspk","🔊"); sp.setAttribute("aria-label","Lösungsweg vorlesen"); sp.onclick=()=>speakSeq(solutionSpeech(t,S,box),true); head.appendChild(sp); box.appendChild(head);
   if(S.steps.length){ const ol=el("ol","solsteps"); S.steps.forEach(s=>ol.appendChild(el("li","",s))); box.appendChild(ol); }
   if(S.ans && (!S.steps.length || t.kind==="tf" || t.showAns)) box.appendChild(el("div","solans",`<span class="hint">Richtige Lösung:</span><div>${S.ans}</div>`));
   if(S.expl) box.appendChild(el("div","solexpl",S.expl));
   if(S.tip) box.appendChild(el("div","soltip","💡 "+S.tip));
   return box; }
-function solutionSpeech(t,S){ const clean=s=>strip(s).replace(/→/g,", ").replace(/[✓✗]/g,"").replace(/&lt;/g,"kleiner als").replace(/&gt;/g,"größer als");
+function solutionSpeech(t,S,box){ const clean=s=>strip(s).replace(/→/g,", ").replace(/[✓✗]/g,"").replace(/&lt;/g,"kleiner als").replace(/&gt;/g,"größer als");
   const segs=[["So geht es.","de-DE"]]; S.steps.forEach(s=>segs.push([clean(s),"de-DE"]));
   if(!S.steps.length && S.ans){ const a=optSpeakable(S.ans); if(a) segs.push(["Richtig ist: "+clean(a), t.sub==="fr"&&t.kind!=="tf"?"fr-FR":"de-DE"]); }
-  if(S.expl) segs.push([clean(S.expl),"de-DE"]); if(S.tip) segs.push(["Tipp: "+clean(S.tip),"de-DE"]); return segs; }
+  if(S.expl) segs.push([clean(S.expl),"de-DE"]); if(S.tip) segs.push(["Tipp: "+clean(S.tip),"de-DE"]); return box?segs.map(x=>[x[0],x[1],box]):segs; }
 /* Fehlversuche: bis zu 3 Fehler pro Aufgabe, Farbe wird von Grün über Gelb und Orange zu Rot */
 const MAXMISS=3;
 function missMax(t){ if(t.kind==="tf") return 1; if(t.kind==="choice"||t.kind==="flash") return Math.max(1,Math.min(MAXMISS,(t.opts||[]).length-1)); return MAXMISS; }
@@ -7680,15 +7683,16 @@ function havPrefetchNext(){ if(!voiceOn() || ST.settings.autoread!=="an") return
 function optSpeakable(o){ const h=String(o); if(/<svg|border-top|background:#|colorDot/.test(h)) return null; let x=strip(h.replace(/<br>/g,", ")); if(x==="<") return "kleiner als"; if(x===">") return "größer als"; if(x==="=") return "gleich"; if(/^\p{Extended_Pictographic}/u.test(x)) return null; return x||null; }
 const optWort=(t,o)=>t.sagt&&t.sagt[o]||optSpeakable(o);   // Bild-Antworten in der Vorschule haben ein Wort zum Vorlesen
 function optLang(t,o){ if(t.optLang) return t.optLang; if(t.sub==="fr" && !/bedeutet|Wie heißt|Welche Zahl|Welches Tier/.test(strip(t.q)) && /[a-zàâçéèêëîïôûù']{2}/i.test(o)) return "fr-FR"; return "de-DE"; }
-function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map(o=>[optWort(t,o), o]).filter(x=>x[0]); if(!list.length) return segs;
-  segs.push(["Antworten:","de-DE"]); list.forEach(([x,o])=>{ const l=optLang(t,x); if(l) segs.push([x,l]); }); return segs.length>1?segs:[]; }
+const optFeld=i=>()=>document.querySelectorAll("#task .choices .opt")[i];   // Antwortfeld, das beim Vorlesen markiert wird
+function answerSegs(t, opts){ const segs=[]; const list=(opts||t.opts||[]).map((o,i)=>[optWort(t,o), o, optFeld(i)]).filter(x=>x[0]); if(!list.length) return segs;
+  segs.push(["Antworten:","de-DE"]); list.forEach(([x,o,f])=>{ const l=optLang(t,x); if(l) segs.push([x,l,f]); }); return segs.length>1?segs:[]; }
 function orderShuffle(t){ const R=makeRng(hashStr(t.items.join("|"))); let sh=R.shuf(t.items.map((x,i)=>({x,i}))); if(sh.every((o,k)=>o.i===k)) sh=sh.reverse(); return sh; }
 function tileLang(t){ return t.lang || (t.sub==="lb"?"lb-LU":"de-DE"); }
-function tileSegs(t){ const l=tileLang(t); if(!l) return []; const xs=orderShuffle(t).map(o=>optSpeakable(o.x)).filter(Boolean); if(!xs.length) return []; return [["Kärtchen:","de-DE"], ...xs.map(x=>[x,l])]; }
+function tileSegs(t){ const l=tileLang(t); if(!l) return []; const xs=orderShuffle(t).map((o,i)=>[optSpeakable(o.x),l,()=>document.querySelectorAll("#task .tiles>button")[i]]).filter(x=>x[0]); if(!xs.length) return []; return [["Kärtchen:","de-DE"], ...xs]; }
 function sortItemLang(t,it){ return it.fr||t.lang==="fr-FR"?"fr-FR":(t.lang||(t.sub==="lb"?"lb-LU":"de-DE")); }
-function sortSegs(t){ const segs=[]; const bl=t.bins.map(b=>optSpeakable(b.l)).filter(Boolean); if(bl.length) segs.push(["Körbe: "+bl.join(", ")+".","de-DE"]);
-  const xs=t.items.map(it=>[optSpeakable(it.t),sortItemLang(t,it)]).filter(x=>x[0]); if(xs.length){ segs.push(["Zum Sortieren:","de-DE"]); xs.forEach(x=>segs.push(x)); } return segs; }
-function taskSpeech(t, withAnswers){ const segs=[...(kelvinNeu(t)?kelvinSegs():[]),[t.say||strip(t.q),"de-DE"]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.sayLb) segs.push([t.sayLb,"lb-LU"]);
+function sortSegs(t){ const segs=[]; const bl=t.bins.map(b=>optSpeakable(b.l)).filter(Boolean); if(bl.length) segs.push(["Körbe: "+bl.join(", ")+".","de-DE",()=>document.querySelector("#task .bins")]);
+  const xs=t.items.map(it=>[optSpeakable(it.t),sortItemLang(t,it),()=>[...document.querySelectorAll("#task .dchip")].find(c=>c._it===it)]).filter(x=>x[0]); if(xs.length){ segs.push(["Zum Sortieren:","de-DE"]); xs.forEach(x=>segs.push(x)); } return segs; }
+function taskSpeech(t, withAnswers){ const segs=[...(kelvinNeu(t)?kelvinSegs():[]),[t.say||strip(t.q),"de-DE",null,t.kind==="letters"||t.hear?null:()=>document.querySelector(t.kind==="unit"?"#task .readbox":"#task .bubble>span:last-child")]]; if(t.kind==="multi" && t.qlang) segs.push([t.qs[0].q,t.qlang]); if(t.sayFr) segs.push([t.sayFr,"fr-FR"]); if(t.sayLb) segs.push([t.sayLb,"lb-LU"]);
   if(t.kind==="tf" && t.show){ const st=strip(t.show); if(st) segs.push([st, t.sub==="fr"?"fr-FR":"de-DE"]); }
   if(t.kind==="letters" && t.sayWord) segs.push([t.sayWord, t.lang||"de-DE"]);
   if(t.hear) segs.push(t.hear);
@@ -7729,12 +7733,12 @@ function makeAttempt(t){
       record(t, m, true); flyCoin(m===0?2:1); const pl=petLine(t,m,true); if(pl){ A.fb.innerHTML+=pl; const gg=card.querySelector(".guideline .g"); if(gg) gg.classList.add("joy"); } const ph=card.querySelector(".pethelp"); if(ph) ph.remove();
       const box=(m||t.alltag) && t.kind!=="blitz" && t.kind!=="multi" && t.kind!=="unit" ? solutionBox(t) : null;
       if(box){ A.fb.insertAdjacentElement("afterend", box); const b=el("button","bigbtn blue","Weiter ▶"); b.onclick=()=>{ if(RUN && RUN.task===t){ RUN.cur.i++; save(); nextTask(); } }; box.insertAdjacentElement("afterend", b);
-        if(ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(solutionSpeech(t,solutionParts(t))); }, 600);
+        if(ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(solutionSpeech(t,solutionParts(t),box)); }, 600);
         setTimeout(()=>{ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} }, 50); return; }
       setTimeout(()=>{ if(RUN && RUN.task===t){ RUN.cur.i++; save(); nextTask(); } }, m||pl?1600:900); },
     weiter(){ record(t, A.miss, false); flyCoin(1); const box=solutionBox(t); if(box) A.fb.insertAdjacentElement("afterend", box);
       const b=el("button","bigbtn blue","Weiter ▶"); b.onclick=()=>{ RUN.cur.i++; save(); nextTask(); }; (box||A.fb).insertAdjacentElement("afterend", b);
-      if(box && ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(solutionSpeech(t,solutionParts(t))); }, 600);
+      if(box && ST.settings.autoread==="an") setTimeout(()=>{ if(RUN && RUN.task===t) speakSeq(solutionSpeech(t,solutionParts(t),box)); }, 600);
       if(box) setTimeout(()=>{ try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} }, 50); } };
   return A; }
 /* Kelvin wird jedem Kind einmal erklärt: bei der ersten Aufgabe, in der eine Temperatur-Änderung vorkommt (Aufgabe oder Teilfrage mit kelvin:1). P.kelvin merkt sich das, sobald die Aufgabe gelöst ist. */
@@ -7822,8 +7826,8 @@ RENDER.choice=(t,A,card)=>{
   const long=t.opts.some(o=>strip(o).length>26); const cols=t.cols|| (t.htmlopt?2: long?1: t.emo?(t.opts.length===4?4:3): t.opts.length===3?3:2);
   const grid=el("div","choices c"+cols+(cols===2&&t.emo?" c4w":"")); let bad=0;
   t.opts.forEach(o=>{ const b=el("button","opt"+(t.emo?" emoopt":"")+(strip(o).length>12&&!t.emo?" small":""), o);
-    const sx=optWort(t,o), sl=sx&&optLang(t,sx); if(sx && sl && !t.noRead){ const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(sx,sl,true); }); b.appendChild(k); }
-    b.onclick=()=>{ if(A.done) return; if(t.sagt) speak(sx,sl); else if((t.optLang&&t.optLang!=="de-DE")||(t.sub==="fr"&&!t.optLang&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR"); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
+    const sx=optWort(t,o), sl=sx&&optLang(t,sx); if(sx && sl && !t.noRead){ const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(sx,sl,true,b); }); b.appendChild(k); }
+    b.onclick=()=>{ if(A.done) return; if(t.sagt) speak(sx,sl,false,b); else if((t.optLang&&t.optLang!=="de-DE")||(t.sub==="fr"&&!t.optLang&&!t.emo&&!t.htmlopt&&/[a-zàâçéèêëîïôûù']{2}/i.test(strip(o))&&t.q.indexOf("bedeutet")<0)) speak(strip(o),t.optLang||"fr-FR",false,b); if(o===t.ans){ b.classList.add("right"); [...grid.children].forEach(x=>x.disabled=true); A.good(); }
       else { b.classList.add("wrong"); b.disabled=true; fbGab(t,t.sagt?(t.emo?o+" ":"")+t.sagt[o]:o); A.bad(()=>{ [...grid.children].forEach(x=>{ x.disabled=true; if(x.innerHTML===b.innerHTML) return; }); const r=[...grid.children].find(x=>x.dataset.v==="1"); if(r) r.classList.add("right"); }); } };
     if(o===t.ans) b.dataset.v="1"; grid.appendChild(b); });
   card.appendChild(grid); };
@@ -7864,7 +7868,7 @@ RENDER.order=(t,A,card)=>{ showBlock(t,card);
   const out=el("div","orderout"); if(t.vertical) out.style.flexDirection="column"; card.appendChild(out);
   const bank=el("div","tiles"); if(t.vertical){ bank.style.flexDirection="column"; } let next=0, miss=0;
   sh.forEach(o=>{ const b=el("button","tile word",o.x); if(t.vertical){ b.style.width="100%"; b.style.height="auto"; b.style.padding="10px"; b.style.fontSize="1rem"; }
-    b.onclick=()=>{ if(A.done) return; if(tl){ const sx=optSpeakable(o.x); if(sx) speak(sx,tl); }
+    b.onclick=()=>{ if(A.done) return; if(tl){ const sx=optSpeakable(o.x); if(sx) speak(sx,tl,false,b); }
       if(o.x===t.items[next]){ SFX.pop(); const c=el("span","tile word",o.x); if(t.vertical){ c.style.width="100%"; c.style.height="auto"; c.style.padding="8px"; c.style.fontSize="1rem"; } out.appendChild(c); b.classList.add("used"); b.style.display="none"; next++;
         bank.querySelectorAll(".hintglow").forEach(x=>x.classList.remove("hintglow"));
         if(next>=t.items.length){ A.good(); } }
@@ -7873,11 +7877,11 @@ RENDER.order=(t,A,card)=>{ showBlock(t,card);
   card.appendChild(bank); };
 RENDER.sort=(t,A,card)=>{ showBlock(t,card);
   const bank=el("div","chipbank"); const bins=el("div","bins"); bins.style.gridTemplateColumns=`repeat(${t.bins.length},1fr)`; let sel=null, left=t.items.length;
-  const binEls=t.bins.map((b,i)=>{ const d=el("div","bin",`<div class="bl">${b.l}</div><div class="inbin"></div>`); d.style.background=b.c; d.onclick=()=>{ if(sel) drop(sel,i); else { const sx=optSpeakable(b.l); if(sx) speak(sx,"de-DE",true); } }; bins.appendChild(d); return d; });
+  const binEls=t.bins.map((b,i)=>{ const d=el("div","bin",`<div class="bl">${b.l}</div><div class="inbin"></div>`); d.style.background=b.c; d.onclick=()=>{ if(sel) drop(sel,i); else { const sx=optSpeakable(b.l); if(sx) speak(sx,"de-DE",true,d); } }; bins.appendChild(d); return d; });
   const drop=(chip,bi)=>{ const it=chip._it; if(it.b===bi){ SFX.pop(); binEls[bi].querySelector(".inbin").appendChild(el("span","",it.t)); chip.remove(); left--; sel=null; if(!left) A.good(); }
     else { fbGab(t,`${it.t} bei ${t.bins[bi].l}`,`${it.t} bei ${t.bins[it.b].l}`); A.bad(); chip.classList.remove("sel"); sel=null; } };
   t.items.forEach(it=>{ const c=el("button","dchip",it.t); c._it=it;
-    c.onclick=()=>{ if(A.done) return; { const sx=optSpeakable(it.t); if(sx) speak(sx,sortItemLang(t,it)); } bank.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sel=c; c.classList.add("sel"); };
+    c.onclick=()=>{ if(A.done) return; { const sx=optSpeakable(it.t); if(sx) speak(sx,sortItemLang(t,it),false,c); } bank.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sel=c; c.classList.add("sel"); };
     // Ziehen & Ablegen mit dem Finger
     c.addEventListener("pointerdown",e=>{ if(A.done) return; const sx=e.clientX, sy=e.clientY; let ghost=null, over=-1;
       const mv=ev=>{ if(!ghost && Math.hypot(ev.clientX-sx,ev.clientY-sy)>10){ ghost=c.cloneNode(true); ghost.classList.add("drag"); document.body.appendChild(ghost); }
@@ -7892,7 +7896,7 @@ RENDER.match=(t,A,card)=>{ showBlock(t,card);
   const isEmo=s=>/^\p{Extended_Pictographic}/u.test(s) && s.length<=4;
   const tryMatch=()=>{ if(!sl||!sr) return; if(sl._i===sr._i){ SFX.pop(); sl.classList.add("done"); sr.classList.add("done"); sl.classList.remove("sel"); sr.classList.remove("sel"); left--; if(!left) A.good(); }
     else { fbGab(t,`${t.pairs[sl._i][0]} = ${t.pairs[sr._i][1]}`,t.pairs[sl._i].slice(0,2).join(" = ")); A.bad(); sl.classList.remove("sel"); sr.classList.remove("sel"); } sl=sr=null; };
-  L.forEach(o=>{ const b=el("button","mitem",o.x); b._i=o.i; if(isEmo(o.x)) b.style.fontSize="2rem"; b.onclick=()=>{ if(A.done) return; cl.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sl=b; b.classList.add("sel"); if(SKI[t.skill]&&SKI[t.skill].sub==="fr") speak(o.x,"fr-FR"); tryMatch(); }; cl.appendChild(b); });
+  L.forEach(o=>{ const b=el("button","mitem",o.x); b._i=o.i; if(isEmo(o.x)) b.style.fontSize="2rem"; b.onclick=()=>{ if(A.done) return; cl.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sl=b; b.classList.add("sel"); if(SKI[t.skill]&&SKI[t.skill].sub==="fr") speak(o.x,"fr-FR",false,b); tryMatch(); }; cl.appendChild(b); });
   Rt.forEach(o=>{ const b=el("button","mitem",o.x); b._i=o.i; if(isEmo(o.x)) b.style.fontSize="2rem"; b.onclick=()=>{ if(A.done) return; cr.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sr=b; b.classList.add("sel"); tryMatch(); }; cr.appendChild(b); });
   card.appendChild(wrap); };
 RENDER.multi=(t,A,card)=>{
@@ -7900,9 +7904,9 @@ RENDER.multi=(t,A,card)=>{
   const qbox=el("div"); card.appendChild(qbox); let qi=0;
   const showQ=()=>{ qbox.innerHTML=""; const q=t.qs[qi]; qbox.appendChild(el("div","midtxt",`<span class="hint">Frage ${qi+1} von ${t.qs.length}</span><br>${q.q}`)).style.fontSize="1.15rem";
     const grid=el("div","choices c1"); let wrong=0;
-    const ql=t.qlang||"de-DE"; const qs=el("button","softbtn","🔊 Frage und Antworten"); qs.onclick=()=>speakSeq([[q.q,ql]].concat(q.opts.map(o=>[o,ql])),true); qbox.appendChild(qs);
-    if(ST.settings.readAnswers!=="aus" && ST.settings.autoread==="an" && qi>0) speakSeq([[q.q,ql]].concat(q.opts.map(o=>[o,ql])));
-    q.opts.forEach(o=>{ const b=el("button","opt small",o); const k=el("span","ospk","🔊"); k.addEventListener("click",e=>{ e.stopPropagation(); speak(o,ql,true); }); b.appendChild(k); b.onclick=()=>{ if(A.done) return; if(o===q.ans){ b.classList.add("right"); SFX.ok(); [...grid.children].forEach(x=>x.disabled=true); qi++; setTimeout(()=>{ if(qi>=t.qs.length) A.good(); else showQ(); },600); }
+    const ql=t.qlang||"de-DE"; const qs=el("button","softbtn","🔊 Frage und Antworten"); qs.onclick=()=>speakSeq([[q.q,ql]].concat(q.opts.map((o,i)=>[o,ql,optFeld(i)])),true); qbox.appendChild(qs);
+    if(ST.settings.readAnswers!=="aus" && ST.settings.autoread==="an" && qi>0) speakSeq([[q.q,ql]].concat(q.opts.map((o,i)=>[o,ql,optFeld(i)])));
+    q.opts.forEach(o=>{ const b=el("button","opt small",o); const k=el("span","ospk","🔊"); k.addEventListener("click",e=>{ e.stopPropagation(); speak(o,ql,true,b); }); b.appendChild(k); b.onclick=()=>{ if(A.done) return; if(o===q.ans){ b.classList.add("right"); SFX.ok(); [...grid.children].forEach(x=>x.disabled=true); qi++; setTimeout(()=>{ if(qi>=t.qs.length) A.good(); else showQ(); },600); }
       else { b.classList.add("wrong"); b.disabled=true; wrong++; fbGab(q,o,q.ans); A.bad(); if(wrong>=2){ [...grid.children].forEach(x=>{ x.disabled=true; if(x.firstChild.textContent===q.ans) x.classList.add("right"); }); qi++; setTimeout(()=>{ if(qi>=t.qs.length){ A.done=false; A.good(); } else showQ(); },1400); } } }; grid.appendChild(b); });
     qbox.appendChild(grid); };
   showQ(); };
@@ -7921,7 +7925,7 @@ RENDER.unit=(t,A,card)=>{
   const box=el("div",""); card.appendChild(box); let qi=0, shown=0;
   const next=()=>{ if(!RUN||RUN.task!==t) return; qi++; if(qi<t.qs.length) return showQ(); box.innerHTML=""; if(shown>=t.qs.length){ A.done=true; record(t,A.miss,false); flyCoin(1); RUN.cur.i++; save(); nextTask(); } else A.good(); };
   const showQ=()=>{ const q=t.qs[qi]; box.innerHTML=""; card.classList.remove("tm1","tm2","tm3"); const hd=el("div","unitq",`<span class="hint">Frage ${qi+1} von ${t.qs.length}</span><br>${q.q}`); const segs=()=>[...(kelvinNeu(q)?kelvinSegs():[]),[strip(q.q),"de-DE"],...answerSegs(q)]; if(kelvinNeu(q)) box.appendChild(kelvinBox()); const b=el("button","softbtn","🔊"); b.setAttribute("aria-label","Frage vorlesen"); b.onclick=()=>speakSeq(segs(),true); hd.appendChild(b); box.appendChild(hd);
-    const host=el("div",""), fb=el("div","feedback",""); const after=()=>{ const s=solutionBox(q); if(s) box.appendChild(s); const w=el("button","bigbtn blue","Weiter ▶"); w.onclick=next; box.appendChild(w); if(s&&ST.settings.autoread==="an") setTimeout(()=>{ if(RUN&&RUN.task===t&&w.isConnected) speakSeq(solutionSpeech(q,solutionParts(q))); },600); setTimeout(()=>{ try{ (s||w).scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} },50); };
+    const host=el("div",""), fb=el("div","feedback",""); const after=()=>{ const s=solutionBox(q); if(s) box.appendChild(s); const w=el("button","bigbtn blue","Weiter ▶"); w.onclick=next; box.appendChild(w); if(s&&ST.settings.autoread==="an") setTimeout(()=>{ if(RUN&&RUN.task===t&&w.isConnected) speakSeq(solutionSpeech(q,solutionParts(q),s)); },600); setTimeout(()=>{ try{ (s||w).scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} },50); };
     const S={miss:0, done:false,
       bad(rev){ if(S.done) return; S.miss++; A.miss++; SFX.bad(); vibrate([50,30,50]); const mx=missMax(q), cls=missClass(S.miss,true); card.classList.remove("shake","tm1","tm2","tm3"); void card.offsetWidth; card.classList.add("shake","t"+cls); host.querySelectorAll(".opt.wrong:not(.w1):not(.w2):not(.w3)").forEach(x=>x.classList.add("w"+Math.min(S.miss,3)));
         if(rev&&S.miss>=mx){ S.done=true; shown++; card.classList.remove("tm1","tm2"); card.classList.add("tm3"); fb.className="feedback m3"; fb.innerHTML="Schau, so geht es:"; rev(); after(); return; }
@@ -8239,12 +8243,12 @@ function petThoughts(P){ const p=petOf(P), out=[]; if(!p) return out; const t=to
   return out.sort((a,b)=>b.pr-a.pr); }
 let PET_TH=0;
 function petBubble(P, host){ const p=petOf(P), ths=petThoughts(P); if(!ths.length) return; const th=ths[PET_TH%ths.length]; host.innerHTML="";
-  const kopf=el("div","pbkopf"), tx=el("button","pbtxt",esc(th.txt)); tx.setAttribute("aria-label",th.txt+" (vorlesen)"); tx.onclick=()=>speak(th.txt,null,true); kopf.appendChild(tx); host.appendChild(kopf); const row=el("div","pbbtns");
+  const kopf=el("div","pbkopf"), tx=el("button","pbtxt",esc(th.txt)); tx.setAttribute("aria-label",th.txt+" (vorlesen)"); tx.onclick=()=>speak(th.txt,null,true,tx); kopf.appendChild(tx); host.appendChild(kopf); const row=el("div","pbbtns");
   if(th.btn&&th.btn[0]==="pick"){ faecher(P).forEach(k=>{ const b=el("button","softbtn",`${SUBJ[k].e} ${SUBJ[k].n}`); b.onclick=()=>{ p.pick={d:todayStr(),sub:k}; p.joy=cap100(p.joy+5); save(); PET_TH=0; toast(`${p.e} Prima! Heute gibt es eine Aufgabe mehr in ${SUBJ[k].n}.`,2600); renderHome(); }; row.appendChild(b); }); }
   else if(th.btn&&th.btn[0]==="quiz"){ const z=ZINFO[petKey(p.e)], right=z.food[0], opts=zshuf([right,...zshuf(wrongFoods(z.food)).slice(0,2)]);
     opts.forEach(k=>{ const b=el("button","softbtn",`${FOODS[k][0]} ${FOODS[k][1]}`); b.onclick=()=>{ if(z.food.includes(k)){ p.mem.quiz=todayStr(); p.joy=cap100(p.joy+6); earn(P,1); save(); SFX.ok&&SFX.ok(); const m=`Richtig! Ich fresse: ${z.eat}.`; toast(`${p.e} ${m} +1 🪙`,3200); speak(m); PET_TH=0; renderHome(); } else { SFX.bad&&SFX.bad(); b.disabled=true; toast(`${p.e} Nein, das mag ich nicht. Rate nochmal!`); } }; row.appendChild(b); }); }
   else if(th.btn&&!/^▶/.test(th.btn[0])){ const b=el("button","softbtn pbgo",th.btn[0]); b.onclick=th.btn[1]; row.appendChild(b); }
-  if(ths.length>1){ const n=el("button","navbtn pbnext","💬"); n.setAttribute("aria-label","Erzähl mehr"); n.onclick=()=>{ PET_TH++; petBubble(P,host); const x=petThoughts(P)[PET_TH%ths.length]; if(x) speak(x.txt); }; kopf.appendChild(n); }
+  if(ths.length>1){ const n=el("button","navbtn pbnext","💬"); n.setAttribute("aria-label","Erzähl mehr"); n.onclick=()=>{ PET_TH++; petBubble(P,host); const x=petThoughts(P)[PET_TH%ths.length]; if(x) speak(x.txt,null,false,()=>host.querySelector(".pbtxt")); }; kopf.appendChild(n); }
   if(row.children.length) host.appendChild(row); }
 
 /* ---------- Tier aussuchen und benennen ---------- */
@@ -9355,7 +9359,7 @@ const MINI={
       if(g<=1){ a=RNDG.int(1,9); b=RNDG.int(1,10-a); op="+"; r=a+b; } else if(g===2){ a=RNDG.int(10,60); b=RNDG.int(2,30); op=RNDG.pick(["+","−"]); if(op==="−"&&b>a)[a,b]=[b,a]; r=op==="+"?a+b:a-b; } else { a=RNDG.int(2,10); b=RNDG.int(2,10); op="×"; r=a*b; if(g>=5&&RNDG.chance(.5)){ a=RNDG.int(11,25); op="×"; r=a*b; } }
       const opts=RNDG.shuf(uniq([r,r+1,r-1,r+(op==="×"?a:10),r+2]).filter(x=>x>=0).slice(0,4));
       area.innerHTML=`<div class="show"><div class="bigtxt">${a} ${op} ${b}</div></div>`; const row=el("div","choices c2");
-      { const segs=[[`${a} ${op} ${b}`,"de-DE"]]; if(ST.settings.autoread==="an" && ST.settings.readAnswers!=="aus"){ segs.push(["Antworten:","de-DE"]); opts.forEach(o=>segs.push([String(o),"de-DE"])); } speakSeq(segs); }
+      { const segs=[[`${a} ${op} ${b}`,"de-DE"]]; if(ST.settings.autoread==="an" && ST.settings.readAnswers!=="aus"){ segs.push(["Antworten:","de-DE"]); opts.forEach((o,i)=>segs.push([String(o),"de-DE",()=>row.children[i]])); } speakSeq(segs); }
       opts.forEach(o=>{ const bt=el("button","opt",String(o)); miniOptSpk(bt, String(o), "de-DE"); bt.style.borderRadius="50%"; bt.style.aspectRatio="1/1"; bt.style.maxWidth="140px"; bt.style.margin="auto"; bt.style.background="radial-gradient(circle at 30% 30%,#fff,#dbeaff)";
         bt.onclick=()=>{ if(o===r){ score++; SFX.ok(); } else SFX.bad(); info.textContent="🫧 "+score+" / "+round; setTimeout(next,300); }; row.appendChild(bt); });
       area.appendChild(row); };
@@ -9513,7 +9517,7 @@ function quizMini(id, title, hint, rounds, make, coinsOf){ const {c,info}=miniFr
     area.appendChild(el("div","show",Q.show)); const row=el("div","choices "+(Q.cols||"c2")); let done=false;
     /* Antworten vorlesen wie in den Aufgaben: nach der Frage (Schalter "Antworten mit vorlesen") und mit 🔊 an jeder Antwort */
     const ol=Q.optLang||"de-DE", osay=Q.opts.map(o=>miniOptSay(o));
-    const segs=(Q.say||[]).slice(); if(ST.settings.autoread==="an" && ST.settings.readAnswers!=="aus" && osay.filter(Boolean).length>1){ segs.push(["Antworten:","de-DE"]); osay.forEach(x=>{ if(x) segs.push([x,ol]); }); }
+    const segs=(Q.say||[]).slice(); if(ST.settings.autoread==="an" && ST.settings.readAnswers!=="aus" && osay.filter(Boolean).length>1){ segs.push(["Antworten:","de-DE"]); osay.forEach((x,i)=>{ if(x) segs.push([x,ol,()=>row.children[i]]); }); }
     if(segs.length) speakSeq(segs);
     Q.opts.forEach((o,oi)=>{ const bt=el("button","opt",o.label); if(o.style) bt.style.cssText+=o.style; miniOptSpk(bt, osay[oi], ol);
       bt.onclick=()=>{ if(done) return; done=true; if(o.ok){ score++; SFX.ok(); bt.style.background="#e3f5e9"; bt.style.borderColor="#2E7D4F"; if(Q.okSay) speakSeq(Q.okSay); }
@@ -9523,7 +9527,7 @@ function quizMini(id, title, hint, rounds, make, coinsOf){ const {c,info}=miniFr
   next(); }
 /* Text einer Antwort zum Vorlesen: ohne Bilder; reine Bild-Antworten bleiben stumm */
 function miniOptSay(o){ if(o.say!==undefined) return o.say||null; const x=strip(String(o.label).replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/<br>|&nbsp;/g," ")).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/&amp;/g,"und").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,"").replace(/&#39;/g,"'").replace(/\s+/g," ").trim(); return /[\p{L}\p{N}]/u.test(x)?x:null; }
-function miniOptSpk(bt, text, lang){ if(!text) return; const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(text,lang||"de-DE",true); }); bt.appendChild(k); }
+function miniOptSpk(bt, text, lang){ if(!text) return; const k=el("span","ospk","🔊"); k.setAttribute("role","button"); k.setAttribute("aria-label","Antwort vorlesen"); k.addEventListener("click",e=>{ e.stopPropagation(); e.preventDefault(); speak(text,lang||"de-DE",true,bt); }); bt.appendChild(k); }
 const albumOr=()=>{ const P=prof(); const own=ANIMALS.filter(a=>P.album&&P.album[a.e]); return own.length>=8?own:ANIMALS; };
 const deA=a=>a.n;
 Object.assign(MINI,{
