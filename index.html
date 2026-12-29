@@ -9442,6 +9442,11 @@ function freshCard(P){ const c=el("div","card"); const n=P?Math.floor((P.seen||"
   return c; }
 /* ---- GitHub-Gist-Synchronisation ---- */
 const GIST_FILE="lernspiel-stand.json";
+/* Gutscheine: Was auf einem der Geräte eingelöst oder von den Eltern bestätigt wurde, bleibt es, auch wenn das andere Gerät später gespeichert hat.
+   Erfahrung wird nie weniger, sonst rückte nach dem Einlösen der nächste Gutschein weiter weg. */
+function gutscheinMerge(L,Rm,newer){ const M=new Map(); (L.redeemed||[]).concat(Rm.redeemed||[]).forEach(x=>{ const k=x.at+"|"+x.n, o=M.get(k); M.set(k,o?Object.assign({},o,{ok:!!(o.ok||x.ok)}):x); });
+  const o={redeemed:[...M.values()].sort((a,b)=>a.at-b.at)}, vb=newer.vBase!=null?newer.vBase:L.vBase!=null?L.vBase:Rm.vBase; if(vb!=null){ o.vBase=vb; o.vUsed=Math.max(L.vUsed||0,Rm.vUsed||0,o.redeemed.length); }
+  if(L.xp!=null||Rm.xp!=null) o.xp=Math.max(L.xp||0,Rm.xp||0); return o; }
 function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.updated||0)?Rm:L; const out=Object.assign({}, newer);
   out.days=Object.assign({}, L.days); Object.entries(Rm.days||{}).forEach(([k,d])=>{ const l=out.days[k]; out.days[k]=!l?d:Object.assign({}, (d.at||0)>(l.at||0)?d:l, {stars:Math.max(l.stars||0,d.stars||0), ok:Math.max(l.ok||0,d.ok||0), plays:Math.max(l.plays||0,d.plays||0)}, l.tier||d.tier?{tier:l.tier||d.tier}:{}); });
   out.played=uniq((L.played||[]).concat(Rm.played||[])).sort().slice(-400);
@@ -9450,6 +9455,7 @@ function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.u
   out.mini=Object.assign({}, L.mini||{}); Object.entries(Rm.mini||{}).forEach(([k,v])=>{ out.mini[k]=out.mini[k]==null?v:(k==="whack"||k==="bubbles"?Math.max(out.mini[k],v):Math.min(out.mini[k],v)); });
   out.games=uniq(gamesOf(L).concat(gamesOf(Rm))); out.malPics=uniq((L.malPics||[]).concat(Rm.malPics||[]));
   Object.assign(out, kkMerge(L,Rm)); out.schr=Object.assign({},L.schr); Object.entries(Rm.schr||{}).forEach(([k,v])=>{ const o=out.schr[k]; if(!o||v[0]>o[0]||v[0]===o[0]&&v[1]>o[1]) out.schr[k]=v; });
+  Object.assign(out, gutscheinMerge(L,Rm,newer));
   out.art=Object.assign({}, L.art||{}); Object.entries(Rm.art||{}).forEach(([k,v])=>{ if(!out.art[k] || (v.t||0)>(out.art[k].t||0)) out.art[k]=v; });
   return out; }
 /* Das Profil bleibt dasselbe Objekt und bekommt nur neuen Inhalt: Eine laufende Runde und offene Seiten halten es fest. Mit einem neuen Objekt gingen Ergebnis, Münzen und Tier der Runde verloren. */
@@ -9468,6 +9474,10 @@ async function syncUp(verbose){ if(!ST.sync.token) return; const body={descripti
   catch(e){ if(verbose) toast("GitHub-Fehler: "+e.message, 4000); setGhStatus("Fehler: "+e.message); } }
 async function syncNow(verbose){ if(!ST.sync.token){ if(verbose) toast("Bitte zuerst einen Token eintragen."); return; } await syncDown(false); await syncUp(verbose); }
 let syncTimer=null; function scheduleSync(){ if(!ST.sync||!ST.sync.token||!ST.sync.auto) return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>{ if(!RUN) syncNow(false); else scheduleSync(); }, 5000); }
+
+/* Lern-Zoo zweimal offen, oder mit „Zurück“ wieder aufgetauchte alte Seite: nie mit einem veralteten Stand weiterspielen, sonst wäre z. B. ein eingelöster Gutschein wieder da */
+window.addEventListener("storage",e=>{ if(e.key!==STORE||!e.newValue) return; try{ mergeIn(JSON.parse(e.newValue).profiles); }catch(x){ return; } if(prof()&&!RUN&&$("scr-home").classList.contains("active")&&!document.querySelector(".overlay")) renderHome(); });
+window.addEventListener("pageshow",e=>{ if(e.persisted) location.reload(); });
 
 /* App lag im Hintergrund: zuerst den Stand der anderen Geräte holen, damit kein Tier vergeben wird, das es dort schon gibt */
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&ST.sync&&ST.sync.token&&ST.sync.auto&&!RUN&&Date.now()-(ST.sync.last||0)>6e4) syncNow(false); });
