@@ -318,6 +318,8 @@ Für Tiere, die bis zum 29.12.2026 doppelt kamen, schenkt `ersatzZeigen` einmali
 Bekannte Grenze: Spielt ein Kind auf zwei Geräten ohne Internet, wissen die Geräte nichts voneinander.
 Prüfen: `node tools/tiere-pruefen.mjs`.
 
+**Gutscheine:** Was auf einem Gerät eingelöst oder bestätigt wurde, bleibt es nach jedem Abgleich (`gutscheinMerge`). Prüfen: `node tools/gutscheine-pruefen.mjs`.
+
 ### Fragen-Pakete und „nie doppelt“
 
 Die meisten Aufgaben stehen in eigenen Dateien im Ordner `fragen/` (ein Paket je Fach). Ein Paket meldet sich mit
