@@ -22,7 +22,7 @@ const bosstag=P=>{ const t=todayStr(), offen=openBosses(P); return offen.include
 function renderHome(){ if(ELVON) elRaus(); const P=ensureRewards(prof()); if(!P){ renderStart(); showScreen("start"); return; } if(!RUN&&P.cur&&P.cur.mode==="skill"){ warteZurueck(P); save(); }   // Üben wurde mitten drin geschlossen
   const scr=$("scr-home"); scr.innerHTML=""; stilFuer(stilVon(P)); if(!P.erw){ klavierLohn(P); leseLohn(P); } if(scr.classList.contains("active")) stilSetzen("home");
   if(HOMESUB&&!P.erw){ scr.className=scr.className.replace(/ ?h-\w/g,""); scr.appendChild(topBar(P)); return ({ich:subIch,figur:subFigur,rew:subRew,alltag:subAlltag,kal:subKal})[HOMESUB](P,scr); }
-  const s=stilVon(P); scr.classList.remove("h-a","h-b","h-d"); scr.classList.add("h-"+s); ({a:heuteA,b:heuteB,d:heuteD})[s](P,scr); }
+  setTimeout(()=>ersatzZeigen(P),700); const s=stilVon(P); scr.classList.remove("h-a","h-b","h-d"); scr.classList.add("h-"+s); ({a:heuteA,b:heuteB,d:heuteD})[s](P,scr); }
 
 /* ================= Tierwelt: 1. und 2. Klasse ================= */
 function heuteA(P,scr){ const p=petOf(P), R=rundenStand(P), w=el("div","aw"); w.appendChild(topBar(P)); scr.appendChild(w);

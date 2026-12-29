@@ -314,6 +314,7 @@ Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Them
 Tiere kommen nur über `tierGeben(P, wunsch, nur)` ins Album (`index.html`, vor `ensureRewards`). Die Funktion vergibt nie ein
 Tier, das schon da ist. Jede neue Belohnung mit einem Tier muss sie benutzen, nie `P.album[...]` direkt schreiben.
 Das Begleittier zählt zur Sammlung. Sind alle 85 Tiere da, kommt eins zu Besuch und bringt Münzen, der Boss macht ein Tier golden.
+Für Tiere, die bis zum 29.12.2026 doppelt kamen, schenkt `ersatzZeigen` einmalig fehlende (`P.ersatz` zählt mit).
 Bekannte Grenze: Spielt ein Kind auf zwei Geräten ohne Internet, wissen die Geräte nichts voneinander.
 Prüfen: `node tools/tiere-pruefen.mjs`.
 
