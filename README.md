@@ -94,7 +94,7 @@ Hauptknopf, alles Weitere liegt einen Tipp tiefer. Der Ordner `app/` enthält di
 | Stil | Für wen | Aussehen |
 |---|---|---|
 | `a` Tierwelt | 1. und 2. Klasse | gemalte Wiese, niedliche Tiere (`tiere/suess`, `models/suess`), große Bilder, Bewegung und Klang |
-| `b` Expedition | 3. bis 6. Klasse | jeden Tag ein verstecktes Tier, naturgetreue Tiere, schlichte Zeichen, wenig Bewegung |
+| `b` Expedition | 3. bis 6. Klasse | die Tagesrunde als Weg zu einem versteckten Tier, naturgetreue Tiere, schlichte Zeichen, wenig Bewegung |
 | `c` Element | 7e bis 1re | dunkel, jedes Thema ein Element, keine Tiere (Ordner `labor/`) |
 | `d` Hell | Erwachsene, Elternbereich, „Wer lernt?“ | ruhig, fast ohne Bewegung, Ton zuerst aus |
 
@@ -105,7 +105,8 @@ Im Elternbereich lässt sich je Kind zwischen Tierwelt und Expedition wechseln (
 - `schule/lycee.js` enthält Klassen (7e bis 1re), Zweige und Fachrichtungen des Lycée als eine Liste für alle Seiten. Ein neuer Eintrag in `LYCEE.zweige` oder `LYCEE.richtungen`
   genügt, dann fragen „Person hinzufügen“, Elternbereich und Labor danach. Gespeichert wird am Labor-Profil: `p.y` Klasse, `p.st` Zweig, `p.r` Fachrichtung (freiwillig).
   Wechselt ein Kind ins Lycée, bleibt sein Zoo-Profil mit Münzen und Tier erhalten (`P.lyc`, `P.lab` zeigt auf das Labor-Profil). Zurück in der Grundschule ruht das Labor-Profil (`p.weg`).
-- `heute.js`: Startseite je Gestaltung, „Ich“, Familie. `lernen.js`: alles Lernen auf einer Seite mit Suche. `personen.js`: „Wer lernt?“ und neue Person.
+- `heute.js`: Startseite je Gestaltung, „Ich“, Familie. In der Expedition ist die Tagesrunde ein Weg mit einem Stein je Aufgabe (`WEG`, `wegSteine`). Darunter steht nur der Hauptknopf und höchstens ein Hinweis (`wartet`: Auftrag, Schulblatt, Fokuszeit). Neue Angebote gehören nicht auf diese Seite, sondern nach `lernMehr()`. Belohnungen zählt die rote Zahl am eigenen Bild (`lohnZahl`).
+  `lernen.js`: alles Lernen auf einer Seite mit Suche. `personen.js`: „Wer lernt?“ und neue Person.
 - Zeichen: `sym("name")` aus `symbole/symbole.js` (neu bauen mit `tools/symbole.mjs`), Bilder der Tierwelt in `symbole/3d/`, Schriften in `schriften/`.
 - `hilfe.js`: Erklärtexte zum Vorlesen (Fragezeichen und Hinweis beim ersten Besuch), Seitenkopf, aufklappbare Bereiche, Zurück-Taste.
 - `seiten.js`: Üben, Zoo, Sammlung, Spiele. `eltern.js`: Elternbereich als Übersicht mit Unterseiten.

@@ -2,7 +2,7 @@
    Tablet nutzt den Platz und zeigt mehr auf einmal, das Handy zeigt nur das Wichtigste. Die gemeinsame Gestaltung steht in app.css. */
 :root{--hoch:100vh;--rl:env(safe-area-inset-left);--rr:env(safe-area-inset-right);} @supports(height:100svh){ :root{--hoch:100svh;} }
 #app{padding-left:calc(14px + var(--rl));padding-right:calc(14px + var(--rr));}
-.nurhandy,.lwtab small{display:none;} .handy .nurhandy{display:grid;} html:not(.quer) .nurquer{display:none;} @media(max-height:800px){ .nurquer{display:none;} }
+.nurhandy,.lwtab small{display:none;} .handy .nurhandy{display:grid;}
 .zootabs i{font-style:normal;}
 
 /* ===== Leiste links: Tablet quer und Handy quer ===== */
@@ -30,7 +30,6 @@
 .tablet .hk .kachel{grid-template-columns:1fr;justify-items:center;text-align:center;padding:9px 6px 10px;row-gap:2px;align-content:start;} .tablet .hk .kachel i{grid-row:auto;line-height:1.1;} .tablet .hk .kachel b{align-self:auto;} .tablet .hk .kachel b{overflow-wrap:normal;font-size:clamp(.8rem,2vw,1rem);} .tablet.quer .hk .kachel b{font-size:clamp(.66rem,1.1vw,.9rem);} .handy .hk .kachel.nurtab{display:none;}   /* auf dem iPhone steht „Fürs Leben“ unter Üben */
 .unten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;} .unten .card{margin:0;} .quer .unten{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px;}
 .quer .heute .card h2{font-size:1.15rem;margin-bottom:4px;} .quer .heute .sp2 .card{padding:12px 16px;margin-bottom:0;} .quer .heute .quest{padding:5px 0;font-size:.95rem;}
-html:not(.quer) .wochek{display:flex;flex-direction:column;} html:not(.quer) .wochek .weekpath{margin:auto 0;} .tablet .wochek .wp i{width:40px!important;height:40px!important;} .tablet .wochek .weekpath .wp::before{top:19px;}
 .hilft h2{font-size:1.15rem;margin-bottom:4px;} .hzeile{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:5px 6px;border:none;background:none;color:var(--ink);text-align:left;border-radius:14px;} .hzeile+.hzeile{box-shadow:0 -1px 0 var(--line);} .hzeile:active{background:#eef3fc;}
 .hzeile i{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.25rem;background:#fff;box-shadow:inset 0 0 0 4px var(--c);} .hzeile span{flex:1;min-width:0;} .hzeile b{display:block;font-weight:600;font-size:1.02rem;line-height:1.2;} .hzeile small{display:block;font-family:var(--body);font-weight:700;color:var(--muted);font-size:.82rem;} .hzeile::after{content:"";flex:none;width:9px;height:9px;border-right:3px solid #9aa7c4;border-top:3px solid #9aa7c4;transform:rotate(45deg);margin-right:4px;}
 
