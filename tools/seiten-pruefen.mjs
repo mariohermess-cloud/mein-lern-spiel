@@ -41,6 +41,6 @@ async function geraet(g, p, d3) {
     if (!da) melde(`${g}, 3D-Zoo`, '3D geht in diesem Browser nicht'); else await p.waitForFunction(() => !document.querySelector('.z3load') && document.querySelector('.z3 canvas'), null, { timeout: 40000 }).then(() => p.waitForTimeout(3000)).catch(() => melde(`${g}, 3D-Zoo`, 'wird nicht fertig geladen'));
     if (process.env.BILD) await p.screenshot({ path: process.env.BILD }); }
 }
-if (SIM) { const { geraete, starte } = await import('./simulator.mjs'); for (const x of geraete()) { const S = await starte(x); console.log(`${x.name}, Safari ${S.version}`); try { await geraet(x.name, S.seite, true); } finally { await S.ende(); } } }
+if (SIM) { const { geraete, starte } = await import('./simulator.mjs'); for (const x of geraete()) { const S = await starte(x, URL_APP); console.log(`${x.name}, Safari ${S.version}`); try { await geraet(x.name, S.seite, true); } finally { await S.ende(); } } }
 else { const b = await createRequire(import.meta.url)('playwright')[process.env.MOTOR || 'chromium'].launch(); await Promise.all([[390, 664], [750, 342], [834, 1120], [1194, 750]].map(async ([width, height]) => { const c = await b.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.setDefaultNavigationTimeout(30000); await geraet(width + '×' + height, p, width === 834); await c.close(); })); await b.close(); }
 console.log(`${n} Seiten geprüft, ${fehler.size} Fehler`); process.exit(fehler.size ? 1 : 0);
