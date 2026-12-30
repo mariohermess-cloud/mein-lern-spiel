@@ -5,6 +5,8 @@ Technik und Aufbau stehen im `README.md`; den Abschnitt zum betroffenen Bereich 
 
 Alles auf Deutsch: Antworten, App-Texte, Kommentare, Commits, PRs. Antworten kurz und ohne Fachsprache.
 
+**Offene Punkte:** `OFFENE-PUNKTE.md` im Hauptordner zu Beginn jeder Sitzung lesen und am Ende nachführen: Neues eintragen, Erledigtes löschen. Gilt für Claude und Hermes.
+
 ## Ablauf
 
 1. Mit AutoHarness (github.com/D-Shey/autoharness) arbeiten: `autoharness --version` prüfen, dann den Skill `autoharness` aufrufen und die Aufgabe mit dem Wortlaut des Besitzers starten, dabei Namen und andere private Angaben weglassen: Wörter daraus gehen als Suche an fremde Verzeichnisse.
