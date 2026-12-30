@@ -16,7 +16,7 @@ const blick = p => p.evaluate(q => {
 const LEUTE = [['Klasse 1', 1, false], ['Klasse 4', 4, false], ['Erwachsene', 6, true]];
 
 async function geraet(g, p, d3) {
-  let wo = 'Start'; p.on('pageerror', e => melde(`${g}, ${wo}`, 'Fehler in der App: ' + e.message)); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(WURZEL)) melde(`${g}, ${wo}`, 'Datei fehlt: ' + r.url().slice(WURZEL.length)); });
+  let wo = 'Start', puffer = null; p.on('pageerror', e => { const t = 'Fehler in der App: ' + e.message; if (puffer) puffer.push(t); else melde(`${g}, ${wo}`, t); }); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(WURZEL)) melde(`${g}, ${wo}`, 'Datei fehlt: ' + r.url().slice(WURZEL.length)); });
   const pruef = async w => { n++; await p.waitForTimeout(60); const s = await blick(p); if (s.breit > 1) melde(`${g}, ${w}`, `${s.breit} Punkte zu breit`); if (!s.knoepfe || s.text < 5) melde(`${g}, ${w}`, 'Seite ist leer'); if (s.raus.length) melde(`${g}, ${w}`, 'ragt heraus: ' + s.raus.join(' | ')); };
   if (SIM) { const alt = p.goto; p.goto = async u => { const t = Date.now(); await alt(u); console.log(`  ${u.replace(WURZEL, '')} geladen, ${Math.round((Date.now() - t) / 100) / 10} s`); }; }
   const zeig = async (w, tu, arg) => { wo = w; try { await p.evaluate(() => { document.querySelectorAll('.overlay').forEach(o => o.remove()); document.body.classList.remove('ingame'); RUN = null; }); await p.evaluate(tu, arg); } catch (e) { melde(`${g}, ${w}`, e.message.split('\n')[0]); return; } await pruef(w); };
@@ -35,11 +35,12 @@ async function geraet(g, p, d3) {
   /* eigene Seiten, jede mit einer passenden Person */
   const kind = await p.evaluate(() => Object.keys(ST.profiles)[0]), klassen = await p.evaluate(() => Object.entries(LYCEE.kl).map(([y, n]) => { const z = lycZweige(+y)[0], r = lycRichtungen(+y, z.id)[0]; return [n, lycNeu('Test', +y, z.id, r && r.id)]; }));
   for (const [w, u] of [['Lesen', 'lesen/index.html?kind=' + kind], ['Klavier', 'klavier/index.html?kind=' + kind], ['Klavier stimmen', 'stimmen/index.html'], ['Labor, Erwachsene', 'labor/index.html?erw=' + kind], ...klassen.map(([n, id]) => ['Labor, ' + n, 'labor/index.html?p=' + id])]) { wo = w; await p.goto(WURZEL + u); await p.waitForTimeout(300); await pruef(w); }
-  /* 3D-Zoo mit echten Tieren, einmal genügt */
-  if (d3) { wo = '3D-Zoo'; n++; await p.goto(URL_APP); await p.waitForTimeout(500);
+  /* 3D-Zoo mit echten Tieren, einmal genügt. Die Macs von GitHub haben keine echte Grafikkarte: Bricht dort die Grafik weg (window.__grafikWeg), noch ein Versuch, danach zählt es als Fehler. */
+  if (d3) for (let versuch = 1; ; versuch++) { wo = '3D-Zoo'; if (versuch === 1) n++; puffer = []; await p.goto(URL_APP); await p.waitForTimeout(500);
     const da = await p.evaluate(() => { ST.settings.m3d = 'modell'; const P = newProfile('Test', 4, '🦊'); P.pet = { e: '🦊', name: 'Foxi', feeds: 0, born: todayStr() }; P.lvl0 = { ma: 1 }; ST.profiles = { [P.id]: P }; ST.active = P.id; ensureRewards(P); ANIMALS.slice(0, 12).forEach(a => { P.album[a.e] = 1; }); P.zoo = { hof: 1 }; save(); if (!webglOk()) return false; zoo3dOpen(P, 'hof'); return true; });
-    if (!da) melde(`${g}, 3D-Zoo`, '3D geht in diesem Browser nicht'); else await p.waitForFunction(() => !document.querySelector('.z3load') && document.querySelector('.z3 canvas'), null, { timeout: 40000 }).then(() => p.waitForTimeout(3000)).catch(() => melde(`${g}, 3D-Zoo`, 'wird nicht fertig geladen'));
-    if (process.env.BILD) await p.screenshot({ path: process.env.BILD }); }
+    if (!da) puffer.push('3D geht in diesem Browser nicht'); else await p.waitForFunction(() => !document.querySelector('.z3load') && document.querySelector('.z3 canvas'), null, { timeout: SIM ? 120000 : 40000 }).then(() => p.waitForTimeout(3000)).catch(() => puffer.push('wird nicht fertig geladen'));
+    if (process.env.BILD) await p.screenshot({ path: process.env.BILD });
+    const P = puffer, weg = SIM && await p.evaluate(() => window.__grafikWeg || 0); puffer = null; if (P.length && weg && versuch === 1) { console.log(`  3D-Zoo: Grafik des Simulators ist weggebrochen (${P[0]}), zweiter Versuch`); continue; } P.forEach(t => melde(`${g}, 3D-Zoo`, t + (weg ? ' (Grafik des Simulators ist weggebrochen)' : ''))); break; }
 }
 if (SIM) { const { geraete, starte } = await import('./simulator.mjs'); for (const x of geraete()) { const S = await starte(x, URL_APP); console.log(`${x.name}, Safari ${S.version}`); try { await geraet(x.name, S.seite, true); } finally { await S.ende(); } } }
 else { const b = await createRequire(import.meta.url)('playwright')[process.env.MOTOR || 'chromium'].launch(); await Promise.all([[390, 664], [750, 342], [834, 1120], [1194, 750]].map(async ([width, height]) => { const c = await b.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.setDefaultNavigationTimeout(30000); await geraet(width + '×' + height, p, width === 834); await c.close(); })); await b.close(); }

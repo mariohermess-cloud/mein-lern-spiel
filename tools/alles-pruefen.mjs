@@ -1,5 +1,5 @@
 // Startet alle Prüfungen (tools/**/*pruefen.mjs) und fasst das Ergebnis zusammen. Neue Prüfskripte laufen von selbst mit. Den Server bringt es selbst mit.
-// Aufruf: node tools/alles-pruefen.mjs [chromium|webkit|simulator]
+// Aufruf: node tools/alles-pruefen.mjs [chromium|webkit|simulator]   (Simulator nur auf einem der beiden Geräte: GERAET=iPad oder GERAET=iPhone davor)
 //   chromium   alles, Voreinstellung
 //   webkit     alles, was einen Browser braucht, im Safari-Motor von Playwright
 //   simulator  nur seiten-pruefen.mjs in Apples Safari auf iPad und iPhone, geht nur auf einem Mac mit Xcode (siehe simulator.mjs)
@@ -12,6 +12,7 @@ const ART = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'tex
    Aufträge gibt simulator.mjs über /__ruf: {c: Programmtext} ausführen, {geh: Adresse} öffnen, {da: 1} auf die erste Seite warten. Fehler der Seite sammelt window.__fehler. */
 const STUECK = `<script>(()=>{ const F=window.__fehler=[], id=Math.random().toString(36).slice(2);
 addEventListener("error",e=>{ if(e.message) F.push(e.message); else if(e.target&&(e.target.src||e.target.href)) F.push("Datei fehlt: "+(e.target.src||e.target.href)); },true); addEventListener("unhandledrejection",e=>F.push(String(e.reason&&e.reason.message||e.reason)));
+const G=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(...a){ if(!this.__horcht){ this.__horcht=1; this.addEventListener("webglcontextlost",()=>{ window.__grafikWeg=(window.__grafikWeg||0)+1; }); } return G.apply(this,a); };
 /* POST, sonst antwortet der Offline-Speicher (sw.js) mit einem alten Auftrag */
 addEventListener("load",async()=>{ for(;;) try{ const a=await (await fetch("/__auftrag?id="+id,{method:"POST"})).json(); if(a.geh){ location.href=a.geh; return; } if(!a.c) continue; let r; try{ const w=await (0,eval)(a.c); r={w:w===undefined?null:w}; }catch(e){ r={f:String(e&&e.message||e)}; } await fetch("/__antwort",{method:"POST",body:JSON.stringify(r)}); }catch(e){ await new Promise(r=>setTimeout(r,300)); } }); })();</script>`;
 let RUF = null, SEITE = null, alteSeite = '';   // offener Auftrag; Seite, die gerade auf einen wartet
@@ -31,6 +32,6 @@ const lauf = f => new Promise(r => { const t0 = Date.now(), k = spawn(process.ex
   k.stdout.on('data', d => { s += d; if (motor === 'simulator') process.stdout.write(d); }); k.stderr.on('data', d => { s += d; }); k.on('close', code => { clearTimeout(uhr); const ok = code === 0; aus.push({ f, ok }); console.log(`${ok ? 'bestanden ' : 'NICHT BESTANDEN '} ${f}, ${Math.round((Date.now() - t0) / 1000)} s`); if (!ok) { const Z = s.trim().split('\n').filter(z => !/^ok /.test(z)); if (zeit) Z.push('Nach 5 Minuten (Simulator: 28) abgebrochen.'); console.log(Z.slice(0, 60).map(z => '    ' + z).join('\n')); aus.at(-1).z = Z.slice(0, 60); } r(); }); });
 /* zwei gleichzeitig: schneller, aber ohne dass sich die Browser gegenseitig ausbremsen */
 const reihe = [...dran]; await Promise.all(Array.from({ length: Math.min(2, os.cpus().length) }, async () => { while (reihe.length) await lauf(reihe.shift()); }));
-server.close(); server.closeAllConnections(); const schlecht = aus.filter(x => !x.ok), NAME = { chromium: 'Chrome', webkit: 'Safari-Motor', simulator: 'Safari auf iPad und iPhone (Simulator)' }[motor], fazit = !dran.length ? 'Keine Prüfung gefunden' : schlecht.length ? `${schlecht.length} von ${dran.length} Prüfungen nicht bestanden` : `Alle ${dran.length} Prüfungen bestanden`; console.log(`\n${NAME}: ${fazit}`);
+server.close(); server.closeAllConnections(); const schlecht = aus.filter(x => !x.ok), NAME = { chromium: 'Chrome', webkit: 'Safari-Motor', simulator: `Safari auf ${process.env.GERAET || 'iPad und iPhone'} (Simulator)` }[motor], fazit = !dran.length ? 'Keine Prüfung gefunden' : schlecht.length ? `${schlecht.length} von ${dran.length} Prüfungen nicht bestanden` : `Alle ${dran.length} Prüfungen bestanden`; console.log(`\n${NAME}: ${fazit}`);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${NAME}: ${fazit}\n\n` + schlecht.map(x => `**${x.f}**\n\n\`\`\`\n${x.z.join('\n')}\n\`\`\`\n`).join('\n'));
 process.exit(schlecht.length || !dran.length ? 1 : 0);

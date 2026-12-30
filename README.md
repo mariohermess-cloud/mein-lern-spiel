@@ -347,7 +347,7 @@ Prüfen: `node tools/tiere-pruefen.mjs`.
 GitHub prüft den Lern-Zoo bei jedem Vorschlag (Pull Request) und nach jedem Mergen. Das Ergebnis steht unten im Pull Request und unter „Actions“.
 
 - **Lern-Zoo prüfen** (`pruefen.yml`): alle Skripte `tools/**/*pruefen.mjs` in Chrome, die mit Browser auch im Safari-Motor (WebKit von Playwright).
-- **iPad und iPhone** (`simulator.yml`): alle Hauptseiten in Apples Safari auf einem nachgebildeten iPad und iPhone, sonntags und auf Knopfdruck. macOS ist bei GitHub nur kostenlos, solange das Repo öffentlich ist.
+- **iPad und iPhone** (`simulator.yml`): alle Hauptseiten in Apples Safari auf einem nachgebildeten iPad und iPhone, sonntags und auf Knopfdruck, etwa eine Viertelstunde. Steht dort „not acquired by Runner“, hatte GitHub keinen Mac frei: einfach später neu starten. macOS ist bei GitHub nur kostenlos, solange das Repo öffentlich ist.
 - `tools/seiten-pruefen.mjs` öffnet jede Hauptseite, jedes Mini-Spiel und den Elternbereich in vier Größen und meldet Fehler, fehlende Dateien, leere und zu breite Seiten.
 - Selbst starten: einmal `npm install --no-save playwright@1.66.1 && npx playwright install --with-deps chromium webkit`, dann `node tools/alles-pruefen.mjs` oder `node tools/alles-pruefen.mjs webkit`. Ein einzelnes Skript im Safari-Motor: `MOTOR=webkit` davor.
 - Neues Prüfskript: Name endet auf `pruefen.mjs`, bei Fehlern `process.exit(1)`. Mit Browser: `playwright[process.env.MOTOR || 'chromium']` statt `chromium`, Adresse der App aus `process.argv[2]` in `URL_APP`. Es läuft dann von selbst mit.
