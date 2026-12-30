@@ -5178,6 +5178,7 @@ three/build/three.module.js:
 <script src="app/zuhause.js"></script>
 <script src="app/fehler.js"></script>
 <script src="app/fehler-labor.js"></script>
+<script src="app/abgleich.js"></script>
 <script src="app/sprache.js"></script>
 <script src="app/eltern.js"></script>
 <script>
@@ -5247,7 +5248,7 @@ function loadState(){
       const p=newProfile((o.settings||{}).name||"", g, "🦊"); p.coins=Object.values(o.stars).reduce((a,b)=>a+(+b||0),0);
       s.profiles[p.id]=p; s.active=p.id; s.migrated=true; } }catch(e){}
   return s; }
-function save(){ try{ const P=prof(); if(P) P.updated=Date.now(); localStorage.setItem(STORE, JSON.stringify(ST)); }catch(e){} scheduleSync(); }
+function save(){ try{ const P=prof(); if(P) P.updated=Date.now(); alleBuchen(); localStorage.setItem(STORE, JSON.stringify(ST)); }catch(e){} scheduleSync(); }
 function prof(){ return ST.active && ST.profiles[ST.active] || null; }
 
 /* ================================================================
@@ -7748,10 +7749,11 @@ function kelvinBox(){ const T=kelvinText(RUN.P.grade), b=el("div","kelvin",`${SZ
 function kelvinSegs(){ const T=kelvinText(RUN.P.grade); return [[T[0]+". "+T[1],"de-DE"]]; }
 /* ok = beim ersten Versuch richtig (für Lernstand und Wiederholungen); m = Anzahl Fehler; solved = selbst gelöst */
 function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; if(t.kelvin||(t.qs||[]).some(q=>q.kelvin)) P.kelvin=1; const ok=miss===0 && solved; const gain=ok?2:1; c.res[c.i]={ok, m:miss, solved, sub:t.sub, s:t.skill}; c.coins+=gain; earn(P,gain); if(ok && P.st.ok[t.sub]!=null) P.st.ok[t.sub]++;
-  const st=P.skill[t.skill]||(P.skill[t.skill]={n:0,ok:0,h:[]}); st.n++; if(ok) st.ok++; st.h.push(ok?(RUN.A&&RUN.A.hint?.5:1):0); if(st.h.length>8) st.h.shift(); st.last=c.date;
+  const st=P.skill[t.skill]||(P.skill[t.skill]={n:0,ok:0,h:[]}); st.n++; if(ok) st.ok++; antwort(st,ok?(RUN.A&&RUN.A.hint?.5:1):0); st.last=c.date; st.t=Date.now();
   P.review=P.review||[]; const idx=P.review.findIndex(r=>r.seed===(it.seed0||it.seed) && r.s===(it.s0||it.s));
-  if(ok && idx>=0) P.review.splice(idx,1);
-  else if(!ok){ if(idx>=0){ P.review[idx].tries=(P.review[idx].tries||0)+1; if(P.review[idx].tries>=3) P.review.splice(idx,1); } else { P.review.push({s:it.s, seed:it.seed, lv:it.lv, tries:0}); if(P.review.length>30) P.review.shift(); } }
+  const weg=()=>{ wegMerken(P,wegKey.review(P.review[idx])); P.review.splice(idx,1); };
+  if(ok && idx>=0) weg();
+  else if(!ok){ if(idx>=0){ P.review[idx].tries=(P.review[idx].tries||0)+1; if(P.review[idx].tries>=3) weg(); } else { P.review.push({s:it.s, seed:it.seed, lv:it.lv, tries:0, t:Date.now()}); if(P.review.length>30) P.review.shift(); } }
   fbMerken(P,t,it,todayStr(),miss,solved);
   if(t.lw) lwMark(P,t.lw[0],t.lw[1],ok);
   petLearn(P,t,miss,solved,it); drawProgress(); save(); }
@@ -7771,7 +7773,7 @@ function finishRound(){
   if(c.mode==="day"){ P.days[c.date].plays=(prev.plays||0)+1; }
   P.timeMs=(P.timeMs||0)+ms; const today=todayStr(); const firstToday=!skl && !(P.played||[]).includes(today); if(firstToday){ P.played=(P.played||[]).concat([today]).slice(-400); }
   ensureRewards(P); const lvBefore=levelOf(P).lv;
-  const streak=streakOf(P); let bonus=skl?2:5+(firstToday?Math.min(streak,7):0); if(c.mode==="boss") bonus+=15; earn(P,bonus);
+  const streak=streakOf(P); let bonus=skl?2:5+(firstToday?Math.min(streak,7):0); if(c.mode==="boss") bonus+=15; const tb=skl||!firstToday?0:Math.min(streak,7); earn(P,bonus-tb); if(tb) einmalTag(P,"r",()=>earn(P,tb));
   if(c.mode==="boss") P.st.boss++; else if(!skl){ P.st.rounds++; P.wk.rounds++; if(stars===3) P.st.perfect++; } if(!skl) P.food=(P.food||0)+2;
   const haStar=c.mode==="day" && !prev.stars && P.haStar!==today; if(haStar) P.haStar=today;
   const petBox=(c.mode==="start"?placeDone(P,c):"")+petRoundEnd(P,c,firstToday); const lvAfter=levelOf(P);
@@ -7997,7 +7999,7 @@ function ensureRewards(P){ if(!P) return P;
    Jedes Gerät zählt für sich, was es vergeben und verbraucht hat: P.tk={Gerät:[bekommen,verbraucht]}. So kann der Abgleich beides zusammenzählen,
    ohne dass Tickets verschwinden oder doppelt kommen. P.tickets ist nur die Summe zum Anzeigen: nie direkt ändern, immer ticketPlus und ticketMinus nehmen. */
 const TICKETS={runde:3, ueben:1};
-function ticketKonto(P){ if(!P.tk) P.tk={0:[P.tickets||0,0]}; const d=ST.dev||(ST.dev=Math.random().toString(36).slice(2,8)); return P.tk[d]||(P.tk[d]=[0,0]); }
+function ticketKonto(P){ if(!P.tk) P.tk={0:[P.tickets||0,0]}; const d=ktoZiel(P); return P.tk[d]||(P.tk[d]=[0,0]); }
 function ticketSumme(P){ return P.tickets=Math.max(0,Object.values(P.tk).reduce((s,[a,b])=>s+a-b,0)); }
 function ticketPlus(P,n){ ticketKonto(P)[0]+=n==null?1:n; return ticketSumme(P); }
 function ticketMinus(P){ ticketKonto(P)[1]++; return ticketSumme(P); }
@@ -8055,18 +8057,18 @@ const BADGES=[
   ["l10","🏅","Fast Direktor","Level 10 erreicht",P=>levelOf(P).lv>=10,60]];
 /* prüft neue Abzeichen, schreibt Münzen gut und zeigt sie nacheinander an */
 function checkBadges(P){ ensureRewards(P); const neu=[];
-  BADGES.forEach(b=>{ if(!P.badges[b[0]] && b[4](P)){ P.badges[b[0]]=Date.now(); earn(P,b[5]); neu.push(b); } });
+  BADGES.forEach(b=>{ if(!P.badges[b[0]] && b[4](P)){ P.badges[b[0]]=Date.now(); einmal(P,"b:"+b[0],()=>earn(P,b[5])); neu.push(b); } });
   if(neu.length){ save(); neu.forEach((b,i)=>setTimeout(()=>{ toast(`${b[1]} Neues Abzeichen: ${b[2]}! +${b[5]} 🪙`, 3200); SFX.win&&SFX.win(); },400+i*3300)); }
   return neu; }
 
 /* ---------- Schatzkiste (1× pro Tag, nach einer Runde) ---------- */
 function chestReady(P){ return (P.played||[]).includes(todayStr()) && P.chest!==todayStr(); }
-function openChest(P){ if(!chestReady(P)) return null; P.chest=todayStr(); P.st.chests++; const r=RNDG();
-  let res; if(r<.5){ const n=RNDG.int(5,15); earn(P,n); res=`🪙 ${n} Münzen`; }
+function openChest(P){ if(!chestReady(P)) return null; P.chest=todayStr(); const r=RNDG();
+  let res; einmalTag(P,"k",()=>{ P.st.chests++; if(r<.5){ const n=RNDG.int(5,15); earn(P,n); res=`🪙 ${n} Münzen`; }
   else if(r<.7){ const n=RNDG.int(16,30); earn(P,n); res=`💰 ${n} Münzen – Glückstreffer!`; }
   else if(r<.85){ ticketPlus(P); res="🎟️ ein Spiel-Ticket"; }
   else if(r<.95){ P.food+=3; res="🍎 3× Futter für dein Tier"; }
-  else { const a=tierGeben(P); if(a) res=`${a.e} ein neues Tier: ${a.n}!`; else { earn(P,30); res="💰 30 Münzen – Glückstreffer!"; } }
+  else { const a=tierGeben(P); if(a) res=`${a.e} ein neues Tier: ${a.n}!`; else { earn(P,30); res="💰 30 Münzen – Glückstreffer!"; } } });
   save(); checkBadges(P); return res; }
 
 /* ---------- Wochen-Aufgaben (aus der Statistik der Woche) ---------- */
@@ -8087,7 +8089,7 @@ function quests(P){ ensureRewards(P); const wk=weekKey();
   if(!P.q || P.q.wk!==wk){ const R=makeRng(hashStr(P.id+wk)); const pick=R.sample(QUEST_T,3);
     P.q={wk, list:pick.map(t=>({id:t[0], n:R.pick(t[2]), base:t[3](P), done:false, coins:R.int(20,35)}))}; save(); }
   return P.q.list.map(q=>{ const t=QUEST_T.find(x=>x[0]===q.id); const have=Math.max(0,t[3](P)-q.base); return Object.assign({txt:t[1].replace("{n}",q.n), have:Math.min(have,q.n), ok:have>=q.n}, q); }); }
-function claimQuest(P, i){ const q=P.q.list[i]; const s=quests(P)[i]; if(!s.ok || q.done) return; q.done=true; earn(P,q.coins); ticketPlus(P); P.st.quests++; save(); checkBadges(P); toast(`🗒️ Wochen-Aufgabe geschafft! +${q.coins} 🪙 +1 🎟️`,2600); SFX.win&&SFX.win(); }
+function claimQuest(P, i){ const q=P.q.list[i]; const s=quests(P)[i]; if(!s.ok || q.done) return; q.done=true; einmalTag(P,"q",()=>{ earn(P,q.coins); ticketPlus(P); P.st.quests++; },q.id,P.q.wk); save(); checkBadges(P); toast(`🗒️ Wochen-Aufgabe geschafft! +${q.coins} 🪙 +1 🎟️`,2600); SFX.win&&SFX.win(); }
 
 /* ---------- Eigener Zoo ---------- */
 const HABITATS=[
@@ -8107,7 +8109,7 @@ let HAB_OF=null;
 function habitatOf(e){ if(!HAB_OF){ HAB_OF={}; HABITATS.forEach(h=>{ try{ EMO_SPLIT(h.a).forEach(x=>HAB_OF[x]=h.id); }catch(err){ Array.from(h.a).forEach(x=>HAB_OF[x]=h.id); } }); } return HAB_OF[e]||"hof"; }
 function zooAnimals(P,h){ return ANIMALS.filter(a=>P.album[a.e] && habitatOf(a.e)===h.id); }
 function zooIncome(P){ return Math.min(15, Math.floor(HABITATS.filter(h=>P.zoo[h.id]).reduce((s,h)=>s+zooAnimals(P,h).length,0)/3)); }
-function buildHab(P,h){ if(P.zoo[h.id]) return; if(P.coins<h.p){ toast("Dir fehlen noch "+(h.p-P.coins)+" Münzen."); return; } P.coins-=h.p; P.zoo[h.id]=Date.now(); P.st.built++; save(); checkBadges(P); SFX.win&&SFX.win(); confetti(12); toast(`${h.e} ${h.n} gebaut! Deine Tiere ziehen ein.`,2500); }
+function buildHab(P,h){ if(P.zoo[h.id]) return; if(P.coins<h.p){ toast("Dir fehlen noch "+(h.p-P.coins)+" Münzen."); return; } einmal(P,"g:"+h.id,()=>{ P.coins-=h.p; P.zoo[h.id]=Date.now(); P.st.built++; }); save(); checkBadges(P); SFX.win&&SFX.win(); confetti(12); toast(`${h.e} ${h.n} gebaut! Deine Tiere ziehen ein.`,2500); }
 
 /* ---------- Haustier ---------- */
 
@@ -8133,9 +8135,11 @@ const DEF_CHORES=["🛏️ Bett machen","🦷 Zähne putzen","🎒 Schultasche p
 const cap100=v=>Math.max(0,Math.min(100,v));
 
 /* ---------- Zustand ---------- */
-function petOf(P){ const p=P&&P.pet; if(!p) return null;
+/* ergänzt ältere Begleittiere um neue Werte */
+function petGrund(p){
   if(p.sat==null){ p.sat=70; p.joy=70; p.fit=85; p.cln=80; p.t=Date.now(); const f=p.feeds||0; if(p.xp==null) p.xp=f>=30?480:f>=15?140:f>=5?20:0; /* altes Haustier behält seine Stufe */ }
-  p.tal=p.tal||{}; ["le","en","mu"].forEach(n=>{ if(p.tal[n]==null) p.tal[n]=Math.min(...["ma","de","fr","sa","lb","lo"].concat(n==="le"?[]:["le"]).map(k=>p.tal[k]||0)); }); /* neues Fach: das Tier behält seine Sterne */ p.ch=p.ch||{}; p.mem=p.mem||{}; p.finds=p.finds||[]; p.log=p.log||[]; p.xp=p.xp||0; if(P.treats==null) P.treats=0;
+  p.tal=p.tal||{}; ["le","en","mu"].forEach(n=>{ if(p.tal[n]==null) p.tal[n]=Math.min(...["ma","de","fr","sa","lb","lo"].concat(n==="le"?[]:["le"]).map(k=>p.tal[k]||0)); }); /* neues Fach: das Tier behält seine Sterne */ p.ch=p.ch||{}; p.mem=p.mem||{}; p.finds=p.finds||[]; p.log=p.log||[]; p.xp=p.xp||0; return p; }
+function petOf(P){ const p=P&&P.pet; if(!p) return null; petGrund(p); if(P.treats==null) P.treats=0;
   const now=Date.now(), h=Math.min(72,Math.max(0,(now-(p.t||now))/3600000));
   if(h>.02){ p.t=now; p.sat=Math.max(12,p.sat-3.2*h); const home=petHome(P,p); p.joy=Math.max(home?30:15,p.joy-(home?1:1.6)*h); p.cln=Math.max(15,p.cln-1.1*h); p.fit=Math.min(100,p.fit+7*h); }
   return p; }
@@ -8152,7 +8156,7 @@ function petSound(k){ if(ST.settings.petVoice!=="aus"&&PSFX[k]) PSFX[k](); }
 function petMood(p){ if(petAsleep()) return ["😴","schläft tief und fest","sleep"]; if(p.sat<35) return ["🥺","hat Hunger","hungry"]; if(p.fit<25) return ["🥱","ist müde","tired"];
   if(p.cln<30) return ["🫧","möchte gepflegt werden","dirty"]; if(p.joy<35) return ["🙁","möchte spielen","bored"];
   const a=(p.sat+p.joy+p.fit+p.cln)/4; return a>=72?["😄","ist glücklich","happy"]:["🙂","ist zufrieden","ok"]; }
-function petLog(p, txt){ p.log.push({d:todayStr(), t:txt}); if(p.log.length>24) p.log.shift(); }
+function petLog(p, txt){ p.log.push({d:todayStr(), t:txt, z:Date.now()}); if(p.log.length>24) p.log.shift(); }
 function talLv(p,sub){ return Math.min(10,Math.floor(Math.sqrt((p.tal[sub]||0)/3))); }
 function talNeed(lv){ return 3*(lv+1)*(lv+1); }
 const talFach=()=>{ const P=prof(); return P?faecher(P).filter(k=>TALENTS[k]):Object.keys(TALENTS); };   // Blütenblätter nur für Fächer der Klasse
@@ -8194,9 +8198,9 @@ function petLearn(P,t,miss,solved,it){ const p=petOf(P); if(!p) return; const w=
   if(solved&&!miss){ p.crumbs=(p.crumbs||0)+1; if(p.crumbs>=3){ p.crumbs=0; P.food=(P.food||0)+1; RUN&&(RUN.petMsg=`🍎 Futter für ${p.name} verdient!`); } }
   if(!solved){ p.mem.hard=t.skill; p.mem.hardD=todayStr(); }
   if(it&&it.wish&&solved&&p.wish&&p.wish.d===todayStr()&&!p.wish.done){ p.wish.got=(p.wish.got||0)+1;
-    if(p.wish.got>=p.wish.need){ p.wish.done=true; p.joy=cap100(p.joy+25); p.xp+=6; P.st.wishes=(P.st.wishes||0)+1; const g=petGift(P); petLog(p,`Mein Wunsch ging in Erfüllung: Wir haben „${SKI[p.wish.s].name}“ geübt.`); setTimeout(()=>{ petSound("wish"); toast(`💫 Wunsch von ${p.name} erfüllt! ${g}`,3500); },900); } }
+    if(p.wish.got>=p.wish.need){ p.wish.done=true; p.joy=cap100(p.joy+25); p.xp+=6; P.st.wishes=(P.st.wishes||0)+1; const g=einmalTag(P,"w",()=>petGift(P)); petLog(p,`Mein Wunsch ging in Erfüllung: Wir haben „${SKI[p.wish.s].name}“ geübt.`); setTimeout(()=>{ petSound("wish"); toast(`💫 Wunsch von ${p.name} erfüllt! ${g}`,3500); },900); } }
   const lv1=talLv(p,t.sub); if(lv1>lv0){ petLog(p,`Ich habe dazugelernt: ${TALENTS[t.sub][0]} ist jetzt auf Stufe ${lv1}.`); setTimeout(()=>toast(`${p.e} ${p.name} lernt von dir: ${TALENTS[t.sub][0]} Stufe ${lv1}!`,3000),400); }
-  const st1=petStars(p); if(st1>st0){ earn(P,20); P.treats++; petLog(p,`Alle meine Talente sind auf Stufe ${st1}. Wir sind ein tolles Team!`); setTimeout(()=>{ toast(`🌼 Alle Talente von ${p.name} auf Stufe ${st1}! +20 🪙 +1 🦴`,4000); confetti(14); },1600); }
+  const st1=petStars(p); if(st1>st0){ einmal(P,"t:"+petKey(p.e)+":"+st1,()=>{ earn(P,20); P.treats++; }); petLog(p,`Alle meine Talente sind auf Stufe ${st1}. Wir sind ein tolles Team!`); setTimeout(()=>{ toast(`🌼 Alle Talente von ${p.name} auf Stufe ${st1}! +20 🪙 +1 🦴`,4000); confetti(14); },1600); }
   const stg1=petStage(p); if(stg1!==stg0){ petLog(p,`Ich bin gewachsen! Jetzt bin ich: ${stg1[1]}.`); setTimeout(()=>{ toast(`${stg1[2]} ${p.name} ist gewachsen: ${stg1[1]}!`,3500); confetti(12); },2400); } }
 function petGift(P){ const p=P.pet, r=Math.random(); const missing=FINDS.filter(f=>!p.finds.includes(f));
   if(r<.5&&missing.length){ const f=missing[Math.floor(Math.random()*missing.length)]; p.finds.push(f); return `${p.name} hat ein Fundstück für dich: ${f}`; }
@@ -8258,7 +8262,7 @@ function petBubble(P, host){ const p=petOf(P), ths=petThoughts(P); if(!ths.lengt
   const kopf=el("div","pbkopf"), tx=el("button","pbtxt",esc(th.txt)); tx.setAttribute("aria-label",th.txt+" (vorlesen)"); tx.onclick=()=>speak(th.txt,null,true,tx); kopf.appendChild(tx); host.appendChild(kopf); const row=el("div","pbbtns");
   if(th.btn&&th.btn[0]==="pick"){ faecher(P).forEach(k=>{ const b=el("button","softbtn",`${SUBJ[k].e} ${SUBJ[k].n}`); b.onclick=()=>{ p.pick={d:todayStr(),sub:k}; p.joy=cap100(p.joy+5); save(); PET_TH=0; toast(`${p.e} Prima! Heute gibt es eine Aufgabe mehr in ${SUBJ[k].n}.`,2600); renderHome(); }; row.appendChild(b); }); }
   else if(th.btn&&th.btn[0]==="quiz"){ const z=ZINFO[petKey(p.e)], right=z.food[0], opts=zshuf([right,...zshuf(wrongFoods(z.food)).slice(0,2)]);
-    opts.forEach(k=>{ const b=el("button","softbtn",`${FOODS[k][0]} ${FOODS[k][1]}`); b.onclick=()=>{ if(z.food.includes(k)){ p.mem.quiz=todayStr(); p.joy=cap100(p.joy+6); earn(P,1); save(); SFX.ok&&SFX.ok(); const m=`Richtig! Ich fresse: ${z.eat}.`; toast(`${p.e} ${m} +1 🪙`,3200); speak(m); PET_TH=0; renderHome(); } else { SFX.bad&&SFX.bad(); b.disabled=true; toast(`${p.e} Nein, das mag ich nicht. Rate nochmal!`); } }; row.appendChild(b); }); }
+    opts.forEach(k=>{ const b=el("button","softbtn",`${FOODS[k][0]} ${FOODS[k][1]}`); b.onclick=()=>{ if(z.food.includes(k)){ p.mem.quiz=todayStr(); p.joy=cap100(p.joy+6); einmalTag(P,"fq",()=>earn(P,1)); save(); SFX.ok&&SFX.ok(); const m=`Richtig! Ich fresse: ${z.eat}.`; toast(`${p.e} ${m} +1 🪙`,3200); speak(m); PET_TH=0; renderHome(); } else { SFX.bad&&SFX.bad(); b.disabled=true; toast(`${p.e} Nein, das mag ich nicht. Rate nochmal!`); } }; row.appendChild(b); }); }
   else if(th.btn&&!/^▶/.test(th.btn[0])){ const b=el("button","softbtn pbgo",th.btn[0]); b.onclick=th.btn[1]; row.appendChild(b); }
   if(ths.length>1){ const n=el("button","navbtn pbnext","💬"); n.setAttribute("aria-label","Erzähl mehr"); n.onclick=()=>{ PET_TH++; petBubble(P,host); const x=petThoughts(P)[PET_TH%ths.length]; if(x) speak(x.txt,null,false,()=>host.querySelector(".pbtxt")); }; kopf.appendChild(n); }
   if(row.children.length) host.appendChild(row); }
@@ -8312,18 +8316,18 @@ function needBar(icon,label,v,fn){ const b=el("button","need"+(v<35?" low":""),`
 /* ---------- Alltag: Aufgaben zu Hause bringen Leckerli ---------- */
 function choreList(P){ const h=P&&P.haTodo; if(h&&haTodoOn(P)&&h.items&&h.items.length) return h.items.map(x=>x.n); const c=ST.settings.chores; return Array.isArray(c)&&c.length?c:DEF_CHORES; }
 function choreDay(P){ const t=todayStr(); if(!P.chore||P.chore.d!==t){ const old=P.chore; P.chorePend=(P.chorePend||[]).concat(old?Object.keys(old.s).filter(k=>old.s[k]===1).map(k=>({d:old.d,n:k})):[]).slice(-20); P.chore={d:t,s:{}}; } return P.chore; }
-function choreOk(P,name,day,fromHA){ if(!fromHA) haTodoDone(P,name); const C=choreDay(P); if(day===C.d||!day){ if(C.s[name]===2) return; C.s[name]=2; } else P.chorePend=(P.chorePend||[]).filter(x=>!(x.d===day&&x.n===name));
-  P.treats=(P.treats||0)+1; earn(P,3); ensureRewards(P); P.st.chores=(P.st.chores||0)+1; P.wk.chores=(P.wk.chores||0)+1; const p=petOf(P); if(p){ petChar(p,"hilf",3); p.mem.chore=name; p.mem.choreD=todayStr(); petLog(p,`${P.name||"Mein Kind"} hat „${name.replace(/^\S+\s/,"")}“ geschafft. Dafür bekomme ich ein Leckerli!`); } }
+function choreOk(P,name,day,fromHA){ if(!fromHA) haTodoDone(P,name); const C=choreDay(P); wegMerken(P,wegKey.chore({d:day||C.d,n:name})); if(day===C.d||!day){ if(C.s[name]===2) return; C.s[name]=2; } else P.chorePend=(P.chorePend||[]).filter(x=>!(x.d===day&&x.n===name));
+  const p=petOf(P); einmalTag(P,"c",()=>{ P.treats=(P.treats||0)+1; earn(P,3); ensureRewards(P); P.st.chores=(P.st.chores||0)+1; P.wk.chores=(P.wk.chores||0)+1; if(p) petChar(p,"hilf",3); },name,day||C.d); if(p){ p.mem.chore=name; p.mem.choreD=todayStr(); petLog(p,`${P.name||"Mein Kind"} hat „${name.replace(/^\S+\s/,"")}“ geschafft. Dafür bekomme ich ein Leckerli!`); } }
 function chorePending(P){ const C=choreDay(P); return Object.keys(C.s).filter(k=>C.s[k]===1).map(k=>({d:C.d,n:k})).concat(P.chorePend||[]); }
 function choreCard(P){ if(ST.settings.choresOn==="aus") return null; const C=choreDay(P), list=choreList(P), c=el("div","card chores"); const pend=chorePending(P);
   c.innerHTML=`<p>Tippe an, was du heute geschafft hast. Dafür gibt es 🦴 und 3 🪙.</p>`; const g=el("div","choregrid");
   list.forEach(n=>{ const s=C.s[n]||0; const b=el("button","chore s"+s,`<span>${esc(n)}</span><small>${s===2?"✅ geschafft":s===1?"⏳ wartet auf Mama oder Papa":"antippen, wenn erledigt"}</small>`); b.disabled=s>0;
-    b.onclick=()=>{ if(ST.settings.choreSelf==="an"){ choreOk(P,n); save(); checkBadges(P); SFX.win&&SFX.win(); confetti(6); toast("🦴 Geschafft! Ein Leckerli für dein Tier."); } else { C.s[n]=1; save(); SFX.ok&&SFX.ok(); toast("Super! Jetzt bestätigt Mama oder Papa, dann gibt es das Leckerli."); } renderHome(); }; g.appendChild(b); }); c.appendChild(g);
+    b.onclick=()=>{ if(ST.settings.choreSelf==="an"){ choreOk(P,n); save(); checkBadges(P); SFX.win&&SFX.win(); confetti(6); toast("🦴 Geschafft! Ein Leckerli für dein Tier."); } else { C.s[n]=1; (C.t=C.t||{})[n]=Date.now(); save(); SFX.ok&&SFX.ok(); toast("Super! Jetzt bestätigt Mama oder Papa, dann gibt es das Leckerli."); } renderHome(); }; g.appendChild(b); }); c.appendChild(g);
   if(pend.length){ const b=el("button","bigbtn blue",`👪 Mama oder Papa: ${pend.length} Aufgabe${pend.length>1?"n":""} bestätigen`); b.onclick=()=>choreConfirm(P); c.appendChild(b); } return c; }
 function choreConfirm(P){ const ov=el("div","overlay"), c=el("div","card"); const a=RNDG.int(12,49), b=RNDG.int(12,49); const pend=chorePending(P);
   c.innerHTML=`<h2>👪 Für Eltern: Aufgaben bestätigen</h2><p class="hint">Bitte die Rechnung lösen, dann anhaken, was wirklich erledigt ist.</p><div class="bigtxt" style="text-align:center">${a} + ${b} = ?</div>`;
   const inp=el("input","txtin"); inp.type="number"; inp.inputMode="numeric"; inp.style.textAlign="center"; c.appendChild(inp); const box=el("div",""); pend.forEach((x,i)=>{ const l=el("label","chk",`<input type="checkbox" checked data-i="${i}"> ${esc(x.n)}${x.d!==todayStr()?` <small class="hint">(${niceDate(x.d)})</small>`:""}`); box.appendChild(l); }); c.appendChild(box);
-  const ok=el("button","bigbtn green","✔ Bestätigen"); ok.onclick=()=>{ if(+inp.value!==a+b){ toast("Die Rechnung stimmt noch nicht."); return; } let n=0; box.querySelectorAll("input").forEach(ch=>{ const x=pend[+ch.dataset.i]; if(ch.checked){ choreOk(P,x.n,x.d); n++; } else { const C=choreDay(P); if(x.d===C.d) delete C.s[x.n]; else P.chorePend=(P.chorePend||[]).filter(y=>y!==x); } });
+  const ok=el("button","bigbtn green","✔ Bestätigen"); ok.onclick=()=>{ if(+inp.value!==a+b){ toast("Die Rechnung stimmt noch nicht."); return; } let n=0; box.querySelectorAll("input").forEach(ch=>{ const x=pend[+ch.dataset.i]; if(ch.checked){ choreOk(P,x.n,x.d); n++; } else { const C=choreDay(P); if(x.d===C.d){ delete C.s[x.n]; (C.t=C.t||{})[x.n]=Date.now(); } else { wegMerken(P,wegKey.chore(x)); P.chorePend=(P.chorePend||[]).filter(y=>y!==x); } } });
     save(); checkBadges(P); ov.remove(); if(n){ confetti(10); SFX.win&&SFX.win(); toast(`🦴 ${n} Leckerli für dein Tier! Danke fürs Helfen.`,3000); } renderHome(); };
   const x=el("button","softbtn","Abbrechen"); x.onclick=()=>ov.remove(); c.appendChild(ok); c.appendChild(x); ov.appendChild(c); document.body.appendChild(ov); }
 
@@ -8443,14 +8447,15 @@ function haSummary(P){ const L=levelOf(P); return `Lv ${L.lv} ${L.name} ${L.e} �
 const STAR_COINS=20;
 const haNum=s=>{ const n=Math.round(Number(s&&s.state)); return isFinite(n)?n:0; };
 const HA_NEW={};
-function haCredit(P, info){ if(!info) return 0; if(P.haTausch==null) P.haTausch=0; const d=info.swapped-P.haTausch;
+function haCredit(P, info){ return info?einmal(P,"ha",()=>haGutschrift(P,info)):0; }
+function haGutschrift(P, info){ if(P.haTausch==null) P.haTausch=0; const d=info.swapped-P.haTausch;
   { const tot=info.stars+info.swapped; if(P.haTot==null||tot<P.haTot) P.haTot=tot; const e=tot-P.haTot;   // neu verdiente Sterne seit dem letzten Blick
     if(e>0){ P.haTot=tot; const k=Math.min(e,5); P.treats=(P.treats||0)+k; petNote(P,"hilf",2*k); const p=P.pet; if(p) petLog(p,`Zu Hause ${e===1?"einen Stern":e+" Sterne"} verdient. Dafür gibt es Leckerli für mich!`); HA_NEW[P.id]=k; save(); } }
-  if(d<0){ P.haTausch=info.swapped; save(); return 0; }   // Zähler in HA wurde zurückgesetzt: nur neu merken, nie abziehen
-  if(d>0){ P.coins=(P.coins||0)+d*STAR_COINS; P.haTausch=info.swapped; P.st.haStars=(P.st.haStars||0)+d; save(); sendHA(P,"sync"); }
+  if(d<0){ P.haTausch=info.swapped; P.haTR=(P.haTR||0)+1; save(); return 0; }   // Zähler in HA wurde zurückgesetzt: nur neu merken, nie abziehen
+  if(d>0){ P.coins=(P.coins||0)+d*STAR_COINS; if(P.kto) ktoPlus(P,"#ha",`*${P.haTR||0}:${P.haTausch}-${info.swapped}`,1); P.haTausch=info.swapped; P.st.haStars=(P.st.haStars||0)+d; save(); sendHA(P,"sync"); }
   return d; }
 let haLast=0;
-async function haCollectAll(force){ if(!haApiOk() || (!force && Date.now()-haLast<30000)) return; haLast=Date.now();
+async function haCollectAll(force){ if(!haApiOk() || (!force && Date.now()-haLast<30000)) return; haLast=Date.now(); await syncWarten();   // zuerst wissen, was andere Geräte schon gutgeschrieben haben
   const got=[]; let re=false; for(const P of Object.values(ST.profiles)){ try{ const info=await haStars(P); const d=haCredit(P, info); if(d>0) got.push([P,d]); if(info && P.id===ST.active) P._haStars=info.stars; }catch(e){}
     try{ const n=await haTodoSync(P); if(n) re=true; if(n>0 && P.id===ST.active){ confetti(8); toast(`🦴 ${mz(n,"Aufgabe","Aufgaben")} zu Hause geschafft: Leckerli für dein Tier!`,3500); } }catch(e){}
     if(HA_NEW[P.id]){ re=true; if(P.id===ST.active) toast(`⭐ Zu Hause ${HA_NEW[P.id]>1?HA_NEW[P.id]+" Sterne":"einen Stern"} verdient: 🦴 Leckerli für dein Tier!`,3500); delete HA_NEW[P.id]; } }
@@ -8965,7 +8970,7 @@ function buildHome(hid){ const T=window.THREE, d=HOME3[hid]||HOME3.hof, g=new T.
   return g; }
 function shadeHex(hex,f){ const m=shade(hex,f).match(/\d+/g).map(Number); return "#"+m.map(v=>v.toString(16).padStart(2,"0")).join(""); }
 /* Behausung aufstellen. Der frühere Stall-Kasten vom Bauernhof wird dabei ersetzt, gekaufte Deko bleibt stehen. */
-function homeAdd(S,hid){ const d=HOME3[hid]||HOME3.hof; if(!S.h){ const i=hid==="hof"?S.d.findIndex(x=>x[0]==="barn"&&Math.abs(x[1]+4)<.01&&Math.abs(x[2]+4)<.01):-1; if(i>=0) S.d.splice(i,1); S.h=[...d.at,Math.atan2(-d.at[0],-d.at[1])];
+function homeAdd(S,hid){ const d=HOME3[hid]||HOME3.hof; if(!S.h){ const i=hid==="hof"?S.d.findIndex(x=>x[0]==="barn"&&Math.abs(x[1]+4)<.01&&Math.abs(x[2]+4)<.01):-1; if(i>=0) einmal(Z3.P,"scheune",()=>S.d.splice(i,1)); S.h=[...d.at,Math.atan2(-d.at[0],-d.at[1])];
     /* was im Eingang oder in der Behausung steht, rückt zur Seite */ const a=S.h[2], fx=d.at[0]+Math.sin(a)*d.D*.7, fz=d.at[1]+Math.cos(a)*d.D*.7, m=d.W*.5+.9; S.d.forEach(x=>{ const vx=x[1]-fx, vz=x[2]-fz; if(x[0]==="pond"||Math.hypot(vx,vz)>=m&&Math.hypot(x[1]-d.at[0],x[2]-d.at[1])>=m) return; const side=vx*Math.cos(a)-vz*Math.sin(a)<0?-1:1, q=d.W*.5+1.5; x[1]=Math.max(-8,Math.min(8,round(d.at[0]+Math.cos(a)*q*side+Math.sin(a)*.4,2))); x[2]=Math.max(-8,Math.min(8,round(d.at[1]-Math.sin(a)*q*side+Math.cos(a)*.4,2))); }); }
   const g=buildHome(hid); if(Z3.U) window.UMWELT.kleide(Z3.U,g,d); g.position.set(S.h[0],0,S.h[1]); g.rotation.y=S.h[2]; g.userData.home=1; g.userData.decor=S.h.decor||["home",...S.h]; if(!Z3.low&&!(HAB3[hid]||{}).under) g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } });
   Z3.sc.add(g); Z3.home={g,...d,R:Math.max(d.W,d.D)*.52,maxH:d.H-.15,maxL:d.W*.62,slots:[-1,0,1].map(i=>({x:i*(d.W/2-.75),z:.12+(i?0:.14),A:null}))}; }
@@ -9045,7 +9050,7 @@ function roomWork(R,x,z,down){ if(!R.tool||R.wait) return; const lx=R.W/2-.2, lz
   if(dist>.1&&Math.random()<.25) R.fx.push({k:"dust",t:0,g:null,x,z}); const need=R.step===1?.86:.84; roomProg(R,v/need);
   if(v>=need){ if(R.step===1){ const {c,x:q,t}=R.dirtL; q.clearRect(0,0,c.width,c.height); t.needsUpdate=true; SFX.ok&&SFX.ok(); R.wait=1; setTimeout(()=>{ if(Z3&&Z3.room===R){ R.wait=0; roomStep(R,2); } },500); } else roomFinish(R); } }
 function roomFinish(R){ const P=Z3.P, hid=Z3.hid, first=!stallDone(P,hid); for(let i=0;i<R.nx;i++) for(let k=0;k<R.nz;k++) if(!R.cells[i*R.nz+k]) roomStrew(R,(i+.5)/R.nx*R.W-R.W/2,(k+.5)/R.nz*R.D-R.D/2,Math.ceil(R.strawN/R.cells.length)+1);
-  P.stall=P.stall||{}; P.stall[hid]=todayStr(); if(first){ earn(P,STALL_COINS); P.st=P.st||{}; P.st.stalls=(P.st.stalls||0)+1; petNote(P,"sorg",1); const p=petOf(P); if(p) p.joy=cap100(p.joy+6); } save(); const c=$("z3coins2"); if(c) c.textContent="🪙 "+P.coins; $("z3coins").textContent="🪙 "+P.coins; roomStep(R,3); SFX.win&&SFX.win(); confetti(14);
+  P.stall=P.stall||{}; P.stall[hid]=todayStr(); if(first){ einmalTag(P,"s",()=>{ earn(P,STALL_COINS); P.st=P.st||{}; P.st.stalls=(P.st.stalls||0)+1; petNote(P,"sorg",1); },hid); const p=petOf(P); if(p) p.joy=cap100(p.joy+6); } save(); const c=$("z3coins2"); if(c) c.textContent="🪙 "+P.coins; $("z3coins").textContent="🪙 "+P.coins; roomStep(R,3); SFX.win&&SFX.win(); confetti(14);
   roomSay(`Geschafft! ${first?`Plus ${STALL_COINS} Münzen. `:""}Jetzt legen sich die Tiere hin. ${R.th.f}`,"Raus zu den Tieren"); setTimeout(()=>checkBadges(P),1500);
   const pos=R.por?[[-1.2,-.7],[1.1,-1.2],[.1,1]]:[[-2.3,-.5],[-.6,.7],[1,-.7],[2.5,.5]]; R.animals.forEach((A,i)=>{ A.stay="sleep"; setTimeout(()=>{ if(!Z3||Z3.room!==R) return; const fin=()=>{ A.state="turn"; A.timer=3; A.face=()=>(pos[i][0]>0?-.5:.5)+zbR(-.05,.05); A.then=()=>{ zbSet(A,"lie",zbR(5,9)); zfx(A,"💖",2); }; }; zbGo(A,pos[i][0],pos[i][1],fin); },500+i*900); }); }
 function roomTap(A){ const P=Z3.P, p=petHere(P,A.a), n=p?p.name:A.a.n, z=ZINFO[A.a.e]; A.alert=3.5; if(!(A.po&&A.po.p>.3)) A.hopT=.6; zfx(A,"💖",3); SFX.pop&&SFX.pop(); const R=Z3.room, m=R.step<3?`${n} wartet schon auf ein sauberes Zuhause.`:`${n} mag es, gestreichelt zu werden.`+(z&&z.sound?` ${z.sound.replace(/\(.*?\)/g,"").trim()}`:""); roomSay(m,R.step<3?null:"Raus zu den Tieren"); }
@@ -9198,7 +9203,7 @@ function setupInput(cv){ const T=window.THREE, ray=new T.Raycaster(), v2=new T.V
     if(moved<8 && performance.now()-downAt<500 && pts.size===0){ const o=pick(e.clientX,e.clientY); if(Z3.mode==="del"){ if(o && o.userData.decor){ Z3.sc.remove(o); Z3.decor=Z3.decor.filter(x=>x!==o); saveLayout(); SFX.pop&&SFX.pop(); toast("Entfernt."); } Z3.mode="edit"; $("z3hint").textContent="Ziehe Tiere und Deko mit dem Finger an einen neuen Platz."; return; } if(o && o.userData.anim){ camFocus(o.userData.anim); zooTapAnimal(o.userData.anim); } else if(o && o.userData.home && Z3.mode==="look") roomOpen(); else if(Z3.foc){ camFree(); $("z3panel").style.display="none"; Z3.selA=null; } } };
   cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
   cv.addEventListener("wheel",e=>{ e.preventDefault(); const f=e.deltaY>0?1.1:.9; if(Z3.foc) Z3.foc.r=Math.max(1,Math.min(9,Z3.foc.r*f)); else Z3.orb.r=Math.max(4,Math.min(Z3.U?15:22,Z3.orb.r*f)); },{passive:false}); }
-function saveLayout(){ const S=Z3.P.zoo3d[Z3.hid]; S.d=Z3.decor.map(g=>g.userData.decor); if(Z3.home){ const h=Z3.home.g.userData.decor.slice(1); if(S.h&&(h[0]!==S.h[0]||h[1]!==S.h[1]||h[2]!==S.h[2])) Z3.animals.forEach(A=>{ if(A.slot||A.inHome||A.goHome){ zbLeave(A); A.goHome=false; A.target=null; zbSet(A,"idle",zbR(.3,1.5)); } }); S.h=h; } if(Z3.U){ Z3.U.sperren(Z3.home,Z3.decor); Z3.U.grasNeu(); } save(); }
+function saveLayout(){ const S=Z3.P.zoo3d[Z3.hid]; S.d=Z3.decor.map(g=>g.userData.decor); S.t=Date.now(); if(Z3.home){ const h=Z3.home.g.userData.decor.slice(1); if(S.h&&(h[0]!==S.h[0]||h[1]!==S.h[1]||h[2]!==S.h[2])) Z3.animals.forEach(A=>{ if(A.slot||A.inHome||A.goHome){ zbLeave(A); A.goHome=false; A.target=null; zbSet(A,"idle",zbR(.3,1.5)); } }); S.h=h; } if(Z3.U){ Z3.U.sperren(Z3.home,Z3.decor); Z3.U.grasNeu(); } save(); }
 function shopPanel(){ const pn=$("z3panel"); if(pn.style.display!=="none"){ pn.style.display="none"; return; } pn.style.display=""; pn.innerHTML=`<b>🛒 Deko kaufen</b> <small class="hint">Das neue Teil erscheint in der Mitte. Im Modus „Einrichten“ kannst du es verschieben.</small><div class="z3shop"></div>`;
   const g=pn.querySelector(".z3shop"); DECOR.forEach(([k,e,n,p])=>{ const b=el("button","z3item",`<span>${e}</span>${n}<small>${p} 🪙</small>`); b.onclick=()=>{ const P=Z3.P; if(P.coins<p){ toast("Dir fehlen noch "+(p-P.coins)+" Münzen."); return; } P.coins-=p; const d=[k,(Math.random()-.5)*2,(Math.random()-.5)*2,0]; addDecor(d); saveLayout(); $("z3coins").textContent="🪙 "+P.coins; SFX.win&&SFX.win(); toast(e+" "+n+" gekauft!"); }; g.appendChild(b); });
   const rm=el("button","z3item","<span>🗑️</span>Deko entfernen<small>im Einrichten-Modus antippen</small>"); rm.onclick=()=>{ pn.style.display="none"; Z3.mode="del"; $("z3hint").textContent="Tippe die Deko an, die weg soll (kein Geld zurück)."; Z3.delOnce=true; }; g.appendChild(rm); }
@@ -9231,7 +9236,7 @@ function zooTapAnimal(A, info){ const P=Z3.P, a=A.a, z=ZINFO[a.e]||{}; A.alert=4
   if(!info&&petHere(P,a)){ visitorCard(A,true); return; }
   Z3.selA=A;
   P.zf=P.zf||{}; const fs=zFacts(a); const i=(P.zf[a.e]||0)%fs.length; const fact=fs[i]; P.zf[a.e]=(P.zf[a.e]||0)+1;
-  P.zexp=P.zexp||{}; let bonus=""; if(!P.zexp[a.e] && P.zf[a.e]>=fs.length){ P.zexp[a.e]=1; earn(P,EXPERT_COINS); petNote(P,"neug",3); bonus=`<div class="z3bonus">🎓 Super! Du kennst jetzt alle Fakten über ${a.n === "Raupe"?"die Raupe":esc(a.n)}. +${EXPERT_COINS} 🪙</div>`; SFX.win&&SFX.win(); }
+  P.zexp=P.zexp||{}; let bonus=""; if(!P.zexp[a.e] && P.zf[a.e]>=fs.length){ P.zexp[a.e]=1; einmal(P,"x:"+a.e,()=>{ earn(P,EXPERT_COINS); petNote(P,"neug",3); }); bonus=`<div class="z3bonus">🎓 Super! Du kennst jetzt alle Fakten über ${a.n === "Raupe"?"die Raupe":esc(a.n)}. +${EXPERT_COINS} 🪙</div>`; SFX.win&&SFX.win(); }
   save(); animalCard(A, fact, bonus); speak(`${a.n}. ${fact}`+(bonus?` Super! Du bist jetzt Experte für dieses Tier.`:"")); }
 /* Das eigene Begleittier ist im Gehege zu Besuch: Hier kann man sich genauso um es kümmern wie auf der Startseite. */
 function visitorCard(A, hello){ const P=Z3.P, p=petOf(P), pn=$("z3panel"); if(!p){ pn.style.display="none"; return; } Z3.selA=A; pn.style.display=""; const md=petMood(p), pc=v=>Math.round(v)+" %";
@@ -9276,13 +9281,13 @@ function feedPanel(A){ const P=Z3.P, a=A.a, z=ZINFO[a.e], C=careDay(P), box=$("z
   speak(`Was frisst ${a.n==="Raupe"?"die Raupe":"das Tier"}? ${opts.map(k=>FOODS[k][1]).join(", oder ")}?`);
   box.querySelectorAll(".z3item").forEach(b=>b.onclick=()=>{ const k=b.dataset.k;
     if(z.food.includes(k)){ b.classList.add("ok"); A.state="eat"; A.timer=3.5; A.target=null; zfx(A,FOODS[k][0],1,{vy:-.25,life:2.2,s:.6}); setTimeout(()=>Z3&&zfx(A,"💖",3),700);
-      let msg=`Mmh, lecker! Richtig: ${a.n} frisst ${FOODS[k][1]}.`; if(!C.fed[a.e]){ C.fed[a.e]=1; earn(P,CARE_COINS); P.st=P.st||{}; P.st.feeds=(P.st.feeds||0)+1; msg+=` Danke fürs Füttern! Plus ${CARE_COINS} Münzen.`; $("z3coins").textContent="🪙 "+P.coins; }
+      let msg=`Mmh, lecker! Richtig: ${a.n} frisst ${FOODS[k][1]}.`; if(!C.fed[a.e]){ C.fed[a.e]=1; einmalTag(P,"ff",()=>{ earn(P,CARE_COINS); P.st=P.st||{}; P.st.feeds=(P.st.feeds||0)+1; },a.e); msg+=` Danke fürs Füttern! Plus ${CARE_COINS} Münzen.`; $("z3coins").textContent="🪙 "+P.coins; }
       else msg+=" Heute ist es schon satt, aber ein kleiner Happen geht immer.";
       SFX.ok&&SFX.ok(); save(); speak(msg,null,true); toast(msg,3500); animalCard(A, zFacts(a)[((P.zf||{})[a.e]||1)-1]); }
     else { b.classList.add("bad"); b.disabled=true; SFX.bad&&SFX.bad(); const m=`Hmm, ${FOODS[k][1]} mag dieses Tier nicht. ${a.n}: ${z.eat}. Versuch es noch einmal!`; speak(m,null,true); toast(m,4000); } }); }
 function careAnimal(A){ const P=Z3.P, a=A.a, z=ZINFO[a.e], C=careDay(P), cr=CARES[z.care];
   A.hopT=.6; zfx(A,cr[0],2,{s:.6}); setTimeout(()=>Z3&&zfx(A,"✨",3,{s:.4}),400); setTimeout(()=>Z3&&zfx(A,"💖",2),900);
-  let msg=`${cr[1]}: ${cr[2]}`; if(!C.cared[a.e]){ C.cared[a.e]=1; earn(P,CARE_COINS); petNote(P,"sorg",1); P.st=P.st||{}; P.st.cares=(P.st.cares||0)+1; msg+=` Danke! Plus ${CARE_COINS} Münzen.`; $("z3coins").textContent="🪙 "+P.coins; }
+  let msg=`${cr[1]}: ${cr[2]}`; if(!C.cared[a.e]){ C.cared[a.e]=1; einmalTag(P,"fp",()=>{ earn(P,CARE_COINS); petNote(P,"sorg",1); P.st=P.st||{}; P.st.cares=(P.st.cares||0)+1; },a.e); msg+=` Danke! Plus ${CARE_COINS} Münzen.`; $("z3coins").textContent="🪙 "+P.coins; }
   SFX.ok&&SFX.ok(); save(); speak(msg,null,true); toast(msg,3500); animalCard(A, zFacts(a)[((P.zf||{})[a.e]||1)-1]); }
 function careSummary(P, hid){ const C=careDay(P); const own=ANIMALS.filter(a=>P.album[a.e]&&habitatOf(a.e)===hid); const n=own.filter(a=>(C.fed[a.e]&&C.cared[a.e])||zooNeed(P,a)==="💖").length; return {n, of:own.length}; }
 /* ================================================================
@@ -9337,7 +9342,7 @@ function gameOpen(P,id){ return !lockOn() || !GAME_P[id] || gamesOf(P).includes(
 /* Karte zum Freischalten: zeigt Preis und Fortschritt, kauft erst nach dem zweiten Tippen */
 function unlockSheet(o){ const P=prof(), ov=el("div","overlay"), c=el("div","card lwsheet"), have=P.coins||0, miss=o.p-have;
   c.innerHTML=`<div class="big">${o.e}</div><h2 style="text-align:center">${esc(o.n)}</h2><p style="text-align:center">${o.d}</p><div class="lockbar"><i style="width:${Math.min(100,Math.round(have/o.p*100))}%"></i><b>🪙 ${Math.min(have,o.p)} / ${o.p}</b></div><p class="hint" style="text-align:center">${miss>0?`Dir fehlen noch <b>${miss} Münzen</b>. Münzen bekommst du beim Lernen.`:"Einmal freischalten, dann gehört es für immer dir."}</p>`;
-  if(miss<=0){ const b=el("button","bigbtn gold",`🔓 Für ${o.p} Münzen freischalten`); b.onclick=()=>{ const Q=prof(); ov.remove(); if((Q.coins||0)<o.p) return; Q.coins-=o.p; o.ok(Q); save(); SFX.win(); confetti(26); o.then(); }; c.appendChild(b); }
+  if(miss<=0){ const b=el("button","bigbtn gold",`🔓 Für ${o.p} Münzen freischalten`); b.onclick=()=>{ const Q=prof(); ov.remove(); if((Q.coins||0)<o.p) return; const kauf=()=>{ Q.coins-=o.p; o.ok(Q); }; if(o.k) einmal(Q,o.k,kauf); else kauf(); save(); SFX.win(); confetti(26); o.then(); }; c.appendChild(b); }
   else { const b=el("button","bigbtn gold","▶ Zur Tagesrunde"); b.onclick=()=>{ ov.remove(); document.body.classList.remove("ingame"); renderHome(); showScreen("home"); }; c.appendChild(b); }
   const x=el("button","bigbtn ghost","Zurück"); x.style.color="var(--muted)"; x.onclick=()=>ov.remove(); c.appendChild(x); ov.onclick=e=>{ if(e.target===ov) ov.remove(); }; ov.appendChild(c); document.body.appendChild(ov); }
 /* Zeit-Spiele speichern Millisekunden; alte Paare-Rekorde waren Zugzahlen und werden verworfen */
@@ -9454,7 +9459,7 @@ function freshCard(P){ const c=el("div","card"); const n=P?Math.floor((P.seen||"
         rowsH.push(`<div class="barrow"><b>${SUBJ[k].e} ${SUBJ[k].n}</b><div class="track"><div style="width:${all?Math.round(fresh/all*100):0}%;background:${SUBJ[k].hex}"></div></div><span>${all?Math.round(fresh/all*100):0} %</span></div>${dry?`<div class="hint" style="margin:0 0 6px">${dry} von ${L.length} Themen sind durchgespielt.</div>`:""}`); });
       out.innerHTML=`<p>So viele der Fragen für die ${klasseT(P.grade)} sind für ${esc(P.name||"das Kind")} noch neu:</p><div class="bars">${rowsH.join("")}</div>`; b.disabled=false; },30); };
     c.appendChild(b); c.appendChild(out);
-    const rs=el("button","softbtn","Gedächtnis für dieses Kind leeren"); let armed=false; rs.onclick=()=>{ if(!armed){ armed=true; rs.textContent="Wirklich leeren? Dann noch einmal tippen."; setTimeout(()=>{ armed=false; rs.textContent="Gedächtnis für dieses Kind leeren"; },5000); return; } P.seen=""; P.seenN=0; P.tpl={}; SEENC=null; save(); toast("Gedächtnis geleert: Alle Fragen gelten wieder als neu."); renderParents(); }; c.appendChild(rs); }
+    const rs=el("button","softbtn","Gedächtnis für dieses Kind leeren"); let armed=false; rs.onclick=()=>{ if(!armed){ armed=true; rs.textContent="Wirklich leeren? Dann noch einmal tippen."; setTimeout(()=>{ armed=false; rs.textContent="Gedächtnis für dieses Kind leeren"; },5000); return; } P.seen=""; P.seenN=0; P.tpl={}; P.seenR=Date.now(); SEENC=null; save(); toast("Gedächtnis geleert: Alle Fragen gelten wieder als neu."); renderParents(); }; c.appendChild(rs); }
   return c; }
 /* ---- GitHub-Gist-Synchronisation ---- */
 const GIST_FILE="lernspiel-stand.json";
@@ -9463,8 +9468,9 @@ const GIST_FILE="lernspiel-stand.json";
 function gutscheinMerge(L,Rm,newer){ const M=new Map(); (L.redeemed||[]).concat(Rm.redeemed||[]).forEach(x=>{ const k=x.at+"|"+x.n, o=M.get(k); M.set(k,o?Object.assign({},o,{ok:!!(o.ok||x.ok)}):x); });
   const o={redeemed:[...M.values()].sort((a,b)=>a.at-b.at)}, vb=newer.vBase!=null?newer.vBase:L.vBase!=null?L.vBase:Rm.vBase; if(vb!=null){ o.vBase=vb; o.vUsed=Math.max(L.vUsed||0,Rm.vUsed||0,o.redeemed.length); }
   if(L.xp!=null||Rm.xp!=null) o.xp=Math.max(L.xp||0,Rm.xp||0); return o; }
-function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.updated||0)?Rm:L; const out=Object.assign({}, newer);
-  out.days=Object.assign({}, L.days); Object.entries(Rm.days||{}).forEach(([k,d])=>{ const l=out.days[k]; out.days[k]=!l?d:Object.assign({}, (d.at||0)>(l.at||0)?d:l, {stars:Math.max(l.stars||0,d.stars||0), ok:Math.max(l.ok||0,d.ok||0), plays:Math.max(l.plays||0,d.plays||0)}, l.tier||d.tier?{tier:l.tier||d.tier}:{}); });
+/* Münzen, Lernstand und alles Übrige: lernMerge in app/abgleich.js. Arbeitet mit Kopien, L und Rm bleiben unverändert. */
+function mergeProfile(L, Rm){ if(!L) return altBuchen(Rm); L=ktoBuchen(kopie(L)); Rm=altBuchen(kopie(Rm)); const newer=(Rm.updated||0)>(L.updated||0)?Rm:L; const out=Object.assign({}, newer);
+  out.days=Object.assign({}, L.days); Object.entries(Rm.days||{}).forEach(([k,d])=>{ const l=out.days[k]; out.days[k]=!l?d:Object.assign({}, (d.at||0)>(l.at||0)?d:l, {stars:Math.max(l.stars||0,d.stars||0), ok:Math.max(l.ok||0,d.ok||0), plays:Math.max(l.plays||0,d.plays||0)}, l.tier||d.tier?{tier:[l.tier,d.tier].filter(Boolean).sort()[0]}:{}); });
   out.played=uniq((L.played||[]).concat(Rm.played||[])).sort().slice(-400);
   out.album=Object.assign({}, L.album); Object.entries(Rm.album||{}).forEach(([k,v])=>out.album[k]=Math.max(out.album[k]||0,v));
   if(L.ersatz||Rm.ersatz) out.ersatz=Math.max(L.ersatz||0,Rm.ersatz||0); out.gold=Object.assign({}, L.gold||{}, Rm.gold||{}); out.acc=uniq((L.acc||[]).concat(Rm.acc||[])); out.figx=uniq((L.figx||[]).concat(Rm.figx||[]));
@@ -9473,22 +9479,30 @@ function mergeProfile(L, Rm){ if(!L) return Rm; const newer=(Rm.updated||0)>(L.u
   Object.assign(out, kkMerge(L,Rm)); out.schr=Object.assign({},L.schr); Object.entries(Rm.schr||{}).forEach(([k,v])=>{ const o=out.schr[k]; if(!o||v[0]>o[0]||v[0]===o[0]&&v[1]>o[1]) out.schr[k]=v; });
   Object.assign(out, gutscheinMerge(L,Rm,newer), ticketMerge(L,Rm));
   out.art=Object.assign({}, L.art||{}); Object.entries(Rm.art||{}).forEach(([k,v])=>{ if(!out.art[k] || (v.t||0)>(out.art[k].t||0)) out.art[k]=v; });
-  return out; }
+  return lernMerge(out,L,Rm,newer===Rm); }
 /* Das Profil bleibt dasselbe Objekt und bekommt nur neuen Inhalt: Eine laufende Runde und offene Seiten halten es fest. Mit einem neuen Objekt gingen Ergebnis, Münzen und Tier der Runde verloren. */
-function mergeIn(profiles){ Object.values(profiles||{}).forEach(Rm=>{ if(!Rm||!Rm.id) return; const L=ST.profiles[Rm.id], out=mergeProfile(L,Rm); if(!L){ ST.profiles[Rm.id]=out; return; } if(RUN&&RUN.P===L) out.cur=RUN.cur; Object.keys(L).forEach(k=>{ if(!(k in out)) delete L[k]; }); Object.assign(L,out); }); }
+/* Lässt sich ein Profil nicht zusammenlegen, laufen die anderen weiter. Es steht dann in der Rückgabe, und syncUp lässt seinen Stand auf GitHub unverändert. */
+function mergeIn(profiles){ const fest={}; Object.values(profiles||{}).forEach(Rm=>{ if(!Rm||!Rm.id) return; try{ const L=ST.profiles[Rm.id], out=mergeProfile(L,Rm); if(!L){ ST.profiles[Rm.id]=out; return; } if(RUN&&RUN.P===L) out.cur=RUN.cur; hinein(L,out); nachMerge(L); }catch(e){ console.error("Profil nicht zusammengelegt",e); fest[Rm.id]=Rm; } }); return fest; }
 function ghReq(path, method, body){ return fetch("https://api.github.com"+path,{method:method||"GET", headers:{"Authorization":"Bearer "+ST.sync.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}, body:body?JSON.stringify(body):undefined}).then(async r=>{ if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,120)); return r.json(); }); }
 function setGhStatus(t){ const s=$("ghstatus"); if(s) s.textContent=t; }
 async function findGist(){ const list=await ghReq("/gists?per_page=100"); const g=list.find(x=>x.files && x.files[GIST_FILE]); return g?g.id:null; }
-async function syncDown(verbose){ if(!ST.sync.token) return false; try{ if(!ST.sync.gist){ ST.sync.gist=await findGist()||""; if(!ST.sync.gist){ if(verbose) toast("Noch kein Spielstand auf GitHub."); return false; } }
-    const g=await ghReq("/gists/"+ST.sync.gist); const f=g.files[GIST_FILE]; if(!f) return false; let content=f.content; if(f.truncated){ content=await (await fetch(f.raw_url)).text(); }
-    const j=JSON.parse(content); mergeIn(j.profiles); if(!ST.active || !ST.profiles[ST.active]) ST.active=(kinder()[0]||erwachsene()[0]||{}).id||null; ST.sync.last=Date.now(); localStorage.setItem(STORE, JSON.stringify(ST));
-    if(verbose) toast("Von GitHub geladen ✓"); setGhStatus("Geladen: "+new Date().toLocaleString("de-DE")); return true; }
-  catch(e){ if(verbose) toast("GitHub-Fehler: "+e.message, 4000); setGhStatus("Fehler: "+e.message); return false; } }
-async function syncUp(verbose){ if(!ST.sync.token) return; const body={description:"Mein Lern-Spiel – Spielstand (automatisch)", files:{[GIST_FILE]:{content:JSON.stringify({app:"mein-lern-spiel",v:2,savedAt:Date.now(),profiles:ST.profiles})}}};
+let SYNCF={};   // Profile, die sich zuletzt nicht zusammenlegen ließen
+let SYNCL=null; const syncDown=verbose=>SYNCL=syncHolen(verbose);
+const synFest=()=>{ const n=Object.keys(SYNCF).length; return n?` (${n===1?"Ein Profil ließ":n+" Profile ließen"} sich nicht abgleichen)`:""; };
+/* wartet auf ein laufendes Laden von GitHub, höchstens acht Sekunden */
+function syncWarten(){ return new Promise(r=>setTimeout(r,0)).then(()=>Promise.race([SYNCL,new Promise(r=>setTimeout(r,8000))])); }
+async function syncHolen(verbose){ if(!ST.sync.token) return false; try{ if(!ST.sync.gist){ ST.sync.gist=await findGist()||""; if(!ST.sync.gist){ if(verbose) toast("Noch kein Spielstand auf GitHub."); return false; } }
+    const g=await ghReq("/gists/"+ST.sync.gist); const f=g.files[GIST_FILE]; if(!f) return false; let content=f.content; if(f.truncated){ const q=await fetch(f.raw_url); if(!q.ok) throw new Error(q.status+""); content=await q.text(); }
+    let j; try{ j=JSON.parse(content)||{}; }catch(x){ setGhStatus("Der Stand auf GitHub war beschädigt und wird ersetzt."); return false; }
+    SYNCF=mergeIn(j.profiles); if(!ST.active || !ST.profiles[ST.active]) ST.active=(kinder()[0]||erwachsene()[0]||{}).id||null; ST.sync.last=Date.now(); localStorage.setItem(STORE, JSON.stringify(ST));
+    if(verbose) toast("Von GitHub geladen ✓"); setGhStatus("Geladen: "+new Date().toLocaleString("de-DE")+synFest()); return true; }
+  catch(e){ if(verbose) toast("GitHub-Fehler: "+e.message, 4000); setGhStatus("Fehler: "+e.message); return null; } }
+async function syncUp(verbose){ if(!ST.sync.token) return; alleBuchen(); const body={description:"Mein Lern-Spiel – Spielstand (automatisch)", files:{[GIST_FILE]:{content:JSON.stringify({app:"mein-lern-spiel",v:2,savedAt:Date.now(),profiles:Object.assign({},ST.profiles,SYNCF)})}}};
   try{ if(ST.sync.gist) await ghReq("/gists/"+ST.sync.gist,"PATCH",body); else { const g=await ghReq("/gists","POST",Object.assign({public:false},body)); ST.sync.gist=g.id; }
-    ST.sync.last=Date.now(); localStorage.setItem(STORE, JSON.stringify(ST)); if(verbose) toast("Auf GitHub gesichert ✓"); setGhStatus("Gesichert: "+new Date().toLocaleString("de-DE")); }
+    ST.sync.last=Date.now(); localStorage.setItem(STORE, JSON.stringify(ST)); if(verbose) toast("Auf GitHub gesichert ✓"); setGhStatus("Gesichert: "+new Date().toLocaleString("de-DE")+synFest()); }
   catch(e){ if(verbose) toast("GitHub-Fehler: "+e.message, 4000); setGhStatus("Fehler: "+e.message); } }
-async function syncNow(verbose){ if(!ST.sync.token){ if(verbose) toast("Bitte zuerst einen Token eintragen."); return; } await syncDown(false); await syncUp(verbose); }
+async function syncNow(verbose){ if(!ST.sync.token){ if(verbose) toast("Bitte zuerst einen Token eintragen."); return; } if(await syncDown(false)===null){ if(verbose) toast("GitHub-Fehler: Der Spielstand konnte nicht geladen werden. Es wurde nichts überschrieben.",4000); return; }   // nie hochladen, was nicht zusammengelegt ist
+  await syncUp(verbose); }
 let syncTimer=null; function scheduleSync(){ if(!ST.sync||!ST.sync.token||!ST.sync.auto) return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>{ if(!RUN) syncNow(false); else scheduleSync(); }, 5000); }
 
 /* Lern-Zoo zweimal offen, oder mit „Zurück“ wieder aufgetauchte alte Seite: nie mit einem veralteten Stand weiterspielen, sonst wäre z. B. ein eingelöster Gutschein wieder da */
@@ -9502,6 +9516,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
    14) START
    ================================================================ */
 (async function boot(){
+  ktoStart();
   try{ const f=new URLSearchParams(location.search).get("familie"); if(f==="1"||f==="0"){ ST.settings.extras=f==="1"?"an":"aus"; save(); } }catch(e){}
   if(ST.sync.token){ await syncDown(false); }
   if(!prof()||prof().lyc) ST.active=(kinder()[0]||erwachsene()[0]||{}).id||null;

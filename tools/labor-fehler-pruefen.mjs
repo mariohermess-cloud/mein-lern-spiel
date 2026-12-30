@@ -2,8 +2,8 @@
 // Dazu: Sprint, Erwachsene und richtige Antworten zählen nicht, höchstens 60 Fehler aus 30 Tagen, voller Speicher, alter Stand, alle Themen, alle Sprachen.
 // Aufruf (Playwright muss gefunden werden): python3 -m http.server 8123 &  dann  node tools/labor-fehler-pruefen.mjs [http://localhost:8123/] [Ordner für Bilder]
 import { createRequire } from 'module';
-const URL0 = process.argv[2] || 'http://localhost:8123/', BILD = process.argv[3], LAB = URL0 + 'labor/index.html', ZOO = URL0 + 'index.html';
-const { chromium } = createRequire(import.meta.url)('playwright'), b = await chromium.launch(), cx = await b.newContext({ viewport: { width: 390, height: 664 }, reducedMotion: 'reduce', locale: 'de-DE' }), p = await cx.newPage(); p.setDefaultTimeout(5000);
+const URL0 = new URL('.', process.argv[2] || 'http://localhost:8123/').href, BILD = process.argv[3], LAB = URL0 + 'labor/index.html', ZOO = URL0 + 'index.html';
+const motor = createRequire(import.meta.url)('playwright')[process.env.MOTOR || 'chromium'], b = await motor.launch(), cx = await b.newContext({ viewport: { width: 390, height: 664 }, reducedMotion: 'reduce', locale: 'de-DE' }), p = await cx.newPage(); p.setDefaultTimeout(5000);
 const fehler = []; p.on('pageerror', e => { console.log('FEHLER  App: ' + e.message); fehler.push(e.message); });
 const gleich = (w, ist, soll) => { const ok = JSON.stringify(ist) === JSON.stringify(soll); console.log((ok ? 'ok      ' : 'FEHLER  ') + w + (ok ? '' : `: ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`)); if (!ok) fehler.push(w); };
 const person = (id, x = {}) => ({ id, name: 'Test', y: 10, st: 'C', deep: false, L: 'de', t: {}, d: {}, seen: [], best: 0, off: [], ...x });

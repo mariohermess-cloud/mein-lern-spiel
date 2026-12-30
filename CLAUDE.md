@@ -37,6 +37,7 @@ Das Repo ist öffentlich. Vornamen, Adressen, Tokens, Webhook-Adressen, Schulfot
 Kinder spielen auf mehreren Geräten. `mergeProfile` nimmt ohne eigene Regel den zuletzt gespeicherten Stand; so gingen Tickets verloren und eingelöste Gutscheine kamen zurück. Doppelte Tiere hatten eine andere Ursache: Mehrere Stellen vergaben sie.
 
 - Jedes neue Feld im Profil braucht eine Regel in `mergeProfile` (`index.html`): Was gilt, wenn zwei Geräte verschieden weit sind? Gesammeltes vereinigen, Zähler je Gerät führen (Vorbild `P.tk`). Mit zwei Ständen in beide Richtungen prüfen.
+- Münzen, Zähler und Lernstand laufen über Konten je Gerät (`app/abgleich.js`, Regeln im README). Belohnung oder Kauf, den es nur einmal gibt, über `einmal` oder `einmalTag`, sonst zählt er auf zwei Geräten doppelt.
 - Tickets nur über `ticketPlus` und `ticketMinus`, Tiere nur über `tierGeben`, eingelöste Gutscheine über `gutscheinMerge`.
 - Alte Spielstände ohne das neue Feld müssen weiter laufen.
 
@@ -66,7 +67,7 @@ Die Browser-Prüfungen brauchen Playwright mit Chromium (in der Cloud vorhanden)
 |---|---|
 | Startseite oder „Lernen“ | `node tools/weg-pruefen.mjs` |
 | Tickets, Spielzeit, Pausen | `node tools/tickets-pruefen.mjs` |
-| Gutscheine, Abgleich | `node tools/gutscheine-pruefen.mjs` |
+| Gutscheine, Abgleich | `node tools/gutscheine-pruefen.mjs`, `node tools/abgleich-pruefen.mjs` |
 | Tiere, Belohnungen, Runden | `node tools/tiere-pruefen.mjs` |
 | Elternbereich, Hilfetexte | `node tools/sprache-pruefen.mjs` |
 | Labor, Fehlerbericht 7e bis 1re | `node tools/labor-fehler-pruefen.mjs` |

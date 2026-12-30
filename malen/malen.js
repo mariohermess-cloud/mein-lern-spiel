@@ -71,7 +71,7 @@ function gallery(k){ const K=KIND[k]; const {c}=frame(k,K.title); c.innerHTML='<
     const lr=el("div","mallv"); LEVELS.forEach(([e,n],i)=>{ const b=el("button",i+1===lv?"on":"",`${e} ${n}`); b.setAttribute("aria-pressed",i+1===lv); b.onclick=()=>{ const Q=prof(); Q.malLv=Q.malLv||{}; Q.malLv[k]=[Q.grade,i+1]; save(); SFX.pop(); gallery(k); }; lr.appendChild(b); }); c.appendChild(lr);
     const g=el("div","malgrid"); Object.keys(D).forEach((id,i)=>{ const o=D[id], L=o.l[lv-1], A=artOf(P,k,id,lv,L), open=picOpen(P,k,id,i);
       const b=el("button","malpic"+(open?"":" zu"), picSvg(k,L,fillOf(k,L,A&&A.f),A&&A.d?"fertig":"")+`<span>${o.e} ${esc(o.n)}</span>`+(!open?`<em>🔒 🪙 ${PIC_P}</em>`:A?`<em>${A.d?"✅":"✏️"}</em>`:"")); b.dataset.p=id;
-      b.onclick=()=>{ if(!open){ unlockSheet({e:o.e,n:o.n,d:"Ein neues Bild zum Malen, in allen drei Stufen.",p:PIC_P,ok:Q=>{ (Q.malPics=Q.malPics||[]).push(k+":"+id); },then:()=>{ gallery(k); toast(`🔓 Neues Bild: ${o.n}!`,2400); }}); return; }
+      b.onclick=()=>{ if(!open){ unlockSheet({e:o.e,n:o.n,d:"Ein neues Bild zum Malen, in allen drei Stufen.",p:PIC_P,k:"z:"+k+":"+id,ok:Q=>{ (Q.malPics=Q.malPics||[]).push(k+":"+id); },then:()=>{ gallery(k); toast(`🔓 Neues Bild: ${o.n}!`,2400); }}); return; }
         if(A&&A.d) return look(k,id,lv); if(A) return paint(k,id,lv); fresh(k,id,lv); }; g.appendChild(b); });
     c.appendChild(g); c.appendChild(el("p","hint","Ein neues Bild kostet ein 🎟️. Weitermalen kostet nichts.")); },
   ()=>{ if(!document.body.contains(c)) return; c.innerHTML='<p>Die Bilder konnten nicht geholt werden. Bist du mit dem Internet verbunden?</p>'; const b=el("button","bigbtn blue","🔄 Nochmal versuchen"); b.onclick=()=>gallery(k); c.appendChild(b); }); }
@@ -144,5 +144,5 @@ function paint(k,id,lv){ const D=KIND[k].data()[id], L=D.l[lv-1], P=prof(), key=
 const rec=k=>P=>{ const n=Object.keys(P.art||{}).filter(x=>x.startsWith(k+":")&&P.art[x].d).length; return n?n+(n===1?" Bild fertig":" Bilder fertig"):""; };
 GAMES.push({id:"ausmalen",n:"Tiere ausmalen",e:"🖍️",c:"#D9487D",own:true,rec:rec("a")},{id:"zahlen",n:"Malen nach Zahlen",e:"🎨",c:"#4D5BD1",own:true,rec:rec("z")});
 Object.assign(MINI,{ zahlen(){ gallery("z"); }, ausmalen(){ gallery("a"); } });
-window.LZ_MAL={sums};   // für Tests
+window.LZ_MAL={sums,preis:PIC_P};   // für Tests und app/abgleich.js
 })();

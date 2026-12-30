@@ -335,6 +335,24 @@ Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Them
 - Tickets nur mit `ticketPlus(P, n)` und `ticketMinus(P)` ändern, nie `P.tickets` direkt. Jedes Gerät führt in `P.tk` sein eigenes Konto, darum geht beim
   Abgleich nichts verloren und nichts kommt doppelt. Prüfung: `tools/tickets-pruefen.mjs`.
 
+### Abgleich zwischen Geräten (`app/abgleich.js`)
+
+- Münzen, Futter, Leckerli, Erfahrung, Lernstand, Talente und Statistik laufen über ein Konto je Gerät (`P.kto`). Der Abgleich zählt die Konten zusammen,
+  darum geht nichts verloren und mehrfacher Abgleich ändert nichts. `P.coins`, `P.food`, `P.st` … dürfen wie gewohnt direkt geändert werden, `save()` bucht den Unterschied.
+- Neuer Zähler: in `ktoWerte` eintragen. Neue Liste oder neues Feld: in `lernMerge` festlegen, wie zwei Stände zusammenkommen, sonst gilt das zuletzt gespeicherte Gerät.
+- Belohnung oder Kauf, den es nur einmal gibt (Abzeichen, Gehege, Medaille, Auftrag): mit `einmal(P, name, fn)`. Was es einmal am Tag gibt (Alltags-Aufgabe, Schatzkiste,
+  Zoo-Eintritt): mit `einmalTag(P, art, fn, was, tag)`. Sonst zählt es doppelt, wenn zwei Geräte es bekommen, bevor sie sich abgleichen.
+- Die letzten acht Antworten je Thema (`s.h`, daraus wird „sicher“ oder „schwach“) nur mit `antwort(s, wert)` ergänzen: Es merkt die Zeit, damit beide Geräte zählen.
+- Etwas aus einer Liste löschen: zusätzlich `wegMerken(P, key)` aufrufen, sonst bringt das andere Gerät es zurück.
+- Geräte mit alter Fassung dürfen mitspielen: `altBuchen` erkennt, was sie geändert haben. War der Stand schon vor dem Update verschieden, gilt der höhere Wert.
+- Bekannte Grenzen: Lesen, Klavier und Labor haben eigene Speicher und laufen nicht über GitHub. Wird ein Gerät aus dem Backup eines anderen eingerichtet und beide werden
+  weiter benutzt, teilen sie sich ein Konto, dann zählt nur der höhere Stand. Ein Gerät mit alter Fassung, das ohne Netz spielt, übernimmt beim Abgleich den neueren Stand
+  und verliert dabei sein eigenes Spiel, bis es die neue Fassung geladen hat. Bekommt es dieselbe Tages-Belohnung wie ein neues Gerät, zählt sie doppelt. Das gilt auch für
+  Abzeichen und Sterne, bis das alte Gerät nach dem Update zum ersten Mal abgeglichen hat. Ein Kauf in dieser Zeit kann zurückerstattet werden. Spielen zwei alte
+  Geräte zugleich, zählt zwischen den beiden der höhere Wert. Kauft ein altes Gerät Deko und entfernt sie wieder, kann ein gleich teurer Kauf eines anderen Geräts zurückerstattet werden. War ein Gerät über 30 Tage nicht im Abgleich, können Tages-Belohnungen von davor doppelt zählen. Ein gelöschtes Profil
+  kommt über GitHub zurück, solange es dort noch gespeichert ist.
+- Prüfen: `node tools/abgleich-pruefen.mjs`, mit zweiter Adresse auch gegen eine alte Fassung.
+
 ### Kein Tier doppelt
 
 Tiere kommen nur über `tierGeben(P, wunsch, nur)` ins Album (`index.html`, vor `ensureRewards`). Die Funktion vergibt nie ein
@@ -354,7 +372,7 @@ GitHub prüft den Lern-Zoo bei jedem Vorschlag (Pull Request) und nach jedem Mer
 - **iPad und iPhone** (`simulator.yml`): alle Hauptseiten in Apples Safari auf einem nachgebildeten iPad und iPhone, sonntags und auf Knopfdruck, etwa eine Viertelstunde. Steht dort „not acquired by Runner“, hatte GitHub keinen Mac frei: einfach später neu starten. macOS ist bei GitHub nur kostenlos, solange das Repo öffentlich ist.
 - `tools/seiten-pruefen.mjs` öffnet jede Hauptseite, jedes Mini-Spiel und den Elternbereich in vier Größen und meldet Fehler, fehlende Dateien, leere und zu breite Seiten.
 - Selbst starten: einmal `npm install --no-save playwright@1.66.1 && npx playwright install --with-deps chromium webkit`, dann `node tools/alles-pruefen.mjs` oder `node tools/alles-pruefen.mjs webkit`. Ein einzelnes Skript im Safari-Motor: `MOTOR=webkit` davor.
-- Neues Prüfskript: Name endet auf `pruefen.mjs`, bei Fehlern `process.exit(1)`. Mit Browser: `playwright[process.env.MOTOR || 'chromium']` statt `chromium`, Adresse der App aus `process.argv[2]` in `URL_APP`. Es läuft dann von selbst mit.
+- Neues Prüfskript: Name endet auf `pruefen.mjs`, bei Fehlern `process.exit(1)`. Mit Browser: `playwright[process.env.MOTOR || 'chromium']` statt `chromium`, Adresse der App (`…/index.html`) aus `process.argv[2]`, sonst `http://localhost:8123/index.html`; an der 8123 erkennt der Starter, dass das Skript eine Adresse braucht. Es läuft dann von selbst mit.
 - Grenze: Weder WebKit noch der Simulator sind ein echtes iPad. Ton, Mikrofon, Stimmen und Flüssigkeit am Gerät ausprobieren.
 
 ### Fragen-Pakete und „nie doppelt“
