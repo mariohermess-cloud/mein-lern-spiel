@@ -1,0 +1,28 @@
+# Öffnet alle Hauptseiten in Apples Safari auf einem nachgebildeten iPad und iPhone.
+# Läuft sonntags, auf Knopfdruck (Actions, „iPad und iPhone“, Run workflow) und wenn sich die Prüfung selbst ändert.
+# macOS kostet nichts, solange das Repo öffentlich ist. Wird es privat, zählt jede Minute.
+name: iPad und iPhone
+on:
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/simulator.yml", "tools/simulator.mjs", "tools/seiten-pruefen.mjs", "tools/alles-pruefen.mjs"]
+permissions:
+  contents: read
+concurrency:
+  group: simulator-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    name: Safari im Simulator
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Fernsteuerung von Safari erlauben
+        run: sudo safaridriver --enable
+      - name: Prüfen
+        run: node tools/alles-pruefen.mjs simulator

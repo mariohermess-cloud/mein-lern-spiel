@@ -3,7 +3,7 @@
 // Aufruf (Playwright muss gefunden werden): python3 -m http.server 8123 &  dann  node tools/tickets-pruefen.mjs [http://localhost:8123/index.html]
 import { createRequire } from 'module';
 const URL_APP = process.argv[2] || 'http://localhost:8123/index.html';
-const { chromium } = createRequire(import.meta.url)('playwright'), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); p.setDefaultTimeout(5000);
+const motor = createRequire(import.meta.url)('playwright')[process.env.MOTOR || 'chromium'], b = await motor.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); p.setDefaultTimeout(5000); p.setDefaultNavigationTimeout(30000);
 const fehler = []; p.on('pageerror', e => fehler.push('Fehler in der App: ' + e.message));
 const gleich = (w, ist, soll) => { const ok = JSON.stringify(ist) === JSON.stringify(soll); console.log((ok ? 'ok      ' : 'FEHLER  ') + w + (ok ? '' : `: ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`)); if (!ok) fehler.push(w); };
 const kind = (extra = {}) => p.evaluate(x => { document.querySelectorAll('.overlay').forEach(o => o.remove()); Object.assign(ST.settings, { sound: 'aus', autoread: 'aus', m3d: 'einfach' }); delete ST.settings.tagLimit; const P = newProfile('Test', 4, '🦊'); P.pet = { e: '🦊', name: 'Foxi', feeds: 0, born: todayStr() }; P.lvl0 = { ma: 1 }; Object.assign(P, x); ST.profiles = { [P.id]: P }; ST.active = P.id; ensureRewards(P); save(); renderHome(); showScreen('home'); }, extra);

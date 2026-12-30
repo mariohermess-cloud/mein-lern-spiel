@@ -3,7 +3,7 @@
 // Aufruf (Playwright muss gefunden werden): python3 -m http.server 8123 &  dann  node tools/gutscheine-pruefen.mjs [http://localhost:8123/index.html]
 import { createRequire } from 'module';
 const URL_APP = process.argv[2] || 'http://localhost:8123/index.html';
-const { chromium } = createRequire(import.meta.url)('playwright'), b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 1100 }, reducedMotion: 'reduce' }), p = await ctx.newPage(); p.setDefaultTimeout(5000);
+const motor = createRequire(import.meta.url)('playwright')[process.env.MOTOR || 'chromium'], b = await motor.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 1100 }, reducedMotion: 'reduce' }), p = await ctx.newPage(); p.setDefaultTimeout(5000); p.setDefaultNavigationTimeout(30000);
 const fehler = []; p.on('pageerror', e => fehler.push('Fehler in der App: ' + e.message));
 const gleich = (w, ist, soll) => { const ok = JSON.stringify(ist) === JSON.stringify(soll); console.log((ok ? 'ok      ' : 'FEHLER  ') + w + (ok ? '' : `: ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`)); if (!ok) fehler.push(w); };
 await p.goto(URL_APP); await p.waitForTimeout(600);

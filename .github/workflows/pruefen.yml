@@ -1,0 +1,32 @@
+# Prüft den Lern-Zoo bei jedem Vorschlag (Pull Request) und nach jedem Mergen, in Chrome und im Safari-Motor.
+# Ändert nichts am Repo und nichts an der Live-Seite.
+name: Lern-Zoo prüfen
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruefen:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { motor: chromium, name: Chrome }
+          - { motor: webkit, name: Safari-Motor }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Playwright holen
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.motor }}
+      - name: Prüfen
+        run: node tools/alles-pruefen.mjs ${{ matrix.motor }}

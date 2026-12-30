@@ -11,7 +11,7 @@ for (const l of L) for (const [k, v] of Object.entries(D[l])) {
   if (L.some(m => D[m][k] == null)) { console.log('fehlt in einer Sprache:', k); fehler++; }
   if (!v.includes('$')) for (const r of [/#/g, /@/g, /¤/g, /~/g, /<\w+>/g]) if (n(k, r) !== n(v, r)) { console.log(l, 'Platzhalter:', k, '=>', v); fehler++; }
 }
-const { chromium } = createRequire(import.meta.url)('playwright'), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 664 } });
+const motor = createRequire(import.meta.url)('playwright')[process.env.MOTOR || 'chromium'], b = await motor.launch(), p = await b.newPage({ viewport: { width: 390, height: 664 } });
 p.on('pageerror', e => { console.log('Fehler in der App:', e.message); fehler++; });
 await p.goto(URL_APP); await p.waitForTimeout(600);
 const rest = await p.evaluate(async () => {
