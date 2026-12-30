@@ -1,7 +1,7 @@
 /* Prüft die Schreibvorlagen und die Erkennung im Browser: node tools/schreiben-pruefen.mjs
    1) Richtig, aber krumm geschriebene Zeichen werden angenommen. 2) Andere Zeichen und Gekritzel werden abgelehnt. */
-import {createRequire} from 'module'; import fs from 'fs'; const {chromium}=createRequire(import.meta.url)('playwright');
-const lies=f=>fs.readFileSync(new URL('../schule/'+f,import.meta.url),'utf8'), b=await chromium.launch(), p=await b.newPage(); await p.setContent('<body></body>'); await p.addScriptTag({content:lies('schrift.js')+';'+lies('schreiben.js')+';window.T={schVorlage,schPasst,SCHRIFT}'});
+import {createRequire} from 'module'; import fs from 'fs'; const motor = createRequire(import.meta.url)('playwright')[process.env.MOTOR || 'chromium'];
+const lies=f=>fs.readFileSync(new URL('../schule/'+f,import.meta.url),'utf8'), b=await motor.launch(), p=await b.newPage(); await p.setContent('<body></body>'); await p.addScriptTag({content:lies('schrift.js')+';'+lies('schreiben.js')+';window.T={schVorlage,schPasst,SCHRIFT}'});
 let schlecht=0; for(const f of ["","s"]){ const r=await p.evaluate(f=>{ let s=7; const Z=()=>(s=(s*16807)%2147483647)/2147483647, aus=[]; const krumm=(P,st)=>{ const a=Z()*6,b=Z()*6,dx=(Z()-.5)*20,dy=(Z()-.5)*10,g=.9+Z()*.2; return P.map(([x,y],i)=>[x*g+dx+Math.sin(i/7+a)*st,y*g+dy+Math.cos(i/6+b)*st]); };
   const K=f?Object.keys({...SCHRIFT.schreib.K,...SCHRIFT.schreib.G}):Object.keys(SCHRIFT.druck), V=Object.fromEntries(K.map(k=>[k,schVorlage({k,f})])); let ok=0,n=0; for(const k of K) for(const v of V[k].S) for(let i=0;i<20;i++){ n++; if(schPasst(krumm(v.p,3.5),v)===1) ok++; else aus.push(k); }
   const ganz=(A,B)=>{ if(A.S.length!==B.S.length) return false; const off=new Set(B.S.keys()); for(const a of A.S){ let f=-1; for(const j of off) if(schPasst(a.p,B.S[j])===1){ f=j; break; } if(f<0) return false; off.delete(f); } return true; };

@@ -58,6 +58,8 @@ Neue Skripte, CSS und kleine Bilder in `FILES` in `sw.js` eintragen, dazu in die
 
 ## Prüfen
 
+Alles auf einmal, mit eigenem Server: `node tools/alles-pruefen.mjs` (Chrome) und `node tools/alles-pruefen.mjs webkit` (Safari-Motor, Einrichtung im README unter „Automatische Prüfungen“). GitHub startet beides bei jedem PR selbst. Neue Skripte `tools/**/*pruefen.mjs` laufen dort von allein mit. Einzeln:
+
 Die Browser-Prüfungen brauchen Playwright mit Chromium (in der Cloud vorhanden). `export NODE_PATH=$(npm root -g)`, dann im Hauptordner `python3 -m http.server 8123` im Hintergrund starten.
 
 | Geändert | Prüfung |
@@ -72,10 +74,11 @@ Die Browser-Prüfungen brauchen Playwright mit Chromium (in der Cloud vorhanden)
 | Lesen | `node tools/lesen/pruefen.mjs` |
 | Klavier, Noten vom Foto | `node tools/klavier/pruefen.mjs`, `node tools/klavier/noten-pruefen.mjs` |
 | Klavier stimmen | `node tools/stimmen/pruefen.mjs` |
+| Neue oder umgebaute Seiten | `node tools/seiten-pruefen.mjs` (alle Hauptseiten in vier Größen) |
 
 - Was nicht in der Tabelle steht, hat keine eigene Prüfung, zum Beispiel neue Felder im Profil, `fragen/`, `schule/`, `labor/`, `spiele/`, Home Assistant und der 3D-Zoo. Dort selbst eine schreiben (für Felder: zwei Geräte, beide Richtungen).
 - Bei `mergeProfile`, `save` oder dem Rundenablauf Tickets, Gutscheine und Tiere zusammen prüfen.
 - Fehler zuerst nachstellen. Die neue Prüfung schlägt mit dem alten Stand fehl und besteht mit dem neuen; sie kommt nach `tools/`.
 - In eigenen Browser-Tests `reducedMotion: 'reduce'` setzen, sonst gelten pulsierende Knöpfe als „nicht stabil“.
-- Ehrlich berichten: Chromium in Gerätegröße ist kein echtes iPad und kein Safari. Was nicht geprüft wurde, steht im PR.
+- Ehrlich berichten: Chromium in Gerätegröße, WebKit und Simulator sind kein echtes iPad. Was nicht geprüft wurde, steht im PR.
 - Nach dem Merge die geänderten Dateien auf der Live-Seite mit `main` vergleichen.
