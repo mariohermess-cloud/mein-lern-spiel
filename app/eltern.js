@@ -12,6 +12,7 @@ const AN_AUS=[["an","An"],["aus","Aus"]];
 const EL_SEITEN={
   kinder:["users","Personen und Aussehen","Name, Vorschule bis 1re, Aussehen",elKinder],
   stand:["chart-line-up","Wie läuft es?","Wochenbrief, Fehler, Stärken, Lernkarte",elStand],
+  labor:["chart-line-up","Wie läuft es?","Fehler aus dem Labor, 7e bis 1re",elLabor],
   lesen:["books","Lesen","Punkte, Bücher, wie gut das Verstehen klappt",elLesen],
   schule:["backpack","Schule","Schulblätter, Karteikarten, Aufträge, Lehrplan",elSchule],
   lohn:["gift","Aufgaben und Belohnungen","Helfen zu Hause, Gutscheine",elLohn],
@@ -28,7 +29,7 @@ const EL_SEITEN={
 };
 const EL_GRUPPEN=[["Euer Kind",["stand","lesen","schule","faecher","lohn","zeit"]],["Für alle",["kinder","klavier","ton","zoo","daten","ha"]],["Gut zu wissen",["stimmen","hilfe","recht"]]];
 function elGeh(k){ ELP=k; renderParents(); window.scrollTo(0,0); }
-const EL_OHNE=["kinder","daten","ha","klavier","stimmen","hilfe","recht"];   // geht auch ohne angelegtes Kind
+const EL_OHNE=["labor","kinder","daten","ha","klavier","stimmen","hilfe","recht"];   // geht auch ohne angelegtes Kind
 function renderParents(){ const scr=$("scr-parents"), P=elKind(), A=prof(); if(P&&A!==P){ if(A&&A.erw&&!ELVON) ELVON=A.id; ST.active=P.id; } ELK=null; stilFuer("d"); scr.innerHTML=""; ueStart(); if(P) ensureRewards(P);
   if(!PARENT_OK){ scr.append(pageHead("Elternbereich",null,prof()?heim:()=>{ renderStart(); showScreen("start"); }),ueWaehler()); const a=RNDG.int(12,49), b=RNDG.int(12,49), c=karteMit(); c.innerHTML=`<p>Dieser Bereich ist für Erwachsene. Bitte kurz rechnen:</p><div class="bigtxt mitte">${a} + ${b} = ?</div>`;
     const i=el("input","txtin gross"); i.type="number"; i.inputMode="numeric"; i.setAttribute("aria-label",`${a} plus ${b}`); const go=el("button","bigbtn blue","Öffnen"); go.onclick=()=>{ if(+i.value===a+b){ PARENT_OK=true; renderParents(); window.scrollTo(0,0); kkNach(); } else toast("Das stimmt noch nicht."); }; i.onkeydown=e=>{ if(e.key==="Enter") go.click(); }; c.append(i,go); scr.appendChild(c); return; }
@@ -37,7 +38,7 @@ function renderParents(){ const scr=$("scr-parents"), P=elKind(), A=prof(); if(P
   ELP=null; elListe(P,scr); }
 function elListe(P,scr){ scr.append(pageHead("Elternbereich",null,prof()?heim:()=>{ renderStart(); showScreen("start"); }),ueWaehler()); elWartet(scr);
   const alle=kinder(); if(alle.length>1){ const g=el("div","segbtns kwahl"); alle.forEach(q=>{ const b=el("button",q.id===ST.active?"on":"",esc(q.name||"Lern-Held")); b.onclick=()=>{ ST.active=q.id; save(); renderParents(); }; g.appendChild(b); }); scr.appendChild(g); }
-  EL_GRUPPEN.forEach(([t,L],i)=>{ const c=el("div","card elliste"); c.appendChild(el("h2","",i===0&&P?esc(P.name||"Euer Kind"):t)); L.forEach(k=>{ const [e,n,u]=EL_SEITEN[k], b=el("button","elzeile"+(k===(ELP||"stand")?" an":""),`<i>${sym(e)}</i><span><b>${n}</b><small>${k==="stand"&&P?elKurz(P):u}</small></span>`); b.onclick=()=>elGeh(k); c.appendChild(b); }); scr.appendChild(c); }); }
+  if(!P) flListe(scr); EL_GRUPPEN.forEach(([t,L],i)=>{ const c=el("div","card elliste"); c.appendChild(el("h2","",i===0&&P?esc(P.name||"Euer Kind"):t)); L.forEach(k=>{ const [e,n,u]=EL_SEITEN[k], b=el("button","elzeile"+(k===(ELP||"stand")?" an":""),`<i>${sym(e)}</i><span><b>${n}</b><small>${k==="stand"&&P?elKurz(P):u}</small></span>`); b.onclick=()=>elGeh(k); c.appendChild(b); }); scr.appendChild(c); if(i===0&&P) flListe(scr); }); }
 function elKurz(P){ const seit=addDays(todayStr(),-6), n=(P.played||[]).filter(d=>d>=seit).length; return `${mz(n,"Lerntag","Lerntage")} in den letzten 7 Tagen`; }
 /* Was gerade auf die Eltern wartet, steht ganz oben und lässt sich hier erledigen */
 function elWartet(scr){ const L=[]; kinder().forEach(q=>{ ensureRewards(q); const nm=esc(q.name||"Lern-Held"), auf=chorePending(q), gut=(q.redeemed||[]).filter(x=>!x.ok);

@@ -4,7 +4,7 @@
 // Aufruf (Playwright muss gefunden werden): python3 -m http.server 8123 &  dann  node tools/tiere-pruefen.mjs [http://localhost:8123/index.html]
 import { createRequire } from 'module';
 const URL_APP = process.argv[2] || 'http://localhost:8123/index.html';
-const { chromium } = createRequire(import.meta.url)('playwright'), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 664 } });
+const motor = createRequire(import.meta.url)('playwright')[process.env.MOTOR || 'chromium'], b = await motor.launch(), p = await b.newPage({ viewport: { width: 390, height: 664 } });
 const jsFehler = []; p.on('pageerror', e => jsFehler.push(e.message));
 await p.addInitScript(() => { const E = Date; window.VOR = 0; class D extends E { constructor(...a) { a.length ? super(...a) : super(E.now() + window.VOR); } static now() { return E.now() + window.VOR; } } window.Date = D; });
 await p.goto(URL_APP); await p.waitForTimeout(600);

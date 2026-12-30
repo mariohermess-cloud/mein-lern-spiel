@@ -3,8 +3,8 @@
 // Mit einer zweiten Adresse spielt ein Gerät noch die alte Fassung ohne Konto (z. B. git archive 8138ea5 in einen Ordner entpacken und auf Port 8124 bereitstellen).
 // Aufruf (Playwright muss gefunden werden): python3 -m http.server 8123 &  dann  node tools/abgleich-pruefen.mjs [http://localhost:8123/index.html] [http://localhost:8124/index.html]
 import { createRequire } from 'module';
-const NEU = process.argv[2] || 'http://localhost:8123/index.html', ALT = process.argv[3];
-const { chromium } = createRequire(import.meta.url)('playwright'), b = await chromium.launch(), fehler = [];
+const URL_APP = process.argv[2] || 'http://localhost:8123/index.html', ALT = process.argv[3];
+const NEU = URL_APP, b = await createRequire(import.meta.url)('playwright')[process.env.MOTOR || 'chromium'].launch(), fehler = [];
 const gleich = (w, ist, soll) => { const ok = JSON.stringify(ist) === JSON.stringify(soll); console.log((ok ? 'ok      ' : 'FEHLER  ') + w + (ok ? '' : `: ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`)); if (!ok) fehler.push(w); };
 
 /* ---------- Geräte mit nachgebautem GitHub ---------- */

@@ -199,7 +199,11 @@ Lizenz: MIT.
 
 - Elternbereich, „Wie läuft es?“, Karte „Was war falsch?“: Aufgabe, Antwort des Kindes, richtige Antwort, nach Thema gruppiert, mit Lösungsweg und „Zum Üben geben“ (Auftrag).
 - `P.fehler` hält höchstens 60 Einträge aus 30 Tagen, nur auf dem Gerät. Jede Darstellung in `RENDER` ruft vor `A.bad()` einmal `fbGab(aufgabe, antwort)` auf, `record()` speichert.
-  Neue Darstellungen brauchen denselben Aufruf, sonst fehlt nur die gegebene Antwort. Das Labor (7e bis 1re) hat keinen Fehlerbericht.
+  Neue Darstellungen brauchen denselben Aufruf, sonst fehlt nur die gegebene Antwort.
+- **7e bis 1re** (`app/fehler-labor.js`): eigene Karte mit einer Zeile je Jugendlichem auf der Übersicht des Elternbereichs und „Fehler ansehen“ auf der Familienseite. Im Labor selbst erscheint keine Liste.
+  `fehlerMerken()` in `labor/labor.js` schreibt `p.fehler` (höchstens 60 Einträge aus 30 Tagen, ohne Sprint und ohne Erwachsene) mit fertigem Text statt Startzahl, weil der Elternbereich die Themen des Labors nicht lädt.
+  Bilder über 4000 Zeichen (Landkarten) werden nicht gespeichert, Graphen als kleines SVG (`graphBild`). Zeichnungen mit eigener Klasse brauchen ihr CSS auch in `app/app.css` (`.flb .bz`). Neue Themen: Name auch in `sprache/*.js`. Ist der Speicher voll, fällt zuerst dieser Bericht weg (`p.fehlerWeg`), die Eltern sehen einen Hinweis. Aufgaben ohne Rechenweg bekommen die kurze Erklärung des Themas (`t.th`, Knopf „Kurz erklärt“). KaTeX lädt nur, wenn eine Formel vorkommt. Der Stand des Labors wird nicht abgeglichen, der Bericht zeigt also nur dieses Gerät.
+  Prüfen: `node tools/labor-fehler-pruefen.mjs`.
 
 ### Eigene Lernlisten (`schule/listen.js`)
 
@@ -359,6 +363,17 @@ Bekannte Grenze: Spielt ein Kind auf zwei Geräten ohne Internet, wissen die Ger
 Prüfen: `node tools/tiere-pruefen.mjs`.
 
 **Gutscheine:** Was auf einem Gerät eingelöst oder bestätigt wurde, bleibt es nach jedem Abgleich (`gutscheinMerge`). Prüfen: `node tools/gutscheine-pruefen.mjs`.
+
+### Automatische Prüfungen (`tools/alles-pruefen.mjs`, `.github/workflows/`)
+
+GitHub prüft den Lern-Zoo bei jedem Vorschlag (Pull Request) und nach jedem Mergen. Das Ergebnis steht unten im Pull Request und unter „Actions“.
+
+- **Lern-Zoo prüfen** (`pruefen.yml`): alle Skripte `tools/**/*pruefen.mjs` in Chrome, die mit Browser auch im Safari-Motor (WebKit von Playwright).
+- **iPad und iPhone** (`simulator.yml`): alle Hauptseiten in Apples Safari auf einem nachgebildeten iPad und iPhone, sonntags und auf Knopfdruck, etwa eine Viertelstunde. Steht dort „not acquired by Runner“, hatte GitHub keinen Mac frei: einfach später neu starten. macOS ist bei GitHub nur kostenlos, solange das Repo öffentlich ist.
+- `tools/seiten-pruefen.mjs` öffnet jede Hauptseite, jedes Mini-Spiel und den Elternbereich in vier Größen und meldet Fehler, fehlende Dateien, leere und zu breite Seiten.
+- Selbst starten: einmal `npm install --no-save playwright@1.66.1 && npx playwright install --with-deps chromium webkit`, dann `node tools/alles-pruefen.mjs` oder `node tools/alles-pruefen.mjs webkit`. Ein einzelnes Skript im Safari-Motor: `MOTOR=webkit` davor.
+- Neues Prüfskript: Name endet auf `pruefen.mjs`, bei Fehlern `process.exit(1)`. Mit Browser: `playwright[process.env.MOTOR || 'chromium']` statt `chromium`, Adresse der App aus `process.argv[2]` in `URL_APP`. Es läuft dann von selbst mit.
+- Grenze: Weder WebKit noch der Simulator sind ein echtes iPad. Ton, Mikrofon, Stimmen und Flüssigkeit am Gerät ausprobieren.
 
 ### Fragen-Pakete und „nie doppelt“
 
