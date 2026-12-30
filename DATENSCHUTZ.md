@@ -5,7 +5,7 @@ Stand: 23.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 ## Was die App speichert
 
 - Namen der Kinder (frei wählbar, darf leer bleiben), Klasse, Lernstand, Münzen, Begleittier, Alltags-Aufgaben und Einstellungen.
-- Im Labor (7e bis 1re): Name (darf leer bleiben), Klasse, Zweig, Einstellungen und Lernstand, getrennt vom Lern-Zoo.
+- Im Labor (7e bis 1re): Name (darf leer bleiben), Klasse, Zweig, Einstellungen, Lernstand und falsche Antworten der letzten 30 Tage (für den Elternbereich), getrennt vom Lern-Zoo.
 - Welche Länder und Tiere ein Kind auf dem Globus kennt, sein Vorsatz, die Fokuszeiten und die Nutzungsdauer des Tages (für den Feierabend).
 - Notfall-Karte (freiwillig): Adresse und Telefonnummer der Eltern. Sie liegen in einem eigenen Speicher (`lernspiel_notfall`), gehören nicht zum Spielstand und werden weder gesichert noch an Home Assistant oder GitHub geschickt.
 - Alles liegt nur im Speicher des Browsers auf dem Gerät (`localStorage`). Es gibt kein Konto und keine Anmeldung.

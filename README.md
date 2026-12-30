@@ -199,7 +199,11 @@ Lizenz: MIT.
 
 - Elternbereich, „Wie läuft es?“, Karte „Was war falsch?“: Aufgabe, Antwort des Kindes, richtige Antwort, nach Thema gruppiert, mit Lösungsweg und „Zum Üben geben“ (Auftrag).
 - `P.fehler` hält höchstens 60 Einträge aus 30 Tagen, nur auf dem Gerät. Jede Darstellung in `RENDER` ruft vor `A.bad()` einmal `fbGab(aufgabe, antwort)` auf, `record()` speichert.
-  Neue Darstellungen brauchen denselben Aufruf, sonst fehlt nur die gegebene Antwort. Das Labor (7e bis 1re) hat keinen Fehlerbericht.
+  Neue Darstellungen brauchen denselben Aufruf, sonst fehlt nur die gegebene Antwort.
+- **7e bis 1re** (`app/fehler-labor.js`): eigene Karte mit einer Zeile je Jugendlichem auf der Übersicht des Elternbereichs und „Fehler ansehen“ auf der Familienseite. Im Labor selbst erscheint keine Liste.
+  `fehlerMerken()` in `labor/labor.js` schreibt `p.fehler` (höchstens 60 Einträge aus 30 Tagen, ohne Sprint und ohne Erwachsene) mit fertigem Text statt Startzahl, weil der Elternbereich die Themen des Labors nicht lädt.
+  Bilder über 4000 Zeichen (Landkarten) werden nicht gespeichert, Graphen als kleines SVG (`graphBild`). Zeichnungen mit eigener Klasse brauchen ihr CSS auch in `app/app.css` (`.flb .bz`). Neue Themen: Name auch in `sprache/*.js`. Ist der Speicher voll, fällt zuerst dieser Bericht weg (`p.fehlerWeg`), die Eltern sehen einen Hinweis. Aufgaben ohne Rechenweg bekommen die kurze Erklärung des Themas (`t.th`, Knopf „Kurz erklärt“). KaTeX lädt nur, wenn eine Formel vorkommt. Der Stand des Labors wird nicht abgeglichen, der Bericht zeigt also nur dieses Gerät.
+  Prüfen: `node tools/labor-fehler-pruefen.mjs`.
 
 ### Eigene Lernlisten (`schule/listen.js`)
 
