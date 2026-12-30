@@ -24,5 +24,7 @@ jobs:
           persist-credentials: false
       - name: Fernsteuerung von Safari erlauben
         run: sudo safaridriver --enable
+      - name: Diagnose (nur zum Einrichten)
+        run: man safaridriver | col -b | sed -n '/CAPAB/,$p'; xcrun simctl list devices available
       - name: Prüfen
         run: node tools/alles-pruefen.mjs simulator

@@ -18,6 +18,7 @@ const LEUTE = [['Klasse 1', 1, false], ['Klasse 4', 4, false], ['Erwachsene', 6,
 async function geraet(g, p, d3) {
   let wo = 'Start'; p.on('pageerror', e => melde(`${g}, ${wo}`, 'Fehler in der App: ' + e.message)); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(WURZEL)) melde(`${g}, ${wo}`, 'Datei fehlt: ' + r.url().slice(WURZEL.length)); });
   const pruef = async w => { n++; await p.waitForTimeout(60); const s = await blick(p); if (s.breit > 1) melde(`${g}, ${w}`, `${s.breit} Punkte zu breit`); if (!s.knoepfe || s.text < 5) melde(`${g}, ${w}`, 'Seite ist leer'); if (s.raus.length) melde(`${g}, ${w}`, 'ragt heraus: ' + s.raus.join(' | ')); };
+  if (SIM) { const alt = p.goto; p.goto = async u => { const t = Date.now(); await alt(u); console.log(`  ${u.replace(WURZEL, '')} geladen, ${Math.round((Date.now() - t) / 100) / 10} s`); }; }
   const zeig = async (w, tu, arg) => { wo = w; try { await p.evaluate(() => { document.querySelectorAll('.overlay').forEach(o => o.remove()); document.body.classList.remove('ingame'); RUN = null; }); await p.evaluate(tu, arg); } catch (e) { melde(`${g}, ${w}`, e.message.split('\n')[0]); return; } await pruef(w); };
   await p.goto(URL_APP); await p.waitForTimeout(500); await pruef('Erster Start');
   for (const [name, klasse, erw] of LEUTE) {
