@@ -354,7 +354,7 @@ GitHub prüft den Lern-Zoo bei jedem Vorschlag (Pull Request) und nach jedem Mer
 - **iPad und iPhone** (`simulator.yml`): alle Hauptseiten in Apples Safari auf einem nachgebildeten iPad und iPhone, sonntags und auf Knopfdruck, etwa eine Viertelstunde. Steht dort „not acquired by Runner“, hatte GitHub keinen Mac frei: einfach später neu starten. macOS ist bei GitHub nur kostenlos, solange das Repo öffentlich ist.
 - `tools/seiten-pruefen.mjs` öffnet jede Hauptseite, jedes Mini-Spiel und den Elternbereich in vier Größen und meldet Fehler, fehlende Dateien, leere und zu breite Seiten.
 - Selbst starten: einmal `npm install --no-save playwright@1.66.1 && npx playwright install --with-deps chromium webkit`, dann `node tools/alles-pruefen.mjs` oder `node tools/alles-pruefen.mjs webkit`. Ein einzelnes Skript im Safari-Motor: `MOTOR=webkit` davor.
-- Neues Prüfskript: Name endet auf `pruefen.mjs`, bei Fehlern `process.exit(1)`. Mit Browser: `playwright[process.env.MOTOR || 'chromium']` statt `chromium`, Adresse der App aus `process.argv[2]` in `URL_APP`. Es läuft dann von selbst mit.
+- Neues Prüfskript: Name endet auf `pruefen.mjs`, bei Fehlern `process.exit(1)`. Mit Browser: `playwright[process.env.MOTOR || 'chromium']` statt `chromium`, Adresse der App (`…/index.html`) aus `process.argv[2]`, sonst `http://localhost:8123/index.html`; an der 8123 erkennt der Starter, dass das Skript eine Adresse braucht. Es läuft dann von selbst mit.
 - Grenze: Weder WebKit noch der Simulator sind ein echtes iPad. Ton, Mikrofon, Stimmen und Flüssigkeit am Gerät ausprobieren.
 
 ### Fragen-Pakete und „nie doppelt“
