@@ -1,21 +1,44 @@
-MIT License
+Copyright (c) 2026 Mario Hermes. Alle Rechte vorbehalten. / All rights reserved.
+Stand / as of: 30.12.2026
 
-Copyright (c) 2026 Mario Hermes
+DEUTSCH
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Programm, Aufgaben, Texte, Zeichnungen und Gestaltung des Lern-Zoo sind urheberrechtlich geschützt.
+   Ohne schriftliche Erlaubnis des Rechteinhabers darf niemand sie kopieren, verändern, weitergeben,
+   veröffentlichen, vermieten oder verkaufen, weder ganz noch in Teilen.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Erlaubt ist, die App an der Adresse, unter der der Rechteinhaber sie bereitstellt, zum eigenen
+   privaten Gebrauch zu öffnen und zu benutzen, auch ohne Internet auf dem eigenen Gerät.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Bestandteile anderer Urheber (3D-Modelle, Fotos, Schriften, Klänge, Programm-Bausteine, Sprachmodelle)
+   stehen weiter unter ihren eigenen Lizenzen. Diese Datei schränkt sie nicht ein.
+   Welche das sind, steht in THIRD-PARTY-LICENSES.md.
+
+4. Frühere Fassungen, deren Datei LICENSE den Text der MIT-Lizenz enthält, bleiben unter der MIT-Lizenz.
+   Für jede Fassung, die diesen Text hier enthält, gilt nur dieser Text.
+
+5. Rechte, die das Gesetz oder die Nutzungsbedingungen von GitHub anderen zwingend geben (zum Beispiel ein
+   öffentliches Repository auf GitHub anzusehen und dort zu forken), bleiben unberührt. Weitere Rechte
+   entstehen daraus nicht.
+
+6. Die Software wird ohne Gewähr bereitgestellt, soweit das Gesetz das zulässt.
+
+ENGLISH (for information, the German text prevails)
+
+1. The program, exercises, texts, drawings and design of Lern-Zoo are protected by copyright. No one may
+   copy, modify, distribute, publish, rent or sell them, in whole or in part, without the written
+   permission of the copyright holder.
+
+2. You may open and use the app for your own private use at the address where the copyright holder makes it
+   available, including offline on your own device.
+
+3. Third-party components (3D models, photos, fonts, sounds, software libraries, speech models) remain under
+   their own licences, which this file does not restrict. They are listed in THIRD-PARTY-LICENSES.md.
+
+4. Earlier versions whose LICENSE file contains the text of the MIT License remain under the MIT License.
+   Every version that contains the present text is covered by the present text only.
+
+5. Rights that the law or the GitHub Terms of Service grant to others on a mandatory basis (for example to
+   view a public repository on GitHub and to fork it there) are unaffected. No further rights arise from this.
+
+6. The software is provided without warranty, to the extent permitted by law.
