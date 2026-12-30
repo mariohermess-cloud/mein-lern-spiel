@@ -69,6 +69,7 @@ Die Browser-Prüfungen brauchen Playwright mit Chromium (in der Cloud vorhanden)
 | Gutscheine, Abgleich | `node tools/gutscheine-pruefen.mjs` |
 | Tiere, Belohnungen, Runden | `node tools/tiere-pruefen.mjs` |
 | Elternbereich, Hilfetexte | `node tools/sprache-pruefen.mjs` |
+| Labor, Fehlerbericht 7e bis 1re | `node tools/labor-fehler-pruefen.mjs` |
 | Vorlesen | `node tools/mitlesen-pruefen.mjs` |
 | Schreiben | `node tools/schreiben-pruefen.mjs` |
 | Lesen | `node tools/lesen/pruefen.mjs` |
