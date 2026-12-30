@@ -2,6 +2,7 @@
 
 Stand der Prüfung: 25.12.2026. Diese Datei gehört zu jeder Kopie der App. In der App steht dasselbe im Elternbereich
 unter „Quellen und Lizenzen“.
+Sie gilt nur für fremde Bestandteile. Für alles andere gilt [LICENSE](LICENSE): alle Rechte vorbehalten. Wo unten „gehört zur App“ steht, ist das ebenfalls gemeint.
 
 | Bestandteil | Wo | Urheber | Lizenz | Pflicht |
 |---|---|---|---|---|
@@ -27,6 +28,7 @@ unter „Quellen und Lizenzen“.
 | Sprachmodell Pocket TTS, Deutsch und Französisch | `tts/de/`, `tts/fr/` | Kyutai, umgewandelt von sunpebble | CC BY 4.0 | Namen, Fundstelle und Lizenz nennen, Änderungen angeben |
 | Stimmen Fabien, Estelle | `tts/fr/voice-*.f16` | Kyutai | CC0 1.0 | keine |
 | Stimmen Jonas, Kim | `tts/de/voice-*.f16` | Datensatz CML-TTS (Oliveira u. a., 2023), Freiwillige von LibriVox | CC BY 4.0 | Namen, Fundstelle und Lizenz nennen, Änderungen angeben |
+| sherpa-onnx (Vorlage für den Rechenweg der Stimme, Audio-Decoder aus seinem Export) | `tts/pocket-worker.js`, `tts/de/`, `tts/fr/` | k2-fsa und Mitwirkende | Apache License 2.0 | Lizenztext beilegen (liegt in `schule/ocr/`) |
 | ONNX Runtime Web 1.31.1 | `tts/ort/` | Microsoft Corporation | MIT | Copyright und Lizenztext beilegen |
 | Tesseract.js 7.0.0 und tesseract.js-core 7.0.0 (Texterkennung) | `schule/ocr/` | naptha und Mitwirkende, Kern von Google und Mitwirkenden | Apache License 2.0 | Lizenztext beilegen (liegt in `schule/ocr/`) |
 | Sprachmodelle Deutsch und Französisch für Tesseract | `schule/ocr/*.traineddata.gz` | Tesseract-Projekt, Pakete `@tesseract.js-data` | Pakete laut npm MIT, Modelle des Tesseract-Projekts Apache License 2.0 | Lizenztext beilegen |

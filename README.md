@@ -51,7 +51,7 @@ Mathe, Deutsch, Französisch, Sachkunde, Luxemburgisch, **Fürs Leben** und **De
 - **Wochenbrief:** Im Elternbereich stehen vier Sätze zur Woche (Fleiß, Stärke, wo Übung hilft, Alltag), zum Teilen oder Kopieren.
 - **Üben (Lernweg):** Eigene Seite für das Kind. Je Fach ein Weg aus Kreisen, einer je Fertigkeit: golden heißt sitzt sicher, farbig heißt in Arbeit, orange umrandet heißt hier hilft Üben. Ein Tipp auf einen Kreis startet fünf Aufgaben genau dazu. Das zählt nicht als Tagesrunde, bringt aber Münzen und lässt das Tier mitlernen.
 - **Aussehen:** eigene runde Schrift (Fredoka und Nunito, in der Datei eingebettet), Himmel und Hügel als Hintergrund, dicke Knöpfe, Bedürfnisse als Ringe, Wochenweg, neue Sieger-Seite. Der Elternbereich liegt jetzt oben rechts hinter 👪.
-- **Datenschutz:** Kurzfassung im Elternbereich, Entwurf in `DATENSCHUTZ.md`, Vorlage für das Impressum in `IMPRESSUM-VORLAGE.md`.
+- **Datenschutz und Impressum:** Kurzfassung im Elternbereich, Entwurf in `DATENSCHUTZ.md`. Das Impressum (`IMPRINT` in `index.html`) erscheint erst, wenn es ausgefüllt ist, Anleitung in `IMPRESSUM-VORLAGE.md`. Prüfen: `node tools/recht-pruefen.mjs`.
 
 ## Spielstand & Geräte (iPad, Android)
 
@@ -141,7 +141,7 @@ Eine `index.html` ohne Abhängigkeiten. Wortlisten stehen im Abschnitt **DATEN**
 Abschnitt **FERTIGKEITEN** (`skill({...})`). Version 1 (Monats-Level) wird beim ersten Start übernommen:
 Name und Klasse bleiben, gesammelte Sterne werden zu Münzen.
 
-Lizenz: MIT.
+Lizenz: Alle Rechte vorbehalten, siehe [LICENSE](LICENSE). Fremde Bestandteile behalten ihre eigenen Lizenzen ([THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md)). Frühere Fassungen standen unter MIT und bleiben es.
 
 ### Schule: Lehrplan, Foto-Scan, Aufträge (`schule/`)
 
@@ -355,7 +355,7 @@ unter „Immer neue Fragen“ ändern. Alle Aufgaben sind selbst geschrieben, ni
 
 ## Quellen und Lizenzen
 
-Aufgaben, Texte, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht. Was von anderen stammt, darf auch
+Aufgaben, Texte, Programm und App-Symbol sind für den Lern-Zoo selbst gemacht, alle Rechte daran sind vorbehalten. Was von anderen stammt, darf auch
 gewerblich benutzt werden (Stand der Prüfung: 23.12.2026):
 
 - **3D-Tiere**: **Mint** (CC0, gemeinfrei) und **PolyWorld** von Henry Luo (MIT, vier Teile CC BY 4.0);
