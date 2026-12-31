@@ -9,6 +9,8 @@ const HILFE={
   path:["So übst du",[["📖","Unter „Lernen“ findest du alle Fächer, Karten und mehr."],["👉","Dein Tier steht bei der Übung, die jetzt gut für dich ist. Tippe darauf."],["⭐","Wird ein Kreis golden, dann kannst du das richtig gut."]]],
   figur:["Deine Figur",[["🎨","Wähle Gesicht, Haare und Kleidung. Du kannst alles jederzeit ändern."],["🎲","Der Würfel macht dir einen Vorschlag."],["🪙","Besondere Sachen bekommst du für Münzen."]]],
   schreiben:["So schreibst du",[["👀","Schau zuerst zu, wie der Buchstabe geschrieben wird."],["✏️","Fang beim grünen Punkt an und fahr die Linie nach."],["⭐","Dann schreibst du ihn allein. Klappt es an zwei Tagen, wird er golden."],["〰️","In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss."]]],
+  einmaleins:["So lernst du das Einmaleins",[["▶️","Übe jeden Tag ein paar Minuten. Die App sucht aus, was heute dran ist."],["🟨","Kommt eine Aufgabe an drei Tagen schnell und richtig, wird ihr Feld golden."],["💡","Hängst du fest, kommt die Hilfe von allein. Fehler kosten nichts."],["⚡","Ist eine ganze Reihe golden, öffnet sich ihre Blitzrunde."]]],
+  verliebt:["Verliebte Zahlen",[["❤️","Verliebte Zahlen ergeben zusammen 10, zum Beispiel 7 und 3."],["▶️","Übe jeden Tag kurz. Weißt du ein Paar an drei Tagen sofort, wird sein Herz rot."],["🔓","Sitzen alle Paare zu 10, öffnen sich die Paare zu 20 und zu 100."]]],
   zoo:["Dein Zoo",[["🏗️","Baue mit Münzen ein Gehege. Deine Tiere ziehen von allein ein."],["▶️","Tippe auf „Besuchen“. Dann kannst du deine Tiere in 3D sehen und füttern."],["🎟️","Jeden Tag bringen die Besucher dir Münzen."]]],
   pet:["Dein Tier",[["🍎","Dein Tier möchte fressen, spielen und sauber sein."],["🧠","Es lernt alles mit, was du lernst, und wird dabei groß."],["💛","Ihm passiert nie etwas, auch wenn du mal keine Zeit hast."]]],
   album:["Deine Sammlung",[["📒","Für jede neue Tagesrunde kommt ein Tier in dein Album."],["👆","Tippe ein Tier an, dann erzählt es dir etwas."],["👕","Bei „Verkleiden“ kaufst du Hüte für dein Bild."]]],
@@ -48,7 +50,7 @@ function zurueckGehen(){ const z=zurueckZiel(); if(!z) return;
   else if(z==="spiel"){ const b=document.querySelector(".screen.active .quit:not(.sound)"); b&&b.click(); }
   else if(z==="eltern"){ ELP=null; renderParents(); window.scrollTo(0,0); }
   else if(document.querySelector("#scr-lernen.active .phead")) zuLernen();
-  else if(/^#?scr-(path|karten|schreiben|leben|globus)$/.test((document.querySelector(".screen.active")||{}).id||"")) zuLernen();
+  else if(/^#?scr-(path|karten|schreiben|zahlen|leben|globus)$/.test((document.querySelector(".screen.active")||{}).id||"")) zuLernen();
   else heim(); }
 window.addEventListener("popstate",()=>{ zurueckGehen(); setTimeout(zurueckMerken,0); });
 document.addEventListener("click",()=>setTimeout(zurueckMerken,0));
