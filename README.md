@@ -228,6 +228,16 @@ Lizenz: MIT.
 - Schreibschrift (Lateinische Ausgangsschrift) ab Klasse 1 per Umschalter auf der Seite, Wahl in `P.schart`, Stand getrennt unter `s:`. `SCHRIFT.schreib` enthält die Buchstaben aufrecht, `schSchreib()` neigt sie und verbindet sie zu Wörtern, je nach tiefem oder hohem Bogen des Vorgängers. In der Tagesrunde gilt die Wahl ab Klasse 2.
 - Prüfen: `node tools/schreiben-pruefen.mjs`. Bekannte Grenze: Formen, die sich nur in der Breite unterscheiden (0 und O, l und I), hält die Erkennung für gleich.
 
+### 1×1 und verliebte Zahlen (`schule/einmaleins.js`, `schule/einmaleins.css`)
+
+- Zwei eigene Bereiche auf „Lernen“, auf dem Handy direkt unter Mathe: „Einmaleins“ ab Klasse 2 (Goldtafel) und „Verliebte Zahlen“ ab Klasse 1 (Herzen, erst zu 10, danach zu 20 und 100). Vorschule und Erwachsene sehen sie nicht.
+- Stand in `P.zs`: `m` 1×1 und `v` verliebte Zahlen mit einem Wert je Aufgabe und Tag (2 schnell und richtig, 1 richtig mit Zeit, Hilfe oder zweitem Anlauf, 0 mehrmals falsch), `b` Rekorde der Blitzrunde, `r` geschaffte Reihen. Es zählt nur der erste Versuch am Tag.
+  Drei gute Tage, dann „sitzt“ die Aufgabe; ein Tag mit 0 kostet eine Stufe. 6 × 7 und 7 × 6 sind eine Aufgabe, also 55 Aufgaben für 100 Felder.
+- `zsWahl()` sucht die nächste Aufgabe aus: zuerst die Kernaufgaben (mal 1, 10, 2 und 5), Abgeleitetes erst nach seiner Grundlage (`zsBasis()`), nichts Neues, solange drei Aufgaben falsch oder sechs langsam waren (auch über mehrere Runden), Fehler kommen nach drei Aufgaben wieder, Sicheres nach sieben Tagen. Hilfe kommt von selbst (`zsHilfe()`), die Lösung zum Abtippen erst nach dem dritten Fehler oder über die Glühbirne.
+- Beim Üben läuft keine sichtbare Uhr. „Schnell“ heißt unter 7 Sekunden (bis Klasse 2), 6 (Klasse 3) oder 5 (ab Klasse 4), bei verliebten Zahlen mit einstelliger Antwort unter 5 oder 4 (ab Klasse 3), Tippen eingerechnet; 2 Sekunden später kommt die Hilfe. Beim Vorlesen gibt es 2 Sekunden mehr. Die Blitzrunde (60 Sekunden) öffnet sich erst, wenn eine Reihe sitzt, und gibt kein Ticket.
+- Abgleich: `zsMerge()` vereinigt die Tage, am selben Tag gilt der bessere Versuch. Die 10 Münzen je geschaffter Reihe laufen über `einmal`.
+- Prüfen: `node tools/einmaleins-pruefen.mjs`.
+
 ### Klavier stimmen (`stimmen/`)
 
 Eigene Seite für Erwachsene, erreichbar aus dem Elternbereich oder direkt unter `stimmen/`. Ablauf: ansehen, messen, Weg wählen, Werkzeug und Griff, stimmen, nachmessen.

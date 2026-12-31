@@ -144,6 +144,7 @@ function lernMerge(out,L,R,rNeu){ const N=rNeu?R:L, O=rNeu?L:R, max=(a,b)=>Math.
   out.review=jeId(O.review,N.review,wegKey.review,(a,b)=>(a.t||0)!==(b.t||0)?((a.t||0)>(b.t||0)?a:b):(a.tries||0)>(b.tries||0)?a:b).filter(da("review")).slice(-30);
   if(L.fehler||R.fehler) out.fehler=jeId(O.fehler,N.fehler,f=>(f.z||[])[0]+"|"+f.q,(a,b)=>{ const x=b.d>=a.d?b:a, w=a.w||b.w; return w&&!x.w?dazu(x,{w}):x; }).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).slice(-FB_MAX);
   if(L.lw||R.lw) out.lw=jeFeld(L.lw,R.lw,lwNeuer); if(L.med||R.med) out.med=jeFeld(L.med,R.med,max); if(L.kelvin||R.kelvin) out.kelvin=1;
+  if(L.zs||R.zs) out.zs=zsMerge(L.zs,R.zs);
   if(L.kopf&&R.kopf) out.kopf={best:max(L.kopf.best,R.kopf.best),med:max(L.kopf.med,R.kopf.med),last:spaeter(L.kopf.last,R.kopf.last)}; else if(O.kopf) out.kopf=O.kopf;
   if(L.grade===R.grade&&O.lvl0&&(!N.lvl0||(O.lvl0d||"")>(N.lvl0d||""))){ out.lvl0=O.lvl0; out.lvl0d=O.lvl0d; }
   /* Fragen-Gedächtnis: Wurde es geleert (seenR), gilt der Stand nach dem Leeren */
