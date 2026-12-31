@@ -10,7 +10,7 @@ Dieses Repo ist öffentlich: keine Namen, Adressen oder Schulinhalte eintragen.
 - **Entscheiden:** PR 64 (eigene Lizenz, Impressum, Datenschutz). Der Merge geht sofort live.
 - **Ausfüllen:** Angaben für das Impressum und die Platzhalter in `DATENSCHUTZ.md`; Rechtstexte anwaltlich prüfen lassen.
 - **Ausprobieren:** auf einem echten iPad und einem Android-Gerät.
-- **1×1 und verliebte Zahlen:** mit einem Kind ausprobieren. Passt die Zeit, bis die Hilfe von selbst kommt (`zsSchnell` in `schule/einmaleins.js`: 7, 6 oder 5 Sekunden, verliebte Zahlen mit einer Ziffer: 5 oder 4, Hilfe 2 Sekunden später)? Wird ein Feld zu leicht oder zu schwer golden?
+- **1×1 und verliebte Zahlen:** mit einem Kind ausprobieren. Passt die Zeit, bis die Hilfe von selbst kommt (`zsDenk` in `schule/einmaleins.js`: 9, 8 oder 7 Sekunden, verliebte Zahlen mit einer Ziffer: 7 oder 6)? Seit dem 31.12.2026 sitzt eine Aufgabe schon, wenn sie zweimal ohne Hilfe gewusst wurde. Ist das zu leicht?
 
 ## Claude
 
