@@ -24,12 +24,13 @@ const EL_SEITEN={
   ha:["house-line","Home Assistant","Freiwillig: Sterne und Aufgaben von zu Hause",(P,scr)=>haSeite(scr)],
   klavier:["piano-keys","Klavier","Für welche Kinder soll es da sein?",elKlavier],
   stimmen:["gear-six","Klavier stimmen","Für Erwachsene: messen, selbst stimmen, Tasten einstellen",(P,scr)=>{ const c=karteMit("🎹 Klavier stimmen"); c.appendChild(el("p","","Die App hört euer Klavier über das Mikrofon ab, zeigt bei jeder Taste, ob sie zu hoch oder zu tief ist, und führt euch Saite für Saite durch das Stimmen. Reagieren Tasten zu spät, zeigt sie, woran es liegt und wie ihr es nachstellt. Messen geht ohne Werkzeug.")); c.appendChild(el("p","hint","Nur für Erwachsene. Klaviersaiten stehen unter hoher Spannung und können reißen.")); const a=el("a","bigbtn blue","Stimmhilfe öffnen"); a.href="stimmen/index.html"; a.style.cssText="display:block;text-align:center;text-decoration:none"; c.appendChild(a); scr.appendChild(c); }],
+  tipps:["hand-heart","So helfe ich gut","Was sagen, wenn es hakt oder die Lust fehlt",elTipps],
   hilfe:["lightbulb","So funktioniert es","Kurz erklärt, Tipps, häufige Fragen",elHilfe],
   recht:["lock-simple","Datenschutz und Quellen","Was gespeichert wird, Lizenzen",(P,scr)=>{ scr.append(privacyCard(),akk("Quellen und Lizenzen",ohneTitel(creditsCard()),"e-quellen")); }]
 };
-const EL_GRUPPEN=[["Euer Kind",["stand","lesen","schule","faecher","lohn","zeit"]],["Für alle",["kinder","klavier","ton","zoo","daten","ha"]],["Gut zu wissen",["stimmen","hilfe","recht"]]];
+const EL_GRUPPEN=[["Euer Kind",["stand","lesen","schule","faecher","lohn","zeit"]],["Für alle",["kinder","klavier","ton","zoo","daten","ha"]],["Gut zu wissen",["tipps","stimmen","hilfe","recht"]]];
 function elGeh(k){ ELP=k; renderParents(); window.scrollTo(0,0); }
-const EL_OHNE=["labor","kinder","daten","ha","klavier","stimmen","hilfe","recht"];   // geht auch ohne angelegtes Kind
+const EL_OHNE=["labor","kinder","daten","ha","klavier","stimmen","tipps","hilfe","recht"];   // geht auch ohne angelegtes Kind
 function renderParents(){ const scr=$("scr-parents"), P=elKind(), A=prof(); if(P&&A!==P){ if(A&&A.erw&&!ELVON) ELVON=A.id; ST.active=P.id; } ELK=null; stilFuer("d"); scr.innerHTML=""; ueStart(); if(P) ensureRewards(P);
   if(!PARENT_OK){ scr.append(pageHead("Elternbereich",null,prof()?heim:()=>{ renderStart(); showScreen("start"); }),ueWaehler()); const a=RNDG.int(12,49), b=RNDG.int(12,49), c=karteMit(); c.innerHTML=`<p>Dieser Bereich ist für Erwachsene. Bitte kurz rechnen:</p><div class="bigtxt mitte">${a} + ${b} = ?</div>`;
     const i=el("input","txtin gross"); i.type="number"; i.inputMode="numeric"; i.setAttribute("aria-label",`${a} plus ${b}`); const go=el("button","bigbtn blue","Öffnen"); go.onclick=()=>{ if(+i.value===a+b){ PARENT_OK=true; renderParents(); window.scrollTo(0,0); kkNach(); } else toast("Das stimmt noch nicht."); }; i.onkeydown=e=>{ if(e.key==="Enter") go.click(); }; c.append(i,go); scr.appendChild(c); return; }

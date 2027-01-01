@@ -5180,6 +5180,8 @@ three/build/three.module.js:
 <script src="zusammen/abend.js"></script>
 <script src="zusammen/familie.js"></script>
 <script src="zusammen/team.js"></script>
+<script src="zusammen/raus.js"></script>
+<script src="zusammen/unterwegs.js"></script>
 <script src="app/vormachen.js"></script>
 <script src="app/figur.js"></script>
 <script src="symbole/symbole.js"></script>
@@ -9352,7 +9354,7 @@ function pathTrail(path){ const draw=()=>{ if(!document.body.contains(path)||!pa
 function albumCard(a){ const z=ZINFO[a.e], ov=el("div","overlay"), c=el("div","card"); const facts=z?[a.f,...z.facts]:[a.f];
   c.innerHTML=`${photoHtml(a.e,"wide")}<h2>${a.e} ${esc(a.n)}</h2>`+(z?`<div class="z3info"><div>🍽️ <b>Frisst:</b> ${esc(z.eat)}</div><div>🏠 <b>Lebt:</b> ${esc(z.home)}</div><div>🍼 <b>Baby:</b> ${esc(z.baby)}</div><div>🔊 <b>Macht:</b> ${esc(z.sound)}</div><div>📏 <b>Größe:</b> ${esc(z.size)}</div><div>⏳ <b>Wird:</b> ${esc(z.age)} alt</div>${zExtra(a.e)}</div>`:"")+`<ul class="zfacts">${facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`;
   const sp=el("button","softbtn","🔊 Vorlesen"); sp.onclick=()=>speak(`${a.n}. ${facts.join(" ")}`,null,true); c.appendChild(sp);
-  const x=el("button","softbtn","Schließen"); x.onclick=()=>{ ov.remove(); try{ speechSynthesis.cancel(); }catch(e){} }; c.appendChild(x); c.style.maxHeight="88vh"; c.style.overflow="auto";
+  const echt=zuEchtKnopf(a.e); if(echt) c.appendChild(echt); const x=el("button","softbtn","Schließen"); x.onclick=()=>{ ov.remove(); try{ speechSynthesis.cancel(); }catch(e){} if(echt&&$("scr-album").classList.contains("active")) renderAlbum(); }; c.appendChild(x); c.style.maxHeight="88vh"; c.style.overflow="auto";
   ov.appendChild(c); ov.onclick=e=>{ if(e.target===ov) x.onclick(); }; document.body.appendChild(ov); speak(a.n+". "+a.f); }
 /* ---- Shop / Avatar ---- */
 const SHOP=[["🎩","Zylinder",30],["🧢","Kappe",25],["👑","Krone",120],["🕶️","Sonnenbrille",40],["🎀","Schleife",25],["🎓","Doktorhut",80],["🌸","Blume",20],["⭐","Stern",50],["🎧","Kopfhörer",60],["🪖","Helm",45],["🌈","Regenbogen",90],["🦋","Schmetterling",35],["🍀","Kleeblatt",30],["🎉","Party",40],["🧙","Zauberhut",100],["🌟","Glitzerstern",150]];
