@@ -62,7 +62,7 @@ let ZU={v:"woche"}, ZUF=null, ZUB=null, ZUVON=null;   // offene Seite, Filter, A
 const zuTier=t=>`tiere/echt/${t}.webp`, zuBild=l=>l==="strand"?"zusammen/strand.svg":`umwelt/buehne/${l}.webp`, zuBuehne=(l,t,cls)=>`<div class="zub ${cls||""}" style="background-image:url(${zuBild(l)})"><img src="${zuTier(t)}" alt="" decoding="async"></div>`;
 /* „…“ läse die App als „Lücke“ vor */
 const zuSprich=t=>t.replace(/\s*…/g,""), zuSag=t=>{ const z=ZU; if(ST.settings.autoread==="an") setTimeout(()=>{ if(ZU===z&&$("scr-zusammen").classList.contains("active")) speak(zuSprich(t),"de-DE"); },250); };
-function zuAuf(von){ ZUVON=typeof von==="string"?von:null; ZU={v:"woche"}; zuFotosAuf(); renderZusammen(); }
+function zuAuf(von){ ZUVON=typeof von==="string"?von:null; ZU={v:"woche",seit:performance.now()}; zuFotosAuf(); renderZusammen(); }
 /* für Erwachsene: von „Familie“ aus die Seite eines Kindes öffnen */
 function zuFuer(id){ const A=prof(); ELVON=null; ST.active=id; save(); zuAuf(A&&A.erw?A.id:null); }
 function zuRaus(){ const A=ST.profiles[ZUVON]; ZUVON=null; if(!A) return zuLernen(); ST.active=A.id; save(); geheZu("familie"); }
