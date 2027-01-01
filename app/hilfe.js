@@ -11,6 +11,7 @@ const HILFE={
   schreiben:["So schreibst du",[["👀","Schau zuerst zu, wie der Buchstabe geschrieben wird."],["✏️","Fang beim grünen Punkt an und fahr die Linie nach."],["⭐","Dann schreibst du ihn allein. Klappt es an zwei Tagen, wird er golden."],["〰️","In der Schreibschrift hängen die Buchstaben zusammen. Punkte und Querstriche kommen zum Schluss."]]],
   einmaleins:["So lernst du das Einmaleins",[["▶️","Übe jeden Tag ein paar Minuten. Die App sucht aus, was heute dran ist."],["🟨","Weißt du eine Aufgabe zweimal ohne Hilfe, wird ihr Feld golden."],["💡","Hängst du fest, kommt die Hilfe von allein. Fehler kosten nichts."],["⚡","Ist eine ganze Reihe golden, kannst du ihren Test machen: 60 Sekunden, so viele du schaffst."]]],
   verliebt:["Verliebte Zahlen",[["❤️","Verliebte Zahlen ergeben zusammen 10, zum Beispiel 7 und 3."],["▶️","Weißt du ein Paar zweimal ohne Hilfe, wird sein Herz rot."],["🔓","Sitzen alle Paare zu 10, kannst du den Test machen. Dann öffnen sich auch die Paare zu 20 und zu 100."]]],
+  zusammen:["Zusammen macht es mehr Spaß",[["👪","Hier machst du etwas mit Mama, Papa oder einem anderen Erwachsenen."],["▶️","Jede Woche gibt es fünf Stationen: Spiele, ein Gespräch und eine Geschichte. Tippe auf den großen Knopf."],["🔁","Passt es gerade nicht? Mit „Etwas anderes“ tauscht ihr eine Station."],["📷","Für jedes Erlebnis klebt eine Karte in eurem Album. Einmal am Tag gibt es dazu ein Leckerli."]]],
   zoo:["Dein Zoo",[["🏗️","Baue mit Münzen ein Gehege. Deine Tiere ziehen von allein ein."],["▶️","Tippe auf „Besuchen“. Dann kannst du deine Tiere in 3D sehen und füttern."],["🎟️","Jeden Tag bringen die Besucher dir Münzen."]]],
   pet:["Dein Tier",[["🍎","Dein Tier möchte fressen, spielen und sauber sein."],["🧠","Es lernt alles mit, was du lernst, und wird dabei groß."],["💛","Ihm passiert nie etwas, auch wenn du mal keine Zeit hast."]]],
   album:["Deine Sammlung",[["📒","Für jede neue Tagesrunde kommt ein Tier in dein Album."],["👆","Tippe ein Tier an, dann erzählt es dir etwas."],["👕","Bei „Verkleiden“ kaufst du Hüte für dein Bild."]]],
@@ -47,8 +48,9 @@ function zurueckMerken(){ if(zurueckZiel()&&!(history.state&&history.state.lz)) 
 function zurueckGehen(){ const z=zurueckZiel(); if(!z) return;
   if(z.nodeType){ if(!z.matches(".feier,.augen")){ const b=[...z.querySelectorAll("button")].find(x=>/^(✕|Zurück|Schließen|Später|Abbrechen|Alles klar|Fertig)$/.test(x.textContent.trim())); stopSpeech(); b&&!b.disabled?b.click():z.remove(); } }
   else if(z==="z3"){ const b=document.getElementById("z3out")||document.getElementById("z3x"); b&&b.click(); }
-  else if(z==="spiel"){ const b=document.querySelector(".screen.active .quit:not(.sound)"); b&&b.click(); }
+  else if(z==="spiel"){ const b=document.querySelector(".screen.active .quit:not(.sound)"); if(b) b.click(); else if(document.querySelector("#scr-zusammen.active")) zuHoch(); }
   else if(z==="eltern"){ ELP=null; renderParents(); window.scrollTo(0,0); }
+  else if(document.querySelector("#scr-zusammen.active")) zuHoch();
   else if(document.querySelector("#scr-lernen.active .phead")) zuLernen();
   else if(/^#?scr-(path|karten|schreiben|zahlen|leben|globus)$/.test((document.querySelector(".screen.active")||{}).id||"")) zuLernen();
   else heim(); }

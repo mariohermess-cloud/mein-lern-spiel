@@ -1,6 +1,6 @@
 # Datenschutz im Lern-Zoo (Entwurf)
 
-Stand: 23.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist keine geprüfte Datenschutzerklärung und keine Rechtsberatung. Vor dem Verkauf sollte ihn eine fachkundige Person prüfen und um die Angaben des Anbieters ergänzen.
+Stand: 01.01.2027. Dieser Text beschreibt, was die App technisch tut. Er ist keine geprüfte Datenschutzerklärung und keine Rechtsberatung. Vor dem Verkauf sollte ihn eine fachkundige Person prüfen und um die Angaben des Anbieters ergänzen.
 
 ## Was die App speichert
 
@@ -23,6 +23,11 @@ Stand: 23.12.2026. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 
 - Gelesene Geschichten, Quiz-Ergebnisse, Lesezeit, eingetragene Bücher und das Lesetagebuch liegen nur auf diesem Gerät (`lesen_v1`). Sie stehen in der Sicherungsdatei und werden mit dem Profil gelöscht.
 - Ein eigenes Quiz verlässt das Gerät nur, wenn jemand auf „Weitergeben“ tippt. Die Datei enthält Titel und Fragen, keinen Namen.
+
+## Zusammen (Familien-Album)
+
+- Karten, freiwillige Sätze („Was war das Schönste?“) und selbst zusammengestellte Geschichten gehören zum Spielstand. Sie stehen also auch in der Sicherungsdatei und im eigenen GitHub-Abgleich.
+- Fotos sind freiwillig und liegen nur auf diesem Gerät (IndexedDB `lernzoo_fotos`), verkleinert und ohne Ort und Aufnahmezeit. Sie werden nicht verschickt und stehen weder in der Sicherungsdatei noch im Abgleich. Gelöscht werden sie mit der Karte oder dem Profil.
 
 ## Seiten aus der Schule (Foto-Scan)
 

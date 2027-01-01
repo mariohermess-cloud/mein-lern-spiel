@@ -239,6 +239,16 @@ Lizenz: MIT.
 - Abgleich: `zsMerge()` vereinigt die Tage, am selben Tag gilt `zsBester()`. Je einmal am selben Tag auf zwei Geräten gewusst zählt als einmal; die nächste richtige Antwort holt es nach. Die 10 Münzen je geschaffter Reihe laufen über `einmal`.
 - Prüfen: `node tools/einmaleins-pruefen.mjs`.
 
+### Zusammen (`zusammen/`)
+
+- Was Kind und Erwachsener gemeinsam machen, auf „Lernen“ und für Erwachsene über „Familie“. Jede Woche eine andere Landschaft mit fünf Stationen: Spiel, Gespräch, ein Spiel passend zu einer Übung, die gerade schwerfällt, Spiel, Geschichte. Stationen lassen sich in beliebiger Reihenfolge machen und tauschen. Offene Wochen bleiben zwölf Wochen lang erreichbar.
+- Dazu alle Spiele mit Auswahl nach Zeit, Ort, Stimmung und Material, jeden Tag eine andere Abendfrage, der Geschichten-Baukasten und das Familien-Album.
+- Lohn: je Erlebnis eine Albumkarte und höchstens ein Leckerli am Tag (`zuLohn`), keine Münzen.
+- **Inhalte**, alle selbst geschrieben: `spiele.js` (60 Spiele), `reden.js` (12 Themen, 60 Abendfragen), `geschichten.js` (Bausteine). Ids nie ändern oder neu vergeben, sie stehen im Album. Bausteine der Geschichten nur hinten anfügen: Gespeichert werden nur ihre Nummern.
+- **Stand:** `P.zus`, beschrieben oben in `zusammen.js`, vereinigt von `zuMerge` (Erledigtes gilt vor Offenem, Gelöschtes kommt nicht wieder).
+- **Fotos** liegen nur auf dem Gerät (IndexedDB `lernzoo_fotos`), nie im Spielstand. `zuFotosAuf` räumt auf, wenn Karte oder Profil fehlen.
+- Prüfen: `node tools/zusammen-pruefen.mjs`.
+
 ### Klavier stimmen (`stimmen/`)
 
 Eigene Seite für Erwachsene, erreichbar aus dem Elternbereich oder direkt unter `stimmen/`. Ablauf: ansehen, messen, Weg wählen, Werkzeug und Griff, stimmen, nachmessen.
