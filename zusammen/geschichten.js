@@ -1,6 +1,6 @@
 /* Lern-Zoo, „Zusammen“: Bausteine für den Geschichten-Baukasten. Alles selbst geschrieben, kein Internet, keine KI.
    Das Kind wählt Tier, Ort und was passiert. Wer hilft und welche Fassung kommt, entscheidet der Zufall. zuGeschichte(r) setzt daraus den Text zusammen.
-   Gespeichert wird nur das Rezept r=[Tier,Ort,Ereignis,Helfer,Anfang,Eigenart,Fassung,Abend] (Nummern in den Listen unten). Darum gilt:
+   Gespeichert wird nur das Rezept r=[Tier,Ort,Ereignis,Helfer,Anfang,Eigenart,Fassung,Abend], beim eigenen Tier mit -1 vorn und [Bild,Name,Geschlecht,Art] hinten (Nummern in den Listen unten). Darum gilt:
    Neues nur hinten anfügen, nichts umordnen oder löschen, sonst ändern sich die gespeicherten Geschichten der Kinder.
    Platzhalter: {N} Hauptfigur, {H} Helfer, {er} {Er} {ihm} {ihn} {sein} {seine} {seinen} {seinem} {seiner} und {her} {Her} {hihm} für den Helfer, {wo} {hinter} {auf} {schutz} {stoff} vom Ort.
    Namen ohne s, ß, x, z am Ende, dann stimmt auch „Feros“. Prüfen: node tools/zusammen-pruefen.mjs (liest jede mögliche Geschichte). */
@@ -60,9 +60,12 @@ const ZG_EREIGNIS=[
 const ZG_DABEI=new Set(["geheim1","streit0","streit1","neu0","neu1","fest0","kaputt0"]);
 const zgGross=s=>s.charAt(0).toUpperCase()+s.slice(1);
 /* Rezept auslosen. wer, wo, was: Nummern. z: Zufallszahl zwischen 0 und 1 */
-function zuRezept(wer,wo,was,z){ const r=n=>Math.floor((z||Math.random)()*n); let h=r(ZG_TIERE.length-1); if(h>=wer) h++; return [wer,wo,was,h,r(2),r(2),r(2),r(2)]; }
-function zuGeschichte(R){ const [t,o,e,h,a,i,f,b]=R, T=ZG_TIERE[t], O=ZG_ORTE[o], E=ZG_EREIGNIS[e], H=ZG_TIERE[h]; if(!T||!O||!E||!H) return null; const P=E[3][f], w=T[3]==="f", hw=H[3]==="f";
-  const W={N:T[2],H:H[2],hart:H[4],er:w?"sie":"er",ihm:w?"ihr":"ihm",ihr:w?"ihr":"ihm",ihn:w?"sie":"ihn",sein:w?"ihr":"sein",her:hw?"sie":"er",hihm:hw?"ihr":"ihm",wo:O[2],hinter:O[3],auf:O[4],schutz:O[5],stoff:O[6]}; ["e","en","em","er"].forEach(x=>W["sein"+x]=W.sein+x); W["seine>h"]=hw?"ihre":"seine";
+/* wer=-1: Das eigene Tier ist die Hauptfigur, held=[Bild,Name,m|f|n,„ein Fuchs“] steht dann hinten im Rezept. Es begegnet nie seiner eigenen Art. */
+function zuRezept(wer,wo,was,z,held){ const r=n=>Math.floor((z||Math.random)()*n); let h=r(ZG_TIERE.length-1); const eigen=wer<0?ZG_TIERE.findIndex(t=>t[0]===held[0]):wer; if(eigen>=0&&h>=eigen) h++; return [wer,wo,was,h,r(2),r(2),r(2),r(2)].concat(wer<0?[held]:[]); }
+const ZG_HELD=["{N} war neugierig und steckte die Nase überall hinein. Meistens roch es dort gut.","{N} hatte fast immer gute Laune. Nur vor dem Frühstück nicht."];
+const zgHeld=h=>Array.isArray(h)&&/^[a-z]+$/.test(h[0])&&h[1]?[h[0],"",String(h[1]),h[2],String(h[3]),[],ZG_HELD]:null;
+function zuGeschichte(R){ const [t,o,e,h,a,i,f,b]=R, T=t===-1?zgHeld(R[8]):ZG_TIERE[t], O=ZG_ORTE[o], E=ZG_EREIGNIS[e], H=ZG_TIERE[h]; if(!T||!O||!E||!H) return null; const P=E[3][f], w=T[3]==="f", hw=H[3]==="f";
+  const W={N:T[2],H:H[2],hart:H[4],er:w?"sie":"er",ihm:w?"ihr":"ihm",ihr:w?"ihr":"ihm",ihn:w?"sie":"ihn",sein:w?"ihr":"sein",her:hw?"sie":"er",hihm:hw?"ihr":"ihm",wo:O[2],hinter:O[3],auf:O[4],schutz:O[5],stoff:O[6]}; ["e","en","em","er"].forEach(x=>W["sein"+x]=W.sein+x); W["seine>h"]=hw?"ihre":"seine"; if(T[3]==="n") W.er=W.ihn="es";
   const x=s=>s.replace(/\{([^}!]+)(!?)\}/g,(m,k,g)=>{ const l=k.charAt(0).toLowerCase()+k.slice(1), v=k in W?W[k]:l in W?zgGross(W[l]):m; return g?zgGross(v):v; });
   const da=T[5].includes(O[0]), dabei=ZG_DABEI.has(E[0]+f);
   const L=[`${O[7][a]} ${da?`Dort wohnte ${T[2]}, ${T[4]}.`:`Heute war ${T[2]} zu Besuch, ${T[4]}.`}`,T[6][i]+(dabei&&E[0]!=="neu"?" Mit dabei war heute {H}, {hart}.":""),P[0],P[1]];

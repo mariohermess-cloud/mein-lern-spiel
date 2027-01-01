@@ -26,7 +26,8 @@ Stand: 01.01.2027. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 
 ## Zusammen (Familien-Album)
 
-- Karten, freiwillige Sätze („Was war das Schönste?“) und selbst zusammengestellte Geschichten gehören zum Spielstand. Sie stehen also auch in der Sicherungsdatei und im eigenen GitHub-Abgleich.
+- Karten, freiwillige Sätze („Was war das Schönste?“) und selbst zusammengestellte Geschichten gehören zum Spielstand, ebenso Danke-Zettel, Antworten von Oma und Opa, der Inhalt des Wut-Koffers und geschaffte Stufen der Mut-Leiter. Sie stehen also auch in der Sicherungsdatei und im eigenen GitHub-Abgleich.
+- Welches Gefühl ein Kind unter „Wie geht es dir?“ antippt, wird nirgends gespeichert.
 - Fotos sind freiwillig und liegen nur auf diesem Gerät (IndexedDB `lernzoo_fotos`), verkleinert und ohne Ort und Aufnahmezeit. Sie werden nicht verschickt und stehen weder in der Sicherungsdatei noch im Abgleich. Gelöscht werden sie mit der Karte oder dem Profil.
 
 ## Seiten aus der Schule (Foto-Scan)
