@@ -24,7 +24,7 @@ const zuKann=P=>new Set(Object.keys(SUBJ).flatMap(k=>pathSkills(P,k).map(s=>s.id
 /* Wann zuletzt gemacht oder vorgeschlagen: Tag oder "" */
 function zuZuletzt(P){ const Z=zuVon(P), o={}, m=(id,d)=>{ if(!(o[id]>=d)) o[id]=d; }; Object.values(Z.a).forEach(k=>m(k.n,k.d)); Object.keys(Z.w).forEach(mo=>Z.w[mo].forEach(s=>m(s[0],s[2]||mo))); return o; }
 /* Herz und „Nichts für uns“: 1, -1 oder 0 */
-const zuMag=(P,id)=>((zuVon(P).m||{})[id]||[0])[0], zuMagSetzen=(P,id,w)=>{ const Z=zuVon(P); (Z.m=Z.m||{})[id]=[w,Date.now()]; save(); };
+const zuMag=(P,id)=>((zuVon(P).m||{})[id]||[0])[0], zuMagSetzen=(P,id,w)=>{ zuPlanHalten(P); const Z=zuVon(P); (Z.m=Z.m||{})[id]=[w,Date.now()]; save(); };
 /* Vorschlag für Station i, nur kurze Spiele, nichts zum Basteln oder Kochen. Was lange nicht dran war, zuerst; mit Herz gilt ein Spiel nach vier Wochen wieder als neu, „Nichts für uns“ kommt nicht. Der Zufall hängt an Kind, Woche und Station, damit zwei Geräte dasselbe vorschlagen. */
 function zuVorschlag(P,mo,i,weg){ const R=makeRng(hashStr(P.id+"|zu|"+mo+"|"+i)), da=zuZuletzt(P), monat=addDays(mo,-28), frei=L=>{ const G=L.filter(x=>!weg.includes(x.id)), F=G.filter(x=>zuMag(P,x.id)>=0); return F.length?F:G.length?G:L; }, alt=L=>{ const Q=R.shuf(frei(L)), min=Q.reduce((m,x)=>(da[x.id]||"")<m?da[x.id]||"":m,"9"); return Q.find(x=>(da[x.id]||"")===min).id; };
   if(i===4) return "g"; Object.keys(da).forEach(id=>{ if(da[id]<monat&&zuMag(P,id)>0) da[id]=""; }); if(i===1) return alt(ZU_REDEN.filter(r=>zuPasst(P,r))); const gern=L=>L.filter(g=>zuMag(P,g.id)>=0&&!weg.includes(g.id)), A=ZU_SPIELE.filter(g=>g.art==="s"&&zuPasst(P,g));
