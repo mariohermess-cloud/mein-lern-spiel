@@ -2,7 +2,7 @@
    Aufbau wie in spiele.js, der Kopf hat zwei Felder mehr:  … | Satz zum Anlocken | Art | Wetter
    Art: v Versuch, k Kochen, b Basteln, z Zaubern, m Messen und Bauen, t Schattentheater, o Orchester.  Wetter: r Regen, s Schnee, h Hitze, leer = egal.
    ! = was der Erwachsene macht oder worauf er achtet (Herd, Messer, Allergene).  + = Tipp; beginnt er mit „Warum …?“, kommt er erst beim letzten Schritt.
-   = Zutaten für zwei, mit ; getrennt, Menge zuerst: gerade Zahlen, damit es auch für drei und fünf aufgeht.  ~ Rhythmus zum Schritt darüber: x laut, o leise, . Pause, je eine Achtel.
+   % = was danach noch dauert, steht hinter der Zeit.   = Zutaten für zwei, mit ; getrennt, Menge zuerst: gerade Zahlen, damit es auch für drei und fünf aufgeht.  ~ Rhythmus zum Schritt darüber: x laut, o leise, . Pause, je eine Achtel.
    Im Wochenweg kommen diese Ideen nur, wenn ihr sie selbst aussucht.  Ids nie ändern, sie stehen im Album.  Prüfen: node tools/zusammen-pruefen.mjs */
 "use strict";
 zuLies(`
@@ -14,13 +14,14 @@ zuLies(`
 + Warum flieht der Pfeffer? Wasser hat oben eine gespannte Haut. Spülmittel macht sie in der Mitte schwach. Der Rest zieht sich zum Rand zurück und nimmt den Pfeffer mit.
 ! Pfeffer nicht einatmen und nicht in die Augen reiben. Danach Hände waschen.
 # schwebeei | meer | seahorse | Das schwebende Ei | 10 | d | r | 1-6 | zwei Gläser Wasser, ein rohes Ei, Salz, ein Löffel | vermuten und prüfen | p_versuch,p_erklaer,m_compare,s_stoffe | Dasselbe Ei, einmal unten und einmal oben. | v |
-- Füllt beide Gläser halb voll mit Wasser. Rührt in eines sechs Löffel Salz, bis man es kaum noch sieht.
+- Füllt beide Gläser halb voll mit Wasser. Rührt in eines sechs Teelöffel Salz, bis man es kaum noch sieht.
 - Ratet: In welchem Glas geht das Ei unter?
 - Legt das Ei mit dem Löffel erst in das eine Glas, dann in das andere.
 - Gießt langsam Leitungswasser auf das Salzwasser. Schafft ihr es, dass das Ei in der Mitte schwebt?
 + Warum schwimmt es im Salzwasser? Ein Glas Salzwasser ist schwerer als ein Glas Leitungswasser. Schweres Wasser trägt besser. Darum schwimmst du auch im Meer leichter.
 ! Das rohe Ei nach dem Versuch nicht mehr essen. Danach Hände waschen.
 # rotkohl | dschungel | poisonfrog | Zaubersaft aus Rotkohl | 30 | d | r | 2-6 | Rotkohl, heißes Wasser, drei Gläser, Essig, Backnatron | vermuten und beobachten | p_versuch,s_stoffe,p_beobachten | Ein Saft, drei Farben. | v |
+% mit Abkühlen
 - Der Erwachsene gießt heißes Wasser auf klein geschnittenen Rotkohl. Wartet, bis es lila und abgekühlt ist.
 - Verteilt den Saft auf drei Gläser. Das erste bleibt, wie es ist.
 - Ratet die Farbe, dann gebt Essig in das zweite Glas.
@@ -28,7 +29,7 @@ zuLies(`
 - Stellt die drei Gläser nebeneinander. Welche Farben habt ihr gemacht?
 + Warum ändert sich die Farbe? Der Farbstoff im Rotkohl zeigt an, ob etwas sauer ist. Saures macht ihn rot, Natron macht ihn blau bis grün.
 ! Messer und heißes Wasser übernimmst du. Den Saft nicht trinken, er macht Flecken.
-# vulkan | dino | trex | Der Vulkan bricht aus | 15 | da | w | 0-6 | ein kleines Glas, ein Backblech, Backnatron, Essig, Spülmittel | vermuten und prüfen | p_versuch,s_stoffe,p_erklaer | Alle Dinos in Deckung! | v |
+# vulkan | dino | trex | Der Vulkan bricht aus | 15 | da | w | 0-6 | ein kleines Glas, ein Backblech, Alufolie oder Sand, Backnatron, Essig, Spülmittel | vermuten und prüfen | p_versuch,s_stoffe,p_erklaer | Alle Dinos in Deckung! | v |
 - Stellt das Glas auf das Backblech. Baut aus Alufolie oder Sand einen Berg darum.
 - Gebt zwei Löffel Backnatron und einen Spritzer Spülmittel in das Glas.
 - Ratet: Was passiert, wenn Essig dazukommt?
@@ -37,12 +38,13 @@ zuLies(`
 + Warum schäumt es? Essig und Natron bilden zusammen ein Gas. Das sind viele kleine Blasen. Das Spülmittel hält sie fest, und der Schaum quillt heraus.
 ! Essig brennt in den Augen. Das Glas nie verschließen.
 # wanderwasser | voliere | peacock | Wasser auf Wanderschaft | 15 | d | r | 0-6 | drei Gläser, Küchenpapier, Wasserfarbe | Geduld und beobachten | p_beobachten,p_versuch,s_pflanze,d_geschichte | Kann Wasser bergauf laufen? | v |
+% dann etwa eine Stunde warten
 - Stellt drei Gläser in eine Reihe. Füllt das linke mit gelbem und das rechte mit blauem Wasser. Das mittlere bleibt leer.
 - Faltet zwei Blätter Küchenpapier zu Streifen. Jeder Streifen führt von einem vollen Glas in das leere.
 - Ratet: Was ist in einer Stunde im mittleren Glas?
 - Schaut alle zehn Minuten kurz vorbei und erzählt, wie weit das Wasser ist.
 - Welche Farbe ist in der Mitte entstanden?
-+ Warum läuft das Wasser hoch? Im Papier sind winzige Lücken. Darin klettert das Wasser von allein. So bekommt auch ein Baum Wasser bis in die Blätter.
++ Warum läuft das Wasser hoch? Im Papier sind winzige Lücken. Darin klettert das Wasser von allein. Das hilft auch den Pflanzen, Wasser nach oben zu bringen.
 # eisangeln | polar | narwhal | Eis angeln | 10 | d | r | 0-6 | Eiswürfel, ein Glas Wasser, ein Faden, Salz | vermuten und prüfen | p_versuch,s_stoffe,m_thermo | Ein Eiswürfel an der Angel, ganz ohne Knoten. | v | s
 - Legt einen Eiswürfel in das Glas Wasser.
 - Versucht, ihn nur mit dem Faden herauszuholen. Knoten sind verboten.
@@ -71,18 +73,20 @@ zuLies(`
 + Warum laufen die Farben? In der Milch ist Fett. Das Spülmittel stürzt sich auf das Fett, und dabei kommt die ganze Milch in Bewegung.
 ! Die Milch danach wegschütten. Lebensmittelfarbe macht Flecken.
 # salzstern | polar | penguin | Kristalle wachsen lassen | 15 | d | r | 1-6 | Salz, warmes Wasser, ein flacher dunkler Teller | Geduld und beobachten | p_beobachten,s_stoffe,d_geschichte | Heute säen, übermorgen glitzern sie. | v |
+% dann ein paar Tage warten
 - Rührt Salz in ein halbes Glas warmes Wasser, bis sich nichts mehr auflöst.
 - Gießt nur das klare Wasser dünn auf den dunklen Teller.
 - Stellt ihn auf die Fensterbank. Malt auf, wie er morgen aussehen könnte.
 - Schaut ein paar Tage lang jeden Tag nach. Welche Form haben die Kristalle?
 + Warum bleibt das Salz da? Das Wasser geht als Dampf in die Luft, das Salz kann das nicht. Es setzt sich ordentlich aneinander, darum sind die Kristalle eckig.
-# trinkblume | insekt | bee | Die Blume trinkt Tinte | 10 | d | r | 0-6 | eine weiße Blume oder ein Stück Sellerie mit Blättern, ein Glas Wasser, Lebensmittelfarbe | Geduld und beobachten | s_pflanze,p_beobachten,s_entwicklung | Morgen früh ist sie bunt. | v |
+# trinkblume | insekt | bee | Die Blume trinkt Farbe | 10 | d | r | 0-6 | eine weiße Blume oder ein Stück Sellerie mit Blättern, ein Glas Wasser, Lebensmittelfarbe | Geduld und beobachten | s_pflanze,p_beobachten,s_entwicklung | Morgen früh ist sie bunt. | v |
+% dann bis morgen warten
 - Färbt das Wasser im Glas ganz kräftig.
 - Der Erwachsene schneidet den Stiel unten frisch an. Stellt die Blume hinein.
 - Ratet: Wo kommt die Farbe zuerst an?
 - Schaut heute Abend und morgen früh nach.
 + Warum wird sie bunt? Im Stiel sind feine Röhren. Durch sie zieht die Pflanze Wasser bis in die Blüte, und die Farbe fährt mit.
-# luftballon | voliere | swan | Der Ballon zieht an | 5 | d | l | 1-6 | ein Luftballon, Papierschnipsel, ein Wollpullover | vermuten und prüfen | p_versuch,s_magnet,p_erklaer | Ein Ballon, der Haare zu Berge stehen lässt. | v |
+# luftballon | voliere | swan | Der Ballon zieht an | 5 | d | l | 1-6 | ein Luftballon, Papierschnipsel, ein Wollpullover | vermuten und prüfen | p_versuch,s_material,p_erklaer | Ein Ballon, der Haare zu Berge stehen lässt. | v |
 - Reißt Papier in ganz kleine Schnipsel. Pustet den Ballon auf und knotet ihn zu.
 - Haltet ihn über die Schnipsel. Passiert etwas?
 - Reibt ihn zwanzigmal am Pullover und probiert es wieder.
@@ -90,6 +94,7 @@ zuLies(`
 + Warum zieht er an? Beim Reiben lädt sich der Ballon elektrisch auf. Dann zieht er leichte Dinge an. Ein Gewitter entsteht so ähnlich, nur viel größer.
 ! Ballonreste gleich wegräumen, kleine Kinder können daran ersticken.
 # pfuetze | teich | frog | Die Pfütze verschwindet | 10 | a | r | 0-5 | Straßenkreide | messen und beobachten | p_beobachten,s_stoffe,m_compare | Wohin geht die Pfütze, wenn die Sonne kommt? | v | r
+% dann immer wieder nachsehen
 - Sucht nach dem Regen eine Pfütze auf dem Pflaster, weg von der Straße.
 - Malt mit Kreide genau um ihren Rand.
 - Ratet: Wo ist der Rand in einer Stunde?
@@ -103,7 +108,7 @@ zuLies(`
 - Schaut alle fünf Minuten nach.
 - Wer hatte den besten Platz zum Kühlhalten?
 + Warum hilft die Socke? Sie hält die warme Luft draußen. Ein Pullover macht nicht warm, er lässt Wärme nur schlecht durch, in beide Richtungen.
-# pfannkuchen | hof | chicken | Pfannkuchen für alle | 30 | d | l | 1-6 | die Zutaten, eine Schüssel, eine Pfanne | Mengen umrechnen | a_rezept,m_ratio,m_tables,m_double,m_units,al_essen | Wie viele Eier braucht ihr für die ganze Familie? | k |
+# pfannkuchen | hof | chicken | Pfannkuchen für alle | 30 | d | l | 1-6 | die Zutaten, etwas Öl, eine Schüssel, eine Pfanne | Mengen umrechnen | a_rezept,m_ratio,m_tables,m_double,m_units,al_essen | Wie viele Eier braucht ihr für die ganze Familie? | k |
 = 120 g Mehl; 240 ml Milch; 2 Eier; 2 Prisen Salz
 - Rechnet die Mengen für alle aus, die mitessen. Dann schaut nach, ob es stimmt.
 - Wiegt das Mehl ab. Verrührt es mit Milch, Eiern und Salz, bis nichts mehr klumpt.
@@ -134,10 +139,11 @@ zuLies(`
 - Wascht und schält die Kartoffeln. Der Erwachsene schneidet sie in gleich große Stücke.
 - Der Erwachsene kocht sie etwa zwanzig Minuten und gießt das Wasser ab.
 - Gebt Milch, Butter und Salz dazu. Stampft abwechselnd, jeder zehnmal.
-- Baut auf dem Teller einen Berg mit einem See aus Soße.
+- Baut auf dem Teller einen Berg mit einem See. Ein Löffel Butter oder Soße reicht dafür.
 + Warum gleich große Stücke? Große Stücke brauchen länger. Sind alle gleich groß, werden alle zusammen weich.
 ! Kochen und Abgießen machst du. Enthält Milch.
 # haferkugeln | wald | chipmunk | Haferkugeln rollen | 20 | d | r | 0-6 | die Zutaten, eine Schüssel | abmessen und teilen | a_rezept,m_division,m_units,m_double,al_essen | Ein Vorrat wie beim Eichhörnchen, nur leckerer. | k |
+% dann eine halbe Stunde kühlen
 = 80 g zarte Haferflocken; 40 g weiche Butter; 2 Löffel Honig; 2 Löffel Kakao
 - Rechnet die Mengen für alle aus.
 - Wiegt ab und knetet alles mit den Händen zu einem Teig.
@@ -154,6 +160,7 @@ zuLies(`
 - Gebt ihr einen Namen, der auf einer Speisekarte stehen könnte.
 ! Messer und Herd übernimmst du. In Gemüsebrühe ist oft Sellerie.
 # joghurteis | polar | seal | Eis wie am Südpol | 10 | d | l | 0-6 | die Zutaten, kleine Becher, Löffel, ein Gefrierfach | abmessen und Geduld | a_rezept,m_double,m_zeitspanne,s_stoffe,al_essen | Heute rühren, später schlecken. | k | h
+% dann vier Stunden im Gefrierfach
 = 200 g Joghurt; 100 g Beeren; 2 Löffel Honig
 - Rechnet die Mengen für alle aus.
 - Zerdrückt die Beeren mit einer Gabel. Rührt Joghurt und Honig dazu.
@@ -161,7 +168,7 @@ zuLies(`
 - Stellt sie ins Gefrierfach. Rechnet aus, wie spät es in vier Stunden ist.
 - Haltet den Becher kurz unter warmes Wasser, dann löst sich das Eis.
 ! Honig ist nichts für Babys unter einem Jahr. Enthält Milch.
-# wraps | australien | kangaroo | Der gefüllte Beutel | 15 | d | l | 0-6 | die Zutaten, ein Brett, ein Messer | Reihenfolge und Mengen | a_rezept,s_ablauf,m_double,m_combi,al_essen | Was steckt im Känguru-Beutel? | k |
+# wraps | australien | kangaroo | Der gefüllte Beutel | 15 | d | l | 0-6 | die Zutaten, ein Brett, eine Reibe | Reihenfolge und Mengen | a_rezept,s_ablauf,m_double,m_combi,al_essen | Was steckt im Känguru-Beutel? | k |
 = 2 weiche Fladen; 4 Löffel Frischkäse; 2 Möhren; 2 Handvoll Salat
 - Rechnet die Mengen für alle aus.
 - Streicht Frischkäse auf die Fladen. Lasst am Rand zwei Finger breit frei.
@@ -182,19 +189,20 @@ zuLies(`
 - Schneidet aus Papier einen Kopf, vier Beine und einen kleinen Schwanz.
 - Klebt alles unter den Panzer. Malt ein Muster darauf, das links und rechts gleich ist.
 ! Bei kleinen Kindern schneidest du.
-# kartonraupe | insekt | caterpillar | Die lange Raupe | 20 | d | r | 0-3 | ein Eierkarton, Farbe, Wolle oder Papierstreifen | Muster und Reihen | al_werken,v_muster,m_pattern,v_farbe | Sechs Buckel, zwei Fühler und ganz viel Hunger. | b |
+# kartonraupe | insekt | caterpillar | Die lange Raupe | 20 | d | r | 0-3 | ein Eierkarton, Farbe, Wolle oder Papierstreifen, Schere, Kleber | Muster und Reihen | al_werken,v_muster,m_pattern,v_farbe | Sechs Buckel, zwei Fühler und ganz viel Hunger. | b |
 - Schneidet eine lange Reihe aus dem Eierkarton. Jeder Buckel ist ein Stück Raupe.
 - Denkt euch ein Muster aus, zum Beispiel rot, gelb, rot, gelb.
 - Malt die Buckel in diesem Muster an.
 - Klebt vorn zwei Fühler an und malt ein Gesicht.
 - Erzählt, was die Raupe heute schon alles gefressen hat.
 ! Bei kleinen Kindern schneidest du.
-# klammerkroko | savanne | crocodile | Das Klammer-Krokodil | 15 | d | l | 0-5 | eine Wäscheklammer aus Holz, grünes Papier, Stift, Kleber | genau arbeiten | al_werken,m_shapes,s_technik,s_ablauf | Es beißt, aber nur in Zettel. | b |
+# klammerkroko | savanne | crocodile | Das Klammer-Krokodil | 15 | d | l | 0-5 | eine Wäscheklammer aus Holz, grünes Papier, Stift, Schere, Kleber | genau arbeiten | al_werken,m_shapes,s_technik,s_ablauf | Es beißt, aber nur in Zettel. | b |
 - Malt ein Krokodil auf grünes Papier, ungefähr so lang wie zwei Wäscheklammern.
 - Schneidet es aus. Trennt dann das Maul: obere Hälfte und untere Hälfte.
 - Klebt die obere Hälfte auf die obere Seite der Klammer, die untere darunter.
 - Lasst es trocknen. Drückt hinten, dann geht das Maul auf.
 - Lasst es eine nette Nachricht für jemanden festhalten.
+! Bei kleinen Kindern schneidest du.
 # steinkaefer | insekt | ladybug | Die Steinkäfer | 20 | da | r | 0-6 | glatte Steine, Farbe, ein Pinsel | gestalten und verdoppeln | al_werken,m_double,m_evenodd,m_symmetrie | Jeder Stein hat schon die richtige Form. | b |
 - Sucht glatte, runde Steine. Wascht sie und lasst sie trocknen.
 - Malt sie rot an, vorn einen schwarzen Kopf.
@@ -207,6 +215,7 @@ zuLies(`
 - Klebt sie wie einen Fächer auf ein Blatt, die größten nach hinten.
 - Schneidet aus blauem Papier einen Körper und klebt ihn in die Mitte.
 - Schreibt das Datum darauf. Nächstes Jahr vergleicht ihr, wie viel eure Hände gewachsen sind.
+! Bei kleinen Kindern schneidest du.
 # zeitungsdino | dino | sauropod | Der Zeitungs-Dino | 45 | d | w | 2-6 | viele alte Zeitungen, Klebeband | bauen und ausprobieren | al_werken,s_technik,m_koerper,p_versuch | Je länger der Hals, desto wackliger der Dino. | b |
 - Rollt Zeitungen zu festen Stangen und klebt sie zu. Vier dicke Stangen werden die Beine.
 - Knüllt Zeitungen zu einem Bauch und umwickelt ihn mit Klebeband.
@@ -215,9 +224,10 @@ zuLies(`
 - Messt ihn. Wie oft passt er in einen echten Langhals von 20 Metern?
 + Warum braucht er einen langen Schwanz? Der Hals zieht ihn nach vorn. Der Schwanz zieht nach hinten und hält dagegen, wie bei einer Wippe.
 # futterglocke | wald | blackbird | Futter für die Vögel | 30 | d | r | 1-6 | Kokosfett, Vogelfutter oder Sonnenblumenkerne, ein Becher, eine Schnur | abwiegen und helfen | s_nahrung,m_units,s_stoffe,pet_wissen | Im Winter freut sich jeder Schnabel. | b | s
+% dann hart werden lassen
 - Wiegt gleich viel Fett und Körner ab.
 - Der Erwachsene lässt das Fett bei kleiner Hitze schmelzen. Rührt die Körner hinein und lasst es etwas abkühlen.
-- Legt die Schnur in den Becher, sodass sie oben und unten herausschaut. Füllt die Masse ein.
+- Hängt ein Ende der Schnur bis auf den Boden des Bechers, das andere schaut oben lang heraus. Füllt die Masse ein.
 - Lasst alles kalt und hart werden. Zieht den Becher ab.
 - Hängt es an einen Ast, den Katzen nicht erreichen. Wer kommt zuerst?
 ! Das heiße Fett rührst nur du um. Bitte kein Salz und kein Speck, das vertragen Vögel nicht.
@@ -293,23 +303,25 @@ zuLies(`
 - Zählt noch einmal. Traut ihr euch an einen leeren Plastikbecher?
 - Erfindet eine dritte Brücke, die noch mehr trägt.
 + Warum hält das gefaltete Blatt mehr? Jede Falte steht hoch wie eine kleine Wand. Eine Wand biegt sich viel schwerer als ein flaches Blatt. Darum ist auch Wellpappe so stark.
-# murmelbahn | wald | badger | Die Murmelbahn an der Wand | 30 | d | l | 0-6 | leere Papprollen, Klebeband, eine Murmel | planen und verbessern | s_technik,al_werken,p_versuch,m_angle | Vom Dachsbau geht es nur bergab. | m |
+# murmelbahn | wald | badger | Die Murmelbahn an der Wand | 30 | d | l | 0-6 | leere Papprollen, Schere, Klebeband, eine Murmel | planen und verbessern | s_technik,al_werken,p_versuch,m_angle | Vom Dachsbau geht es nur bergab. | m |
 - Schneidet die Papprollen der Länge nach auf. So entstehen Rinnen.
 - Klebt die erste Rinne schräg an eine Tür oder an einen Schrank.
 - Lasst die Murmel rollen. Dort, wo sie herausfällt, beginnt die nächste Rinne.
 - Ändert die Neigung: Wann rollt sie schnell, wann bleibt sie liegen?
 - Stoppt die Zeit. Schafft ihr eine Bahn, die länger als fünf Sekunden dauert?
 ! Nehmt ein Klebeband, das sich gut ablösen lässt. Murmeln nicht bei Kindern unter drei Jahren.
-# schattenmesser | savanne | zebra | Der wandernde Schatten | 10 | a | r | 1-6 | Straßenkreide | messen und beobachten | s_planeten,m_clock,p_beobachten,m_units,s_kompass | Dein Schatten ist morgens ein Riese. | m | h
+# schattenmesser | savanne | zebra | Der wandernde Schatten | 10 | a | r | 1-6 | Straßenkreide, ein Maßband | messen und beobachten | s_planeten,m_clock,p_beobachten,m_units,s_kompass | Dein Schatten ist morgens ein Riese. | m | h
+% nach zwei Stunden noch einmal
 - Stell dich in die Sonne. Der andere zeichnet mit Kreide deine Füße und deinen Schatten nach.
 - Schreibt die Uhrzeit daneben. Ratet: Wo ist der Schatten in zwei Stunden?
 - Stell dich später genau in deine Fußabdrücke und zeichnet neu.
 - Messt beide Schatten. Welcher ist länger?
 + Warum wandert er? Die Erde dreht sich, darum steht die Sonne immer woanders. Steht sie hoch, ist der Schatten kurz.
 ! Nie direkt in die Sonne schauen. An Creme und Mütze denken.
-# regenmesser | teich | duck | Der Regenmesser | 15 | a | r | 1-6 | ein gerades Glas oder eine Plastikflasche, ein Lineal, ein Stift | messen und aufschreiben | m_units,m_data,p_daten,s_messen | Enten würden das jeden Tag wissen wollen. | m | r
-- Nehmt ein Glas mit geraden Wänden. Klebt außen einen Streifen Papier mit Millimetern vom Lineal an.
-- Stellt es ins Freie, weg von Bäumen und Dächern, damit es nicht umkippt.
+# regenmesser | teich | duck | Der Regenmesser | 15 | a | r | 1-6 | ein Glas mit geraden Wänden, ein wasserfester Stift, ein Lineal | messen und aufschreiben | m_units,m_data,p_daten,s_messen | Enten würden das jeden Tag wissen wollen. | m | r
+% dann jeden Tag ablesen
+- Malt mit dem wasserfesten Stift Striche auf das Glas, jeden Zentimeter einen. Der erste Zentimeter beginnt innen am Boden.
+- Stellt es ins Freie, nicht unter Bäume oder Dächer. Klemmt es zwischen Steine, damit es nicht umkippt.
 - Schätzt: Wie viele Millimeter sind es morgen früh?
 - Lest ab und schreibt es auf. Macht das eine Woche lang.
 - Malt ein Diagramm mit einem Balken für jeden Tag.
