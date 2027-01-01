@@ -54,7 +54,7 @@ zuLies(`
 - Einer ist jetzt dieses Ding und erzählt, wie sein Tag war.
 - Der andere fragt nach: Was magst du? Was nervt dich?
 - Nehmt ein anderes Ding und tauscht.
-# wzahl | savanne | giraffe | Höher oder tiefer | 3 | ud | r | 1-6 | | Zahlen vergleichen | | Meine Zahl liegt irgendwo zwischen eins und hundert. | w
+# wzahl | savanne | giraffe | Höher oder tiefer | 3 | ud | r | 1-6 | | Zahlen vergleichen | | Meine Zahl versteckt sich. Findest du sie? | w
 - Einer denkt sich eine Zahl bis zwanzig aus, Große bis hundert.
 - Der andere rät.
 - Die Antwort heißt nur: höher, tiefer oder getroffen.
@@ -86,7 +86,7 @@ Ich wohne in Australien. | Ich hüpfe mit großen Sprüngen. | Mein Kind sitzt i
 Ich habe ein Fell mit Streifen. | Ich sehe aus wie ein Pferd. | Meine Streifen sind schwarz und weiß. | Das Zebra.
 Ich baue Burgen im Wasser. | Ich habe einen flachen Schwanz. | Ich nage mit meinen Zähnen ganze Bäume um. | Der Biber.
 Ich war einmal eine Raupe. | Jetzt habe ich bunte Flügel. | Ich trinke aus Blüten. | Der Schmetterling.
-Ich lebe auf dem Bauernhof. | Ich fresse Gras und kaue es zweimal. | Von mir kommt die Milch. | Die Kuh.
+Ich lebe auf dem Bauernhof. | Ich fresse Gras und kaue es zweimal. | Ich gebe Milch und rufe: Muh! | Die Kuh.
 Ich habe acht Beine. | Ich spanne Fäden. | In meinem Netz fange ich Fliegen. | Die Spinne.`,a=>[a.slice(0,3),a[3]])},
 {id:"wahr",n:"Wahr oder falsch?",u:"Ruft laut, was ihr glaubt",tier:"owl",land:"voliere",von:1,bis:6,s:6,an:"Ich sage einen Satz. Ruft: wahr! Oder: falsch!",L:zuTeile(`
 Ein Oktopus hat drei Herzen. | Wahr. Zwei davon pumpen das Blut zu den Kiemen.
@@ -123,7 +123,7 @@ Montag, Freitag, Sommer, Sonntag. | Der Sommer. Alles andere sind Wochentage.
 Geige, Trommel, Flöte, Gabel. | Die Gabel. Mit allem anderen macht man Musik.
 Adler, Amsel, Taube, Frosch. | Der Frosch. Alles andere sind Vögel.
 Mütze, Schal, Handschuhe, Badehose. | Die Badehose. Alles andere hält im Winter warm.
-Zwei, vier, sieben, acht. | Die Sieben. Alle anderen Zahlen sind gerade.
+Stuhl, Tisch, Schrank, Banane. | Die Banane. Alles andere sind Möbel.
 Hai, Delfin, Forelle, Lachs. | Der Delfin. Er ist ein Säugetier, die anderen sind Fische.
 Auge, Nase, Schuh, Ohr. | Der Schuh. Alles andere gehört zum Kopf.
 Gold, Holz, Silber, Eisen. | Das Holz. Alles andere ist Metall.`,a=>[[a[0]],a[1]])},
@@ -174,7 +174,7 @@ schengen | Schengen | Schengen | Mosel | dove | teich | 1 | Hier treffen sich dr
 reise | Mit Bus und Zug ins Blaue | im ganzen Land | Überall | tortoise | wald | 1 | Bus, Tram und Zug kosten in Luxemburg in der zweiten Klasse nichts. | Das Kind ist Reiseleiter: Es sucht ein Ziel aus, findet die Linie und sagt, wann ihr aussteigt. | Vorher zusammen nachsehen, wann der letzte Bus zurückfährt.`,a=>({id:a[0],n:a[1],wo:a[2],reg:a[3],tier:a[4],land:a[5],frei:!!a[6],was:a[7],tun:a[8],acht:a[9]||""}));
 /* Ostersonntag nach dem gregorianischen Kalender (Rechenweg von Meeus, Jones und Butcher) */
 function zuOstern(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114; return `${y}-${String(Math.floor(n/31)).padStart(2,"0")}-${String(n%31+1).padStart(2,"0")}`; }
-/* Feste: id | Name | Tag (MM-TT oder Abstand zu Ostern in Tagen) | Wann in Worten, leer = Datum | Tier | Landschaft | Was ist das? | Idee, drei Schritte | Hinweis für Erwachsene */
+/* Feste: id | Name | Tag (MM-TT, mit +Tage für die Dauer, oder Abstand zu Ostern in Tagen) | Wann in Worten, leer = Datum | Tier | Landschaft | Was ist das? | Idee, drei Schritte | Hinweis für Erwachsene */
 const ZU_FESTE=zuTeile(`
 kinneksdag | Dräikinneksdag | 01-06 | | camel | savanne | Am Dreikönigstag essen viele Familien einen Kuchen, in dem etwas versteckt ist. Wer es findet, ist für einen Tag König oder Königin. | Stellt für jeden einen Becher verkehrt herum auf den Tisch. ; Unter einen Becher kommt heimlich eine Bohne. Jeder sucht sich einen aus. ; Wer die Bohne hat, bekommt eine Krone aus Papier und bestimmt das nächste Spiel. |
 liicht | Liichtmëssdag | 02-02 | | fox | wald | Kinder gehen mit Laternen von Tür zu Tür. Sie singen „Léiwer Härgottsblieschen“ und bekommen Süßes oder ein paar Münzen. | Beklebt ein leeres Glas mit buntem Seidenpapier. ; Stellt ein kleines elektrisches Licht hinein und macht das Zimmer dunkel. ; Zieht mit der Laterne durch die Wohnung und singt ein Lied, das ihr alle kennt. | Nehmt ein Licht mit Batterie statt einer Kerze.
@@ -185,12 +185,12 @@ klibber | Klibberen | -2 | | cricket | insekt | Vor Ostern läuten die Kirchengl
 ouschteren | Ouschteren | 0 | | rabbit | hof | An Ostern spielen viele das Eier-Spiel: Man klopft zwei gefärbte Eier aneinander. Wessen Ei heil bleibt, der gewinnt. | Kocht Eier hart und malt sie an. ; Klopft immer zwei Eier Spitze an Spitze. Das heile Ei spielt weiter. ; Der Sieger darf bestimmen, wer das erste Ei bekommt. | Das Kochen macht der Erwachsene. Nicht bei Ei-Allergie.
 eemaischen | Éimaischen | 1 | | blackbird | voliere | Am Ostermontag ist Markt in Luxemburg-Stadt und in Nospelt. Dort gibt es kleine Vögel aus Ton, die Péckvillercher. Pustet man hinein, rufen sie wie ein Kuckuck. | Füllt eine Flasche halb mit Wasser und pustet über den Rand, bis sie tönt. ; Gießt etwas Wasser dazu. Wird der Ton höher oder tiefer? ; Mehr Wasser macht ihn höher. Nehmt zwei Flaschen und spielt zusammen einen Kuckuck. |
 mee | Meekranz | 05-01 | | bee | insekt | Am 1. Mai wird in manchen Dörfern ein Kranz aus frischem Grün gebunden und aufgehängt. | Sammelt draußen biegsame Zweige, Gras und ein paar Blumen. ; Biegt einen Zweig zum Ring und steckt alles andere hinein. ; Hängt euren Kranz an die Zimmertür. | Maiglöckchen sind giftig, die bleiben draußen. Danach Hände waschen.
-sprang | Sprangprëssessioun | 51 | | rabbit | wald | Am Dienstag nach Pfingsten hüpfen Tausende Menschen durch Echternach, immer im Takt derselben Melodie. Das gehört zum Welterbe der UNESCO. | Stellt euch nebeneinander und haltet zusammen ein Tuch fest. ; Singt ein Lied und hüpft dazu: einmal nach links, einmal nach rechts. ; Kommt ihr so durch den Flur, ohne dass jemand loslässt? |
+sprang | Sprangprëssessioun | 51 | | rabbit | wald | Am Dienstag nach Pfingsten hüpfen Tausende Menschen durch Echternach, immer im Takt derselben Melodie. Die UNESCO zählt das zu den Bräuchen, die besonders wertvoll sind. | Stellt euch nebeneinander und haltet zusammen ein Tuch fest. ; Singt ein Lied und hüpft dazu: einmal nach links, einmal nach rechts. ; Kommt ihr so durch den Flur, ohne dass jemand loslässt? |
 national | Nationalfeierdag | 06-23 | | lion | hof | Luxemburg feiert Geburtstag. Am Abend davor gibt es in der Hauptstadt einen Fackelzug und ein Feuerwerk. | Malt die Fahne: oben Rot, in der Mitte Weiß, unten Hellblau. ; Malt ein Feuerwerk mit bunten Fingertupfen auf dunkles Papier. ; Jeder sagt, was er an Luxemburg am liebsten mag. |
 leiff | Léiffrawëschdag | 08-15 | | bee | insekt | In Greiweldingen bindet man im August einen großen Strauß aus Kräutern, Blumen und Gemüse und feiert damit die Ernte. | Sammelt Kräuter und Blumen aus Küche, Garten oder Wiese. ; Einer macht die Augen zu und rät am Geruch, was es ist. ; Bindet einen Strauß und hängt ihn mit dem Kopf nach unten zum Trocknen auf. | Nur pflücken und riechen, was ihr sicher kennt.
-fouer | Schueberfouer | 08-23 | ab Ende August | sheep | hof | Die größte Kirmes im Land gibt es seit 1340. Zur Eröffnung spielt Musik, und geschmückte Schafe laufen mit. | Baut eine Kirmes zu Hause: Becher zum Umwerfen und eine Schüssel als Ziel. ; Werft mit Socken. Jeder hat drei Würfe. ; Der Sieger sucht ein Lied aus, und ihr zieht alle im Kreis wie die Schafe. |
+fouer | Schueberfouer | 08-20+19 | Ende August bis Anfang September | sheep | hof | Die größte Kirmes im Land gibt es seit 1340. Zur Eröffnung spielt Musik, und geschmückte Schafe laufen mit. | Baut eine Kirmes zu Hause: Becher zum Umwerfen und eine Schüssel als Ziel. ; Werft mit Socken. Jeder hat drei Würfe. ; Der Sieger sucht ein Lied aus, und ihr zieht alle im Kreis wie die Schafe. |
 trauliicht | Trauliicht | 10-31 | Ende Oktober | bat | wald | Früher haben Kinder Rüben ausgehöhlt, ein Gesicht hineingeschnitten und ein Licht hineingestellt. Heute nimmt man oft einen Kürbis. | Malt ein Gesicht auf eine Rübe, einen Kürbis oder eine Orange. ; Der Erwachsene schneidet, das Kind löffelt alles heraus. ; Stellt ein Licht hinein und erzählt euch im Dunkeln eine Geschichte. | Schneiden ist Sache des Erwachsenen. Ein Licht mit Batterie ist sicherer.
 kleeschen | Kleeschen | 12-06 | | horse | polar | Ende November stellen Kinder abends ihre Hausschuhe vor die Tür. In der Nacht zum 6. Dezember kommt der Kleeschen mit Geschenken. | Malt dem Kleeschen ein Bild und legt es zu den Hausschuhen. ; Denkt euch aus, was sein Esel heute Nacht erlebt. ; Steckt heimlich auch jemandem in der Familie etwas Kleines in den Schuh. |
-chrescht | Chrëschtdag | 12-24 | | deer | polar | An Heiligabend feiern die Familien zusammen. In Luxemburg bringt das Chrëschtkëndchen die Geschenke. | Schneidet für jeden einen Stern aus Papier aus. ; Schreibt oder malt darauf einen schönen Moment aus diesem Jahr. ; Lest euch die Sterne vor und hängt sie auf. |`,a=>({id:a[0],n:a[1],tag:a[2],wann:a[3],tier:a[4],land:a[5],was:a[6],s:a[7].split(";").map(x=>x.trim()),acht:a[8]||""}));
+chrescht | Chrëschtdag | 12-25 | | deer | polar | An Heiligabend und am Chrëschtdag feiern die Familien zusammen. In Luxemburg bringt das Chrëschtkëndchen die Geschenke. | Schneidet für jeden einen Stern aus Papier aus. ; Schreibt oder malt darauf einen schönen Moment aus diesem Jahr. ; Lest euch die Sterne vor und hängt sie auf. |`,a=>({id:a[0],n:a[1],tag:a[2].replace(/^(\d\d-\d\d)\+\d+$/,"$1"),dauer:+(a[2].match(/^\d\d-\d\d\+(\d+)$/)||[0,0])[1],wann:a[3],tier:a[4],land:a[5],was:a[6],s:a[7].split(";").map(x=>x.trim()),acht:a[8]||""}));
 /* Tiere, die man hier draußen oder auf dem Bauernhof wirklich sehen kann. Alle anderen stehen unter „Im Tierpark oder auf Reisen“. */
 const ZU_HIER=["🐕","🐈","🐇","🐄","🐖","🐑","🐐","🐎","🐔","🐓","🦃","🐹","🦆","🦢","🕊️","🐦‍⬛","🦉","🦊","🦔","🐿️","🦌","🐗","🦫","🦡","🦝","🦇","🐁","🐸","🦎","🐍","🐌","🐛","🦋","🐝","🐞","🐜","🦗","🕷️"];

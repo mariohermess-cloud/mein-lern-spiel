@@ -186,7 +186,7 @@ let ZUL=null;   // Lesetexte, erst bei Bedarf geholt: [{id,t,u,tier,x}]
 async function zuLesetexte(P){ const kl=[...new Set([Math.max(1,P.grade-1),Math.max(1,Math.min(6,P.grade))])], L=[]; for(const k of kl){ const r=await fetch(`lesen/texte/klasse${k}.js`); if(!r.ok) throw new Error("Texte"); const roh=(await r.text()).match(/String\.raw`([\s\S]*?)`/)[1]; let g=null; roh.split("\n").forEach(z=>{ z=z.trim(); if(!z) return; if(z[0]==="#"){ const T=z.slice(1).split("|").map(s=>s.trim()); g={id:T[0],kl:k,t:T[4],u:T[5]||"",tier:/^[a-z]+$/.test(T[3])&&M3_TIER(T[3])?T[3]:"",x:[]}; L.push(g); } else if(!/^[?>]/.test(z)) g.x.push(z); }); } return L.reverse().sort((a,b)=>b.kl-a.kl); }
 const M3_TIER=id=>Object.values(M3).some(x=>x[0]===id);
 /* Bildschirm wach halten, sonst hört die Stimme mitten im Satz auf. Nach zwanzig Minuten darf er ausgehen. */
-let ZUW=null; async function zuWach(an,min){ try{ if(ZUW){ const w=ZUW; ZUW=null; clearTimeout(w.uhr); await w.release(); } if(an&&navigator.wakeLock){ ZUW=await navigator.wakeLock.request("screen"); ZUW.uhr=setTimeout(()=>zuWach(false),(min||20)*6e4); } }catch(e){} }
+let ZUW=null, ZUWN=0; async function zuWach(an,min){ const nr=++ZUWN; try{ if(ZUW){ const w=ZUW; ZUW=null; clearTimeout(w.uhr); await w.release(); } if(an&&navigator.wakeLock){ const w=await navigator.wakeLock.request("screen"); if(nr!==ZUWN) return w.release(); ZUW=w; ZUW.uhr=setTimeout(()=>zuWach(false),(min||20)*6e4); } }catch(e){} }
 
 const zuStill=()=>!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))&&!(HAV.audio&&!HAV.audio.paused&&!HAV.audio.ended);   // gerade wird nichts vorgelesen
 ZU_VOLL.push("weiter","rolle","dunkel","ablauf","nacht","lieber","wut","atmen","dlesen");
