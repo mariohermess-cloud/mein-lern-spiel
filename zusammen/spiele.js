@@ -6,7 +6,11 @@
    Ids nie ändern oder neu vergeben: Sie stehen im Familien-Album der Kinder.  Prüfen: node tools/zusammen-pruefen.mjs */
 "use strict";
 const ZU_SPIELE=[], ZU_SPIEL={};
-`
+/* Liest Spiele aus einem Textblock. Auch machen.js nutzt das, die Zeichen ! = ~ und die Felder Art und Wetter sind dort erklärt. */
+function zuLies(T){ T.trim().split("\n").forEach(z=>{ const a=z[0], t=z.slice(1).trim(), G=ZU_SPIELE[ZU_SPIELE.length-1];
+  if(a==="#"){ const [id,land,tier,n,min,ort,st,kl,br,ueb,sk,lock,art,wet]=t.split("|").map(s=>s.trim()), [von,bis]=kl.split("-").map(Number), N={id,land,tier,n,min:+min,ort,st,von,bis,br,ueb,sk:sk?sk.split(","):[],lock,art:art||"s",wet:wet||"",s:[],tipp:"",acht:"",wart:"",takt:[],zut:null}; ZU_SPIELE.push(N); ZU_SPIEL[id]=N; }
+  else if(a==="-") G.s.push(t); else if(a==="+") G.tipp=t; else if(a==="!") G.acht=t; else if(a==="%") G.wart=t; else if(a==="~") G.takt[G.s.length-1]=t; else if(a==="=") G.zut=t.split(";").map(x=>{ const m=x.trim().match(/^(\d+) (.+)$/); return [+m[1],m[2]]; }); }); }
+zuLies(`
 # schleichen | wald | fox | Leise wie ein Fuchs | 5 | da | r | 0-6 | | genau hinhören | | Schaffst du es bis zu mir, ohne dass ich dich höre?
 - Einer setzt sich hin und macht die Augen zu.
 - Der andere stellt sich weit weg und schleicht los, so leise wie ein Fuchs.
@@ -330,6 +334,4 @@ const ZU_SPIELE=[], ZU_SPIEL={};
 - Gebt einen Hinweis, aber verratet nicht alles.
 - Lest ihn erst, wenn ihr ihn gefunden habt.
 + Rechtschreibfehler sind hier egal. Hauptsache, es freut sich jemand.
-`.trim().split("\n").forEach(z=>{ const a=z[0], t=z.slice(1).trim();
-  if(a==="#"){ const [id,land,tier,n,min,ort,st,kl,br,ueb,sk,lock]=t.split("|").map(s=>s.trim()), [von,bis]=kl.split("-").map(Number), G={id,land,tier,n,min:+min,ort,st,von,bis,br,ueb,sk:sk?sk.split(","):[],lock,s:[],tipp:""}; ZU_SPIELE.push(G); ZU_SPIEL[id]=G; }
-  else if(a==="-") ZU_SPIELE[ZU_SPIELE.length-1].s.push(t); else if(a==="+") ZU_SPIELE[ZU_SPIELE.length-1].tipp=t; });
+`);
