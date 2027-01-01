@@ -51,6 +51,7 @@ Stand: 01.01.2027. Dieser Text beschreibt, was die App technisch tut. Er ist kei
 ## Verbindungen (nur wenn selbst eingerichtet)
 
 - Home Assistant: Die App tauscht nur mit dem eigenen Home Assistant der Familie Daten aus. Sie sendet Kennung oder Name des Kindes, Münzen, Level, Serie, eingelöste Gutscheine sowie Name und Laune des Begleittiers und liest dort Sterne und, falls ausgewählt, eine To-do-Liste. Angemeldet wird auf der Seite von Home Assistant, die App erfährt das Passwort nicht. Sie speichert einen Erneuerungsschlüssel auf dem Gerät, den „Verbindung trennen“ ungültig macht.
+- Geschichten mit KI (Familien-Extra, von Haus aus aus): Erst wenn ein Erwachsener sie einschaltet und hinter der Elternschranke eine Geschichte bestellt, schickt das eigene Home Assistant der Familie Tier, Ort, Thema, Länge und Lesestufe an den dort eingerichteten Dienst Claude von Anthropic. Name, Alter, Klasse und Lernstand werden nicht verschickt. Erwachsene lesen jede Geschichte zuerst. Freigegebene Geschichten gehören zum Spielstand, verworfene werden nicht gespeichert.
 - GitHub-Gist: Die App legt den Spielstand in einem geheimen Gist des eigenen GitHub-Kontos ab.
 - Zugangsdaten (Adresse, Schlüssel) liegen nur auf dem Gerät. Sie stehen weder im öffentlichen Programmcode noch in der Sicherungsdatei.
 

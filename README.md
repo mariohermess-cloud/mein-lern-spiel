@@ -252,7 +252,9 @@ Lizenz: MIT.
 - Der Wochenweg schlägt nur Spiele aus `spiele.js` vor. Mit Herz kommt etwas nach vier Wochen wieder, „Nichts für uns“ wird nicht mehr vorgeschlagen (`zuMag`). Eigene Ideen (`zuEigene` hängt sie bei jedem Öffnen an `ZU_SPIELE` an) gelten für alle Kinder auf dem Gerät und kommen alle acht Wochen an die vierte Station.
 - **Stand:** `P.zus`, beschrieben oben in `zusammen.js`, vereinigt von `zuMerge` (Koffer `k`, Leitern `h`, Zettel `d`, eingezogene Tiere `t`, Bestimmer-Wahl `c`, gesehene Tiere `s`, Zeiten `p`, getauschte Vorschläge `q`, eigene Ideen `e` je Eintrag; Erledigtes gilt vor Offenem, Gelöschtes kommt nicht wieder).
 - **Fotos** liegen nur auf dem Gerät (IndexedDB `lernzoo_fotos`), nie im Spielstand. `zuFotosAuf` räumt auf, wenn Karte oder Profil fehlen.
-- Prüfen: `node tools/zusammen-pruefen.mjs`.
+- **Geschichten mit KI** (`ki.js`, Familien-Extra, von Haus aus aus): Der Knopf erscheint nur mit verbundenem Home Assistant und gewähltem Claude-Dienst (Elternbereich, „Home Assistant“; `ST.settings.zuKi`, je Gerät). Der Auftrag (`zuKiAuftrag`) geht über `ai_task.generate_data` und enthält nur Tier, Ort, Thema, Länge und Lesestufe. `zuKiPruef` prüft Form und Vollständigkeit, den Inhalt prüfen die Eltern: Rechenaufgabe bei jedem Betreten und nach dem Warten, erst lesen, dann freigeben. Höchstens drei am Tag über alle Kinder (`P.zus.n`, Zähler je Gerät), auch misslungene zählen, weil sie meist schon Geld gekostet haben, höchstens 30 je Kind gespeichert. Google-Dienste werden nicht angeboten, deren Bedingungen schließen Apps für Kinder aus.
+- Wörtliche Rede wird als »so« bestellt und als „so“ gezeigt: Schwächere Modelle schließen „so" mit einem geraden Zeichen, dann bricht die Antwort mitten im Text ab.
+- Prüfen: `node tools/zusammen-pruefen.mjs` und `node tools/zusammen-ki-pruefen.mjs` (nachgestelltes Home Assistant aus `tools/ha-nachgestellt.mjs`, keine Kosten).
 
 ### Klavier stimmen (`stimmen/`)
 

@@ -5182,6 +5182,7 @@ three/build/three.module.js:
 <script src="zusammen/team.js"></script>
 <script src="zusammen/raus.js"></script>
 <script src="zusammen/unterwegs.js"></script>
+<script src="zusammen/ki.js"></script>
 <script src="app/vormachen.js"></script>
 <script src="app/figur.js"></script>
 <script src="symbole/symbole.js"></script>
@@ -8434,7 +8435,8 @@ function privacyCard(){ const c=el("div","card"); c.innerHTML=`<h2>🔒 Datensch
   <p><b>Familien-Album („Zusammen“):</b> Karten, eure Sätze, Danke-Zettel und Geschichten gehören zum Spielstand. Welches Gefühl ein Kind antippt, wird nirgends gespeichert. Fotos liegen verkleinert nur auf diesem Gerät. Sie werden nicht verschickt und stehen weder in der Sicherung noch im Abgleich. Mit der Karte oder dem Profil werden sie gelöscht.</p>
   <p><b>Löschen:</b> Ein Profil lässt sich im Elternbereich bei „Personen und Aussehen“ löschen. Wer die Daten der Webseite im Browser löscht, löscht alles.</p>
   <p><b>Home Assistant (freiwillig):</b> Nur wenn ihr die Verbindung selbst einrichtet, tauscht die App Daten mit eurem eigenen Home Assistant aus: den Namen oder die Kennung des Kindes, Münzen, Lernstand, Sterne, erledigte Aufgaben und eingelöste Gutscheine. Euer Passwort sieht die App nicht. Der Schlüssel für die Verbindung liegt nur auf diesem Gerät und wird mit „Verbindung trennen“ ungültig.</p>
-  ${extrasOn()?`<p><b>GitHub (freiwillig):</b> Nur wenn ihr es einrichtet, liegt der Spielstand zusätzlich in einem geheimen Gist in eurem eigenen GitHub-Konto.</p>`:""}
+  ${extrasOn()?`<p><b>GitHub (freiwillig):</b> Nur wenn ihr es einrichtet, liegt der Spielstand zusätzlich in einem geheimen Gist in eurem eigenen GitHub-Konto.</p>
+  <p><b>Geschichten mit KI (freiwillig):</b> Nur wenn ihr sie im Elternbereich bei „Home Assistant“ einschaltet und selbst eine Geschichte bestellt, schickt euer Home Assistant Tier, Ort, Thema, Länge und Lesestufe an Claude von Anthropic. Name, Alter, Klasse und Lernstand werden nicht verschickt. Fertige Geschichten, die ihr freigebt, gehören zum Spielstand.</p>`:""}
   <p class="hint">Diese Beschreibung ersetzt keine geprüfte Datenschutzerklärung.</p>`+(IMPRINT?`<h3>Impressum</h3><p>${IMPRINT}</p>`:""); return c; }
 
 /* ---------- Tier hilft in der Aufgabe (kostet etwas Kraft, zählt als halbe Antwort) ---------- */
