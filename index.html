@@ -243,12 +243,12 @@ svg text{font-family:inherit;}
 /* Fürs Leben */
 .bigbtn.lebtor{background:#0b8a83;color:#fff;box-shadow:0 6px 0 #07605b;margin:0 0 20px;}.bigbtn.lebtor small{color:#e2f5f3;}.lebk .softbtn,.overlay .softbtn{margin-top:14px;}.beweg>small{display:block;}.beb{display:block;margin:0 auto;}.notcard{margin-top:12px;}
 .lebgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}.lebkachel{border:2px solid var(--line,#c9d3e8);border-radius:18px;background:#fff;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);font:inherit;}.lebkachel i,.lebzeile i{font-style:normal;font-size:2rem;}.lebkachel small,.lebzeile small{color:var(--muted);}.leblist{display:grid;gap:8px;}.lebzeile{display:grid;grid-template-columns:44px 1fr;align-items:center;text-align:left;border:2px solid var(--line,#c9d3e8);border-radius:16px;background:#fff;padding:8px 12px;color:var(--ink);font:inherit;}.lebzeile i{grid-row:1/3;}.lebkopf{display:flex;align-items:center;gap:10px;}.lebkopf h2{margin:0;}.lebknopf{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
-.beweg,.foklauf,.noth{text-align:center;}.beb{width:170px;height:170px;object-fit:contain;animation:beb 1.2s ease-in-out infinite alternate;}@keyframes beb{to{transform:translateY(-12px) scale(1.04);}}.beuhr{--v:100;width:104px;height:104px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center;background:radial-gradient(#fff 62%,transparent 64%),conic-gradient(#0b8a83 calc(var(--v)*1%),#dbe4f2 0);}.beuhr b{font-size:2.2rem;}.atem{width:120px;height:120px;border-radius:50%;background:#9fdcd6;margin:36px auto;animation:atem 10s ease-in-out infinite;}@keyframes atem{0%,100%{transform:scale(.7);}40%{transform:scale(1.35);}}
+.beweg,.foklauf,.noth{text-align:center;}.beb{width:100%;max-width:340px;height:170px;}.beuhr{--v:100;width:104px;height:104px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center;background:radial-gradient(#fff 62%,transparent 64%),conic-gradient(#0b8a83 calc(var(--v)*1%),#dbe4f2 0);}.beuhr b{font-size:2.2rem;}.atem{width:120px;height:120px;border-radius:50%;background:#9fdcd6;margin:36px auto;animation:atem 10s ease-in-out infinite;}@keyframes atem{0%,100%{transform:scale(.7);}40%{transform:scale(1.35);}}
 .tell svg{display:block;width:100%;max-width:360px;margin:0 auto;}.tellf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px;}.tellb{border:2px solid var(--line,#c9d3e8);border-radius:14px;background:#fff;padding:6px 2px;color:var(--ink);font:inherit;font-size:.9rem;}.tellb i{display:block;font-style:normal;font-size:1.8rem;}.tellb.on{border-color:#0b8a83;background:#e2f5f3;}.tellh{min-height:2.6em;font-size:1.05rem;}
 .notz{background:#fff3d6;border-radius:12px;padding:8px 12px;font-weight:700;}.notd{font-size:2.4rem;font-weight:800;letter-spacing:.12em;min-height:1.4em;}.zif i{font-style:normal;color:var(--muted);margin:0 2px;}.zif i.da{color:var(--ok);}.zif{font-size:1.7rem;letter-spacing:0;overflow-wrap:anywhere;}.notp{grid-template-columns:repeat(3,1fr)!important;max-width:300px;margin:0 auto!important;}.notf,.noti{max-width:85%;border-radius:18px;padding:10px 14px;margin:10px 0;text-align:left;}.notf{background:#e4ecfb;}.noti{background:#dff3d8;margin-left:auto;}.notw{display:grid;gap:8px;}.notl{display:block;font-weight:700;margin-top:10px;}.notcard{border:3px solid #0b8a83;border-radius:18px;padding:16px;display:grid;gap:6px;font-size:1.25rem;}.notcard .nr{font-size:1.6rem;letter-spacing:.05em;}
 .pfl{font-size:5.5rem;line-height:1.2;}.vsatz{font-size:1.2rem;font-weight:700;}.vkr{display:flex;gap:6px;justify-content:space-between;max-width:360px;}.vkr i{font-style:normal;flex:1;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#e8edf7;color:var(--muted);font-weight:700;font-size:.85rem;}.vkr i.on{background:var(--ok);color:#fff;}.vkr i.jetzt{outline:3px solid #ffc145;}.feier,.augen{z-index:9999;}.feier ul{text-align:left;}
 .rzeile{border:2px solid #ffc145;border-radius:16px;padding:10px;margin:10px 0;background:#fffdf4;}.rzaus{font-size:1.5rem;font-weight:700;min-height:1.5em;overflow-wrap:anywhere;}.rzerg{font-size:1.2rem;font-weight:700;color:#0b6b66;min-height:1.5em;}.rzk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}.rzk button{height:48px;border-radius:12px;border:2px solid var(--line,#c9d3e8);background:#fff;font:inherit;font-size:1.25rem;font-weight:700;color:var(--ink);}
-@media(prefers-reduced-motion:reduce){.beb,.atem{animation:none;}}
+@media(prefers-reduced-motion:reduce){.atem{animation:none;}}
 /* Landkarten */
 .karte{display:block;width:100%;max-width:420px;max-height:40vh;margin:0 auto;background:#cfe8f5;border-radius:16px;touch-action:manipulation;}
 .karte .kl{fill:#fffdf5;stroke:#8a94ad;stroke-width:calc(.9px*var(--z));stroke-linejoin:round;}.karte .kx{fill:#ffe9b8;stroke:#c98a1b;}.karte .kh{fill:#f59b2d;stroke:#8a4f00;}
@@ -5176,6 +5176,9 @@ three/build/three.module.js:
 <script src="zusammen/draussen.js"></script>
 <script src="zusammen/gefuehle.js"></script>
 <script src="zusammen/abend.js"></script>
+<script src="zusammen/familie.js"></script>
+<script src="zusammen/team.js"></script>
+<script src="app/vormachen.js"></script>
 <script src="app/figur.js"></script>
 <script src="symbole/symbole.js"></script>
 <script src="schule/lycee.js"></script>
@@ -8377,7 +8380,7 @@ function placeDone(P,c){ const per={}; c.res.forEach(r=>{ if(!r) return; const o
 
 /* ---------- Das Tier kommt mit in den 3D-Zoo ---------- */
 function petVisit(P,hid,L){ const p=petOf(P); if(!p) return; const e=petKey(p.e), a=ANIMALS.find(x=>x.e===e), t=todayStr(); if(!a) return;
-  const home=habitatOf(e), hh=HABITATS.find(h=>h.id===hid), same=home===hid;
+  const home=habitatOf(e), hh=HABITATS.find(h=>h.id===hid)||{n:"Familien-Gehege"}, same=home===hid;
   if(!same && !!L.under!==!!((HAB3[home]||{}).under)) return;   // Landtiere tauchen nicht, Fische laufen nicht
   p.vis=p.vis&&p.vis.d===t?p.vis:{d:t,h:{}}; if(!p.vis.h[hid]){ const first=!Object.keys(p.vis.h).length; p.vis.h[hid]=1; p.joy=cap100(p.joy+(first?15:6)); petChar(p,"neug",1); if(first) petLog(p, same?`Ich war heute zu Hause im Gehege „${hh.n}“.`:`Ich habe die Tiere im Gehege „${hh.n}“ besucht.`); save(); }
   setTimeout(()=>{ if(Z3&&Z3.alive&&Z3.hid===hid) toast(same?`${p.e} ${p.name} ist hier zu Hause und freut sich!`:`${p.e} ${p.name} kommt mit und besucht die Tiere hier!`,3000); },900);
@@ -8440,7 +8443,7 @@ SKILL_TIPS.pet_wissen="Denk an dein Tier: Wo lebt es in der Natur, und was finde
 
 
 /* ---------- Gutscheine (echte Belohnungen, Münzen bleiben erhalten) ---------- */
-const DEF_REWARDS=[["📱","30 Minuten Tablet"],["🍦","Ein Eis"],["🎲","Spieleabend mit Mama oder Papa"],["🌙","15 Minuten länger aufbleiben"],["🍕","Essen aussuchen"],["🎬","Filmabend"]];
+const DEF_REWARDS=[["📱","30 Minuten Tablet"],["🍦","Ein Eis"],["🎲","Spieleabend mit Mama oder Papa"],["🌙","15 Minuten länger aufbleiben"],["🍕","Essen aussuchen"],["🎬","Filmabend"],["🧱","Eine halbe Stunde zusammen bauen"],["📖","Abends extra lange vorlesen"],["🚶","Ein Spaziergang zu zweit"]];
 function rewardList(){ const r=ST.settings.rewards; return Array.isArray(r)&&r.length?r:DEF_REWARDS; }
 function vouchers(P){ const ev=Math.max(20,+ST.settings.voucherEvery||150); const got=Math.max(0,Math.floor(((P.xp||0)-(P.vBase||0))/ev)); return {got, free:Math.max(0,got-(P.vUsed||0)), every:ev, next:ev-(((P.xp||0)-(P.vBase||0))%ev)}; }
 function redeem(P, r){ const v=vouchers(P); if(v.free<1){ toast("Noch kein Gutschein frei."); return; } P.vUsed=(P.vUsed||0)+1; P.redeemed.push({e:r[0], n:r[1], at:Date.now(), ok:false}); save();
@@ -9018,7 +9021,7 @@ function toolMesh(k,R){ const g=new window.THREE.Group(); if(Z3.U&&k!=="stroh"){
   else if(R.th.n==="Eishöhle"||R.th.n==="Grotte"){ g.add(mesh("cyl",[.24,.18,.34],"#4a90d9",0,.35,0)); g.add(mesh("sph",[.21],R.bed,0,.5,0,1,.5,1)); } else { for(let i=0;i<16;i++){ const m=mesh("box",[.6,.035,.035],shadeHex(R.bed,i%2?.15:-.12),(Math.random()-.5)*.3,.25+Math.random()*.28,(Math.random()-.5)*.35); m.rotation.set(0,Math.random()*3,(Math.random()-.5)*.6); g.add(m); } }
   g.visible=false; return g; }
 function pileMesh(R,s){ const g=new window.THREE.Group(); for(let i=0;i<5;i++) g.add(mesh("sph",[.2],shadeHex(R.th.dc,(i%3-1)*.12),Math.cos(i*1.4)*.14*(i?1:0),.1+(i?0:.1),Math.sin(i*1.4)*.13*(i?1:0),1.1,.7,1)); for(let i=0;i<(R.th.n==="Eishöhle"||R.th.n==="Grotte"?0:6);i++){ const m=mesh("box",[.34,.02,.03],shadeHex(R.bed,-.15),(Math.random()-.5)*.4,.16+Math.random()*.1,(Math.random()-.5)*.4); m.rotation.set(Math.random()*.5,Math.random()*3,Math.random()*.4); g.add(m); } g.scale.setScalar(s||1); return g; }
-function roomOpen(){ const T=window.THREE, P=Z3.P, hid=Z3.hid, th=ROOM3[hid]||ROOM3.hof, hd=HOME3[hid]||HOME3.hof, L=HAB3[hid]||HAB3.hof, low=Z3.low, asp=Z3.cam.aspect, por=asp<.85; if(Z3.room) return; camFree();
+function roomOpen(){ const T=window.THREE, P=Z3.P, hid=Z3.hid, th=ROOM3[hid]||ROOM3.hof, hd=HOME3[hid]||HOME3.hof, L=HAB3[hid]||HAB3.hof, low=Z3.low, asp=Z3.cam.aspect, por=asp<.85; if(Z3.room) return; if(hid==="familie"){ toast("Das ist euer Familienhaus."); return; } camFree();
   const W=por?5:7.4, D=por?6.2:5, H=3, sc=new T.Scene(), R=Z3.room={sc,th,bed:hd.bed,W,D,H,por,step:0,piles:[],load:null,tool:null,fx:[],t:0,dirty:!stallDone(P,hid),animals:[]}; $("z3panel").style.display="none"; Z3.ov.classList.add("inside"); document.body.classList.add("install");
   const rocky=hd.t==="dome"; sc.background=new T.Color(L.under?"#123b63":rocky?"#2a2622":"#33261a"); if(L.under) sc.fog=new T.Fog("#1f5f9c",9,26);
   sc.add(new T.HemisphereLight(L.under?"#cfeaff":hid==="polar"?"#f2f8ff":"#fff6e6",L.under?"#335577":hid==="polar"?"#8fa6b8":"#9a7a55",low?1.5:1.7)); const dl=new T.DirectionalLight(L.under?"#cfeaff":hid==="polar"?"#ffffff":"#fff0d0",low?1.1:2); dl.position.set(-3,7,5); sc.add(dl);
@@ -9080,7 +9083,7 @@ function roomClose(){ const R=Z3&&Z3.room; if(!R) return; try{ speechSynthesis.c
     if(s&&!s.A&&R.step>=3){ s.A=A; A.slot=s; A.inHome=true; const p=zbHomePos(s.x,s.z); A.root.position.set(p.x,0,p.z); A.root.rotation.y=H.g.rotation.y; zbSet(A,i%2?"lie":"sleep",zbR(12,30)); A.inHome=true; if(A.po) A.po.p=1; } else { A.root.position.set(A.back.x,A.back.fy,A.back.z); A.root.rotation.y=A.back.r; zbSet(A,"idle",1+i); } });
   const seen=new Set(); R.sc.traverse(m=>{ if(m.isMesh&&m.geometry&&!Object.values(G3.geo).includes(m.geometry)&&!seen.has(m.geometry)){ seen.add(m.geometry); m.geometry.dispose(); [].concat(m.material).forEach(x=>{ if(x.map) x.map.dispose(); if(!Object.values(G3.mat).includes(x)) x.dispose(); }); } }); homeSign(); $("z3coins").textContent="🪙 "+Z3.P.coins; Z3.onRes(); }
 /* Knopf und Schild draußen: zeigt, ob heute schon sauber gemacht wurde */
-function homeSign(){ const b=$("z3home"); if(!b) return; const th=ROOM3[Z3.hid]||ROOM3.hof, d=stallDone(Z3.P,Z3.hid); b.innerHTML=`<span>${d?th.e:"🧹"}</span>${d?esc(th.n)+" ansehen":Z3.hid==="hof"?"Stall ausmisten":esc(th.n)+" putzen"}`; b.classList.toggle("todo",!d);
+function homeSign(){ const b=$("z3home"); if(!b) return; if(Z3.hid==="familie"){ b.style.display="none"; return; } const th=ROOM3[Z3.hid]||ROOM3.hof, d=stallDone(Z3.P,Z3.hid); b.innerHTML=`<span>${d?th.e:"🧹"}</span>${d?esc(th.n)+" ansehen":Z3.hid==="hof"?"Stall ausmisten":esc(th.n)+" putzen"}`; b.classList.toggle("todo",!d);
   if(Z3.sign) Z3.sc.remove(Z3.sign); Z3.sign=null; if(!d){ Z3.sign=emojiSprite("🧹",.85); Z3.sc.add(Z3.sign); } }
 function roomPointer(kind,e,ray,hit,plane,pick){ const R=Z3.room; if(kind==="up"){ R.touch=0; if(R.down&&performance.now()-R.down.t<450&&Math.hypot(e.clientX-R.down.x,e.clientY-R.down.y)<10){ const o=pick(e.clientX,e.clientY); if(o&&o.userData.anim&&(R.step>=3||!R.did)) roomTap(o.userData.anim); } R.down=null; return; }
   if(kind==="down"){ R.touch=1; R.did=0; R.down={t:performance.now(),x:e.clientX,y:e.clientY}; } if(!R.touch) return; const g=ray(e.clientX,e.clientY-(e.pointerType==="touch"?26:0)); if(!g) return; const l=R.load, n=R.piles.length; roomWork(R,g.x,g.z,kind==="down"); if(R.load!==l||R.piles.length!==n||R.step>0) R.did=1; }
@@ -9093,7 +9096,7 @@ function zoo3dOpen(P, hid, inside){ if(!webglOk()){ toast("Dieses Gerät kann le
 /* Direkt nach innen gehen, sobald genug Tiere geladen sind */
 function roomWhenReady(hid){ const t0=performance.now(), me=Z3; const go=()=>{ if(Z3!==me||!Z3.alive||Z3.room) return; const want=Math.min(5,ANIMALS.filter(a=>Z3.P.album[a.e]&&habitatOf(a.e)===hid).length); if(Z3.animals.length>=want||performance.now()-t0>7000) roomOpen(); else setTimeout(go,150); }; setTimeout(go,150); }
 function zoo3dClose(){ document.body.classList.remove("install"); if(!Z3) { document.querySelectorAll(".z3").forEach(x=>x.remove()); document.body.classList.remove("ingame"); return; }
-  cancelAnimationFrame(Z3.raf); Z3.alive=false; lsSet(Z3TRY,null); if(Z3.U) Z3.U.ende(); try{ Z3.ren.dispose(); Z3.ren.forceContextLoss&&Z3.ren.forceContextLoss(); }catch(e){} Z3.ov.remove(); document.body.classList.remove("ingame"); window.removeEventListener("resize",Z3.onRes); Z3=null; renderZoo(); }
+  cancelAnimationFrame(Z3.raf); Z3.alive=false; lsSet(Z3TRY,null); if(Z3.U) Z3.U.ende(); try{ Z3.ren.dispose(); Z3.ren.forceContextLoss&&Z3.ren.forceContextLoss(); }catch(e){} Z3.ov.remove(); document.body.classList.remove("ingame"); window.removeEventListener("resize",Z3.onRes); const fam=Z3.hid==="familie"; Z3=null; if(fam){ ZU.seit=performance.now(); renderZusammen(); } else renderZoo(); }
 /* Starkes Gerät? iPhone und iPad melden immer nur wenige Kerne, sind aber schnell genug (ab iOS 15). Ist die schöne Ansicht hier schon einmal abgestürzt, bleibt es bei der sparsamen. */
 const Z3TRY="lz3d-versuch", Z3SPAR="lz3d-spar";
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } } function lsSet(k,v){ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){} }
@@ -9104,9 +9107,9 @@ if(lsGet(Z3TRY)){ lsSet(Z3TRY,null); lsSet(Z3SPAR,"1"); }
 window.addEventListener("pagehide",()=>lsSet(Z3TRY,null));
 function zooWatch(cv,P,hid){ const me=Z3; if(!me.low&&ST.settings.q3d!=="schoen"){ lsSet(Z3TRY,"1"); setTimeout(()=>lsSet(Z3TRY,null),15000); }
   cv.addEventListener("webglcontextlost",e=>{ e.preventDefault(); if(Z3!==me||!me.alive) return; lsSet(Z3TRY,null); if(me.low) return; lsSet(Z3SPAR,"1"); setTimeout(()=>{ if(Z3===me){ zoo3dClose(); toast("Der Zoo wechselt in die sparsame Ansicht."); if(ST.settings.q3d!=="schoen") zoo3dOpen(P,hid); } },50); }); }
-function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id===hid), L=HAB3[hid]||HAB3.hof; const low=zooLow();
+function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id===hid)||zuGehege(P), fam=hid==="familie", L=HAB3[hid]||HAB3.hof; const low=zooLow();   /* Familien-Gehege: zusammen/team.js, wird nie gespeichert */
   Z3={P, hid, ov, low, alive:true, animals:[], decor:[], sel:null, mode:"look", t0:performance.now(), slowFrames:0, frames:0};
-  P.zoo3d=P.zoo3d||{}; const S=P.zoo3d[hid]=P.zoo3d[hid]||{a:{}, d:L.d.map(x=>x.slice())};
+  P.zoo3d=P.zoo3d||{}; const S=fam?h.S:P.zoo3d[hid]=P.zoo3d[hid]||{a:{}, d:L.d.map(x=>x.slice())};
   ov.innerHTML=`<canvas class="z3c"></canvas>
    <div class="z3top"><button class="z3b" id="z3x">✕</button><b>${h.e} ${esc(h.n)}</b><span class="pill coins" id="z3coins">🪙 ${P.coins}</span></div>
    <div class="z3bar"><button class="z3b on" id="z3look">👀 Anschauen</button><button class="z3b" id="z3edit">✋ Einrichten</button><button class="z3b" id="z3shop">🛒 Deko</button></div>
@@ -9117,7 +9120,7 @@ function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id==
   const sc=new T.Scene(); sc.background=skyTex(L); sc.fog=new T.Fog(L.under?"#2f7fd0":L.sky, L.under?8:18, L.under?26:40); Z3.sc=sc;
   const cam=new T.PerspectiveCamera(50,1,.1,120); Z3.cam=cam; Z3.orb={az:.6, el:.75, r:13};
   /* echte Umgebung aus umwelt/umwelt.js; fehlt das Paket, bleibt die einfache gemalte */
-  const U=Z3.U=window.UMWELT&&window.UMWELT.start({hid,sc,cam},low)||null; if(U){ if(!L.under) sc.fog=null; Z3.orb={az:U.L.blick||.6, el:.3, r:11}; }
+  const U=Z3.U=window.UMWELT&&window.UMWELT.start({hid:h.wie||hid,sc,cam},low)||null; if(U){ if(!L.under) sc.fog=null; Z3.orb={az:U.L.blick||.6, el:.3, r:11}; }
   sc.add(new T.HemisphereLight("#ffffff", L.under?"#335577":"#6a8a50", L.under?1.1:1.25)); const dl=new T.DirectionalLight("#ffffff", L.under?.7:1.1); dl.position.set(6,11,5); sc.add(dl); Z3.sun=dl;
   if(U&&!L.under) dl.position.copy(U.sonne).multiplyScalar(14);
   if(!low){ dl.color.set(L.under?"#cfeaff":"#fff3dc"); dl.intensity=L.under?1.3:2.4;
@@ -9130,14 +9133,14 @@ function zoo3dStart(P, hid, ov){ const T=window.THREE, h=HABITATS.find(x=>x.id==
   const rim=mesh("tor",[9,.25],L.under?"#c8b888":"#8a6a4a",0,0,0); rim.rotation.x=Math.PI/2; sc.add(rim);
   }
   if(L.under) for(let i=0;i<(low?10:22);i++){ const b=mesh("sph",[.06+Math.random()*.08],"#cfe8ff",(Math.random()-.5)*14,Math.random()*5,(Math.random()-.5)*14); b.userData.bub=1; sc.add(b); (Z3.bubbles=Z3.bubbles||[]).push(b); }
-  homeAdd(S,hid); S.d.forEach(d=>addDecor(d)); if(U){ U.sperren(Z3.home,Z3.decor); U.wachse(); } homeSign(); $("z3home").onclick=()=>roomOpen(); const owned=ANIMALS.filter(a=>P.album[a.e] && habitatOf(a.e)===hid);
+  homeAdd(S,hid); S.d.forEach(d=>addDecor(d)); if(U){ U.sperren(Z3.home,Z3.decor); U.wachse(); } homeSign(); $("z3home").onclick=()=>roomOpen(); const owned=fam?h.tiere:ANIMALS.filter(a=>P.album[a.e] && habitatOf(a.e)===hid);
   const posOf=(a,i)=>{ let pos=S.a[a.e]; if(!pos){ const ang=i*2.4, r=2+((i*1.7)%5); pos=[Math.cos(ang)*r, Math.sin(ang)*r, ang]; S.a[a.e]=pos; } return pos; };
   owned.forEach((a,i)=>{ const pos=posOf(a,i); const def=M3[a.e];
     if(!def || ST.settings.m3d==="einfach"){ addAnimal(a,pos); return; }
     modelLoad(m3Datei(a.e)).then(g=>{ if(!Z3||!Z3.alive) return; addAnimal(a,pos,buildModelAnimal(a.e,g)); }).catch(err=>{ console.warn("Modell fehlt", def[0], err); if(Z3&&Z3.alive) addAnimal(a,pos); }); });
   petVisit(P,hid,L);
   save();
-  if(!owned.length) $("z3hint").textContent="Noch keine Tiere für dieses Gehege im Album. Spiel Tagesrunden und sammle passende Tiere!";
+  if(fam){ ov.querySelector(".z3bar").style.display="none"; $("z3hint").textContent="Mit jedem gemeinsamen Erlebnis wächst hier etwas Neues."; } else if(!owned.length) $("z3hint").textContent="Noch keine Tiere für dieses Gehege im Album. Spiel Tagesrunden und sammle passende Tiere!";
   const res=()=>{ const w=ov.clientWidth, hh=ov.clientHeight; ren.setSize(w,hh,false); cam.aspect=w/hh; cam.updateProjectionMatrix(); }; Z3.onRes=res; window.addEventListener("resize",res); res();
   setupInput(cv); zooWatch(cv,P,hid);
   $("z3x").onclick=zoo3dClose;
