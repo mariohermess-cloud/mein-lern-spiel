@@ -858,6 +858,7 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 </style>
 <link rel="stylesheet" href="schule/schreiben.css">
 <link rel="stylesheet" href="schule/einmaleins.css">
+<link rel="stylesheet" href="schule/brueche.css">
 <link rel="stylesheet" href="app/figur.css">
 <link rel="stylesheet" href="app/app.css">
 <link rel="stylesheet" href="app/ansicht.css">
@@ -5156,6 +5157,7 @@ three/build/three.module.js:
 <script src="fragen/alltag.js"></script>
 <script src="schule/etappen.js"></script>
 <script src="schule/rechner.js"></script>
+<script src="schule/brueche.js"></script>
 <script src="schule/leben.js"></script>
 <script src="schule/pause.js"></script>
 <script src="fragen/schulplan.js"></script>
@@ -6458,6 +6460,9 @@ function numQ(R, o){
   return {kind:"tf", q:"Stimmt das?", q0:o.q, show:(o.show?o.show+"<br>":"")+'<div class="midtxt">'+o.stmt(f(shown)+(o.unit?" "+o.unit:""))+'</div>', ans:shown===o.ans, say:o.say, expl:o.expl||("Richtig ist: "+f(o.ans)+(o.unit?" "+o.unit:"")), src:o.show, nans:o.ans, calc:o.calc}; }
 function choiceQ(R, q, right, wrongs, extra){ const opts=R.shuf(uniq([right,...wrongs]).slice(0,4)); return Object.assign({kind:"choice", q, opts, ans:right}, extra||{}); }
 function frac(n,d){ return `<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-weight:800;"><span>${n}</span><span style="border-top:3px solid currentColor;padding:0 4px;">${d}</span></span>`; }
+/* Aufgabe mit einem Bruch als Antwort: ab Klasse 4 in der Hälfte der Fälle selbst eintragen statt auswählen. Gewürfelt wird zuletzt, damit aus derselben Startzahl dieselbe Aufgabe wird.
+   o: kuerz = der Bruch muss gekürzt sein, ganz = gemischte Zahl verlangt. aw = Antwort der Auswahl, damit beide Formen für „nie doppelt“ dieselbe Aufgabe sind */
+function bruchQ(R,c,t,z,n,o){ if(c.g<4||!R.chance(.5)) return t; const {opts,cols,ans,...r}=t; return {...r,kind:"bruch",ans:[z,n],aw:ans,...(o||{})}; }
 const OPS={"+":(a,b)=>a+b,"−":(a,b)=>a-b,"×":(a,b)=>a*b,":":(a,b)=>a/b};
 
 /* ---------------- MATHEMATIK ---------------- */
@@ -6648,22 +6653,22 @@ skill({id:"m_fracvis", sub:"ma", name:"Brüche erkennen", g:[3,5], gen(R,c){
   if(c.g>=4 && R.chance(.4)){ const whole=den*R.int(2,9); return numQ(R,{q:`Wie viel ist ${num}/${den} von ${whole}?`, show:`<div class="bigtxt">${frac(num,den)} von ${whole} = ?</div>`, ans:whole/den*num, spread:whole/den, forms:["num","choice"], say:`Wie viel ist ${num} ${den===2?"Halbe":den===3?"Drittel":den===4?"Viertel":den+"tel"} von ${whole}?`}); }
   const w=uniq([[num,den],[den-num,den],[num,den+1],[num+1>den-1?num-1||1:num+1,den]].map(x=>x.join("/"))).filter(x=>x!==num+"/"+den);
   const toH=s=>{ const [a,b]=s.split("/"); return frac(a,b); };
-  return {kind:"choice", q:"Welcher Bruchteil ist gefärbt?", show:svgFraction(num,den,R.chance(.5)?"bar":"pie"), opts:R.shuf([num+"/"+den,...w.slice(0,3)]).map(toH), ans:toH(num+"/"+den), say:"Welcher Bruchteil ist gefärbt?"}; }});
+  return bruchQ(R,c,{kind:"choice", q:"Welcher Bruchteil ist gefärbt?", show:svgFraction(num,den,R.chance(.5)?"bar":"pie"), opts:R.shuf([num+"/"+den,...w.slice(0,3)]).map(toH), ans:toH(num+"/"+den), say:"Welcher Bruchteil ist gefärbt?"},num,den); }});
 skill({id:"m_fracops", sub:"ma", name:"Rechnen mit Brüchen", g:[5,6], gen(R,c){
   const t=R.pick(c.g===5?["kuerzen","erweitern","vergleich","plus"]:["plus2","mal","vergleich","gemischt","kuerzen"]);
   const H=(a,b)=>frac(a,b), S=(a,b)=>a+"/"+b;
   if(t==="kuerzen"){ const b=R.int(2,7), a=R.int(1,b-1); if(gcd(a,b)>1) return this.gen(R,c); const k=R.int(2,6); const opts=uniq([S(a,b),S(a*k/1,b),S(a,b*k),S(a+1,b+1)]).filter(x=>x!==S(a*k,b*k)).slice(0,4);
-    return {kind:"choice", q:"Kürze so weit wie möglich.", show:`<div class="bigtxt">${H(a*k,b*k)} = ?</div>`, opts:R.shuf(opts).map(x=>H(...x.split("/"))), ans:H(a,b), expl:`Teile Zähler und Nenner durch ${k}: ${a*k} : ${k} = ${a}, ${b*k} : ${k} = ${b} → ${a}/${b}`}; }
+    return bruchQ(R,c,{kind:"choice", q:"Kürze so weit wie möglich.", show:`<div class="bigtxt">${H(a*k,b*k)} = ?</div>`, opts:R.shuf(opts).map(x=>H(...x.split("/"))), ans:H(a,b), expl:`Teile Zähler und Nenner durch ${k}: ${a*k} : ${k} = ${a}, ${b*k} : ${k} = ${b} → ${a}/${b}`},a,b,{kuerz:1}); }
   if(t==="erweitern"){ const b=R.int(2,9), a=R.int(1,b-1), k=R.int(2,5); return numQ(R,{q:`Erweitere: Welche Zahl fehlt im Zähler?`, show:`<div class="bigtxt">${H(a,b)} = ${H("?",b*k)}</div>`, ans:a*k, spread:1, forms:["num","choice"], expl:`Der Nenner wurde mal ${k} genommen (${b} × ${k} = ${b*k}). Darum auch der Zähler: ${a} × ${k} = ${a*k}`}); }
   if(t==="vergleich"){ const b1=R.int(2,9), a1=R.int(1,b1-1), b2=R.int(2,9), a2=R.int(1,b2-1); const v=a1/b1-a2/b2; const s=Math.abs(v)<1e-9?"=":v<0?"&lt;":"&gt;";
     return {kind:"choice", q:"Welches Zeichen passt?", show:`<div class="bigtxt">${H(a1,b1)} &nbsp;□&nbsp; ${H(a2,b2)}</div>`, opts:["&lt;","=","&gt;"], ans:s, cols:3, expl:`Mach die Nenner gleich (${lcm(b1,b2)}): ${a1}/${b1} = ${a1*lcm(b1,b2)/b1}/${lcm(b1,b2)} und ${a2}/${b2} = ${a2*lcm(b1,b2)/b2}/${lcm(b1,b2)}. Jetzt die Zähler vergleichen.`}; }
   if(t==="plus"){ const b=R.int(3,12), a1=R.int(1,b-2), a2=R.int(1,b-a1-1); const g=gcd(a1+a2,b);
-    return {kind:"choice", q:"Addiere (gleicher Nenner).", show:`<div class="bigtxt">${H(a1,b)} + ${H(a2,b)} = ?</div>`, opts:R.shuf(uniq([S(a1+a2,b),S(a1+a2,2*b),S(a1*a2,b),S(a1+a2+1,b)])).map(x=>H(...x.split("/"))), ans:H(a1+a2,b), expl:`Der Nenner bleibt ${b}, die Zähler werden addiert: ${a1} + ${a2} = ${a1+a2} → ${a1+a2}/${b}`+(g>1?` (gekürzt: ${(a1+a2)/g}/${b/g})`:"")}; }
+    return bruchQ(R,c,{kind:"choice", q:"Addiere (gleicher Nenner).", show:`<div class="bigtxt">${H(a1,b)} + ${H(a2,b)} = ?</div>`, opts:R.shuf(uniq([S(a1+a2,b),S(a1+a2,2*b),S(a1*a2,b),S(a1+a2+1,b)])).map(x=>H(...x.split("/"))), ans:H(a1+a2,b), expl:`Der Nenner bleibt ${b}, die Zähler werden addiert: ${a1} + ${a2} = ${a1+a2} → ${a1+a2}/${b}`+(g>1?` (gekürzt: ${(a1+a2)/g}/${b/g})`:"")},a1+a2,b); }
   if(t==="plus2"){ const b1=R.pick([2,3,4,5]), b2=R.pick([2,3,4,6].filter(x=>x!==b1)); const a1=1, a2=1; const L=lcm(b1,b2); let n=a1*L/b1+a2*L/b2, d=L; const g=gcd(n,d); n/=g; d/=g;
-    return {kind:"choice", q:"Addiere. Tipp: zuerst gleichnamig machen.", show:`<div class="bigtxt">${H(a1,b1)} + ${H(a2,b2)} = ?</div>`, opts:R.shuf(uniq([S(n,d),S(2,b1+b2),S(n+1,d),S(1,d)])).map(x=>H(...x.split("/"))), ans:H(n,d), expl:`Gemeinsamer Nenner ${L}: 1/${b1} = ${L/b1}/${L}, 1/${b2} = ${L/b2}/${L}. Zusammen ${L/b1+L/b2}/${L}`+(gcd(L/b1+L/b2,L)>1?` = ${n}/${d} (gekürzt)`:"")}; }
+    return bruchQ(R,c,{kind:"choice", q:"Addiere. Tipp: zuerst gleichnamig machen.", show:`<div class="bigtxt">${H(a1,b1)} + ${H(a2,b2)} = ?</div>`, opts:R.shuf(uniq([S(n,d),S(2,b1+b2),S(n+1,d),S(1,d)])).map(x=>H(...x.split("/"))), ans:H(n,d), expl:`Gemeinsamer Nenner ${L}: 1/${b1} = ${L/b1}/${L}, 1/${b2} = ${L/b2}/${L}. Zusammen ${L/b1+L/b2}/${L}`+(gcd(L/b1+L/b2,L)>1?` = ${n}/${d} (gekürzt)`:"")},n,d); }
   if(t==="mal"){ const a=R.int(1,4), b=R.int(a+1,6), c2=R.int(1,4), d=R.int(c2+1,7); let n=a*c2, m=b*d; const g=gcd(n,m); n/=g; m/=g;
-    return {kind:"choice", q:"Multipliziere und kürze.", show:`<div class="bigtxt">${H(a,b)} · ${H(c2,d)} = ?</div>`, opts:R.shuf(uniq([S(n,m),S(a+c2,b+d),S(a*d,b*c2),S(n,m+1)])).map(x=>H(...x.split("/"))), ans:H(n,m), expl:`Zähler mal Zähler: ${a} × ${c2} = ${a*c2}. Nenner mal Nenner: ${b} × ${d} = ${b*d}. → ${a*c2}/${b*d}`+(g>1?` = ${n}/${m} (gekürzt)`:"")}; }
-  const d=R.int(2,5), w=R.int(1,3), a=R.int(1,d-1); return choiceQ(R,"Schreibe als gemischte Zahl.", `${w} ${S(a,d)}`, [`${w+1} ${S(a,d)}`,`${a} ${S(w,d)}`,`${w} ${S(d-a,d)}`], {show:`<div class="bigtxt">${H(w*d+a,d)}</div>`, expl:`${w*d+a} : ${d} = ${w} Rest ${a} → ${w} Ganze und ${a}/${d}`}); }});
+    return bruchQ(R,c,{kind:"choice", q:"Multipliziere und kürze.", show:`<div class="bigtxt">${H(a,b)} · ${H(c2,d)} = ?</div>`, opts:R.shuf(uniq([S(n,m),S(a+c2,b+d),S(a*d,b*c2),S(n,m+1)])).map(x=>H(...x.split("/"))), ans:H(n,m), expl:`Zähler mal Zähler: ${a} × ${c2} = ${a*c2}. Nenner mal Nenner: ${b} × ${d} = ${b*d}. → ${a*c2}/${b*d}`+(g>1?` = ${n}/${m} (gekürzt)`:"")},n,m,{kuerz:1}); }
+  const d=R.int(2,5), w=R.int(1,3), a=R.int(1,d-1); return bruchQ(R,c,choiceQ(R,"Schreibe als gemischte Zahl.", `${w} ${S(a,d)}`, [`${w+1} ${S(a,d)}`,`${a} ${S(w,d)}`,`${w} ${S(d-a,d)}`], {show:`<div class="bigtxt">${H(w*d+a,d)}</div>`, expl:`${w*d+a} : ${d} = ${w} Rest ${a} → ${w} Ganze und ${a}/${d}`}),w*d+a,d,{ganz:1}); }});
 skill({id:"m_decimal", sub:"ma", name:"Dezimalzahlen", g:[5,6], gen(R,c){
   const t=R.pick(c.g===5?["plus","minus","mal10","vergleich"]:["mal","plus","bruch","mal10"]);
   const a=round(R.int(11,999)/100,2), b=round(R.int(11,499)/100,2);
@@ -7404,6 +7409,7 @@ function genTask(item, g){
 function validTask(t){ if(!t||!t.kind) return false;
   if(t.kind==="choice"||t.kind==="flash"){ if(!t.opts||t.opts.length<2) return false; if(!t.opts.includes(t.ans)) return false; if(new Set(t.opts).size!==t.opts.length) return false; }
   if(t.kind==="num" && !Number.isFinite(+t.ans)) return false;
+  if(t.kind==="bruch" && !(Array.isArray(t.ans)&&Number.isInteger(t.ans[0])&&t.ans[1]>0)) return false;
   if(t.kind==="order" && (!t.items||t.items.length<2)) return false;
   if(t.kind==="sort" && (!t.items||t.items.length<2)) return false;
   if(t.kind==="match" && (!t.pairs||t.pairs.length<2 || new Set(t.pairs.map(p=>p[0])).size!==t.pairs.length || new Set(t.pairs.map(p=>p[1])).size!==t.pairs.length)) return false;
@@ -7431,6 +7437,7 @@ function taskKey(t){ const S=x=>strip(x==null?"":x), raw=x=>(t.htmlopt||/<svg/.t
   if(t.nans!=null) return "n|"+S(t.q0||t.q)+"|"+S(t.src)+"|"+t.nans;
   switch(t.kind){
     case "choice": return "c|"+S(t.q)+"|"+S(t.show)+"|"+raw(t.ans);
+    case "bruch": return "c|"+S(t.q)+"|"+S(t.show)+"|"+S(t.aw);
     case "tf": return "t|"+S(t.q)+"|"+S(t.show);
     case "num": return "n|"+S(t.q)+"|"+S(t.show)+"|"+t.ans;
     case "order": return "o|"+S(t.q)+"|"+t.items.map(S).join("~");
@@ -7643,6 +7650,7 @@ const SKILL_TIPS={
 function answerHTML(t){
   if(t.kind==="num") return F(t.ans)+(t.unit?" "+t.unit:"");
   if(t.kind==="choice"||t.kind==="flash") return t.ans;
+  if(t.kind==="bruch") return t.aw;
   if(t.kind==="tf") return t.ans?"✓ Die Aussage stimmt.":"✗ Die Aussage stimmt nicht.";
   if(t.kind==="letters") return t.word;
   if(t.kind==="order") return t.items.join(t.vertical?"<br>":(t.joiner||" "));
@@ -7863,6 +7871,13 @@ RENDER.num=(t,A,card)=>{ showBlock(t,card); let buf="", neg=false;
   keys.forEach(k=>{ const b=el("button",k==="OK"?"ok":(k==="⌫"||k===","||k==="±")?"muted":"", k); if(!k){ b.style.visibility="hidden"; } b.onclick=()=>press(k); if(k==="OK") b.style.gridColumn="span 2"; kp.appendChild(b); });
   card.appendChild(kp); A.setZahl=v=>{ if(A.done) return; neg=v<0; buf=fmtNum(Math.abs(v)).replace(/\./g,""); set(); box.scrollIntoView({behavior:"smooth",block:"nearest"}); };
   RENDER._key=e=>{ if(!RUN||RUN.task!==t) return; if(/^[0-9]$/.test(e.key)) press(e.key); else if(e.key==="Backspace") press("⌫"); else if(e.key==="Enter") press("OK"); else if(e.key===","||e.key===".") t.dec&&press(","); else if(e.key==="-") t.neg&&press("±"); }; };
+/* Bruch eintragen: zwei Felder (schule/brueche.js). Gleichwertige Brüche zählen. Fehlt nur das Kürzen oder ein Feld, gibt es einen Hinweis statt eines Fehlers */
+RENDER.bruch=(t,A,card)=>{ showBlock(t,card); const [Z,N]=t.ans, hin=el("div","bfhin"), sag=x=>{ hin.textContent=x; }; hin.setAttribute("aria-live","polite"); let nah=0, gefragt=false;
+  const check=()=>{ if(A.done) return; const w=B.wert(); if(!w) return; if(w.f){ sag(BR_FEHLT[w.f]); B.geh(w.f==="0"?"n":w.f); return; } if(w.offen&&!gefragt){ gefragt=true; sag(BR_FEHLT.offen); B.geh("n"); return; } sag("");
+    if(w.z*N===Z*w.n){ if(t.ganz&&!(w.ganz&&w.teil<w.n)){ sag("Der Wert stimmt. Schreibe ihn als Ganze und Bruch: Wie viele Ganze passen hinein?"); B.geh("g"); return; } const g=brGgt(w.z,w.n); if(t.kuerz&&g>1){ nah++; sag(nah>1?`Der Wert stimmt. Teile oben und unten durch ${g}.`:"Der Wert stimmt. Kürze noch so weit wie möglich."); B.geh("z"); return; } B.zu("r"); A.good(); return; }
+    fbGab(t,B.text(),t.ganz?`${Math.floor(Z/N)} ${Z%N}/${N}`:`${Z}/${N}`); A.bad(()=>{ t.ganz?B.setze(Z%N,N,Math.floor(Z/N)):B.setze(Z,N); B.zu("r"); }); if(!A.done) setTimeout(()=>{ if(!A.done) B.leeren(); },600); };
+  const B=bruchFeld({ok:check,ganz:t.ganz,nurBruch:!t.ganz,aktiv:()=>RUN&&RUN.task===t&&!A.done&&!document.querySelector(".overlay"),neu:()=>sag("")}); card.append(B.el,hin); if(t.ganz) B.geh("g");
+  const kp=el("div","keypad"); ["7","8","9","⌫","4","5","6","▲▼","1","2","3","","0","OK"].forEach(k=>{ const b=el("button",k==="OK"?"ok":/\d/.test(k)?"":"muted",k); if(!k) b.style.visibility="hidden"; if(k==="▲▼"){ b.setAttribute("aria-label","Zwischen oben und unten wechseln"); b.style.fontSize="1.1rem"; } if(k==="⌫") b.setAttribute("aria-label","Löschen"); if(k==="OK") b.style.gridColumn="span 2"; b.onclick=()=>{ if(A.done) return; SFX.pop(); if(k==="OK") return check(); sag(""); k==="⌫"?B.back():k==="▲▼"?B.wechsel():B.put(k); }; kp.appendChild(b); }); card.appendChild(kp); };
 document.addEventListener("keydown",e=>{ RENDER._key && RENDER._key(e); });
 RENDER.letters=(t,A,card)=>{
   const w=t.word; const lang=t.lang||"de-DE"; const top=el("div","show");

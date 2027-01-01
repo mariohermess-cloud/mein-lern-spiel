@@ -1,0 +1,29 @@
+/* Bruch-Eingabe (brueche.js) in Lern-Zoo und Labor */
+.bf{display:flex;justify-content:center;align-items:center;gap:12px;margin:6px auto;--bfa:#2f7de1;--bfr:#c9d3de;--bfh:#fff;--bfo:#1f8a4c;--bfn:#d23b3b}.bf[hidden]{display:none}
+.bfs{display:flex;flex-direction:column;align-items:center;gap:5px}.bfs i{display:block;width:calc(100% + 14px);height:4px;border-radius:2px;background:currentColor}
+.bf .bfk{min-width:88px;height:48px;padding:0 10px;border:2.5px solid var(--bfr);border-radius:14px;background:var(--bfh);color:inherit;font:700 1.7rem/1 var(--disp,inherit);letter-spacing:.02em;box-shadow:none}
+.bf .bfg{min-width:60px;height:62px}.bf .bfzu{font-size:.9rem;font-weight:600;letter-spacing:0;border-style:dashed;background:none;opacity:.8}
+/* Gegengewicht, damit der Bruch in der Mitte bleibt */
+.bf::after{content:"";width:60px}.bfnur::after{content:none}.bf .bfk[hidden]{display:none}
+.bf .an{border-color:var(--bfa);border-style:solid;box-shadow:0 0 0 3px color-mix(in srgb,var(--bfa) 22%,transparent);opacity:1}
+.bf .bfk:disabled{opacity:1;color:inherit}.bfohne .bfg{visibility:hidden}.bf.r .bfs .bfk,.bf.r .bfg{border-color:var(--bfo)}.bf.w .bfs .bfk,.bf.w .bfg{border-color:var(--bfn)}
+.bfhin{text-align:center;min-height:0;margin:6px auto 0;font-weight:600}.bfhin:empty{display:none}
+.etan>.bf,.etan .tr .bf{display:none}
+/* Labor */
+.ans>.bf{flex:1;margin:0;--bfa:var(--act);--bfr:transparent;--bfh:var(--pan);--bfo:var(--ok);--bfn:var(--no)}.ans>.bf .bfk{height:46px;border-radius:10px;font:600 1.5rem Schibsted,sans-serif}.ans>.bf .bfzu{border-color:var(--lin);font-size:.9rem;color:var(--mu);background:none}.ans>.bf .an{box-shadow:none;border-color:var(--act)}.ets .ans>.bf{--bfh:var(--pan)}.ans>.bf i{height:3px}
+.ans>.bf.r .bfk{border-color:var(--ok)}.ans>.bf.w .bfk{border-color:var(--no)}
+/* Hinweis und Rechnung kurz halten, damit „Prüfen“ auf dem iPhone sichtbar bleibt */
+.ans:has(>.bf:not([hidden]))+.rz{min-height:0;margin-top:4px;line-height:1.3}.ans:has(>.bf:not([hidden]))~.mu{margin:4px 0 0;font-size:.95rem;line-height:1.3}.ans:has(>.bf:not([hidden]))~.mu:empty{display:none}
+@media(max-width:559px){.ans:has(>.bf:not([hidden]))~.pad button:not(.go){height:43px}.ans:has(>.bf:not([hidden]))~.pad .go{height:50px;margin-top:4px}}
+.brt{display:grid!important;place-items:center;align-content:center;gap:3px;line-height:0}.brt i{display:block;width:12px;height:10px;border:2px solid currentColor;border-radius:3px;box-sizing:border-box}.brt b{display:block;width:22px;height:2.5px;background:currentColor;border-radius:2px}
+/* Lern-Zoo auf kleinen Bildschirmen */
+.handy .bf{margin:0 auto}.handy .bf .bfk{height:42px;font-size:1.5rem}.handy .bf .bfg{height:54px}.handy .bf .bfzu{font-size:.85rem}
+.tablet .bf .bfk{min-width:112px;height:60px;font-size:2.1rem}.tablet .bf .bfg{min-width:78px;height:78px}.tablet .bf .bfzu{font-size:1rem}.tablet .bf::after{width:78px}
+.handy .taskcard:has(.bf):has(.keypad) .show svg{max-height:max(84px,13vh)}.handy .taskcard:has(.bf) .tr .keypad button{min-height:46px}.handy .taskcard:has(.bf) .tr .bf .bfk:not(.bfg){height:40px}.handy .taskcard:has(.bf):has(.keypad) .show:has(svg){padding:8px;margin:0}[data-stil=a] .taskcard:has(.bf):has(.keypad) .show:has(svg){padding:4px}[data-stil=a] .taskcard:has(.bf) .tr{margin-top:4px}
+/* iPhone quer: Bruch links, Tasten rechts daneben, sonst passt es nicht auf den Bildschirm */
+.hquer .tr:has(>.bf){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}.hquer .tr>.bf{grid-area:1/1}.hquer .tr>.bfhin{grid-area:2/1/3/3}.hquer .tr>.bf~.keypad{grid-area:1/2;width:100%;margin-top:0}
+.hquer .bf{gap:8px}.hquer .bf::after{content:none}.hquer .taskcard .tr .bf .bfk:not(.bfg){height:46px}.hquer .taskcard:has(.bf) .tr .keypad button{min-height:42px}.hquer .bf .bfk{min-width:64px;height:46px;font-size:1.3rem;padding:0 6px}.hquer .bf .bfg{min-width:46px}
+@media(max-height:499px) and (orientation:landscape){
+  :is(.re>div,.etz):has(>.ans>.bf:not([hidden])){display:grid;grid-template-columns:138px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:14px}:is(.re>div,.etz):has(>.ans>.bf:not([hidden]) .bfzu){grid-template-columns:90px minmax(0,1fr)}:is(.re>div,.etz):has(>.ans>.bf:not([hidden]))>:not(.pad){grid-column:1}:is(.re>div,.etz):has(>.ans>.bf:not([hidden]))>.pad{grid-area:1/2/4/3;align-self:start}
+  .ans>.bf{flex-wrap:wrap;gap:8px}.ans>.bf::after{content:none}.ans>.bf .bfk{min-width:70px;height:42px;font-size:1.25rem}.ans>.bf .bfg{min-width:46px}.ans>.bf .bfzu{order:2;height:32px;font-size:.85rem}
+}

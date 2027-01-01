@@ -1,0 +1,28 @@
+/* Bruch-Eingabe für Lern-Zoo und Labor: Zähler und Nenner als zwei Felder, davor auf Wunsch die Ganzen.
+   Ohne <input>, damit auf Tablets nie die Tastatur des Geräts aufgeht. Tasten liefert die Seite über put(); eine echte Tastatur wird hier abgehört. */
+const brGgt=(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b) [a,b]=[b,a%b]; return a||1; };
+/* Kommazahl → Bruch [z,n], gekürzt. null, wenn es keiner mit kleinem Nenner ist (zum Beispiel √2) */
+function brAus(v){ if(!Number.isFinite(v)) return null; let h1=1,h0=0,k1=0,k0=1,x=v; for(let i=0;i<20;i++){ const a=Math.floor(x); [h1,h0]=[a*h1+h0,h1]; [k1,k0]=[a*k1+k0,k1]; if(k1>2000) return null; if(Math.abs(v-h1/k1)<=2e-11*Math.max(1,Math.abs(v))) return [h1,k1]; x=1/(x-a); } return null; }
+/* „3/4“, „−2 1/3“ → {m:Minus, g:Ganze, z, n}. „1 000/3“ bleibt tausend Drittel. Sonst null */
+function brLies(s){ const m=/^\s*([−–-]?)\s*(?:(\d+)\s+(?!\d{3}\s*\/))?(\d[\d\s]*?)\s*\/\s*(\d+)\s*$/.exec(s); return m&&!/\d\s+\d{1,2}$|\d\s+\d{4,}$/.test(m[3])?{m:m[1]?"−":"",g:m[2]||"",z:m[3].replace(/\s/g,""),n:m[4]}:null; }
+/* o={ok():Prüfen, komma:1, minus:1, ganz:1 (Feld für die Ganzen gleich offen), nurBruch:1 (ohne Ganze), aktiv():nimmt gerade Tasten an, rechnung(Taste):passt nicht ins Feld} */
+function bruchFeld(o){ const d=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x) e.textContent=x; return e; }, NAME={g:"Ganze",z:"Zähler",n:"Nenner"}, F={g:"",z:"",n:""}, K={}; let an="z", offen=!!o.ganz, aus=false;
+  const E=d("div","bf"), s=d("div","bfs"); E.setAttribute("role","group"); E.setAttribute("aria-label","Bruch eintragen"); for(const k of ["g","z","n"]){ const b=K[k]=d("button","bfk bf"+k); b.type="button"; b.onmousedown=e=>e.preventDefault(); b.onclick=()=>{ if(!aus) geh(k); }; } s.append(K.z,d("i"),K.n); E.append(K.g,s); if(o.nurBruch){ K.g.hidden=true; E.classList.add("bfnur"); }
+  const mal=()=>{ for(const k in K){ const zu=k==="g"&&!offen; K[k].textContent=zu?"+ Ganze":F[k]; K[k].classList.toggle("an",!aus&&k===an); K[k].classList.toggle("bfzu",zu); K[k].setAttribute("aria-label",zu?"Ganze dazu":NAME[k]+": "+(F[k]||"leer")); K[k].disabled=aus; } E.classList.toggle("bfohne",aus&&!offen); };
+  const geh=k=>{ if(k==="g"){ if(!offen&&/^−/.test(F.z)){ F.g="−"; F.z=F.z.slice(1); } offen=true; } an=k; mal(); }, leer=()=>!F.g&&!F.z&&!F.n, kopf=()=>offen?"g":"z";
+  const put=k=>{ if(aus) return true; const v=F[an]; if(/^\d$/.test(k)){ if(v.replace(/\D/g,"").length<6) F[an]+=k; } else if(k==="/"){ if(an==="g") an="z"; else if(an==="z"&&!F.z.includes(",")) an="n"; else return an==="n"||!o.rechnung; }
+    else if(k===" "){ if(o.nurBruch) return true; if(an==="z"&&!offen&&/\d/.test(F.z)&&!F.n&&!F.z.includes(",")){ F.g=F.z; F.z=""; offen=true; } else if(an==="g") an="z"; } else if(k===","){ if(!o.komma) return true; if(an!=="z"||F.n||F.g) return !o.rechnung; if(!v.includes(",")) F.z=(/\d/.test(v)?v:v+"0")+","; }
+    else if(k==="−"&&o.minus&&(leer()||F[kopf()]==="−")){ const q=kopf(); F[q]=F[q]?"":"−"; an=q; } else return !o.rechnung; mal(); return true; };
+  const back=()=>{ if(aus) return; if(F[an]) F[an]=F[an].slice(0,-1); else if(an==="n") an="z"; else if(an==="z"&&offen) an="g"; if(!o.ganz&&offen&&an==="g"&&!F.g){ offen=false; an="z"; } mal(); };
+  const wechsel=()=>{ if(!aus) geh(an==="g"?"z":an==="z"?"n":offen?"g":"z"); };
+  /* null = nichts eingetragen · {f:Feld, das fehlt} · {v:Wert, z, n, ganz:1 wenn mit Ganzen, offen:1 wenn der Nenner leer ist} · Kommazahl nur {v} */
+  const wert=()=>{ const g=F.g.replace("−",""), z=F.z.replace("−",""), n=F.n, m=(F.g+F.z).includes("−")?-1:1; if(!g&&!z&&!n) return null; if(z.includes(",")) return n||g?{f:"z"}:{v:m*parseFloat(z.replace(",","."))}; if(g&&!z&&!n) return {v:m*g,z:m*g,n:1,ganz:1}; if(!z) return {f:"z"}; if(!n) return g?{f:"n"}:{v:m*z,z:m*z,n:1,offen:1}; if(!+n) return {f:"0"}; const Z=m*(+g*+n+ +z); return {v:Z/+n,z:Z,n:+n,...(g?{ganz:1}:{}),teil:+z}; };
+  const text=()=>{ const m=(F.g+F.z).includes("−")?"−":"", g=F.g.replace("−",""), z=F.z.replace("−",""); return m+[g,z+(F.n?"/"+F.n:"")].filter(Boolean).join(" "); };
+  const setze=(z,n,g)=>{ F.g=g?String(g):""; F.z=String(z).replace("-","−"); F.n=n===undefined||+n===1&&!g?"":String(n); offen=!!o.ganz||!!F.g; an=F.n?"n":"z"; mal(); };
+  const lies=x=>{ const b=brLies(x); if(b){ setze((b.g?"":b.m)+b.z,b.n,b.g?b.m+b.g:""); if(+b.n===1) F.n="1"; mal(); return true; } if(!/^\s*[−–-]?\s*(\d+([.,]\d*)?|[.,]\d+)\s*$/.test(x)) return false; setze(x.replace(/\s/g,"").replace(/[–-]/,"−").replace(".",",").replace(/^(−?),/,"$10,")); return true; };
+  const taste=e=>{ if(!E.isConnected){ document.removeEventListener("keydown",taste); return; } if(aus||e.ctrlKey||e.metaKey||e.altKey||!E.offsetParent||o.aktiv&&!o.aktiv()) return; const t=e.target; if(t.matches&&t.matches("input,textarea,select")||t.closest&&t.closest("button,a")&&!E.contains(t)&&/^(Enter| )$/.test(e.key)) return;
+    const k={".":",","-":"−","*":"×",ArrowUp:"z",ArrowDown:"n",ArrowLeft:offen?"g":"z",ArrowRight:an==="g"?"z":"n"}[e.key]||e.key; if(k==="Enter"){ o.ok(); } else if(k==="Backspace") back(); else if(/^Arrow/.test(e.key)) geh(k); else if(/^[\d,\/ +−×:()^%]$/.test(k)){ if(!put(k)) o.rechnung(k); else if(o.neu) o.neu(); } else return; e.preventDefault(); e.stopPropagation(); };
+  document.addEventListener("keydown",taste); mal();
+  return {el:E,put,back,wechsel,geh,wert,text,setze,lies,leer,leeren:()=>{ setze("",""); },zu:c=>{ aus=true; if(c) E.classList.add(c); mal(); }}; }
+/* Was fehlt, in einem Satz für das Kind */
+const BR_FEHLT={z:"Oben fehlt noch eine Zahl.",n:"Unten fehlt noch eine Zahl.","0":"Unten darf keine 0 stehen.",offen:"Fehlt unten noch der Nenner? Nur bei einer ganzen Zahl bleibt er leer."};

@@ -12,6 +12,7 @@ Dieses Repo ist öffentlich: keine Namen, Adressen oder Schulinhalte eintragen.
 - **Ausprobieren:** auf einem echten iPad und einem Android-Gerät.
 - **1×1 und verliebte Zahlen:** mit einem Kind ausprobieren. Passt die Zeit, bis die Hilfe von selbst kommt (`zsDenk` in `schule/einmaleins.js`: 9, 8 oder 7 Sekunden, verliebte Zahlen mit einer Ziffer: 7 oder 6)? Seit dem 31.12.2026 sitzt eine Aufgabe schon, wenn sie zweimal ohne Hilfe gewusst wurde. Ist das zu leicht?
 - **„Zusammen“:** mit einem Kind ausprobieren. Stimmen Dauer, Schwierigkeit und Ton der Spiele? Kamera, Foto und das Drucken der Figuren auf einem echten iPad testen. Rezepte und Versuche einmal nachmachen, bisher sind sie nur nachgelesen und nachgerechnet. Abends im Dunkeln ausprobieren: Liest die Stimme auf dem iPad weiter, und bleibt der Bildschirm an? Mit Geschwistern reihum spielen: Passen die Aufgaben zum Alter? Läuft das Familien-Gehege auf dem iPad flüssig?
+- **Brüche eintragen:** mit einem Kind ausprobieren. Ist ab Klasse 4 jede zweite Bruch-Aufgabe zum Eintragen zu viel (`bruchQ` in `index.html`)?
 
 ## Claude
 
