@@ -291,7 +291,7 @@ zuLies(`
 - Zieht ab: Mit Tasche weniger ohne Tasche ist das Gewicht der Tasche.
 - Packt sie aus. Was muss morgen wirklich mit?
 - Wiegt sie noch einmal. Wie viel leichter ist sie?
-# minutengefuehl | teich | goliath | Wie lang ist eine Minute? | 5 | dau | r | 1-6 | eine Uhr mit Sekunden | Zeit schätzen | m_zeitspanne,m_clock,a_schaetzen,s_kalender | Ein Frosch wartet, bis der richtige Moment da ist. | m |
+# minutengefuehl | teich | frog | Wie lang ist eine Minute? | 5 | dau | r | 1-6 | eine Uhr mit Sekunden | Zeit schätzen | m_zeitspanne,m_clock,a_schaetzen,s_kalender | Ein Frosch wartet, bis der richtige Moment da ist. | m |
 - Einer schaut auf die Uhr und sagt „Los!“. Der andere macht die Augen zu.
 - Wer glaubt, dass eine Minute um ist, hebt die Hand.
 - Wie viele Sekunden waren es wirklich? Tauscht.
