@@ -94,7 +94,7 @@ Schaut euch Bilder und Filme von Hunden an.
 Beobachtet einen angeleinten Hund von Weitem.
 Geht mit dem Erwachsenen näher heran und bleibt ruhig stehen.
 Fragt den Besitzer, ob der Hund dich beschnuppern darf.
-Streichle ihn an der Seite, wenn beide einverstanden sind.
+Streichle ihn an der Seite, wenn Besitzer und Hund es wollen.
 # wasser | seal | Den Kopf unter Wasser | 0-4 | Bleib die ganze Zeit in Reichweite, auch in der Badewanne.
 Lass dir Wasser über die Hände und die Arme laufen.
 Wasch dein Gesicht mit nassen Händen.
