@@ -16,7 +16,6 @@ Dieses Repo ist öffentlich: keine Namen, Adressen oder Schulinhalte eintragen.
 
 ## Claude
 
-- **Wochenplan in „Zusammen“:** „Nichts für uns“ ändert bei etwa 7 von 100 Kindern auch einen zweiten Tag der Woche (`zuPlan` in `zusammen/unterwegs.js`: Der Ersatz nimmt einem späteren Tag sein Spiel weg). Deshalb schlägt `tools/zusammen-pruefen.mjs` manchmal zufällig fehl. Gemessen am 1.1.2027 mit 1000 zufälligen Kindern.
 - „Zusammen“: Geschichten mit KI fehlen noch, nur als abschaltbares Extra; vorher wählt der Besitzer Anbieter und Kosten.
 - „Zusammen“, Ausflugsziele: einmal im Jahr nachsehen, ob Orte, freier Eintritt und Ruhezeiten in `zusammen/raus.js` noch stimmen (zuletzt 01.01.2027).
 - „Profil löschen“ und „Alles löschen“ lassen einige Daten stehen; mit GitHub-Abgleich kommen gelöschte Profile zurück (in PR 64 beschrieben, nicht behoben).
