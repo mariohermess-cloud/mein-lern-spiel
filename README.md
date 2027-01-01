@@ -315,6 +315,9 @@ Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Them
 - **Etappen** (`etappen.js`): Der Rechenweg wird Zeile für Zeile selbst eingetippt. **Erst lernen**: Karten vor den Fragen.
 - **Mathe erleben** (`praxis.js`): 69 Arten von Aufgaben mit Bild aus Weltraum und Alltag, auch zu Logarithmus, Ableitung und Integral.
 - **Rechenzeile**: Im Zahlenfeld darf eine Formel stehen, zum Beispiel `(40+20)×10`. „Prüfen“ rechnet sie zuerst aus (`schule/rechner.js`, ohne `eval`).
+- **Brüche eintragen** (`schule/brueche.js`, auch im Lern-Zoo): Ist die Antwort ein Bruch (`frac()` in `kern.js`, im Lern-Zoo `bruchQ()` in `index.html`), stehen Zähler und Nenner als zwei Felder bereit, dazu die Ganzen.
+  Gleichwertige Brüche zählen. Steht „kürze“ in der Aufgabe (Lern-Zoo: `kuerz:1`), kommt zuerst ein Hinweis. Wer im Labor mit Brüchen rechnet, landet in der Rechenzeile, das Ergebnis kommt als Bruch zurück. `dezi:1` verlangt eine Kommazahl.
+  Im Lern-Zoo wechseln sich Eintragen und Auswahl ab Klasse 4 ab. Prüfen: `node tools/brueche-pruefen.mjs`.
 - **Globus**, **Begleiter** (`begleiter.js`, freiwillig, höchstens dreimal füttern am Tag) und **Fokuszeit**.
 - `kern.js` (Werkzeuge, `topic({...})`), `mathe.js`, `natur.js`, `sprachen.js`, `welt.js`, `natur2.js`, `geo.js`, `mehr.js`, `leben.js` (Themen), `versuche.js`,
   `labor.js` (Oberfläche, Spielstand `labor_v1`).

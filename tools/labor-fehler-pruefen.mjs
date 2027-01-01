@@ -12,7 +12,8 @@ const gemerkt = id => p.evaluate(i => JSON.parse(localStorage.labor_v1).p[i].feh
 const lab = async q => { await p.goto(LAB + (q || '')); await p.waitForTimeout(250); };
 /* Startet eine Serie mit genau einer echten Aufgabe, die zur Bedingung passt, und merkt sie in window.Q */
 const aufgabe = (id, bed, o = {}) => p.evaluate(([i, c, o]) => { const f = new Function('q', 'return ' + c), alt = window.make0 || (window.make0 = make); make = (pp, x) => window.Q = alt(pp, x, f); run({ ids: [i], t: 'Test', back: i, ...o }); return { a: Q.a, k: Q.k, q: Q.q }; }, [id, bed, o]);
-const tippe = async s => { await p.locator('.ans input').fill(s); await p.keyboard.press('Enter'); await p.waitForTimeout(60); };
+/* Zahl ins Feld; bei Bruch-Aufgaben stehen statt des Felds Zähler und Nenner da (schule/brueche.js) */
+const tippe = async s => { const i = p.locator('.ans input'); if (await i.isVisible()) await i.fill(s); else await p.keyboard.type(s.includes('/') ? s : s + '/1'); await p.keyboard.press('Enter'); await p.waitForTimeout(60); };
 
 await p.goto(LAB); await setz([person('l1')]); await lab('?p=l1');
 
