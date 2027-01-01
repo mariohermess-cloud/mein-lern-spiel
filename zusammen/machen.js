@@ -20,7 +20,7 @@ zuLies(`
 - Gießt langsam Leitungswasser auf das Salzwasser. Schafft ihr es, dass das Ei in der Mitte schwebt?
 + Warum schwimmt es im Salzwasser? Ein Glas Salzwasser ist schwerer als ein Glas Leitungswasser. Schweres Wasser trägt besser. Darum schwimmst du auch im Meer leichter.
 ! Das rohe Ei nach dem Versuch nicht mehr essen. Danach Hände waschen.
-# rotkohl | dschungel | poisonfrog | Zaubersaft aus Rotkohl | 30 | d | r | 2-6 | Rotkohl, heißes Wasser, drei Gläser, Essig, Backnatron | vermuten und beobachten | p_versuch,s_stoffe,p_beobachten | Ein Saft, drei Farben. | v |
+# rotkohl | dschungel | poisonfrog | Zaubersaft aus Rotkohl | 30 | d | r | 2-6 | Rotkohl, heißes Wasser, drei Gläser, ein Löffel, Essig, Backnatron | vermuten und beobachten | p_versuch,s_stoffe,p_beobachten | Ein Saft, drei Farben. | v |
 % mit Abkühlen
 - Der Erwachsene gießt heißes Wasser auf klein geschnittenen Rotkohl. Wartet, bis es lila und abgekühlt ist.
 - Verteilt den Saft auf drei Gläser. Das erste bleibt, wie es ist.
@@ -29,7 +29,7 @@ zuLies(`
 - Stellt die drei Gläser nebeneinander. Welche Farben habt ihr gemacht?
 + Warum ändert sich die Farbe? Der Farbstoff im Rotkohl zeigt an, ob etwas sauer ist. Saures macht ihn rot, Natron macht ihn blau bis grün.
 ! Messer und heißes Wasser übernimmst du. Den Saft nicht trinken, er macht Flecken.
-# vulkan | dino | trex | Der Vulkan bricht aus | 15 | da | w | 0-6 | ein kleines Glas, ein Backblech, Alufolie oder Sand, Backnatron, Essig, Spülmittel | vermuten und prüfen | p_versuch,s_stoffe,p_erklaer | Alle Dinos in Deckung! | v |
+# vulkan | dino | trex | Der Vulkan bricht aus | 15 | da | w | 0-6 | ein kleines Glas, ein Backblech, Alufolie oder Sand, ein Löffel, Backnatron, Essig, Spülmittel | vermuten und prüfen | p_versuch,s_stoffe,p_erklaer | Alle Dinos in Deckung! | v |
 - Stellt das Glas auf das Backblech. Baut aus Alufolie oder Sand einen Berg darum.
 - Gebt zwei Löffel Backnatron und einen Spritzer Spülmittel in das Glas.
 - Ratet: Was passiert, wenn Essig dazukommt?
@@ -72,21 +72,22 @@ zuLies(`
 - Tippt damit mitten in die Farben und haltet still.
 + Warum laufen die Farben? In der Milch ist Fett. Das Spülmittel stürzt sich auf das Fett, und dabei kommt die ganze Milch in Bewegung.
 ! Die Milch danach wegschütten. Lebensmittelfarbe macht Flecken.
-# salzstern | polar | penguin | Kristalle wachsen lassen | 15 | d | r | 1-6 | Salz, warmes Wasser, ein flacher dunkler Teller | Geduld und beobachten | p_beobachten,s_stoffe,d_geschichte | Heute säen, übermorgen glitzern sie. | v |
+# salzstern | polar | penguin | Kristalle wachsen lassen | 15 | d | r | 1-6 | Salz, warmes Wasser, ein flacher dunkler Teller, Papier und Stift | Geduld und beobachten | p_beobachten,s_stoffe,d_geschichte | Heute säen, übermorgen glitzern sie. | v |
 % dann ein paar Tage warten
 - Rührt Salz in ein halbes Glas warmes Wasser, bis sich nichts mehr auflöst.
 - Gießt nur das klare Wasser dünn auf den dunklen Teller.
 - Stellt ihn auf die Fensterbank. Malt auf, wie er morgen aussehen könnte.
 - Schaut ein paar Tage lang jeden Tag nach. Welche Form haben die Kristalle?
 + Warum bleibt das Salz da? Das Wasser geht als Dampf in die Luft, das Salz kann das nicht. Es setzt sich ordentlich aneinander, darum sind die Kristalle eckig.
-# trinkblume | insekt | bee | Die Blume trinkt Farbe | 10 | d | r | 0-6 | eine weiße Blume oder ein Stück Sellerie mit Blättern, ein Glas Wasser, Lebensmittelfarbe | Geduld und beobachten | s_pflanze,p_beobachten,s_entwicklung | Morgen früh ist sie bunt. | v |
+# trinkblume | insekt | bee | Die Blume trinkt Farbe | 10 | d | r | 0-6 | eine weiße Blume oder ein Stück Sellerie mit Blättern, ein Glas Wasser, Lebensmittelfarbe, ein Messer | Geduld und beobachten | s_pflanze,p_beobachten,s_entwicklung | Morgen früh ist sie bunt. | v |
 % dann bis morgen warten
 - Färbt das Wasser im Glas ganz kräftig.
 - Der Erwachsene schneidet den Stiel unten frisch an. Stellt die Blume hinein.
 - Ratet: Wo kommt die Farbe zuerst an?
 - Schaut heute Abend und morgen früh nach.
 + Warum wird sie bunt? Im Stiel sind feine Röhren. Durch sie zieht die Pflanze Wasser bis in die Blüte, und die Farbe fährt mit.
-# luftballon | voliere | swan | Der Ballon zieht an | 5 | d | l | 1-6 | ein Luftballon, Papierschnipsel, ein Wollpullover | vermuten und prüfen | p_versuch,s_material,p_erklaer | Ein Ballon, der Haare zu Berge stehen lässt. | v |
+! Den Stiel schneidest du. Lebensmittelfarbe macht Flecken.
+# luftballon | voliere | swan | Der Ballon zieht an | 5 | d | l | 1-6 | ein Luftballon, Papier, ein Wollpullover | vermuten und prüfen | p_versuch,s_material,p_erklaer | Ein Ballon, der Haare zu Berge stehen lässt. | v |
 - Reißt Papier in ganz kleine Schnipsel. Pustet den Ballon auf und knotet ihn zu.
 - Haltet ihn über die Schnipsel. Passiert etwas?
 - Reibt ihn zwanzigmal am Pullover und probiert es wieder.
@@ -108,7 +109,7 @@ zuLies(`
 - Schaut alle fünf Minuten nach.
 - Wer hatte den besten Platz zum Kühlhalten?
 + Warum hilft die Socke? Sie hält die warme Luft draußen. Ein Pullover macht nicht warm, er lässt Wärme nur schlecht durch, in beide Richtungen.
-# pfannkuchen | hof | chicken | Pfannkuchen für alle | 30 | d | l | 1-6 | die Zutaten, etwas Öl, eine Schüssel, eine Pfanne | Mengen umrechnen | a_rezept,m_ratio,m_tables,m_double,m_units,al_essen | Wie viele Eier braucht ihr für die ganze Familie? | k |
+# pfannkuchen | hof | chicken | Pfannkuchen für alle | 30 | d | l | 1-6 | die Zutaten, etwas Öl, eine Küchenwaage, eine Schüssel, eine Pfanne | Mengen umrechnen | a_rezept,m_ratio,m_tables,m_double,m_units,al_essen | Wie viele Eier braucht ihr für die ganze Familie? | k |
 = 120 g Mehl; 240 ml Milch; 2 Eier; 2 Prisen Salz
 - Rechnet die Mengen für alle aus, die mitessen. Dann schaut nach, ob es stimmt.
 - Wiegt das Mehl ab. Verrührt es mit Milch, Eiern und Salz, bis nichts mehr klumpt.
@@ -133,7 +134,7 @@ zuLies(`
 - Der Erwachsene schiebt sie für etwa zehn Minuten in den Ofen.
 - Erratet, welches Gesicht von wem ist, bevor es gegessen wird.
 ! Ofen und heißes Blech übernimmst du. Enthält Weizen und Milch.
-# stampf | hof | pig | Gestampfte Gromperen | 45 | d | r | 0-6 | die Zutaten, ein Topf, ein Stampfer | abwiegen und umrechnen | a_rezept,m_units,m_ratio,m_double,al_essen,l_vokabel | So heißen Kartoffeln auf Luxemburgisch. | k |
+# stampf | hof | pig | Gestampfte Gromperen | 45 | d | r | 0-6 | die Zutaten, eine Küchenwaage, ein Messer, ein Topf, ein Stampfer | abwiegen und umrechnen | a_rezept,m_units,m_ratio,m_double,al_essen,l_vokabel | So heißen Kartoffeln auf Luxemburgisch. | k |
 = 600 g Kartoffeln; 120 ml Milch; 20 g Butter; 2 Prisen Salz
 - Rechnet die Mengen für alle aus. Schätzt erst, wie viele Kartoffeln das sind, und wiegt dann nach.
 - Wascht und schält die Kartoffeln. Der Erwachsene schneidet sie in gleich große Stücke.
@@ -142,7 +143,7 @@ zuLies(`
 - Baut auf dem Teller einen Berg mit einem See. Ein Löffel Butter oder Soße reicht dafür.
 + Warum gleich große Stücke? Große Stücke brauchen länger. Sind alle gleich groß, werden alle zusammen weich.
 ! Kochen und Abgießen machst du. Enthält Milch.
-# haferkugeln | wald | chipmunk | Haferkugeln rollen | 20 | d | r | 0-6 | die Zutaten, eine Schüssel | abmessen und teilen | a_rezept,m_division,m_units,m_double,al_essen | Ein Vorrat wie beim Eichhörnchen, nur leckerer. | k |
+# haferkugeln | wald | chipmunk | Haferkugeln rollen | 20 | d | r | 0-6 | die Zutaten, eine Küchenwaage, eine Schüssel | abmessen und teilen | a_rezept,m_division,m_units,m_double,al_essen | Ein Vorrat wie beim Eichhörnchen, nur leckerer. | k |
 % dann eine halbe Stunde kühlen
 = 80 g zarte Haferflocken; 40 g weiche Butter; 2 Löffel Honig; 2 Löffel Kakao
 - Rechnet die Mengen für alle aus.
@@ -151,7 +152,7 @@ zuLies(`
 - Teilt sie gerecht auf. Was macht ihr mit dem Rest?
 - Stellt sie eine halbe Stunde kalt, dann halten sie besser zusammen.
 ! Honig ist nichts für Babys unter einem Jahr. Enthält Hafer und Milch.
-# gemuesesuppe | wald | rabbit | Die Hasensuppe | 45 | d | r | 1-6 | die Zutaten, ein Brett, ein Topf | planen und umrechnen | a_rezept,a_zeit,m_tables,m_units,s_ablauf,al_essen | Was ein Hase kochen würde, wenn er könnte. | k |
+# gemuesesuppe | wald | rabbit | Die Hasensuppe | 45 | d | r | 1-6 | die Zutaten, ein Brett, ein Messer, ein Topf | planen und umrechnen | a_rezept,a_zeit,m_tables,m_units,s_ablauf,al_essen | Was ein Hase kochen würde, wenn er könnte. | k |
 = 4 Möhren; 2 Kartoffeln; 2 Stangen Lauch; 600 ml Gemüsebrühe
 - Rechnet die Mengen für alle aus. Überlegt, wann ihr anfangen müsst, damit ihr pünktlich esst.
 - Wascht und schält das Gemüse. Der Erwachsene schneidet die harten Stücke.
@@ -159,7 +160,7 @@ zuLies(`
 - Probiert ein Stück Möhre. Ist es weich, ist die Suppe fertig.
 - Gebt ihr einen Namen, der auf einer Speisekarte stehen könnte.
 ! Messer und Herd übernimmst du. In Gemüsebrühe ist oft Sellerie.
-# joghurteis | polar | seal | Eis wie am Südpol | 10 | d | l | 0-6 | die Zutaten, kleine Becher, Löffel, ein Gefrierfach | abmessen und Geduld | a_rezept,m_double,m_zeitspanne,s_stoffe,al_essen | Heute rühren, später schlecken. | k | h
+# joghurteis | polar | seal | Eis wie am Südpol | 10 | d | l | 0-6 | die Zutaten, kleine Becher, Löffel, eine Gabel, ein Gefrierfach | abmessen und Geduld | a_rezept,m_double,m_zeitspanne,s_stoffe,al_essen | Heute rühren, später schlecken. | k | h
 % dann vier Stunden im Gefrierfach
 = 200 g Joghurt; 100 g Beeren; 2 Löffel Honig
 - Rechnet die Mengen für alle aus.
@@ -216,21 +217,21 @@ zuLies(`
 - Schneidet aus blauem Papier einen Körper und klebt ihn in die Mitte.
 - Schreibt das Datum darauf. Nächstes Jahr vergleicht ihr, wie viel eure Hände gewachsen sind.
 ! Bei kleinen Kindern schneidest du.
-# zeitungsdino | dino | sauropod | Der Zeitungs-Dino | 45 | d | w | 2-6 | viele alte Zeitungen, Klebeband | bauen und ausprobieren | al_werken,s_technik,m_koerper,p_versuch | Je länger der Hals, desto wackliger der Dino. | b |
+# zeitungsdino | dino | sauropod | Der Zeitungs-Dino | 45 | d | w | 2-6 | viele alte Zeitungen, Klebeband, ein Maßband | bauen und ausprobieren | al_werken,s_technik,m_koerper,p_versuch | Je länger der Hals, desto wackliger der Dino. | b |
 - Rollt Zeitungen zu festen Stangen und klebt sie zu. Vier dicke Stangen werden die Beine.
 - Knüllt Zeitungen zu einem Bauch und umwickelt ihn mit Klebeband.
 - Klebt die Beine an. Steht er? Wenn nicht: Was hilft ihm?
 - Jetzt kommen Hals und Schwanz dran. Haltet sie im Gleichgewicht.
 - Messt ihn. Wie oft passt er in einen echten Langhals von 20 Metern?
 + Warum braucht er einen langen Schwanz? Der Hals zieht ihn nach vorn. Der Schwanz zieht nach hinten und hält dagegen, wie bei einer Wippe.
-# futterglocke | wald | blackbird | Futter für die Vögel | 30 | d | r | 1-6 | Kokosfett, Vogelfutter oder Sonnenblumenkerne, ein Becher, eine Schnur | abwiegen und helfen | s_nahrung,m_units,s_stoffe,pet_wissen | Im Winter freut sich jeder Schnabel. | b | s
+# futterglocke | wald | blackbird | Futter für die Vögel | 30 | d | r | 1-6 | Kokosfett, Vogelfutter oder Sonnenblumenkerne, eine Küchenwaage, ein Topf, ein Becher, eine Schnur | abwiegen und helfen | s_nahrung,m_units,s_stoffe,pet_wissen | Im Winter freut sich jeder Schnabel. | b | s
 % dann hart werden lassen
 - Wiegt gleich viel Fett und Körner ab.
-- Der Erwachsene lässt das Fett bei kleiner Hitze schmelzen. Rührt die Körner hinein und lasst es etwas abkühlen.
+- Der Erwachsene lässt das Fett bei kleiner Hitze schmelzen und rührt die Körner hinein. Wartet, bis es nur noch lauwarm ist.
 - Hängt ein Ende der Schnur bis auf den Boden des Bechers, das andere schaut oben lang heraus. Füllt die Masse ein.
 - Lasst alles kalt und hart werden. Zieht den Becher ab.
 - Hängt es an einen Ast, den Katzen nicht erreichen. Wer kommt zuerst?
-! Das heiße Fett rührst nur du um. Bitte kein Salz und kein Speck, das vertragen Vögel nicht.
+! Mit dem heißen Fett arbeitest nur du. Bitte kein Salz und kein Speck, das vertragen Vögel nicht.
 # wassermaler | savanne | elephant | Malen mit Wasser | 10 | a | r | 0-3 | ein Eimer Wasser, dicke Pinsel | schreiben und malen | d_schreib,v_schwung,v_buchst,s_stoffe | Ein Bild, das die Sonne wieder wegwischt. | b | h
 - Malt mit Wasser auf warme Steine oder eine Mauer. Der Pinsel ist der Rüssel.
 - Schreibt euren Namen ganz groß.
@@ -296,7 +297,7 @@ zuLies(`
 - Wie viele Sekunden waren es wirklich? Tauscht.
 - Versucht es noch einmal und zählt dabei „einundzwanzig, zweiundzwanzig“.
 - Probiert aus, was ihr in einer Minute schafft: hüpfen, Socken falten, das ABC.
-# papierbruecke | dschungel | orangutan | Die Papierbrücke | 15 | d | l | 1-6 | Papier, zwei Stapel Bücher, Münzen | bauen und verbessern | s_technik,p_versuch,al_werken,p_daten,m_netze | Trägt ein Blatt Papier eine Tasse? | m |
+# papierbruecke | dschungel | orangutan | Die Papierbrücke | 15 | d | l | 1-6 | Papier, zwei Stapel Bücher, Münzen, ein Plastikbecher | bauen und verbessern | s_technik,p_versuch,al_werken,p_daten,m_netze | Trägt ein Blatt Papier eine Tasse? | m |
 - Stellt zwei gleich hohe Bücherstapel auf, eine Handbreit auseinander. Legt ein Blatt Papier darüber.
 - Legt Münzen in die Mitte. Bei wie vielen stürzt die Brücke ein?
 - Faltet ein neues Blatt wie eine Ziehharmonika und legt es wieder darüber.
@@ -309,7 +310,7 @@ zuLies(`
 - Lasst die Murmel rollen. Dort, wo sie herausfällt, beginnt die nächste Rinne.
 - Ändert die Neigung: Wann rollt sie schnell, wann bleibt sie liegen?
 - Stoppt die Zeit. Schafft ihr eine Bahn, die länger als fünf Sekunden dauert?
-! Nehmt ein Klebeband, das sich gut ablösen lässt. Murmeln nicht bei Kindern unter drei Jahren.
+! Die Rollen schneidest bei kleinen Kindern du. Nehmt ein Klebeband, das sich gut ablösen lässt. Murmeln nicht bei Kindern unter drei Jahren.
 # schattenmesser | savanne | zebra | Der wandernde Schatten | 10 | a | r | 1-6 | Straßenkreide, ein Maßband | messen und beobachten | s_planeten,m_clock,p_beobachten,m_units,s_kompass | Dein Schatten ist morgens ein Riese. | m | h
 % nach zwei Stunden noch einmal
 - Stell dich in die Sonne. Der andere zeichnet mit Kreide deine Füße und deinen Schatten nach.
@@ -332,20 +333,20 @@ zuLies(`
 - Macht selbst Spuren: rückwärts, hüpfend, auf einem Bein. Der andere errät, wie.
 - Was war hier los? Erzählt die Geschichte, die im Schnee steht.
 + Liegt kein Schnee? Im Matsch gibt es auch Spuren.
-# schattenfuchs | wald | hedgehog | Schattentheater: Die laute Nacht | 30 | d | r | 0-6 | eine Lampe, eine helle Wand, Papier, Schere, Stäbchen | erzählen und spielen | d_geschichte,d_lesen,v_schatten,s_tierleben | Alle im Wald wollen schlafen, aber einer schnarcht. | t |
+# schattenfuchs | wald | hedgehog | Schattentheater: Die laute Nacht | 30 | d | r | 0-6 | eine Lampe, eine helle Wand, Papier, Stift, Schere, Kleber, Stäbchen | erzählen und spielen | d_geschichte,d_lesen,v_schatten,s_tierleben | Alle im Wald wollen schlafen, aber einer schnarcht. | t |
 - Macht aus den Figuren Schattenpuppen: abpausen, ausschneiden, an ein Stäbchen kleben.
 - Macht das Zimmer dunkel. Haltet eine Figur vor die Lampe. Wann wird der Schatten groß, wann klein?
 - Spielt: Es ist Nacht. Jemand schnarcht so laut, dass der Fuchs nicht schlafen kann. Er weckt die Eule.
 - Die beiden suchen: War es der Hase? War es der Bär? Jeder sagt: „Ich doch nicht!“
 - Zum Schluss finden sie den kleinen Igel. Wer so klein ist, kann so laut schnarchen! Wie geht es aus?
-! Die Lampe wird heiß. Nichts aus Papier direkt daranhalten.
-# schattenloewe | savanne | leopard | Schattentheater: Der Löwe hat Schluckauf | 30 | d | l | 0-6 | eine Lampe, eine helle Wand, Papier, Schere, Stäbchen | erzählen und spielen | d_geschichte,d_lesen,v_schatten,v_laut | Wie brüllt man, wenn man hicksen muss? | t |
+! Die Lampe wird heiß. Nichts aus Papier direkt daranhalten. Bei kleinen Kindern schneidest du.
+# schattenloewe | savanne | leopard | Schattentheater: Der Löwe hat Schluckauf | 30 | d | l | 0-6 | eine Lampe, eine helle Wand, Papier, Stift, Schere, Kleber, Stäbchen | erzählen und spielen | d_geschichte,d_lesen,v_schatten,v_laut | Wie brüllt man, wenn man hicksen muss? | t |
 - Macht aus den Figuren Schattenpuppen: abpausen, ausschneiden, an ein Stäbchen kleben.
 - Macht das Zimmer dunkel und übt: Die Figur geht, sie springt, sie dreht sich um.
 - Spielt: Der Löwe will brüllen, aber es kommt nur „Hicks!“. Alle Tiere lachen.
 - Jeder hat einen Rat. Der Elefant sagt: „Trink Wasser!“ Die Giraffe sagt: „Halt die Luft an!“ Der Affe macht „Buh!“.
 - Was hilft wirklich? Denkt euch das Ende selbst aus und verbeugt euch.
-! Die Lampe wird heiß. Nichts aus Papier direkt daranhalten.
+! Die Lampe wird heiß. Nichts aus Papier direkt daranhalten. Bei kleinen Kindern schneidest du.
 # topfband | hof | rooster | Die Topf-Kapelle | 10 | d | w | 0-4 | ein Topf und ein Kochlöffel für jeden | Rhythmus nachspielen | mu_rhythmus,mu_zaehl,mu_instr,v_muster | Guten Morgen, hier spielt die Küche! | o |
 - Stellt einen Topf umgedreht hin. Hört zu und klopft dann mit: immer gleichmäßig.
 ~ x.x.x.x.
