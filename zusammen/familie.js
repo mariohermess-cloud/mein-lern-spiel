@@ -144,7 +144,7 @@ owl | Nicht lachen | Wer bleibt am längsten ernst? | nichts | Setzt euch im Kre
 hedgehog | Rollen-Kegeln | Wer wirft die meisten um? | Ball und sechs leere Rollen | Stellt sechs leere Papierrollen auf. Jeder rollt den Ball dreimal.
 tortoise | Zeit fühlen | Wer ist am nächsten dran? | eine Uhr | Macht die Augen zu. Hebt die Hand, wenn ihr glaubt, dass dreißig Sekunden vorbei sind. Einer schaut auf die Uhr.
 monkey | Kleider-Sprint | Wer ist am schnellsten angezogen? | viele Kleider | Legt für jeden fünf große Kleidungsstücke hin. Auf los zieht ihr alles übereinander an.
-crab | Krebsgang | Wer ist am schnellsten da? | Platz | Setzt euch hin, stützt Hände und Füße auf und hebt den Po. So lauft ihr rückwärts bis zur Wand.
+crab | Krebsgang | Wer ist am schnellsten da? | Platz | Setzt euch hin, stützt Hände und Füße auf und hebt den Po. So lauft ihr rückwärts bis zu einer Linie, weit weg von Wand und Möbeln.
 snail | Deckel schubsen | Wessen Deckel liegt am nächsten an der Kante? | Flaschendeckel und Tisch | Schubst einen Deckel über den Tisch. Er soll nah an der Kante liegen bleiben, aber nicht hinunterfallen.`.trim().split("\n").map(z=>{ const [tier,n,wer,br,s]=z.split("|").map(x=>x.trim()); return {tier,n,wer,br,s}; });
 /* Heute bestimme ich: Tier | was das Kind bestimmt */
 const ZU_BESTIMM=`
