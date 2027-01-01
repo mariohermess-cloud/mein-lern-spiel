@@ -72,7 +72,7 @@ zuLies(`
 - Tippt damit mitten in die Farben und haltet still.
 + Warum laufen die Farben? In der Milch ist Fett. Das Spülmittel stürzt sich auf das Fett, und dabei kommt die ganze Milch in Bewegung.
 ! Die Milch danach wegschütten. Lebensmittelfarbe macht Flecken.
-# salzstern | polar | penguin | Kristalle wachsen lassen | 15 | d | r | 1-6 | Salz, warmes Wasser, ein flacher dunkler Teller, Papier und Stift | Geduld und beobachten | p_beobachten,s_stoffe,d_geschichte | Heute säen, übermorgen glitzern sie. | v |
+# salzstern | polar | penguin | Kristalle wachsen lassen | 15 | d | r | 1-6 | Salz, warmes Wasser, ein Glas, ein Löffel, ein flacher dunkler Teller, Papier und Stift | Geduld und beobachten | p_beobachten,s_stoffe,d_geschichte | Heute säen, übermorgen glitzern sie. | v |
 % dann ein paar Tage warten
 - Rührt Salz in ein halbes Glas warmes Wasser, bis sich nichts mehr auflöst.
 - Gießt nur das klare Wasser dünn auf den dunklen Teller.
@@ -109,7 +109,7 @@ zuLies(`
 - Schaut alle fünf Minuten nach.
 - Wer hatte den besten Platz zum Kühlhalten?
 + Warum hilft die Socke? Sie hält die warme Luft draußen. Ein Pullover macht nicht warm, er lässt Wärme nur schlecht durch, in beide Richtungen.
-# pfannkuchen | hof | chicken | Pfannkuchen für alle | 30 | d | l | 1-6 | die Zutaten, etwas Öl, eine Küchenwaage, eine Schüssel, eine Pfanne | Mengen umrechnen | a_rezept,m_ratio,m_tables,m_double,m_units,al_essen | Wie viele Eier braucht ihr für die ganze Familie? | k |
+# pfannkuchen | hof | chicken | Pfannkuchen für alle | 30 | d | l | 1-6 | die Zutaten, etwas Öl, Küchenwaage, Messbecher, eine Schüssel, eine Pfanne | Mengen umrechnen | a_rezept,m_ratio,m_tables,m_double,m_units,al_essen | Wie viele Eier braucht ihr für die ganze Familie? | k |
 = 120 g Mehl; 240 ml Milch; 2 Eier; 2 Prisen Salz
 - Rechnet die Mengen für alle aus, die mitessen. Dann schaut nach, ob es stimmt.
 - Wiegt das Mehl ab. Verrührt es mit Milch, Eiern und Salz, bis nichts mehr klumpt.
@@ -126,7 +126,7 @@ zuLies(`
 - Zählt beim Essen, wie viele Farben auf dem Löffel sind.
 + Warum Zitronensaft? Apfel und Banane werden an der Luft braun. Die Säure bremst das.
 ! Den Apfel schneidest du. Prüft vorher, ob alle das Obst vertragen.
-# pizzagesicht | savanne | lion | Brot mit Gesicht | 20 | d | l | 0-6 | die Zutaten, ein Backblech | planen und gestalten | a_rezept,m_double,m_tables,al_essen,m_symmetrie | Heute wird ein Löwe gegessen. | k |
+# pizzagesicht | savanne | lion | Brot mit Gesicht | 20 | d | l | 0-6 | die Zutaten, Küchenwaage, ein Backblech | planen und gestalten | a_rezept,m_double,m_tables,al_essen,m_symmetrie | Heute wird ein Löwe gegessen. | k |
 = 4 Scheiben Brot; 4 Löffel Tomatensoße; 80 g geriebener Käse; 2 Handvoll Gemüse
 - Rechnet aus, wie viele Brote ihr für alle braucht.
 - Der Erwachsene stellt den Ofen auf 200 Grad. Streicht Tomatensoße auf die Brote.
@@ -134,7 +134,7 @@ zuLies(`
 - Der Erwachsene schiebt sie für etwa zehn Minuten in den Ofen.
 - Erratet, welches Gesicht von wem ist, bevor es gegessen wird.
 ! Ofen und heißes Blech übernimmst du. Enthält Weizen und Milch.
-# stampf | hof | pig | Gestampfte Gromperen | 45 | d | r | 0-6 | die Zutaten, eine Küchenwaage, ein Messer, ein Topf, ein Stampfer | abwiegen und umrechnen | a_rezept,m_units,m_ratio,m_double,al_essen,l_vokabel | So heißen Kartoffeln auf Luxemburgisch. | k |
+# stampf | hof | pig | Gestampfte Gromperen | 45 | d | r | 0-6 | die Zutaten, Küchenwaage, Messbecher, ein Messer, ein Topf, ein Stampfer | abwiegen und umrechnen | a_rezept,m_units,m_ratio,m_double,al_essen,l_vokabel | So heißen Kartoffeln auf Luxemburgisch. | k |
 = 600 g Kartoffeln; 120 ml Milch; 20 g Butter; 2 Prisen Salz
 - Rechnet die Mengen für alle aus. Schätzt erst, wie viele Kartoffeln das sind, und wiegt dann nach.
 - Wascht und schält die Kartoffeln. Der Erwachsene schneidet sie in gleich große Stücke.
@@ -152,7 +152,7 @@ zuLies(`
 - Teilt sie gerecht auf. Was macht ihr mit dem Rest?
 - Stellt sie eine halbe Stunde kalt, dann halten sie besser zusammen.
 ! Honig ist nichts für Babys unter einem Jahr. Enthält Hafer und Milch.
-# gemuesesuppe | wald | rabbit | Die Hasensuppe | 45 | d | r | 1-6 | die Zutaten, ein Brett, ein Messer, ein Topf | planen und umrechnen | a_rezept,a_zeit,m_tables,m_units,s_ablauf,al_essen | Was ein Hase kochen würde, wenn er könnte. | k |
+# gemuesesuppe | wald | rabbit | Die Hasensuppe | 45 | d | r | 1-6 | die Zutaten, ein Messbecher, ein Brett, ein Messer, ein Topf | planen und umrechnen | a_rezept,a_zeit,m_tables,m_units,s_ablauf,al_essen | Was ein Hase kochen würde, wenn er könnte. | k |
 = 4 Möhren; 2 Kartoffeln; 2 Stangen Lauch; 600 ml Gemüsebrühe
 - Rechnet die Mengen für alle aus. Überlegt, wann ihr anfangen müsst, damit ihr pünktlich esst.
 - Wascht und schält das Gemüse. Der Erwachsene schneidet die harten Stücke.
@@ -160,7 +160,7 @@ zuLies(`
 - Probiert ein Stück Möhre. Ist es weich, ist die Suppe fertig.
 - Gebt ihr einen Namen, der auf einer Speisekarte stehen könnte.
 ! Messer und Herd übernimmst du. In Gemüsebrühe ist oft Sellerie.
-# joghurteis | polar | seal | Eis wie am Südpol | 10 | d | l | 0-6 | die Zutaten, kleine Becher, Löffel, eine Gabel, ein Gefrierfach | abmessen und Geduld | a_rezept,m_double,m_zeitspanne,s_stoffe,al_essen | Heute rühren, später schlecken. | k | h
+# joghurteis | polar | seal | Eis wie am Südpol | 10 | d | l | 0-6 | die Zutaten, Küchenwaage, kleine Becher, Löffel, eine Gabel, ein Gefrierfach | abmessen und Geduld | a_rezept,m_double,m_zeitspanne,s_stoffe,al_essen | Heute rühren, später schlecken. | k | h
 % dann vier Stunden im Gefrierfach
 = 200 g Joghurt; 100 g Beeren; 2 Löffel Honig
 - Rechnet die Mengen für alle aus.
