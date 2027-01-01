@@ -76,6 +76,7 @@ Die Browser-Prüfungen brauchen Playwright mit Chromium (in der Cloud vorhanden)
 | Vorlesen | `node tools/mitlesen-pruefen.mjs` |
 | Schreiben | `node tools/schreiben-pruefen.mjs` |
 | 1×1, verliebte Zahlen | `node tools/einmaleins-pruefen.mjs` |
+| „Zusammen“ | `node tools/zusammen-pruefen.mjs` |
 | Lesen | `node tools/lesen/pruefen.mjs` |
 | Klavier, Noten vom Foto | `node tools/klavier/pruefen.mjs`, `node tools/klavier/noten-pruefen.mjs` |
 | Klavier stimmen | `node tools/stimmen/pruefen.mjs` |

@@ -863,6 +863,7 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 <link rel="stylesheet" href="app/ansicht.css">
 <link rel="stylesheet" href="app/stile.css">
 <link rel="stylesheet" href="app/mitlesen.css">
+<link rel="stylesheet" href="zusammen/zusammen.css">
 </head>
 <body>
 <div id="app">
@@ -891,6 +892,7 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
   <section class="screen" id="scr-karten"></section>
   <section class="screen" id="scr-schreiben"></section>
   <section class="screen" id="scr-zahlen"></section>
+  <section class="screen" id="scr-zusammen"></section>
   <section class="screen" id="scr-lernen"></section>
   <section class="screen" id="scr-familie"></section>
   <section class="screen" id="scr-ich"></section>
@@ -5166,6 +5168,10 @@ three/build/three.module.js:
 <script src="schule/schrift.js"></script>
 <script src="schule/schreiben.js"></script>
 <script src="schule/einmaleins.js"></script>
+<script src="zusammen/spiele.js"></script>
+<script src="zusammen/reden.js"></script>
+<script src="zusammen/geschichten.js"></script>
+<script src="zusammen/zusammen.js"></script>
 <script src="app/figur.js"></script>
 <script src="symbole/symbole.js"></script>
 <script src="schule/lycee.js"></script>
@@ -8227,8 +8233,8 @@ function petFeed(P, k, done){ const p=petOf(P), z=ZINFO[petKey(p.e)];
   save(); checkBadges(P); petSound("eat"); const m=k?`Mmh, ${FOODS[k][1]}! Danke, ${P.name||"du"}!`:"Mmh, lecker! Danke!"; toast(`${p.e} ${m}`,2200); speak(m); petHop("eat"); done&&done(); return true; }
 function petAct(P, kind){ const p=petOf(P); if(!p) return; const sl=petAsleep();
   if(kind==="pet"){ if(sl){ petSound("sleep"); toast(`${p.name} lächelt im Schlaf. 😴`); return; } if(!petVoice(p)) petSound("happy"); if(p.petT!==todayStr()+":"+new Date().getHours()){ p.petT=todayStr()+":"+new Date().getHours(); p.joy=cap100(p.joy+8); } petHop(); toast(`${p.e} ${p.name} freut sich! 💛`,1500); }
-  if(kind==="treat"){ if(!(P.treats>0)){ toast("Leckerli gibt es fürs Helfen zu Hause. 🦴"); return; } if(sl){ toast(`Pst! ${p.name} schläft. Das Leckerli wartet bis morgen.`); return; }
-    P.treats--; p.joy=cap100(p.joy+25); p.sat=cap100(p.sat+10); p.xp+=3; petSound("treat"); petHop("eat"); confetti(6); const m="Ein Leckerli! Du hast heute im Alltag geholfen. Danke!"; toast(`${p.e} ${m}`,3000); speak(m); }
+  if(kind==="treat"){ if(!(P.treats>0)){ toast("Leckerli gibt es fürs Helfen zu Hause und wenn ihr etwas zusammen macht. 🦴"); return; } if(sl){ toast(`Pst! ${p.name} schläft. Das Leckerli wartet bis morgen.`); return; }
+    P.treats--; p.joy=cap100(p.joy+25); p.sat=cap100(p.sat+10); p.xp+=3; petSound("treat"); petHop("eat"); confetti(6); const m="Ein Leckerli! Mmh, danke! Das hast du dir verdient."; toast(`${p.e} ${m}`,3000); speak(m); }
   if(kind==="play"){ if(sl){ toast(`Pst! ${p.name} schläft.`); return; } if(p.fit<18){ toast(`${p.name} ist zu müde zum Toben. Eine Pause hilft.`); return; } p.joy=cap100(p.joy+22); p.fit=cap100(p.fit-14); p.cln=cap100(p.cln-6); petChar(p,"spiel",1); petSound("play"); petHop("play"); toast(`🎾 ${p.name} tobt mit dir herum!`,1800); }
   if(kind==="wash"){ if(p.cln>=92){ toast(`${p.name} ist schon blitzsauber. ✨`); return; } const z=ZINFO[petKey(p.e)], cr=z&&CARES[z.care]; p.cln=100; p.joy=cap100(p.joy+6); petChar(p,"sorg",1); petSound("wash"); petHop(); const m=cr?`${cr[1]}: ${cr[2]}`:"Jetzt bin ich wieder blitzsauber!"; toast(`${cr?cr[0]:"🫧"} ${m}`,3200); speak(m); }
   save(); }
@@ -8243,7 +8249,7 @@ function petThoughts(P){ const p=petOf(P), out=[]; if(!p) return out; const t=to
   if(Object.keys(P.zoo||{}).length && !(p.vis&&p.vis.d===t) && !petAsleep()) add(42,"Ich möchte heute die Tiere im Zoo besuchen. Kommst du mit?",["🏞️ Zum Zoo",()=>{ ZOOTAB="zoo"; renderZoo(); showScreen("zoo"); }]);
   if(!seen) add(95,`Hallo ${nm}! Ich bin ${p.name}. Bringst du mir bei, was du in der Schule lernst?`,["▶ Los geht's",go]);
   else if(gap>=3) add(90,`${nm}, da bist du ja! Ich habe ${gap} Tage auf dich gewartet. Schön, dass du da bist!`);
-  if(P.treats>0) add(80,`Du hast im Alltag geholfen! Ich rieche ${P.treats} Leckerli … darf ich?`,["🦴 Leckerli geben",()=>{ petAct(P,"treat"); renderHome(); }]);
+  if(P.treats>0) add(80,`Ich rieche ${P.treats} Leckerli! Das hast du dir verdient. Darf ich?`,["🦴 Leckerli geben",()=>{ petAct(P,"treat"); renderHome(); }]);
   if(p.sat<35) add(78, P.food>0?"Mein Bauch knurrt ganz laut. Hast du etwas zu fressen für mich?":"Mein Bauch knurrt. Jede dritte richtige Antwort bringt mir Futter!", P.food>0?["🍎 Füttern",()=>petFeedDialog(P)]:["▶ Futter verdienen",go]);
   const w=petWish(P); if(w&&w.s&&SKI[w.s]){ const sk=SKI[w.s];
     if(w.done) add(60,`Danke! Wir haben heute „${sk.name}“ geübt. Das wollte ich unbedingt lernen.`);
@@ -8401,6 +8407,7 @@ function privacyCard(){ const c=el("div","card"); c.innerHTML=`<h2>🔒 Datensch
   <p><b>Seiten aus der Schule:</b> Die Texterkennung läuft auf diesem Gerät. Foto und erkannter Text werden nicht gespeichert und nicht verschickt. Gespeichert werden nur die Lernwörter, Themen und der Zahlenraum, die ihr bestätigt.</p>
   <p><b>Mikrofon:</b> Nur Klavierunterricht und Stimmhilfe benutzen es, und erst, wenn ihr es dort einschaltet. Der Ton wird auf diesem Gerät ausgewertet, nicht gespeichert und nicht verschickt.</p>
   <p><b>Notfall-Karte:</b> Adresse und Telefonnummer liegen getrennt vom Spielstand nur auf diesem Gerät. Sie werden nie verschickt, auch nicht an Home Assistant.</p>
+  <p><b>Familien-Album („Zusammen“):</b> Karten, eure Sätze und Geschichten gehören zum Spielstand. Fotos liegen verkleinert nur auf diesem Gerät. Sie werden nicht verschickt und stehen weder in der Sicherung noch im Abgleich. Mit der Karte oder dem Profil werden sie gelöscht.</p>
   <p><b>Löschen:</b> Ein Profil lässt sich im Elternbereich bei „Personen und Aussehen“ löschen. Wer die Daten der Webseite im Browser löscht, löscht alles.</p>
   <p><b>Home Assistant (freiwillig):</b> Nur wenn ihr die Verbindung selbst einrichtet, tauscht die App Daten mit eurem eigenen Home Assistant aus: den Namen oder die Kennung des Kindes, Münzen, Lernstand, Sterne, erledigte Aufgaben und eingelöste Gutscheine. Euer Passwort sieht die App nicht. Der Schlüssel für die Verbindung liegt nur auf diesem Gerät und wird mit „Verbindung trennen“ ungültig.</p>
   ${extrasOn()?`<p><b>GitHub (freiwillig):</b> Nur wenn ihr es einrichtet, liegt der Spielstand zusätzlich in einem geheimen Gist in eurem eigenen GitHub-Konto.</p>`:""}

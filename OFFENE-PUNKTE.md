@@ -11,8 +11,10 @@ Dieses Repo ist öffentlich: keine Namen, Adressen oder Schulinhalte eintragen.
 - **Ausfüllen:** Angaben für das Impressum und die Platzhalter in `DATENSCHUTZ.md`; Rechtstexte anwaltlich prüfen lassen.
 - **Ausprobieren:** auf einem echten iPad und einem Android-Gerät.
 - **1×1 und verliebte Zahlen:** mit einem Kind ausprobieren. Passt die Zeit, bis die Hilfe von selbst kommt (`zsDenk` in `schule/einmaleins.js`: 9, 8 oder 7 Sekunden, verliebte Zahlen mit einer Ziffer: 7 oder 6)? Seit dem 31.12.2026 sitzt eine Aufgabe schon, wenn sie zweimal ohne Hilfe gewusst wurde. Ist das zu leicht?
+- **„Zusammen“:** mit einem Kind ausprobieren. Stimmen Dauer, Schwierigkeit und Ton der Spiele? Kamera und Foto auf einem echten iPad testen.
 
 ## Claude
 
+- „Zusammen“: Die nächsten Pakete der Ideenliste fehlen noch. Geschichten mit KI zuletzt, nur als abschaltbares Extra; vorher wählt der Besitzer Anbieter und Kosten.
 - „Profil löschen“ und „Alles löschen“ lassen einige Daten stehen; mit GitHub-Abgleich kommen gelöschte Profile zurück (in PR 64 beschrieben, nicht behoben).
 - Noten vom Foto: zweizeilige Klaviernoten an echten Fotos messen (README).
