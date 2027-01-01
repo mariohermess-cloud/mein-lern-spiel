@@ -52,9 +52,10 @@ function haWs(){ if(HA_WS) return HA_WS.da; const W=HA_WS={n:0,offen:new Map()};
       const o=W.offen.get(j.id); if(!o) return; if(j.type==="event"){ if(o.ereignis){ clearTimeout(o.t); W.offen.delete(j.id); o.ok(j.event); } return; } if(j.type!=="result") return;
       if(j.success){ if(o.ereignis) return; clearTimeout(o.t); W.offen.delete(j.id); o.ok(j.result); } else { clearTimeout(o.t); W.offen.delete(j.id); const c=j.error&&j.error.code; o.no(haFehler(c==="unauthorized"?"recht":c==="not_found"?"fehlt":c||"?",c==="unauthorized"||c==="not_found"?"":(j.error&&j.error.message)||"")); } };
     ws.onclose=ws.onerror=()=>{ clearTimeout(t); const e=haFehler("netz"); no(e); ende(e); }; })); W.da.catch(e=>{ if(HA_WS===W) HA_WS=null; }); return W.da; }
-/* frist: so lange darf die Antwort dauern, sonst gilt die Verbindung als tot */
-async function haCmd(msg,ereignis,frist){ const W=await haWs(), id=++W.n, sende=o=>W.ws.send(JSON.stringify(o)); clearTimeout(W.ruhe); W.ruhe=setTimeout(()=>{ if(HA_WS===W&&!W.offen.size) haWsZu(); },60000);
-  const r=await new Promise((ok,no)=>{ W.offen.set(id,{ok,no,ereignis,t:setTimeout(()=>{ W.offen.delete(id); no(haFehler("netz")); if(HA_WS===W) haWsZu(); },frist||12000)}); sende(Object.assign({id},msg)); });
+/* frist: so lange darf die Antwort dauern, sonst gilt die Verbindung als tot. Solange eine Anfrage mit langer Frist läuft, schließt eine kurze die gemeinsame Verbindung nicht. */
+function haRuhe(W){ clearTimeout(W.ruhe); W.ruhe=setTimeout(()=>{ if(HA_WS===W&&!W.offen.size) haWsZu(); },60000); }
+async function haCmd(msg,ereignis,frist){ const W=await haWs(), id=++W.n, sende=o=>W.ws.send(JSON.stringify(o)); haRuhe(W);
+  const r=await new Promise((ok,no)=>{ W.offen.set(id,{ok,no,ereignis,lang:!!frist,t:setTimeout(()=>{ W.offen.delete(id); no(haFehler("netz")); if(HA_WS===W&&![...W.offen.values()].some(o=>o.lang)) haWsZu(); },frist||12000)}); sende(Object.assign({id},msg)); }); haRuhe(W);
   if(ereignis&&HA_WS===W) sende({id:++W.n,type:"unsubscribe_events",subscription:id}); return r; }
 /* Zustände einzelner Einträge: {entity_id: Zustand oder null} */
 async function haZustand(ids){ const e=await haCmd({type:"subscribe_entities",entity_ids:ids},true), a=(e&&e.a)||{}; return Object.fromEntries(ids.map(i=>[i,a[i]?a[i].s:null])); }
