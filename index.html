@@ -858,6 +858,7 @@ footer.navbar .badge{top:-2px;right:4px;border:2px solid #fff;font-family:var(--
 </style>
 <link rel="stylesheet" href="schule/schreiben.css">
 <link rel="stylesheet" href="schule/einmaleins.css">
+<link rel="stylesheet" href="schule/kniffe.css">
 <link rel="stylesheet" href="schule/brueche.css">
 <link rel="stylesheet" href="app/figur.css">
 <link rel="stylesheet" href="app/app.css">
@@ -5170,6 +5171,7 @@ three/build/three.module.js:
 <script src="schule/schrift.js"></script>
 <script src="schule/schreiben.js"></script>
 <script src="schule/einmaleins.js"></script>
+<script src="schule/kniffe.js"></script>
 <script src="zusammen/spiele.js"></script>
 <script src="zusammen/machen.js"></script>
 <script src="zusammen/reden.js"></script>
@@ -7368,7 +7370,7 @@ const SUBJ = {ma:{n:"Mathe",hex:"#1c9a55",e:"🔢"}, de:{n:"Deutsch",hex:"#2a73e
 const fachAn=(P,k)=>k==="en"?!!P.en&&P.grade>=3:k==="mu"?P.mu!==false:true;
 /* Klasse 0 = Vorschule. Dort gibt es kein Französisch und kurze Runden. */
 const QUOTA = {0:{ma:2,de:2,sa:1,lb:1,lo:1,le:1},1:{ma:4,de:4,sa:1,fr:1,lb:1,lo:2,le:2},2:{ma:4,de:3,sa:1,fr:2,lb:1,lo:2,le:2},3:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},4:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},5:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2},6:{ma:4,de:3,fr:2,sa:1,lb:1,lo:2,le:2}};
-function skillsFor(sub, g){ return SK.filter(s=>s.sub===sub && g>=s.g[0] && g<=s.g[1]); }
+function skillsFor(sub, g){ return SK.filter(s=>s.sub===sub && !s.extra && g>=s.g[0] && g<=s.g[1]); }
 function lvFor(P, id, date){ const p=schoolProgress(date); let lv=p<.3?0:p<.65?1:2; const st=P.skill[id];
   if(st && st.h && st.h.length>=4){ const avg=st.h.reduce((a,b)=>a+b,0)/st.h.length; if(avg>=.85) lv++; else if(avg<.5) lv--; }
   else if(P.lvl0 && SKI[id]){ const v=P.lvl0[SKI[id].sub]; if(v>=1) lv++; else if(v===0) lv--; }   // Kennenlern-Runde als Startwert
@@ -7384,13 +7386,14 @@ function quotaFor(P, len){ const g=P.grade, q=Object.assign({},QUOTA[g]);
 function buildPlan(P, date, salt, mode, opt){
   const g=P.grade; const R=makeRng(hashStr(P.id+"|"+date+"|"+g+"|"+(salt||0)+"|"+(mode||"day")));
   if(mode==="skill" && opt.plan) return opt.plan;
+  if(mode==="skill" && SKI[opt.skill].extra){ /* Rechenkniff (schule/kniffe.js) */ const lv=lvFor(P,opt.skill,date); return knPlan(R,opt.skill,opt.exam?[0,0,0,0,1,1,1,1].map(x=>lv+x):lv,opt.exam?8:5,g); }
   if(mode==="skill" && opt.exam){ /* Prüfung: 8 Aufgaben, die Hälfte eine Stufe schwerer */ const lv=lvFor(P,opt.skill,date); return [0,1,2,3,4,5,6,7].map(i=>({s:opt.skill, seed:R.int(1,2147483646), lv:Math.min(3,lv+(i>3?1:0))})); }
   if(mode==="skill"){ /* Lernweg: fünf Aufgaben zu einer einzigen Fertigkeit */ const sk=SKI[opt.skill], lv=lvFor(P,sk.id,date); return [0,1,2,3,4].map(()=>({s:sk.id, seed:R.int(1,2147483646), lv})); }
   if(mode==="boss"){ const subs=["ma","lo","de","fr","sa",fachAn(P,"en")?"en":"ma",fachAn(P,"mu")?"mu":"lo","lb"].filter(k=>skillsFor(k,g).length); return subs.map(sub=>{ const sk=R.pick(skillsFor(sub,g)); return {s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+1)}; }); }
   if(mode==="start"){ /* Kennenlern-Runde: aus jedem Fach zwei Aufgaben, die zweite eine Stufe schwerer */ const a=[], b=[]; faecher(P).filter(k=>k!=="mu").forEach(sub=>{ R.shuf(skillsFor(sub,g).filter(x=>!/^pet_/.test(x.id))).slice(0,g?2:1).forEach((sk,i)=>(i?b:a).push({s:sk.id, seed:R.int(1,2147483646), lv:Math.min(3,lvFor(P,sk.id,date)+i)})); }); return a.concat(b); }
   const len=rundenLen(P); const q=quotaFor(P,len); const items=[]; focusQuota(P,q,date);
   // Wiederholung: Aufgaben, die zuletzt nicht geklappt haben (höchstens 3)
-  const rev=(P.review||[]).filter(r=>SKI[r.s] && g>=SKI[r.s].g[0] && g<=SKI[r.s].g[1]).slice(0,3);
+  const rev=(P.review||[]).filter(r=>SKI[r.s] && g>=SKI[r.s].g[0] && g<=SKI[r.s].g[1]).filter((r,i,L)=>!SKI[r.s].extra || i===L.findIndex(x=>SKI[x.s].extra)).slice(0,3);   // höchstens ein Rechenkniff
   rev.forEach(r=>{ const sub=SKI[r.s].sub; if(q[sub]>1){ q[sub]--; items.push({s:r.s, seed:r.seed, lv:r.lv, rev:true}); } });
   Object.keys(q).forEach(sub=>{ const pool=skillsFor(sub,g); if(!pool.length) return; let bag=R.shuf(pool);
     // seltener geübte Fertigkeiten bevorzugen
@@ -7401,6 +7404,7 @@ function buildPlan(P, date, salt, mode, opt){
     for(let i=0;i<q[sub];i++){ const sk=bag[i%bag.length]; items.push({s:sk.id, seed:R.int(1,2147483646), lv:lvFor(P,sk.id,date)}); } });
   if(date===todayStr()) wishPlan(P,items,date,R);
   schoolPlan(P,items,date,R);   // aktuelle Schulpakete einmischen
+  if(typeof knRunde==="function") knRunde(P,items,date,salt);   // ab und zu ein Rechenkniff statt einer Mathe-Aufgabe
   // mischen, sodass nicht zweimal dasselbe Fach hintereinander kommt
   const left=R.shuf(items), out=[]; while(left.length){ let k=left.findIndex(it=>!out.length || SKI[it.s].sub!==SKI[out[out.length-1].s].sub); if(k<0) k=0; out.push(left.splice(k,1)[0]); }
   return out; }
@@ -7418,7 +7422,7 @@ function validTask(t){ if(!t||!t.kind) return false;
   if(t.kind==="match" && (!t.pairs||t.pairs.length<2 || new Set(t.pairs.map(p=>p[0])).size!==t.pairs.length || new Set(t.pairs.map(p=>p[1])).size!==t.pairs.length)) return false;
   if(t.kind==="multi" && (!t.qs||!t.qs.length||t.qs.some(q=>!q.opts.includes(q.ans)))) return false;
   if(t.kind==="letters" && !t.word) return false;
-  if(t.kind==="unit" && (!t.qs||!t.qs.length||!t.qs.every(validTask))) return false;
+  if((t.kind==="unit"||t.kind==="kniff") && (!t.qs||!t.qs.length||!t.qs.every(validTask))) return false;
   return true; }
 
 /* ================================================================
@@ -7654,6 +7658,7 @@ function answerHTML(t){
   if(t.kind==="num") return F(t.ans)+(t.unit?" "+t.unit:"");
   if(t.kind==="choice"||t.kind==="flash") return t.ans;
   if(t.kind==="bruch") return t.aw;
+  if(t.kind==="kniff") return typeof t.ans==="number"?F(t.ans):t.ans;
   if(t.kind==="tf") return t.ans?"✓ Die Aussage stimmt.":"✗ Die Aussage stimmt nicht.";
   if(t.kind==="letters") return t.word;
   if(t.kind==="order") return t.items.join(t.vertical?"<br>":(t.joiner||" "));
@@ -7732,7 +7737,7 @@ function taskSpeech(t, withAnswers){ const segs=[...(kelvinNeu(t)?kelvinSegs():[
   return segs; }
 function renderTask(t){
   const card=$("task"); card.innerHTML=""; card.classList.remove("shake");
-  const sj=SUBJ[t.sub]; const top=el("div","taskhead", `<span class="subtag" style="background:${sj.hex}">${sj.n}</span>${t.rev?'<span class="reviewtag">🔁 Wiederholung</span>':""}${RUN.cur.mode==="skill"?`<span class="reviewtag">${RUN.cur.pk?"🎒 Aus der Schule":RUN.cur.exam?"🏅 Prüfung":"🗺️ Lernweg"}</span>`:RUN.cur.plan[RUN.cur.i].sch?'<span class="reviewtag">🎒 Aus der Schule</span>':""}${RUN.cur.plan[RUN.cur.i].wish&&RUN.P.pet?`<span class="wishtag">💫 Wunsch von ${esc(RUN.P.pet.name)}</span>`:""}<span class="tcount">${RUN.cur.i+1} / ${RUN.cur.plan.length}</span>`);
+  const sj=SUBJ[t.sub]; const top=el("div","taskhead", `<span class="subtag" style="background:${sj.hex}">${sj.n}</span>${t.rev?'<span class="reviewtag">🔁 Wiederholung</span>':""}${RUN.cur.mode==="skill"?`<span class="reviewtag">${RUN.cur.pk?"🎒 Aus der Schule":RUN.cur.exam?"🏅 Prüfung":SKI[t.skill].extra?"💡 Rechenkniff":"🗺️ Lernweg"}</span>`:SKI[t.skill].extra?'<span class="reviewtag">💡 Rechenkniff</span>':RUN.cur.plan[RUN.cur.i].sch?'<span class="reviewtag">🎒 Aus der Schule</span>':""}${RUN.cur.plan[RUN.cur.i].wish&&RUN.P.pet?`<span class="wishtag">💫 Wunsch von ${esc(RUN.P.pet.name)}</span>`:""}<span class="tcount">${RUN.cur.i+1} / ${RUN.cur.plan.length}</span>`);
   card.style.setProperty("--sub",sj.hex); card.appendChild(top); if(kelvinNeu(t)) card.appendChild(kelvinBox());
   const gl=el("div","guideline"); gl.appendChild(el("div","g", RUN.boss&&RUN.cur.i===0?RUN.boss[0]:tierBild(RUN.guide)));
   const bub=el("div","bubble"); const sp=el("button","spk","🔊"); sp.setAttribute("aria-label","Vorlesen"); sp.onclick=()=>speakSeq(taskSpeech(t,true), true);
@@ -7787,7 +7792,9 @@ function record(t, miss, solved){ const P=RUN.P, c=RUN.cur, it=c.plan[c.i]; if(t
 function flyCoin(n){ if(STIL()==="d") return; SFX.coin(); const b=$("gcoins").getBoundingClientRect(); const f=el("div","coinfly","🪙".repeat(n)); f.style.left=(b.left)+"px"; f.style.top=(b.top+30)+"px"; document.body.appendChild(f); setTimeout(()=>f.remove(),1000); $("gcoins").textContent="🪙 "+RUN.P.coins; }
 /* Nach dem Üben liegt die angefangene Tagesrunde wieder bereit */
 function warteZurueck(P){ P.cur=P.warte||null; delete P.warte; }
-$("btnquit").onclick=()=>{ if(!RUN) return; if(RUN.cur.mode==="skill"){ const pk=RUN.cur.pk; stopSpeech(); warteZurueck(RUN.P); save(); RUN=null; document.body.classList.remove("ingame"); if(pk){ renderHome(); showScreen("home"); } else { renderPath(); showScreen("path"); } return; }
+/* Nach dem Üben zurück: Rechenkniffe zu ihrer eigenen Seite, alles andere zum Lernweg */
+function ueZurueck(id){ if((SKI[id]||{}).extra) return knZu(); renderPath(); showScreen("path"); }
+$("btnquit").onclick=()=>{ if(!RUN) return; if(RUN.cur.mode==="skill"){ const pk=RUN.cur.pk, sk=RUN.cur.skill; stopSpeech(); warteZurueck(RUN.P); save(); RUN=null; document.body.classList.remove("ingame"); if(pk){ renderHome(); showScreen("home"); } else ueZurueck(sk); return; }
   RUN.cur.ms+=Date.now()-RUN.tStart; save(); stopSpeech(); RUN=null; document.body.classList.remove("ingame"); renderHome(); showScreen("home"); toast("Pause. Du kannst später weitermachen."); };
 /* Serie mit Ruhetagen: zwei freie Tage pro Woche brechen sie nicht. Niemand soll spielen müssen, nur damit eine Zahl nicht verschwindet. */
 function streakOf(P){ const set=new Set(P.played||[]); let d=todayStr(), n=0, W=[]; if(!set.has(d)) d=addDays(d,-1); for(let i=0;i<800;i++){ const da=set.has(d); W.push(da?0:1); if(W.length>7) W.shift(); if(W.reduce((a,b)=>a+b,0)>2) break; if(da) n++; d=addDays(d,-1); } return n; }
@@ -7829,7 +7836,7 @@ function finishRound(){
   if(newA){ box.innerHTML+=`<div class="newbox${gold?" gold":""}"><div class="hint">${gold?"Goldenes Tier":"Neues Tier"} für dein Album!</div><div class="newanimal">${tierBild(newA.e)}</div><h3>${newA.n}</h3><p>${newA.f}</p></div>`; setTimeout(()=>speak("Neues Tier: "+newA.n+". "+newA.f),600); }
   else if(besuch){ const D=tierDer(besuch.n), t=gold?`${D[0].toUpperCase()+D.slice(1)} glänzt jetzt golden!`:`${D[0].toUpperCase()+D.slice(1)} besucht dich und bringt ${BESUCH_COINS} Münzen mit!`; box.innerHTML+=`<div class="newbox besuch${gold?" gold":""}"><div class="hint">Du hast alle Tiere gesammelt!</div><div class="newanimal">${tierBild(besuch.e)}</div><h3>${t}</h3></div>`; setTimeout(()=>speak(t),600); }
   const mehr=petBox?akk(c.mode==="start"?"🤝 Was weiß die App jetzt über dich?":P.pet?`🌼 Was hat ${esc(P.pet.name)} gelernt?`:"🌼 Was hast du gelernt?",petBox):null;
-  if(skl){ const bw=el("button","bigbtn blue",c.pk?"🏠 Zur Startseite":"📖 Zurück zum Lernen"); bw.onclick=()=>{ if(c.pk){ renderHome(); showScreen("home"); return; } renderPath(); showScreen("path"); }; box.appendChild(bw); const ba=el("button","bigbtn gold","🔁 Noch einmal üben"); ba.onclick=()=>pk?packStart(P,pk):startRound(todayStr(),"skill",false,{skill:c.skill}); box.appendChild(ba); if(mehr) box.appendChild(mehr); scr.appendChild(box); showScreen("done"); SFX.win(); confetti(stars*8); setTimeout(()=>checkBadges(P),1200); return; }
+  if(skl){ const bw=el("button","bigbtn blue",c.pk?"🏠 Zur Startseite":"📖 Zurück zum Lernen"); bw.onclick=()=>{ if(c.pk){ renderHome(); showScreen("home"); return; } ueZurueck(c.skill); }; box.appendChild(bw); const ba=el("button","bigbtn gold","🔁 Noch einmal üben"); ba.onclick=()=>pk?packStart(P,pk):startRound(todayStr(),"skill",false,{skill:c.skill}); box.appendChild(ba); if(mehr) box.appendChild(mehr); scr.appendChild(box); showScreen("done"); SFX.win(); confetti(stars*8); setTimeout(()=>checkBadges(P),1200); return; }
   const b1=el("button","bigbtn gold","🎮 Mini-Spiel spielen"); b1.onclick=()=>{ renderGames(); showScreen("games"); };
   const b2=el("button","bigbtn green",P.pet?`Zurück zu ${esc(P.pet.name)}`:"Zurück zur Startseite"); b2.onclick=()=>{ renderHome(); showScreen("home"); };
   box.appendChild(b1);
@@ -7841,7 +7848,7 @@ function finishRound(){
 /* ================================================================
    10) DARSTELLUNGEN (RENDER[kind])
    ================================================================ */
-const RENDER={schreib:(t,A,card)=>schAufgabe(t,A,card)};   // schreib: schule/schreiben.js
+const RENDER={schreib:(t,A,card)=>schAufgabe(t,A,card),kniff:(t,A,card)=>knAufgabe(t,A,card)};   // schreib: schule/schreiben.js
 function showBlock(t, card){ if(t.show) card.appendChild(el("div","show",t.show)); }
 /* Hör-Aufgabe: Wort oder Satz anhören; ohne Stimme auf dem Gerät kurz zeigen */
 function hearBlock(t, card){ const w=el("div","show"); if(hasVoice(t.hear[1])){ const b=sayWordBtn(t.hear[0],t.hear[1]); b.textContent="🔊 Anhören"; w.appendChild(b); } else { flashWord(w,t.flashFallback||t.hear[0],t.hear[0].length>14?6000:2500); w.appendChild(el("div","hint","Merk es dir! (Keine Stimme gefunden)")); } card.appendChild(w); }
@@ -8446,7 +8453,7 @@ function petHelpBtn(t,A,card){ const P=RUN.P, p=petOf(P); if(!p||RUN.boss||t.kin
     p.fit=cap100(p.fit-15); A.hint=true; b.remove(); const lt=card.querySelector(".lotipp"); if(lt) lt.remove(); let msg;
     const opts=[...card.querySelectorAll(".choices .opt")].filter(x=>!x.disabled&&x.dataset.v!=="1");
     if(t.kind==="choice"&&opts.length>=2){ const x=opts[Math.floor(Math.random()*opts.length)]; x.disabled=true; x.classList.add("petout"); msg="Diese Antwort ist es nicht. Ich habe sie durchgestrichen. Jetzt du!"; }
-    else msg=SKILL_TIPS[t.skill]||"Lies die Frage noch einmal ganz langsam. Was ist gesucht?";
+    else msg=A.hilf?A.hilf():SKILL_TIPS[t.skill]||"Lies die Frage noch einmal ganz langsam. Was ist gesucht?";
     A.fb.insertAdjacentElement("beforebegin", el("div","pettip",`${p.e} <b>${esc(p.name)}:</b> ${msg}`)); if(ST.settings.sound==="an") speak(strip(msg),"de-DE",true); save(); };
   return b; }
 /* ---------- Ende einer Runde: das Tier hat mitgelernt ---------- */

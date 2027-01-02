@@ -239,6 +239,17 @@ Lizenz: MIT.
 - Abgleich: `zsMerge()` vereinigt die Tage, am selben Tag gilt `zsBester()`. Je einmal am selben Tag auf zwei Geräten gewusst zählt als einmal; die nächste richtige Antwort holt es nach. Die 10 Münzen je geschaffter Reihe laufen über `einmal`.
 - Prüfen: `node tools/einmaleins-pruefen.mjs`.
 
+
+### Rechenkniffe (`schule/kniffe.js`, `schule/kniffe.css`)
+
+16 schlaue Rechenwege für Klasse 1 bis 6, die in den Luxemburger Lehrplänen nicht stehen, vom Zählen mit den Fingern bis 99 bis zum Mal-Trick von Karazuba. Jeder Kniff führt in zwei bis fünf kleinen Schritten zum Ergebnis, das Kind tippt jeden Zwischenwert selbst ein.
+
+- Neuer Kniff: `KN(id, Name, [von,bis], Beispiel, Merksatz, gen)`, Aufbau der Schritte im Kopf der Datei. Name auch in `sprache/*.js` (Ziffern als `#`).
+- Kniffe sind Fertigkeiten mit `extra:1`. `skillsFor()` lässt sie aus, darum zählen sie nicht zum Mathe-Stand und kommen nicht in Lernweg, Boss oder Kennenlern-Runde. Der Lernstand liegt wie sonst in `P.skill`, neue Felder im Profil gibt es nicht.
+- Seite „Rechenkniffe“ (`knSeite`) unter „Lernen“, auch über die Suche. In etwa jeder zweiten Tagesrunde ersetzt `knRunde` eine Mathe-Aufgabe durch einen Kniff, höchstens einen je Runde.
+- Hilfe: nach dem 1. Fehler ein Hinweis, nach dem 2. die Zahl zum Abtippen, nach dem 3. wird sie eingesetzt und es geht weiter.
+- Zum Thema gehören auch die Geschichten `k5-malnehmen` und `l8-malnehmen` und im Labor das Thema `kzt` mit dem Versuch „Schule gegen Trick“. Der KI-Rekord vom Herbst 2026 steht dort bewusst als noch nicht geprüft.
+- Prüfen: `node tools/kniffe-pruefen.mjs`.
 ### Zusammen (`zusammen/`)
 
 - Was Kind und Erwachsener gemeinsam machen, auf „Lernen“ und für Erwachsene über „Familie“. Jede Woche eine andere Landschaft mit fünf Stationen: Spiel, Gespräch, ein Spiel passend zu einer Übung, die gerade schwerfällt, Spiel, Geschichte. Stationen lassen sich in beliebiger Reihenfolge machen und tauschen. Offene Wochen bleiben zwölf Wochen lang erreichbar.
@@ -296,7 +307,7 @@ im Elternbereich unter „Klavier“ einschaltet** (`P.klavier`, im Labor `p.kla
 
 Eigene Seite für alle ab Klasse 1, erreichbar über „Lernen“, im Labor über „Heute“ oder direkt unter `lesen/?kind=<id>` bzw. `?labor=<id>` (`&g=<Geschichte>` öffnet eine Geschichte). Eigener Spielstand `lesen_v1`, Aufbau in `stand.js`.
 
-- `texte/*.js`: 65 selbst geschriebene Geschichten und Sachtexte (Deutsch Klasse 1 bis Erwachsene, Französisch in drei Stufen) mit fast 500 Fragen. Aufbau der Zeilen im Kopf von `bibliothek.js`. Neue Geschichte: eintragen, dann `node tools/lesen/pruefen.mjs`.
+- `texte/*.js`: 67 selbst geschriebene Geschichten und Sachtexte (Deutsch Klasse 1 bis Erwachsene, Französisch in drei Stufen) mit gut 500 Fragen. Aufbau der Zeilen im Kopf von `bibliothek.js`. Neue Geschichte: eintragen, dann `node tools/lesen/pruefen.mjs`.
 - Vorschule (`P.grade===0`): dieselben Geschichten wie in Klasse 1, Text und Fragen werden von selbst vorgelesen (`selbstVor()` in `stand.js`).
 - `quiz.js`: drei Schwierigkeiten (1, 2 oder 3 Punkte je Frage), kein Punktabzug, das beste Ergebnis zählt. Das Leseprofil nach Frageart zählt nur den ersten Versuch.
 - `buecher.js`: echte Bücher mit Lesezeit und Lesetagebuch. Punkte je zehn Seiten (5 bis 30), bei Kindern nach Bestätigung im Elternbereich (`app/lesen.js`, Seite „Lesen“). Fragen zu fremden Büchern liefert die App nicht mit, das ist rechtlich nicht geklärt.
@@ -311,9 +322,9 @@ Erwachsene öffnen von ihrer Seite aus einzelne Themen (`labor/?erw=<id>&t=<Them
 
 - Klassen 7e, 6e, 5e, 4e, 3e, 2e, 1re, Zweig **Classique (ESC)**, **Général (ESG)** oder **Beruf (DT, DAP, CCP)** ab 4e, Mathe normal oder vertieft,
   Mathe-Aufgaben auf Deutsch oder Französisch.
-- 133 Themen in 21 Fächern und 84 Themen in zwölf Fachrichtungen (Latein, Spanisch und Italienisch zuerst aus), dargestellt als Periodensystem. Ein Element füllt sich, je besser das Thema sitzt.
+- 134 Themen in 21 Fächern und 84 Themen in zwölf Fachrichtungen (Latein, Spanisch und Italienisch zuerst aus), dargestellt als Periodensystem. Ein Element füllt sich, je besser das Thema sitzt.
 - Zu jedem Thema: kurze Erklärung, Beispiel mit Lösung, 8 Aufgaben. Dazu gemischte Runden mit Wiederholung, Sprint
-  (90 Sekunden), fünf Versuche mit Reglern und eine Auswertung.
+  (90 Sekunden), sechs Versuche mit Reglern und eine Auswertung.
 - **Etappen** (`etappen.js`): Der Rechenweg wird Zeile für Zeile selbst eingetippt. **Erst lernen**: Karten vor den Fragen.
 - **Mathe erleben** (`praxis.js`): 69 Arten von Aufgaben mit Bild aus Weltraum und Alltag, auch zu Logarithmus, Ableitung und Integral.
 - **Rechenzeile**: Im Zahlenfeld darf eine Formel stehen, zum Beispiel `(40+20)×10`. „Prüfen“ rechnet sie zuerst aus (`schule/rechner.js`, ohne `eval`).

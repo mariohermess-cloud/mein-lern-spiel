@@ -105,4 +105,22 @@ Am selben Tag kniete die Schäferin am Zaun und betrachtete die Pfotenabdrücke.
 ? 3 7 | Warum sagt die Schäferin am Ende „Du auch“? | Sie achtet auch die Wölfin. | Sie redet mit ihrem Hund. | Sie will die Wölfin anlocken.
 ? 4 5 | „Breit wie eine Tür“ ist | ein Vergleich. | eine Übertreibung in Zahlen. | eine Frage.
 > Die Wölfin riecht Schafe. | Sie berührt den Zaun. | Der Hund stellt sich ihr entgegen. | Die Schäferin findet die Spur.
+
+# k5-malnehmen | 5 | wissen | math-operations | Die Woche, in der Malnehmen schneller wurde | Ein Student widerspricht einem berühmten Professor
+So lernt man es in der Schule: Man schreibt zwei Zahlen untereinander und nimmt jede Ziffer der einen mit jeder Ziffer der anderen mal. Bei zwei Ziffern sind das vier kleine Malaufgaben, bei zehn Ziffern schon hundert. Der Weg ist sicher, aber bei langen Zahlen dauert er.
+Geht es auch schneller? 1960 sprach darüber in Moskau Andrei Kolmogorow, einer der bekanntesten Mathematiker seiner Zeit. Er hielt es für unmöglich. Schließlich rechneten die Menschen seit Jahrtausenden so. Gäbe es einen besseren Weg, hätte ihn doch längst jemand gefunden.
+Unter den Zuhörern saß Anatoli Karazuba, ein Student von 23 Jahren. Die Frage ließ ihn nicht los. Nach nicht einmal einer Woche hatte er einen Weg gefunden, und der war schneller.
+Sein Trick beginnt ganz gewöhnlich. Bei 23 mal 41 nimmt man die vorderen Ziffern mal, das macht 8. Dann die hinteren, das macht 3. Nun fehlt noch die Mitte, und dafür braucht der Schulweg zwei weitere Malaufgaben. Karazuba kam mit einer einzigen aus.
+Er zählte die Ziffern jeder Zahl zusammen: 2 und 3 sind 5, 4 und 1 sind auch 5. Fünf mal fünf ist 25. Darin steckt alles zugleich: vorne, hinten und die Mitte. Zieht man die 8 und die 3 wieder ab, bleibt die Mitte übrig, nämlich 14. Aus 8 Hundertern, 14 Zehnern und 3 Einern wird 943.
+Drei Malaufgaben statt vier, das klingt nach wenig. Doch lange Zahlen kann man in zwei Hälften teilen, jede Hälfte noch einmal und so weiter. Auf jeder Stufe spart man wieder. Bei Zahlen mit tausend Ziffern bleibt ungefähr eine von achtzehn kleinen Malaufgaben übrig.
+Karazuba erzählte dem Professor davon. Kolmogorow hatte sich geirrt, und er sagte es allen: In der nächsten Sitzung stellte er den neuen Weg vor. Später schrieb er sogar einen Artikel darüber und setzte Karazubas Namen darunter. Der erfuhr erst davon, als der Artikel schon gedruckt war.
+Heute benutzen Computer solche Tricks, wenn sie mit sehr langen Zahlen rechnen. Und alles begann damit, dass jemand einen Satz nicht einfach glauben wollte: Das geht nicht besser.
+? 1 3 | Wie lange brauchte Karazuba für seine Idee? | weniger als eine Woche | etwa ein ganzes Jahr | genau 23 Tage
+? 1 1 | Wie viele kleine Malaufgaben braucht der Schulweg bei zwei Ziffern? | vier | zwei | zehn
+? 1 5 | Welche Zahl steht bei 23 mal 41 in der Mitte? | 14 | 25 | 11
+? 2 2 | Warum glaubte Kolmogorow nicht an einen schnelleren Weg? | In so langer Zeit hätte ihn jemand entdeckt. | Er hatte alle anderen Wege schon ausprobiert. | Computer konnten damals noch nicht rechnen.
+? 2 6 | Warum lohnt sich der Trick vor allem bei langen Zahlen? | Man spart auf jeder Stufe noch einmal. | Lange Zahlen haben mehr Nullen in der Mitte. | Man darf dort die letzten Ziffern weglassen.
+? 3 7 | Was zeigt das Verhalten des Professors? | Er konnte einen Irrtum zugeben. | Er war neidisch auf den Studenten. | Er hatte den Trick schon gekannt.
+? 4 6 | „Auf jeder Stufe“ bedeutet hier: | bei jedem neuen Teilen | auf jeder Treppe im Haus | in jeder Schulklasse
+> Kolmogorow hält einen schnelleren Weg für unmöglich. | Karazuba findet den Trick. | Kolmogorow stellt den neuen Weg vor. | Der Artikel wird gedruckt.
 `);
